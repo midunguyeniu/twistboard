@@ -135,8 +135,20 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .seg button:hover{background:var(--btn-hover)}
 .seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
 .seg button:disabled{cursor:not-allowed;pointer-events:none}
-#segLevel button{min-width:0;padding:8px 2px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
-#segLevel button small{font-size:10px;font-weight:700;opacity:.75}
+#segLevel button{min-width:0;padding:9px 2px}
+/* độ khó 5 mức sao như 4 game cờ (chủ game bỏ IQ + tên mức 29/11/2026); data-v vẫn là mức IQ của AI */
+#segLevel button{white-space:nowrap;letter-spacing:-1px;font-size:16px}
+#segLevel button[data-v="40"]{border-color:#9fd83c;background:rgba(159,216,60,.2)}
+#segLevel button[data-v="60"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+#segLevel button[data-v="80"]{border-color:#3d8bff;background:rgba(61,139,255,.22)}
+#segLevel button[data-v="100"]{border-color:#e5453b;background:rgba(229,69,59,.22)}
+#segLevel button[data-v="160"]{border-color:#9b59e0;background:rgba(155,89,224,.24)}
+#segLevel button.on[data-v="40"]{background:#9fd83c;border-color:#9fd83c;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#segLevel button.on[data-v="60"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+#segLevel button.on[data-v="80"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
+#segLevel button.on[data-v="100"]{background:#e5453b;border-color:#e5453b;color:#fff}
+#segLevel button.on[data-v="160"]{background:#9b59e0;border-color:#9b59e0;color:#fff}
+@media (max-width:600px){#segLevel{flex-wrap:nowrap}#segLevel button{flex:1 1 0!important;min-width:0;padding:10px 0;font-size:min(16px,3.7vw)}}   /* điện thoại: 5 mức sao một hàng */
 .off{opacity:.28;filter:grayscale(1)}
 .off .seg button.on{background:var(--btn);color:var(--text);border-color:var(--line)}
 #levelNote{min-height:2.8em;line-height:1.4;margin:6px 0 0}
@@ -145,6 +157,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #joinCode{flex:1 1 140px;min-width:0;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
 #joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
 #joinCode:disabled{opacity:.35}
+@media (max-width:720px){#joinCode:disabled{display:none}}   /* điện thoại: phần đang khoá thì ẩn hẳn (popup toàn trang, chủ game yêu cầu 29/11/2026) */
 #mNet .card{max-width:460px;text-align:center}
 #mNet .foot{justify-content:center}
 .netcode{font-family:var(--tb-font-brand);font-size:46px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--gold-ink);margin:4px 0 12px;user-select:all}
@@ -157,7 +170,7 @@ body.portrait .actions{width:100%} body.portrait #btnNew{margin-left:auto}
 body.portrait #status{font-size:13px;margin-bottom:8px;min-height:58px}
 body.portrait #stage{flex-direction:column;align-items:center;gap:10px}
 body.portrait .side{width:var(--S)}
-@media (max-width:600px){#segLevel button{flex:0 0 calc((100% - 24px) / 4)}#segLevel{justify-content:center}}
+/* (điện thoại: 5 mức một hàng, xem trên) */
 </style>
 </head>
 <body>
@@ -211,8 +224,7 @@ body.portrait .side{width:var(--S)}
     <ul><li data-i18n="r_five"></li><li data-i18n="r_both"></li><li data-i18n="r_draw"></li><li data-i18n="r_time"></li></ul>
     <h3 data-i18n="r_h_opp"></h3>
     <ul><li data-i18n="r_ai"></li><li data-i18n="r_online"></li></ul>
-    <p class="note" data-i18n="r_inspired"></p>
-    <div class="foot"><span class="note credit tb-credit"></span><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
   </div>
 </div>
 
@@ -269,7 +281,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const I18N = {
 vi: {
   title: "Cờ Ca-rô Cược Điểm", brand: "Cờ Ca-rô Cược Điểm",
-  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", cancel: "Huỷ",
+  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", cancel: "Quay lại",
   r_intro: "Cờ ca-rô 15x15, nhưng không ai tự đặt quân. Mỗi vòng, hai bên <b>cược điểm kín</b> để giành từng ô.",
   r_h_round: "Mỗi vòng có 3 bước",
   r_choose: "<b>Chọn</b>: người chọn (vòng đầu bốc thăm, sau đó hai bên thay phiên) đánh dấu <b>3 ô trống liền nhau trên một đường</b>: ngang, dọc hoặc chéo. Không được cách quãng hay gãy khúc.",
@@ -285,9 +297,9 @@ vi: {
   r_draw: "Bàn không còn 3 ô trống liền nhau thì hoà.",
   r_time: "Chọn ô có 90 giây, cược có 90 giây. Hết giờ thì máy tự chọn 3 ô cạnh các quân, hoặc khoá cược bạn đang để. <b>Quá giờ 3 vòng liên tiếp thì thua.</b>",
   r_h_opp: "Đối thủ",
-  r_ai: "<b>AI</b> có 7 mức, từ IQ 40 đến IQ 160. AI chỉ thấy bàn cờ, kết quả các vòng và cược của chính nó, không thấy cược hay số điểm của bạn.",
+  r_ai: "<b>AI</b> có 5 mức, từ ★ tới ★★★★★. AI chỉ thấy bàn cờ, kết quả các vòng và cược của chính nó, không thấy cược hay số điểm của bạn.",
   r_online: "<b>Chơi online</b>: một người tạo phòng rồi gửi mã 5 ký tự hoặc link mời. Cược được niêm phong trên cả hai máy rồi mới gửi số thật, nên không ai nhìn trộm được.",
-  r_inspired: "Lấy cảm hứng từ trò Point Gomoku trong The Devil's Plan.",
+  r_inspired: "Lấy cảm hứng từ Point Gomoku trong The Devil's Plan mùa 3 (Netflix)",
   r_ok: "Đã hiểu", m_back: "Xem lại Luật chơi",
   m_title: "Ván mới", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online",
   m_net: "Phòng online", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng",
@@ -302,7 +314,7 @@ vi: {
   lvn_120: "Thử hàng trăm cách cược của bạn để chọn cách chia lợi nhất. Mỗi ván có một kiểu cược riêng.",
   lvn_140: "Như trên, còn suy ra số điểm bạn còn từ kết quả các vòng trước.",
   lvn_160: "Tính kỹ nhất, cả lúc chọn ô lẫn lúc cược.",
-  n_1: "Đen", n_2: "Trắng", you: "Bạn", ai: "AI · IQ {0}", opp: "Đối thủ",
+  n_1: "Đen", n_2: "Trắng", you: "Bạn", ai: "AI · {0}", opp: "Đối thủ",
   r_chooser: "Người chọn", r_bidding: "đang cược", r_locked: "đã khoá cược", r_picking: "đang chọn ô",
   pts_hidden: "điểm ẩn",
   st_notstarted: "<b>Chưa bắt đầu</b> · Bấm <b>Ván mới</b> để chọn chế độ và bắt đầu chơi",
@@ -344,7 +356,7 @@ vi: {
 },
 en: {
   title: "Point Gomoku", brand: "Point Gomoku",
-  b_rules: "Rules", b_new: "New game", b_view: "View board", cancel: "Cancel",
+  b_rules: "Rules", b_new: "New game", b_view: "View board", cancel: "Back",
   r_intro: "Gomoku on a 15x15 board, but nobody places stones directly. Every round both players make <b>secret bids</b> for each point.",
   r_h_round: "Each round has 3 steps",
   r_choose: "<b>Choose</b>: the chooser (drawn at random in round 1, then players alternate) marks <b>3 empty points next to each other in one line</b>: across, down or diagonal. No gaps or bends.",
@@ -360,9 +372,9 @@ en: {
   r_draw: "If no three empty points in a row remain, it is a draw.",
   r_time: "90 seconds to choose, 90 seconds to bid. On timeout three points next to the stones are picked for you, or your current bid is locked. <b>Three rounds in a row on the clock lose the match.</b>",
   r_h_opp: "Opponent",
-  r_ai: "The <b>AI</b> has 7 levels, from IQ 40 to IQ 160. It sees the board, past results and its own bids, never your bids or points.",
+  r_ai: "The <b>AI</b> has 5 levels, from ★ to ★★★★★. It sees the board, past results and its own bids, never your bids or points.",
   r_online: "<b>Online</b>: one player creates a room and sends the 5-letter code or invite link. Bids are sealed on both devices before the real numbers are sent, so nobody can peek.",
-  r_inspired: "Inspired by Point Gomoku from The Devil's Plan.",
+  r_inspired: "Inspired by Point Gomoku on The Devil's Plan season 3 (Netflix)",
   r_ok: "Got it", m_back: "Back to Rules",
   m_title: "New Game", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online",
   m_net: "Online room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code",
@@ -377,7 +389,7 @@ en: {
   lvn_120: "Tries hundreds of bids you might make and plays the best split. Each game has its own bidding style.",
   lvn_140: "As above, and works out how many points you have left from past rounds.",
   lvn_160: "Thinks hardest, both when choosing and when bidding.",
-  n_1: "Black", n_2: "White", you: "You", ai: "AI · IQ {0}", opp: "Opponent",
+  n_1: "Black", n_2: "White", you: "You", ai: "AI · {0}", opp: "Opponent",
   r_chooser: "Chooser", r_bidding: "bidding", r_locked: "bid locked", r_picking: "choosing",
   pts_hidden: "points hidden",
   st_notstarted: "<b>Not started</b> · Press <b>New game</b> to choose a mode and start playing",
@@ -688,10 +700,12 @@ function autoTriple(b) {
 /* RULES-AI-END */
 
 /* ---------- CHẾ ĐỘ ---------- */
-const LEVELS = ["40", "60", "80", "100", "120", "140", "160"];
+const LEVELS = ["40", "60", "80", "100", "160"];   // 5 mức sao (chủ game 29/11/2026); bỏ 120, 140 (tự đấu sát 160)
+const LV_STAR = { "40": "★", "60": "★★", "80": "★★★", "100": "★★★★", "160": "★★★★★" };
+const LV_OLD = { "120": "160", "140": "160" };   // mức đã lưu từ trước
 const PREFS_KEY = "pointgomoku.prefs";
 let PREFS = { vs: "bot", level: "80", net: "create", code: "", preset: "min" };
-try { const s = JSON.parse(localStorage.getItem(PREFS_KEY) || "null"); if (s && typeof s === "object") { if (s.vs === "online") PREFS.vs = "online"; if (LEVELS.includes(s.level)) PREFS.level = s.level; if (s.preset === "even") PREFS.preset = "even"; } } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem(PREFS_KEY) || "null"); if (s && typeof s === "object") { if (s.vs === "online") PREFS.vs = "online"; const lv = LV_OLD[s.level] || s.level; if (LEVELS.includes(lv)) PREFS.level = lv; if (s.preset === "even") PREFS.preset = "even"; } } catch (e) {}
 function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify({ vs: PREFS.vs, level: PREFS.level, preset: PREFS.preset })); } catch (e) {} }
 let MODE = { ...clone(PREFS), human: 1 };
 const isBot = c => MODE.vs === "bot" && c !== MODE.human;
@@ -700,7 +714,7 @@ const isLocal = c => !isBot(c) && !isRemote(c);
 const me = () => MODE.human, them = () => 3 - MODE.human;
 /* Cược để sẵn mỗi vòng: 1-1-1, hoặc chia đều nếu lần gần nhất người chơi bấm "Chia đều" */
 function defaultDraft() { if (PREFS.preset !== "even") return [1, 1, 1]; const x = Math.floor(G.bank[me()] / 3); return [x, x, x]; }
-const oppName = () => MODE.vs === "bot" ? tr("ai", MODE.level) : tr("opp");
+const oppName = () => MODE.vs === "bot" ? tr("ai", LV_STAR[MODE.level] || MODE.level) : tr("opp");
 
 /* ---------- TRẠNG THÁI ---------- */
 const stoneEls = new Map();
@@ -820,7 +834,7 @@ let botTimer = null;
 function scheduleBot() {
   clearTimeout(botTimer);
   const gid = gameId;
-  const wait = Math.max(0, G.showUntil - performance.now()) + 800 + Math.random() * 900;
+  const wait = Math.max(0, G.showUntil - performance.now()) + 2000 + Math.random() * 1000;   // máy chọn 3 ô sau 2-3 giây kể từ lúc hết phần hiện kết quả vòng trước (chủ game chọn 29/11/2026)
   botTimer = setTimeout(() => {
     if (gid !== gameId || !G || G.phase !== "choose" || !isBot(G.chooser)) return;
     if (anyModal() || G.showUntil > performance.now()) return scheduleBot();
@@ -1187,7 +1201,7 @@ function fit() {
 
 /* ---------- BẢNG CHỌN CHẾ ĐỘ ---------- */
 let modeDraft = null;
-$("#segLevel").innerHTML = LEVELS.map(l => `<button data-v="${l}"><span>IQ ${l}</span><small data-i18n="lv_${l}"></small></button>`).join("");
+$("#segLevel").innerHTML = LEVELS.map(l => `<button data-v="${l}">${LV_STAR[l]}</button>`).join("");
 const MODE_SEGS = [["#segVs", "vs"], ["#segNet", "net"], ["#segLevel", "level"]];
 function syncMode() {
   for (const [id, key] of MODE_SEGS) document.querySelectorAll(id + " button").forEach(b => b.classList.toggle("on", b.dataset.v === modeDraft[key]));
@@ -1199,13 +1213,14 @@ function syncMode() {
   $("#netNote").textContent = tr(join ? "m_net_join" : "m_net_create");
   $("#levelOpts").classList.toggle("off", online);
   $("#segLevel").querySelectorAll("button").forEach(b => { b.disabled = online; });
-  $("#levelNote").textContent = "IQ " + modeDraft.level + " · " + tr("lv_" + modeDraft.level) + ": " + tr("lvn_" + modeDraft.level);
+  $("#levelNote").textContent = tr("lvn_" + modeDraft.level);
   $("#modeStart").textContent = online ? tr(join ? "m_join" : "m_create") : started && G && !G.over ? tr("m_forfeit") : tr("m_start");
+  document.querySelectorAll("#mMode .off, #mMode .tb-off").forEach(e => e.classList.toggle("tb-off", e.classList.contains("off")));   // điện thoại: phần đang mờ thì ẩn hẳn (platform.css)
 }
 function openMode() {
   modeDraft = clone(PREFS); modeDraft.net = MODE.net || "create"; modeDraft.code = "";
   syncMode();
-  $("#modeCancel").textContent = started ? tr("cancel") : tr("m_back");
+  $("#modeCancel").textContent = started || (window.TB && TB.showStart) ? tr("cancel") : tr("m_back");   // có màn hình bắt đầu thì Huỷ quay về đó
   $("#mMode").hidden = false;
 }
 let returnToMode = true;
@@ -1236,7 +1251,7 @@ $("#netCopy").addEventListener("click", () => {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, legacy); else legacy();
 });
 window.addEventListener("pagehide", () => { if (netOpen()) try { NET.conn.send({ t: "bye" }); } catch (e) {} });
-$("#modeCancel").addEventListener("click", () => { $("#mMode").hidden = true; if (!started) { returnToMode = true; openRules(); } });
+$("#modeCancel").addEventListener("click", () => { $("#mMode").hidden = true; if (!started) { if (window.TB && TB.showStart) TB.showStart(); else { returnToMode = true; openRules(); } } });
 $("#modeStart").addEventListener("click", () => {
   PREFS.vs = modeDraft.vs; if (modeDraft.vs === "bot") PREFS.level = modeDraft.level; savePrefs();
   if (modeDraft.vs === "online") {
@@ -1298,7 +1313,8 @@ window.addEventListener("resize", fit);
     try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
     modeDraft = { ...clone(PREFS), vs: "online", net: "join", code: room };
     startOnline();
-  } else openRules();
+  } else if (window.TB && TB.mountStart) { returnToMode = false; TB.mountStart({ onPlay: openMode, onRules: () => { returnToMode = false; openRules(); } }); }   // màn hình bắt đầu (logo, tên, Chơi game / Luật chơi / Thoát)
+  else openRules();
   if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mNet": "#netCancel", "#gameover": "#goView" });   // nút × góc trên phải mỗi popup, bấm = nút đóng/huỷ sẵn có
   window.game = {   // tiện debug ở console
     get mode() { return MODE; }, get G() { return G; }, get bd() { return bd; }, get ai() { return AIS; },

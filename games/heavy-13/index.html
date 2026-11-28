@@ -350,8 +350,7 @@ body.short .hb{padding:9px 12px}
     <ul><li data-i18n="r_pen"></li><li data-i18n="r_tb"></li></ul>
     <h3 data-i18n="r_h_end"></h3>
     <ul><li data-i18n="r_len"></li><li data-i18n="r_win"></li><li data-i18n="r_memo"></li><li data-i18n="r_time"></li></ul>
-    <p class="note" data-i18n="r_inspired"></p>
-    <div class="foot"><span class="note credit tb-credit"></span><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
   </div>
 </div>
 
@@ -531,16 +530,16 @@ const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;
 const I18N = {
   vi: {
     title: "Heavy 13", brand: "Heavy 13", tagline: "Đặt đá lên cân, ai làm cân chạm 13 thì ôm hết đá về",
-    b_rules: "Luật chơi", b_new: "Ván mới", ok: "Đã hiểu", cancel: "Huỷ", m_back: "Xem lại Luật chơi",
+    b_rules: "Luật chơi", b_new: "Ván mới", ok: "Đã hiểu", cancel: "Quay lại", m_back: "Xem lại Luật chơi",
     h_log: "Diễn biến", you: "Bạn", n_you: " (bạn)",
     st0: "Đỏ", st1: "Xanh lá", st2: "Xanh dương", ch3: "Cầu vồng", stand_n: "Cân {0}",
-    m_title: "Chọn cách chơi", m_name: "Tên của bạn", m_vs: "Chơi với", m_bot: "Máy", m_online: "Bạn bè (online)", m_bots: "Số máy cùng bàn",
+    m_title: "Chọn cách chơi", m_name: "Tên của bạn", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online", m_bots: "Số máy cùng bàn",
     m_level: "Mức độ", m_bot_n: "Máy {0}", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
     lvn_easy: "★: máy chọn theo cảm tính và không nhớ lá người khác đã đánh.",
     lvn_medium: "★★: máy tính trước vòng đang chơi và nhớ phần lớn lá người khác đã đánh.",
     lvn_hard: "★★★: máy nhớ hết lá đã đánh, tính trước cả các vòng sau và biết lúc nào nên đặt sau.",
-    m_len: "Độ dài ván", len_7: "7 vòng (1 bộ)", len_14: "14 vòng (2 bộ, như show)",
-    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu", def_name: "Người chơi",
+    m_len: "Độ dài ván", len_7: "7 vòng (1 bộ)", len_14: "14 vòng (2 bộ)",
+    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu ván mới", def_name: "Người chơi",
     m_net_note: "Bàn 3 đến 6 người, chủ phòng có thể cho máy ngồi ghế trống. Bạn bè mở link mời là vào phòng ngay.",
     n_title_host: "Phòng của bạn", n_title_guest: "Phòng {0}", n_copy: "Sao chép", n_copied: "Đã chép", n_seats: "Người chơi",
     n_addbot: "Thêm máy", n_leave: "Rời phòng", n_start: "Bắt đầu ({0} người)", n_host: "Chủ phòng", n_human: "Người chơi", n_bot: "Máy · {0}", n_lv_tip: "Bấm để đổi mức",
@@ -580,25 +579,25 @@ const I18N = {
     r_pen: "Đặt xong mà cân đạt <b>13 trở lên</b> thì bạn nhận hết số đá đang có trên cân, mỗi viên 1 điểm phạt, kể cả viên số 0. Hòn đá bạn vừa đặt nằm lại trên cân.",
     r_tb: "Người bị phạt sau cùng trong vòng giữ Ưu tiên ở vòng sau. Vòng không ai bị phạt thì Ưu tiên giữ nguyên. Vòng 1 bốc thăm.",
     r_h_end: "Hết ván",
-    r_len: "Ván ngắn 7 vòng. Ván dài 14 vòng như trong show: sau vòng 7 mọi người nhận bộ lá và chip mới, đá trên cân giữ nguyên.",
+    r_len: "Ván ngắn 7 vòng. Ván dài 14 vòng: sau vòng 7 mọi người nhận bộ lá và chip mới, đá trên cân giữ nguyên.",
     r_win: "Ít điểm phạt nhất thắng. Bằng điểm thì ai bị phạt muộn hơn xếp dưới.",
-    r_memo: "Như trong show, lá người khác đã đánh không được ghi lại trên màn hình. Muốn biết ai còn đá nặng thì phải tự nhớ.",
+    r_memo: "Lá người khác đã đánh không được ghi lại trên màn hình. Muốn biết ai còn đá nặng thì phải tự nhớ.",
     r_time: "Chơi online: chọn lá có 45 giây, mỗi lượt đặt 20 giây; hết giờ thì máy làm hộ. Ai rớt mạng thì máy chơi thay, mở lại link mời là lấy lại ghế. Đấu máy không tính giờ.",
-    r_inspired: "Lấy cảm hứng từ Heavy 13 trong The Devil's Plan mùa 3.",
+    r_inspired: "Lấy cảm hứng từ Heavy 13 trong The Devil's Plan mùa 3 (Netflix)",
     fig_pen: "Cân xanh dương đang có 6, 0, 4 (= 10). Đặt thêm 3 thành 13: nhận 3 viên phạt, cân chỉ còn hòn 3.",
   },
   en: {
     title: "Heavy 13", brand: "Heavy 13", tagline: "Load rocks onto the scales; whoever tips one to 13 takes every rock on it",
-    b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Cancel", m_back: "Back to the rules",
+    b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Back", m_back: "Back to the rules",
     h_log: "Game log", you: "You", n_you: " (you)",
     st0: "Red", st1: "Green", st2: "Blue", ch3: "Rainbow", stand_n: "{0} scale",
-    m_title: "Choose a mode", m_name: "Your name", m_vs: "Play against", m_bot: "Bots", m_online: "Friends (online)", m_bots: "Bots at the table",
+    m_title: "Choose a mode", m_name: "Your name", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online", m_bots: "Bots at the table",
     m_level: "Difficulty", m_bot_n: "Bot {0}", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
     lvn_easy: "★: bots play on a whim and don't remember what others have played.",
     lvn_medium: "★★: bots think through the current round and remember most of what others have played.",
     lvn_hard: "★★★: bots remember every card played, plan ahead for later rounds and know when to wait.",
-    m_len: "Game length", len_7: "7 rounds (1 set)", len_14: "14 rounds (2 sets, like the show)",
-    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start", def_name: "Player",
+    m_len: "Game length", len_7: "7 rounds (1 set)", len_14: "14 rounds (2 sets)",
+    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start new game", def_name: "Player",
     m_net_note: "3 to 6 seats; the host can fill empty seats with bots. Friends join straight from the invite link.",
     n_title_host: "Your room", n_title_guest: "Room {0}", n_copy: "Copy", n_copied: "Copied", n_seats: "Players",
     n_addbot: "Add bot", n_leave: "Leave", n_start: "Start ({0} players)", n_host: "Host", n_human: "Player", n_bot: "Bot · {0}", n_lv_tip: "Click to change the level",
@@ -638,11 +637,11 @@ const I18N = {
     r_pen: "If a scale reaches <b>13 or more</b> after you place, you take every rock that was already on it, one penalty point each, including 0-weight rocks. Your own rock stays on the scale.",
     r_tb: "The last player penalized in a round holds the Tiebreak next round. If nobody was penalized, it stays put. Round 1 is a random draw.",
     r_h_end: "End of the game",
-    r_len: "A short game is 7 rounds. A long game is 14 rounds like the show: after round 7 everyone gets a fresh set of cards and chips, and the rocks stay on the scales.",
+    r_len: "A short game is 7 rounds. A long game is 14 rounds: after round 7 everyone gets a fresh set of cards and chips, and the rocks stay on the scales.",
     r_win: "Fewest penalty points wins. On a tie, whoever was penalized later ranks lower.",
-    r_memo: "Like the show, cards others have played aren't kept on screen. If you want to know who still has heavy rocks, you have to remember.",
+    r_memo: "Cards others have played aren't kept on screen. If you want to know who still has heavy rocks, you have to remember.",
     r_time: "Online: 45 seconds to pick and 20 seconds per placement; a bot acts when time runs out. If someone disconnects, a bot plays their seat; reopening the invite link takes it back. No clock against bots.",
-    r_inspired: "Inspired by Heavy 13 from The Devil's Plan season 3.",
+    r_inspired: "Inspired by Heavy 13 on The Devil's Plan season 3 (Netflix)",
     fig_pen: "The blue scale holds 6, 0, 4 (= 10). Placing a 3 makes 13: take 3 penalty rocks, and only the 3 stays on the scale.",
   },
 };
@@ -992,18 +991,20 @@ function botPlace(G, s, rng = Math.random) {
    TRẠNG THÁI CHUNG
    ============================================================ */
 const PREFS_KEY = "heavy13.prefs";
-const PREFS = { name: "", bots: 3, level: "easy", levels: null, vs: "bot", net: "create", botLv: "easy", len: 7, id: "" };
+const PREFS = { name: "", bots: 3, level: "easy", levels: null, vs: "bot", net: "create", botLv: "easy", len: 14, id: "" };   // mặc định 14 vòng (chủ game chọn 29/11/2026)
 try { Object.assign(PREFS, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) {}
+if (window.TB && TB.getName) { const n = TB.getName(); if (n != null) PREFS.name = n; else if (PREFS.name) TB.setName(PREFS.name); }   // tên dùng chung mọi game (tb.name); chưa có thì lấy tên cũ của game này
 if (!PREFS.id) PREFS.id = Math.random().toString(36).slice(2, 12);
 const LEVELS = ["easy", "medium", "hard"];
 if (!Array.isArray(PREFS.levels)) PREFS.levels = [];
 for (let i = 0; i < 5; i++) if (!LEVELS.includes(PREFS.levels[i])) PREFS.levels[i] = "easy";
 if (!LEVELS.includes(PREFS.botLv)) PREFS.botLv = "easy";
 if (!(PREFS.bots >= 2 && PREFS.bots <= 5)) PREFS.bots = 3;
-if (PREFS.len !== 14) PREFS.len = 7;
+if (PREFS.len !== 7) PREFS.len = 14;
+if (PREFS.lenV !== 2) { PREFS.len = 14; PREFS.lenV = 2; }   // đổi mặc định sang 14 vòng (29/11/2026): máy cũ đã lưu sẵn 7 (cài đặt được lưu mỗi lần mở game) nên đưa về 14 một lần, sau đó nhớ lựa chọn như thường
 const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} };
 savePrefs();
-const BOT_NAMES = ["Euclid", "Hypatia", "Gauss", "Euler", "Noether", "Ramanujan", "Fermat", "Turing", "Lovelace", "Archimedes", "Lương Thế Vinh", "Khwarizmi", "Descartes", "Kovalevskaya"];
+const BOT_NAMES = ["Euclid", "Hypatia", "Gauss", "Euler", "Noether", "Riemann", "Fermat", "Turing", "Lovelace", "Pascal", "Thế Vinh", "Leibniz", "Galois", "Germain", "Newton", "Kepler", "Curie", "Tesla", "Galileo", "Hilbert", "Cantor", "Boole", "Laplace", "Hopper", "Agnesi", "Khayyam", "Liu Hui", "Seki", "Bhaskara", "Bảo Châu", "Erdős", "Conway", "Nash", "Abel"];   // tên máy tối đa 8 chữ cái (chủ game yêu cầu 29/11/2026)
 const SEAT_COLORS = ["#ef7a2e", "#4a6fd8", "#2ea65a", "#d6457a", "#8e5bd8", "#1f9aa5"];
 const cleanName = s => String(s || "").replace(/[<>&"'`]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);   // tên tối đa 12 ký tự
 const myName = () => cleanName(PREFS.name) || tr("def_name");
@@ -1773,11 +1774,14 @@ function syncModeUI() {
   $("#lenOpts").hidden = PREFS.vs === "online" && PREFS.net === "join";
   $("#joinCode").hidden = PREFS.net !== "join";
   $("#levelNote").textContent = tr("lvn_" + PREFS.level);
-  $("#modeCancel").textContent = PLAYED ? tr("cancel") : tr("m_back");
+  $("#modeCancel").textContent = PLAYED || hasStart() ? tr("cancel") : tr("m_back");
+  // nút chính ghi "Tạo phòng" / "Vào phòng" khi chơi online, như các game khác (QC 29/11/2026); đổi data-i18n để đổi ngôn ngữ vẫn đúng chữ
+  { const ms = $("#modeStart"), mk = PREFS.vs === "online" ? (PREFS.net === "join" ? "m_join" : "m_create") : "m_start"; ms.dataset.i18n = mk; ms.textContent = tr(mk); }
 }
+const hasStart = () => !!(window.TB && TB.mountStart);   // có màn hình bắt đầu của platform (chủ game yêu cầu 28/11/2026)
 function openMode() { $("#myName").value = cleanName(PREFS.name); syncModeUI(); $("#mMode").hidden = false; }
 function modeStart() {
-  PREFS.name = cleanName($("#myName").value); savePrefs();
+  PREFS.name = cleanName($("#myName").value); savePrefs(); if (window.TB && TB.setName) TB.setName(PREFS.name);
   if (PREFS.vs === "bot") { $("#mMode").hidden = true; startBotGame(); return; }
   if (PREFS.net === "create") { $("#mMode").hidden = true; startHost(); return; }
   const code = normCode($("#joinCode").value);
@@ -1839,7 +1843,7 @@ function fit() {
    ============================================================ */
 $("#btnNew").onclick = () => openMode();
 $("#btnRules").onclick = () => { $("#mRules").hidden = false; };
-$("#rulesOk").onclick = () => { $("#mRules").hidden = true; if (!PLAYED && !T && !V && !NET.role) openMode(); };
+$("#rulesOk").onclick = () => { $("#mRules").hidden = true; if (!PLAYED && !T && !V && !NET.role && !hasStart()) openMode(); };   // có màn hình bắt đầu thì đóng luật là về màn đó
 $("#segVs").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.vs = b.dataset.v; syncModeUI(); } };
 $("#segBots").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.bots = +b.dataset.v; syncModeUI(); } };
 $("#segLen").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.len = +b.dataset.v; savePrefs(); syncModeUI(); } };
@@ -1850,7 +1854,7 @@ $("#joinCode").oninput = e => { e.target.value = normCode(e.target.value); };
 $("#joinCode").onkeydown = e => { if (e.key === "Enter") modeStart(); };
 $("#myName").onkeydown = e => { if (e.key === "Enter") modeStart(); };
 $("#modeStart").onclick = modeStart;
-$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!PLAYED) $("#mRules").hidden = false; };
+$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!PLAYED) { if (hasStart()) TB.showStart(); else $("#mRules").hidden = false; } };   // chưa chơi: về màn hình bắt đầu
 $("#netCopy").onclick = () => {
   const inp = $("#netLink"), done = () => { $("#netCopy").textContent = tr("n_copied"); setTimeout(() => { $("#netCopy").textContent = tr("n_copy"); }, 1500); };
   if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); document.execCommand("copy"); done(); });
@@ -1927,7 +1931,7 @@ $("#mCtl").onclick = e => {
   else if (a === "again") $("#overNew").click();
 };
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { for (const id of ["#mRules", "#mMode"]) if (!$(id).hidden) { $(id).hidden = true; return; } return; }
+  if (e.key === "Escape") { if (!$("#mRules").hidden) $("#mRules").hidden = true; else if (!$("#mMode").hidden) $("#modeCancel").click(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || !V || $$(".modal").some(m => !m.hidden) || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   const k = e.key.toLowerCase();
   if (V.phase === "pick") {
@@ -1958,7 +1962,8 @@ window.game = { get T() { return T; }, get V() { return V; }, get MODE() { retur
     PLAYED = true;
     if (PREFS.name) startGuest(room);
     else { PREFS.vs = "online"; PREFS.net = "join"; openMode(); $("#joinCode").value = room; $("#myName").focus(); }
-  } else $("#mRules").hidden = false;   // mở trang: Luật chơi trước, "Đã hiểu" → bảng chọn cách chơi
+  } else if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: () => { $("#mRules").hidden = false; } });   // màn hình bắt đầu
+  else $("#mRules").hidden = false;   // không có platform: Luật chơi trước, "Đã hiểu" → bảng chọn cách chơi
   render();
 })();
 </script>

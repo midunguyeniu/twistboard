@@ -17,6 +17,8 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
+/* luôn chừa chỗ thanh cuộn (máy tính): trang chủ có thanh cuộn, trang game lúc màn bắt đầu / popup khoá cuộn thì không, làm bề ngang trang đổi ~15px và cả thanh Twistboard xê dịch (chủ game báo 29/11/2026) */
+html{scrollbar-gutter:stable;background:var(--tb-bg,#f2f4f8)}
 body{background:var(--tb-bg);color:var(--tb-text);font-family:var(--tb-font);-webkit-tap-highlight-color:transparent;min-height:100vh}
 a{color:inherit}
 button{font-family:inherit}
@@ -29,8 +31,8 @@ button{font-family:inherit}
 .tb-logo:hover .tb-mark{transform:rotate(-18deg) scale(1.06)}
 .tb-word{font-family:var(--tb-font-brand);font-weight:800;font-size:27px;line-height:1;letter-spacing:-.01em;white-space:nowrap}
 .tb-word .a{color:var(--tb-pink)} .tb-word .b{color:var(--tb-orange)}
-.tb-word i{font-style:normal;display:inline-block}
-.tb-word i:nth-child(odd){transform:rotate(-5deg)} .tb-word i:nth-child(even){transform:rotate(4deg) translateY(1px)}
+/* chữ logo là SVG (wordmark() trong platform.js), cao đúng 1em như dòng chữ cũ */
+.tb-word svg{display:block;height:1em;width:auto;overflow:visible} .tb-word g{fill:currentColor}
 .tb-search{flex:1;max-width:440px;margin:0 auto;display:flex;align-items:center;background:var(--tb-surface-2);border:1.5px solid var(--tb-border-strong);border-radius:99px;padding:0 6px 0 18px;height:42px;transition:border-color .15s,box-shadow .15s}
 .tb-search:focus-within{border-color:var(--tb-blue);box-shadow:0 0 0 4px rgba(74,111,216,.15);background:#fff}
 .tb-search input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:15px;color:var(--tb-text);outline:none;height:100%}
@@ -66,6 +68,7 @@ body.tb-home .tb-search:focus-within{background:#fff}
 .tb-chip:active{transform:scale(.96)}
 .tb-chip:focus-visible{outline:2px solid var(--tb-text);outline-offset:2px}
 .tb-chip .ic{display:contents}
+.tb-chip .sm{display:none}
 .tb-chip svg{width:20px;height:20px;flex:none;color:var(--tb-muted)}
 .tb-chip .n{font-size:12px;font-weight:800;color:var(--tb-faint);margin-left:-1px}
 .tb-chip.on{background:var(--tb-text);border-color:var(--tb-text);color:var(--tb-surface)}
@@ -120,6 +123,18 @@ body.tb-home .tb-search:focus-within{background:#fff}
 
 /* ---------- dòng ghi công "Game được làm bởi..." (class tb-credit, chữ do platform.js điền) ---------- */
 .tb-credit{margin-right:auto;align-self:center}
+/* chân hộp Luật chơi: dòng ghi nguồn (Inspired by...) nằm ngay trên dòng ghi công, cả hai thành một cột chữ bên trái, nút bên phải (chủ game yêu cầu 29/11/2026).
+   Game: <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div> ...nút</div> */
+.tb-fcred{margin-right:auto;align-self:center;min-width:0;flex:1 1 220px;display:flex;flex-direction:column;gap:3px;text-align:left}
+.tb-fcred > *{align-self:stretch!important;margin:0!important;display:block}
+.tb-fcred > .tb-src:empty{display:none}
+.tb-fcred > .tb-src-m{display:none}
+/* phần trong ngoặc của nút chọn bên ("Đen (đi trước)", TB.subParen): máy tính cùng hàng, không ngắt giữa ngoặc; điện thoại xuống hàng, chữ nhỏ, không đậm, bỏ ngoặc (chủ game yêu cầu 29/11/2026) */
+.tb-sub{white-space:nowrap}
+@media (max-width:720px){
+  button .tb-sub{display:block;font-size:12.5px;font-weight:600;line-height:1.25;opacity:.8;margin-top:1px}
+  button .tb-sub .tb-p{display:none}
+}   /* bản ngắn của dòng ghi nguồn, chỉ hiện trên điện thoại */
 
 /* ---------- nút × đóng popup (TB.closeX) ---------- */
 /* nổi góc trên phải, dính khi cuộn trong popup dài */
@@ -138,7 +153,11 @@ body.tb-home .tb-search:focus-within{background:#fff}
   .tb-lang button{padding:4px}
   .tb-lang button span{display:none}
   .tb-main{padding:12px 12px 24px}
-  .tb-cats{padding:10px;gap:6px}
+  /* điện thoại: danh mục 1 hàng cuộn ngang, không khung trắng, tràn sát 2 mép màn (chủ game yêu cầu 29/11/2026, cho đỡ tốn chỗ) */
+  .tb-cats{flex-wrap:nowrap;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -12px;padding:2px 12px;background:transparent;border:0;border-radius:0;box-shadow:none}
+  .tb-cats::-webkit-scrollbar{display:none}
+  .tb-cats .tb-chip{flex:none;white-space:nowrap}
+  .tb-chip .lg{display:none} .tb-chip .sm{display:inline}   /* điện thoại: "All games" rút còn "All" (chủ game yêu cầu 29/11/2026) */
   .tb-chip{height:34px;font-size:13.5px;padding:0 11px 0 9px}
   .tb-chip svg{width:18px;height:18px}
   .tb-head h2{font-size:26px}
@@ -164,3 +183,122 @@ body.tb-home .tb-search:focus-within{background:#fff}
    đặt cho mọi phần tử vì trong khung cuộn riêng (popup dài...) trình duyệt không xét tới html/body.
    Phần tử nào đã khai touch-action riêng (vd. none khi kéo thả) vẫn giữ của nó vì "*" có độ ưu tiên thấp nhất. */
 *{touch-action:manipulation}
+
+/* ---------- MÀN HÌNH BẮT ĐẦU CỦA GAME (TB.mountStart, chủ game yêu cầu 28/11/2026) ----------
+   Phủ kín vùng dưới thanh Twistboard (header z-index 40 nằm trên, popup z-index 50 nằm trên nữa). Nút cam = màu chữ "board", nút đỏ = màu chữ "Twist" của logo. */
+.tb-start{position:fixed;inset:0;z-index:39;background:var(--tb-bg,#f2f4f8);overflow-y:auto;display:flex;padding:88px 16px 32px}   /* nền đặc ngay từ khung hình đầu (không fade cả màn: lúc nền còn trong suốt thì bàn chơi bên dưới lộ ra, chủ game báo lóe 29/11/2026) */
+.tb-start[hidden]{display:none}
+body.tb-starting{overflow:hidden}
+.tb-start-in{animation:tbStartIn .25s ease-out;margin:auto;width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.tb-start-logo{width:150px;height:150px;border-radius:30px;box-shadow:0 10px 30px rgba(20,30,60,.16);display:block}
+.tb-start-name{margin:20px 0 26px;font-family:var(--tb-font-brand);font-weight:800;font-size:36px;line-height:1.1;color:var(--tb-text);letter-spacing:-.01em}
+.tb-start-btns{width:100%;max-width:300px;display:flex;flex-direction:column;gap:12px}
+.tb-sbtn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;padding:0 20px;border-radius:16px;border:2.5px solid transparent;box-sizing:border-box;
+  font-family:var(--tb-font-brand);font-weight:800;font-size:21px;line-height:1;text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow .12s,background .12s;-webkit-tap-highlight-color:transparent}
+.tb-sbtn.play{background:var(--tb-orange);border-color:var(--tb-orange);color:#fff;box-shadow:0 4px 0 #d97706}
+.tb-sbtn.line{background:transparent;border-color:var(--tb-orange);color:#e07a00;box-shadow:0 4px 0 #d97706}   /* có bóng cho đều với Chơi game, Thoát (chủ game yêu cầu 29/11/2026) */
+.tb-sbtn.exit{background:var(--tb-pink);border-color:var(--tb-pink);color:#fff;box-shadow:0 4px 0 #c9283f}
+.tb-sbtn:active{transform:translateY(2px)}
+.tb-sbtn.play:active,.tb-sbtn.line:active{box-shadow:0 2px 0 #d97706} .tb-sbtn.exit:active{box-shadow:0 2px 0 #c9283f}
+.tb-sbtn:focus-visible{outline:3px solid var(--tb-blue);outline-offset:3px}
+@media (hover:hover){.tb-sbtn.line:hover{background:rgba(255,148,24,.1)} .tb-sbtn.play:hover,.tb-sbtn.exit:hover{filter:brightness(1.05)}}
+@keyframes tbStartIn{from{opacity:0}to{opacity:1}}
+@media (max-width:720px){.tb-start{padding-top:76px} .tb-start-logo{width:120px;height:120px;border-radius:24px} .tb-start-name{font-size:30px;margin:16px 0 22px}}
+
+/* ---------- MÁY TÍNH: HỘP LUẬT CHƠI CUỘN THÌ ĐẦU VÀ CHÂN ĐỨNG YÊN (chủ game yêu cầu 29/11/2026) ----------
+   Tiêu đề (logo + tên game, .tb-rtitle do platform gói) dính mép trên, nút × đứng yên đúng chỗ, chân hộp (ghi công + Đã hiểu) dính mép dưới;
+   chỉ phần nội dung ở giữa cuộn. Chỗ dính tính từ mép trong lề hộp (20px) nên top/bottom là -20px. Mọi game dùng .card lề trong 20px 24px nên đầu/chân kéo giãn ra sát mép hộp để che chữ cuộn bên dưới.
+   Điện thoại đã là màn toàn trang có thanh trên + hàng nút dính đáy riêng (phần dưới). */
+@media (min-width:721px){
+  :is(#mRules,#pkRules) .card > .tb-rtitle{position:sticky;top:-20px;z-index:3;background:inherit;margin:-20px -24px 0!important;padding:20px 58px 12px 24px}
+  :is(#mRules,#pkRules) .card > .tb-x{top:-10px;margin-left:-20px}   /* × không chiếm chỗ (tổng bề ngang 0) để tiêu đề phủ kín cả hàng, chữ cuộn không lọt qua cạnh × */
+  :is(#mRules,#pkRules) .card > .foot{position:sticky;bottom:-20px;z-index:3;background:inherit;margin:18px -24px -20px;padding:12px 24px 20px}
+  /* thanh cuộn chỉ chạy trong phần nội dung giữa (chủ game yêu cầu 29/11/2026): đường chạy chừa chiều cao đầu/chân hộp
+     (--tb-rt, --tb-rf do platform.js đo bằng ResizeObserver). Chrome/Edge/Safari; Firefox không có ::-webkit-scrollbar nên vẫn là thanh dài. */
+  :is(#mRules,#pkRules) .card::-webkit-scrollbar{width:14px}
+  :is(#mRules,#pkRules) .card::-webkit-scrollbar-track{margin-top:var(--tb-rt,72px);margin-bottom:var(--tb-rf,76px)}
+  :is(#mRules,#pkRules) .card::-webkit-scrollbar-thumb{background:#c3cad6;border-radius:8px;border:4px solid transparent;background-clip:padding-box}
+  :is(#mRules,#pkRules) .card::-webkit-scrollbar-thumb:hover{background-color:#a3acbb}
+}
+
+/* ---------- ĐIỆN THOẠI: POPUP THÀNH MÀN TOÀN TRANG (chủ game yêu cầu 29/11/2026, màn rộng ≤ 720px) ----------
+   Mọi .modal / .pk-modal: phủ kín màn (cả thanh Twistboard), trên cùng là thanh .tb-sheet-top (logo game, tên game, đổi ngôn ngữ, cùng chỗ và cỡ
+   với thanh Twistboard), giữa cuộn được, hàng nút .foot dính đáy màn, các nút nằm ngang chia đều (chủ game chọn 29/11/2026): nút khác viền cam bên trái, nút chính (.btn.primary) nền cam như "Chơi game" bên phải, cao 54px; chữ ghi công một hàng riêng phía trên.
+   Máy tính không đổi gì (thanh .tb-sheet-top ẩn). Phần đang mờ/khoá trong popup (game gắn class tb-off) thì trên điện thoại ẩn hẳn. */
+.tb-sheet-top{display:none}
+/* Máy tính: nút ở chân popup cùng kiểu với điện thoại (chủ game yêu cầu 29/11/2026): nút chính nền cam, nút khác viền cam,
+   cao 46px bằng các nút lựa chọn phía trên trong popup (trước đây 37px, chữ 14px, nền vàng / viền xám). */
+@media (min-width:721px){
+  .modal .foot .btn,.pk-modal .foot .btn{height:46px!important;min-height:46px!important;padding:0 22px!important;border-radius:14px!important;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;
+    font-family:var(--tb-font-brand)!important;font-weight:800!important;font-size:17px!important;line-height:1!important;white-space:nowrap;
+    background:transparent!important;border:2.5px solid var(--tb-orange)!important;color:#e07a00!important;box-shadow:none!important}
+  .modal .foot .btn.primary,.pk-modal .foot .btn.primary{background:var(--tb-orange)!important;color:#fff!important;box-shadow:none!important}
+  .modal .foot .btn:disabled,.pk-modal .foot .btn:disabled{opacity:.45;cursor:default}
+  .modal .foot .btn[hidden],.pk-modal .foot .btn[hidden]{display:none!important}
+  @media (hover:hover){
+    .modal .foot .btn:not(.primary):not(:disabled):hover,.pk-modal .foot .btn:not(.primary):not(:disabled):hover{background:rgba(255,148,24,.1)!important}
+    .modal .foot .btn.primary:not(:disabled):hover,.pk-modal .foot .btn.primary:not(:disabled):hover{filter:brightness(1.05)}
+  }
+}
+@media (max-width:720px){
+  .modal:not([hidden]),.pk-modal:not([hidden]){position:fixed!important;inset:0!important;z-index:300!important;padding:0!important;background:var(--tb-bg)!important;display:block!important;backdrop-filter:none!important}
+  .modal > .card,.pk-modal > .card{max-width:none!important;width:100%!important;height:100%!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+    padding:0 16px!important;display:flex!important;flex-direction:column!important;overflow-y:auto!important;overscroll-behavior:contain;box-sizing:border-box;background:var(--tb-bg)!important}
+  .modal > .card > *,.pk-modal > .card > *{flex-shrink:0!important}   /* thẻ là cột flex cao đúng màn: không cho phần con bị ép co khi nội dung dài (phần con có overflow:hidden sẽ bị bẹp) */
+  .modal .tb-x,.pk-modal .tb-x{display:none!important}   /* điện thoại không có nút ×: luôn có nút Quay lại / Đã hiểu ở đáy (chủ game yêu cầu 29/11/2026) */
+  .tb-sheet-top{display:flex;position:sticky;top:0;z-index:6;flex:none;align-items:center;gap:10px;text-align:left;margin:0 -16px 16px;padding:0 12px;height:56px;box-sizing:border-box;
+    background:var(--tb-surface);box-shadow:0 1px 0 var(--tb-border),0 2px 12px rgba(20,30,60,.05)}
+  .tb-sheet-top img{width:32px;height:32px;border-radius:9px;flex:none}   /* cùng cỡ + cùng chỗ với logo trên thanh Twistboard (lề 12px), nút ngôn ngữ trùng khít vị trí trên mọi màn */
+  .tb-sheet-top b{flex:1;min-width:0;font-family:var(--tb-font-brand);font-weight:800;font-size:20px;line-height:1.1;color:var(--tb-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-sheet-top .tb-lang{flex:none}
+  .modal > .card .tb-rlogo,.pk-modal > .card .tb-rlogo{display:none!important}
+  .modal > .card > .foot,.pk-modal > .card > .foot{margin-top:auto!important;position:sticky;bottom:0;z-index:6;flex:none;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:stretch!important;
+    justify-content:center!important;gap:10px!important;padding:14px 0 calc(14px + env(safe-area-inset-bottom))!important;background:var(--tb-bg);box-shadow:0 -10px 14px -10px rgba(20,30,60,.12)}
+  .modal > .card > .foot .btn,.pk-modal > .card > .foot .btn{flex:1 1 0!important;min-width:0!important;width:auto!important;height:54px!important;margin:0!important;padding:0 10px!important;border-radius:16px!important;box-sizing:border-box;
+    font-family:var(--tb-font-brand)!important;font-weight:800!important;font-size:18px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;background:transparent!important;border:2.5px solid var(--tb-orange)!important;color:#e07a00!important;box-shadow:none!important}
+  .modal > .card > .foot .btn.primary,.pk-modal > .card > .foot .btn.primary{order:1;background:var(--tb-orange)!important;color:#fff!important;box-shadow:none!important}
+  .modal > .card > .foot .btn:disabled,.pk-modal > .card > .foot .btn:disabled{opacity:.45}
+  /* chữ rút gọn cho vừa nút (platform.js gắn .tb-short + data-short, vd. "Bắt đầu ván mới" → "Chơi ván mới", chủ game yêu cầu 29/11/2026); chữ thật giữ nguyên cho máy tính */
+  .modal > .card > .foot .btn.tb-short,.pk-modal > .card > .foot .btn.tb-short{font-size:0!important}
+  .modal > .card > .foot .btn.tb-short::after,.pk-modal > .card > .foot .btn.tb-short::after{content:attr(data-short);font-size:18px}
+  .modal > .card > .foot .btn[hidden],.pk-modal > .card > .foot .btn[hidden]{display:none!important}
+  .modal > .card > .foot > :not(.btn),.pk-modal > .card > .foot > :not(.btn){order:-2;flex:1 0 100%!important;text-align:center;margin:0!important}
+  /* hộp Luật chơi: giống máy tính, chữ (ghi nguồn + ghi công) một cột bên trái, nút Đã hiểu bên phải (chủ game yêu cầu 29/11/2026) */
+  :is(#mRules,#pkRules) > .card > .foot{flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important}
+  :is(#mRules,#pkRules) > .card > .foot > :not(.btn){order:0!important;flex:1 1 auto!important;text-align:left!important;min-width:0}
+  :is(#mRules,#pkRules) > .card > .foot > .btn{flex:0 0 auto!important;min-width:100px!important;padding:0 18px!important}
+  /* chữ chân hộp đúng 2 dòng, không xuống dòng: dòng ghi nguồn dài đổi sang bản ngắn (.tb-src-m do platform.js điền), mỗi dòng 1 hàng (chủ game yêu cầu 29/11/2026) */
+  .tb-fcred > .tb-src{display:none!important}
+  .tb-fcred > .tb-src-m{display:block}
+  .tb-fcred > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px!important;line-height:1.35!important}
+  /* bảng Ván mới: bỏ tiêu đề "Ván mới"/"New Game", thanh trên đã có logo + tên game (chủ game yêu cầu 29/11/2026) */
+  .modal .card h2[data-i18n="m_title"],#pkMode .card h2[data-k="m_title"]{display:none!important}
+  /* hộp Luật chơi: bỏ tên game ở đầu (thanh trên đã có), chủ game yêu cầu 29/11/2026 */
+  :is(#mRules,#pkRules) > .card > :is(.tb-rtitle,h2){display:none!important}
+  :is(#mRules,#pkRules) > .card > :is(.tb-rtitle,h2) + :not(.tb-x),:is(#mRules,#pkRules) > .card > :is(.tb-rtitle,h2) + .tb-x + *,#pkRulesBody > :first-child{margin-top:0!important}
+  :is(.modal .card h2[data-i18n="m_title"],#pkMode .card h2[data-k="m_title"]) + *,
+  :is(.modal .card h2[data-i18n="m_title"],#pkMode .card h2[data-k="m_title"]) + * > :first-child{margin-top:0!important}   /* bỏ tiêu đề thì phần đầu tiên sát thanh trên (chủ game báo thừa khoảng trống 29/11/2026) */
+  .modal .tb-off,.pk-modal .tb-off{display:none!important}
+  /* khoảng trống 20px giữa nội dung cuối và hàng nút dính đáy khi cuộn hết (chủ game báo chữ dính sát nút 29/11/2026): ô đệm ::after đứng trước .foot nhờ order */
+  .modal > .card::after,.pk-modal > .card::after{content:"";display:block;flex:0 0 20px;order:98}
+  .modal > .card > .foot,.pk-modal > .card > .foot{order:99}
+  body:has(.modal:not([hidden])),body:has(.pk-modal:not([hidden])){overflow:hidden}
+}
+@media (max-width:374px){   /* máy hẹp (360px): chữ chân hộp Luật chơi vẫn 2 dòng không bị cắt */
+  :is(#mRules,#pkRules) > .card > .foot > .btn{min-width:86px!important;padding:0 14px!important}
+  .tb-fcred > *{font-size:11.5px!important}
+}
+
+/* Nút chọn độ khó tô màu theo mức (★/★★/★★★...): trước đây nút KHÔNG chọn cũng có nền màu nhạt, khó nhận ra nút đang chọn (QC 29/11/2026).
+   Nay nút không chọn nền trắng, giữ viền màu của mức; chỉ nút đang chọn (.on) tô đặc. Áp cho mọi game (bảng ván mới, phòng chờ, thẻ hết trận game đố). */
+:is(#segLevel,#pkSegLevel,#segBotLv,.lvrow .seg,.pk-lvseg,#segLvL) button[data-v]:not(.on),.lvc[data-v]:not(.on){background:#fff!important}
+
+/* Hàng nút đầu game trên điện thoại (chủ game yêu cầu 29/11/2026, mọi game kể cả game làm sau): nút Trận mới luôn sát phải,
+   các nút còn lại (Luật chơi, Đi lại, Hướng dẫn...) sát trái. Game mới chỉ cần đặt nút trong .top > .actions với #btnNew đứng cuối
+   (game đố: .pk-top > .pk-acts, #pkNewBtn). Dùng flex chứ không ép rộng 100% để màn còn hiện tên game thì hàng nút không bị đẩy xuống dòng. */
+@media (max-width:720px){
+  .top>.actions,.pk-top>.pk-acts{flex:1 1 auto;margin-left:0}
+  .top>.actions>#btnNew,.pk-top>.pk-acts>#pkNewBtn{margin-left:auto}
+}
+body.portrait .top>.actions{flex:1 1 auto}
+body.portrait .top>.actions>#btnNew{margin-left:auto}

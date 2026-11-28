@@ -302,9 +302,8 @@ body.portrait .prog{margin-top:26px}
     <table class="lvtab" id="lvtab"></table>
     <h3 data-i18n="r_h_modes"></h3>
     <ul><li data-i18n="r_solo"></li><li data-i18n="r_daily"></li><li data-i18n="r_online"></li><li data-i18n="r_tie"></li></ul>
-    <p class="note" data-i18n="r_inspired"></p>
     <p class="note" data-i18n="r_flags"></p>
-    <div class="foot"><span class="note credit tb-credit"></span><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
   </div>
 </div>
 
@@ -387,14 +386,14 @@ const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;
 const I18N = {
   vi: {
     title: "Nhớ cờ thế giới", brand: "Nhớ cờ thế giới", tagline: "Cờ các nước chiếu qua thật nhanh, nhớ rồi chọn lại cho đúng",
-    b_rules: "Luật chơi", b_new: "Ván mới", ok: "Đã hiểu", cancel: "Huỷ", m_back: "Xem lại Luật chơi", you: "Bạn", n_you: " (bạn)",
+    b_rules: "Luật chơi", b_new: "Ván mới", ok: "Đã hiểu", cancel: "Quay lại", m_back: "Xem lại Luật chơi", you: "Bạn", n_you: " (bạn)",
     lv_easy: "★", lv_normal: "★★", lv_hard: "★★★",
     lvd_easy: "6 cờ · chọn 3 trong 15", lvs_easy: "2 giây mỗi lá · chiếu 2 lần",
-    lvd_normal: "10 cờ · chọn 5 trong 25", lvs_normal: "1 giây mỗi lá · chiếu 3 lần · như trong show",
+    lvd_normal: "10 cờ · chọn 5 trong 25", lvs_normal: "1 giây mỗi lá · chiếu 3 lần",
     lvd_hard: "10 cờ · chọn 5 trong 25", lvs_hard: "1 giây · chiếu 3 lần · cờ na ná nhau chiếu liền nhau và trộn vào trang chọn",
     md_solo: "Một mình", md_daily: "Đề hôm nay", md_online: "Online",
-    m_title: "Chọn cách chơi", m_mode: "Chế độ", m_daily: "Đề hôm nay", m_solo: "Một mình", m_online: "Online", m_level: "Mức độ",
-    m_name: "Tên của bạn", m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu", def_name: "Người chơi",
+    m_title: "Chọn cách chơi", m_mode: "Chế độ", m_daily: "Đề hôm nay", m_solo: "Một mình", m_online: "Chơi online", m_level: "Mức độ",
+    m_name: "Tên của bạn", m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu ván mới", def_name: "Người chơi",
     m_net_note: "Phòng 2 đến 6 người, chủ phòng chọn mức. Bạn bè mở link mời là vào phòng ngay.",
     n_solo: "Mỗi ván 3 vòng, cộng điểm. Bằng điểm thì ai trả lời nhanh hơn xếp trên. Kỷ lục lưu trên máy này.",
     n_daily: "Đề hôm nay ({0}): ai cũng gặp cùng một bộ cờ. Chỉ ván đầu tiên mỗi mức được tính, chơi lại chỉ để luyện.",
@@ -433,27 +432,27 @@ const I18N = {
     st3_h: "Mỗi lá 1 điểm", st3_p: "Mỗi lá đúng 1 điểm, chọn sai không bị trừ. Nộp xong sẽ thấy lá nào đã chiếu, lá nào bạn bỏ sót.",
     st4_h: "Ba vòng", st4_p: "Một ván 3 vòng, cộng dồn điểm. Bằng điểm thì ai trả lời nhanh hơn xếp trên (thời gian chiếu cờ không tính).",
     r_h_lv: "Mức độ", r_lv_c1: "Mức", r_lv_c2: "Cờ chiếu", r_lv_c3: "Trang chọn", r_lv_c4: "Chiếu",
-    lvt_easy: ["6 lá", "chọn 3 trong 15", "2 giây mỗi lá, 2 lần"], lvt_normal: ["10 lá", "chọn 5 trong 25", "1 giây mỗi lá, 3 lần (như show)"],
+    lvt_easy: ["6 lá", "chọn 3 trong 15", "2 giây mỗi lá, 2 lần"], lvt_normal: ["10 lá", "chọn 5 trong 25", "1 giây mỗi lá, 3 lần"],
     lvt_hard: ["10 lá", "chọn 5 trong 25", "1 giây, 3 lần; cờ na ná nhau (vd Tchad và Romania) chiếu liền nhau và trộn vào trang chọn"],
     r_h_modes: "Chế độ",
     r_solo: "<b>Một mình</b>: chọn mức, chơi 3 vòng, kỷ lục lưu trên máy này.",
     r_daily: "<b>Đề hôm nay</b>: mỗi ngày một bộ cờ cho mỗi mức, ai cũng gặp cùng đề. Chỉ ván đầu tiên trong ngày được tính.",
     r_online: "<b>Online</b>: 2 đến 6 người cùng xem một bộ cờ, mỗi vòng có 60 giây để chọn. Ai không nộp được 0 điểm.",
     r_tie: "Online mà người dẫn đầu bằng điểm sau 3 vòng thì những người đó đấu thêm một vòng phụ: nhiều lá đúng hơn thắng, bằng thì ai trả lời nhanh hơn thắng. Vẫn bằng thì thêm vòng nữa, tối đa 3 vòng phụ.",
-    r_inspired: "Lấy cảm hứng từ trò nhớ cờ ở khu lưu đày, tập 12 The Devil's Plan mùa 3.",
+    r_inspired: "Lấy cảm hứng từ Flags Around the World trong The Devil's Plan mùa 3 (Netflix), tập 12",
     r_flags: "Ảnh cờ: flag-icons (giấy phép MIT). Bộ cờ gồm 193 nước thành viên Liên Hợp Quốc cùng Vatican và Palestine.",
     fig_pick: "chọn",
   },
   en: {
     title: "Flags Around the World", brand: "Flags Around the World", tagline: "Flags flash by fast: remember them, then pick them out",
-    b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Cancel", m_back: "Back to the rules", you: "You", n_you: " (you)",
+    b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Back", m_back: "Back to the rules", you: "You", n_you: " (you)",
     lv_easy: "★", lv_normal: "★★", lv_hard: "★★★",
     lvd_easy: "6 flags · pick 3 of 15", lvs_easy: "2 s per flag · shown twice",
-    lvd_normal: "10 flags · pick 5 of 25", lvs_normal: "1 s per flag · shown 3 times · as on the show",
+    lvd_normal: "10 flags · pick 5 of 25", lvs_normal: "1 s per flag · shown 3 times",
     lvd_hard: "10 flags · pick 5 of 25", lvs_hard: "1 s · 3 times · look-alikes flash in a row and are mixed into the choices",
     md_solo: "Solo", md_daily: "Daily puzzle", md_online: "Online",
-    m_title: "Choose a mode", m_mode: "Mode", m_daily: "Daily", m_solo: "Solo", m_online: "Online", m_level: "Level",
-    m_name: "Your name", m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start", def_name: "Player",
+    m_title: "Choose a mode", m_mode: "Mode", m_daily: "Daily", m_solo: "Solo", m_online: "Play online", m_level: "Level",
+    m_name: "Your name", m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start new game", def_name: "Player",
     m_net_note: "2 to 6 players; the host picks the level. Friends join straight from the invite link.",
     n_solo: "A game is 3 rounds and the scores add up; ties go to the faster answers. Records are saved on this device.",
     n_daily: "Today's puzzle ({0}): everyone gets the same flags. Only your first game at each level counts; replays are practice.",
@@ -492,14 +491,14 @@ const I18N = {
     st3_h: "One point each", st3_p: "Each right flag is 1 point; wrong picks cost nothing. After submitting you see which flags flashed and which you missed.",
     st4_h: "Three rounds", st4_p: "A game is 3 rounds and the scores add up. Ties go to the faster answers (flash time doesn't count).",
     r_h_lv: "Levels", r_lv_c1: "Level", r_lv_c2: "Flashed", r_lv_c3: "Pick page", r_lv_c4: "Flashing",
-    lvt_easy: ["6", "pick 3 of 15", "2 s each, twice"], lvt_normal: ["10", "pick 5 of 25", "1 s each, 3 times (as on the show)"],
+    lvt_easy: ["6", "pick 3 of 15", "2 s each, twice"], lvt_normal: ["10", "pick 5 of 25", "1 s each, 3 times"],
     lvt_hard: ["10", "pick 5 of 25", "1 s, 3 times; look-alikes (e.g. Chad and Romania) flash in a row and are mixed into the choices"],
     r_h_modes: "Modes",
     r_solo: "<b>Solo</b>: pick a level and play 3 rounds. Records are saved on this device.",
     r_daily: "<b>Daily puzzle</b>: one set of flags per level each day, the same for everyone. Only your first game of the day counts.",
     r_online: "<b>Online</b>: 2 to 6 players see the same flags, with 60 seconds per round to pick. No answer counts as 0.",
     r_tie: "Online, if the lead is shared after 3 rounds, those players play one more round: more right flags wins, then the faster answer. Still tied, another round, up to 3 tiebreak rounds.",
-    r_inspired: "Inspired by the flag memory game in the exile zone, episode 12 of The Devil's Plan season 3.",
+    r_inspired: "Inspired by Flags Around the World on The Devil's Plan season 3 (Netflix), ep.12",
     r_flags: "Flag images: flag-icons (MIT License). The set is the 193 UN member states plus Vatican City and Palestine.",
     fig_pick: "pick",
   },
@@ -653,6 +652,7 @@ function plan(nP, hist, rdOf) {
 const PREFS_KEY = "flagsworld.prefs", BEST_KEY = "flagsworld.best", DAILY_KEY = "flagsworld.daily";
 const PREFS = { name: "", mode: "solo", level: "normal", net: "create", id: "" };
 try { Object.assign(PREFS, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) {}
+if (window.TB && TB.getName) { const n = TB.getName(); if (n != null) PREFS.name = n; else if (PREFS.name) TB.setName(PREFS.name); }   // tên dùng chung mọi game (tb.name); chưa có thì lấy tên cũ của game này
 if (!PREFS.id) PREFS.id = Math.random().toString(36).slice(2, 12);
 if (!LEVEL_IDS.includes(PREFS.level)) PREFS.level = "normal";
 if (!["solo", "daily", "online"].includes(PREFS.mode)) PREFS.mode = "solo";
@@ -677,6 +677,8 @@ let SPEED = 1;   // chỉ để test: rút ngắn thời gian chiếu (game.spee
    picks (mã đã chọn); t0 (mốc bắt đầu pha hiện tại, performance.now()); ms (thời gian trả lời vòng này). */
 let G = null;
 let PLAYED = false;
+// màn hình bắt đầu chung của platform (TB.mountStart, chủ game yêu cầu 28/11/2026): thay cho mở trang là hiện Luật chơi; Huỷ khi chưa chơi thì về lại màn đó
+const hasStart = () => !!(window.TB && TB.mountStart);
 const RD_CACHE = new Map();
 function roundOf(k) {
   const key = G.level + ":" + G.seed + ":" + k;
@@ -1325,11 +1327,13 @@ function syncModeUI() {
   $("#lvNote").textContent = daily ? tr("n_daily", dateTxt(todayStr())) : tr("n_solo");
   $$("#segNet button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.net));
   $("#joinCode").hidden = PREFS.net !== "join";
-  $("#modeCancel").textContent = PLAYED ? tr("cancel") : tr("m_back");
+  $("#modeCancel").textContent = PLAYED || hasStart() ? tr("cancel") : tr("m_back");
+  // nút chính ghi "Tạo phòng" / "Vào phòng" khi chơi online, như các game khác (QC 29/11/2026); đổi data-i18n để đổi ngôn ngữ vẫn đúng chữ
+  { const ms = $("#modeStart"), mk = PREFS.mode === "online" ? (PREFS.net === "join" ? "m_join" : "m_create") : "m_start"; ms.dataset.i18n = mk; ms.textContent = tr(mk); }
 }
 function openMode() { $("#myName").value = cleanName(PREFS.name); syncModeUI(); $("#mMode").hidden = false; }
 function modeStart() {
-  PREFS.name = cleanName($("#myName").value); savePrefs();
+  PREFS.name = cleanName($("#myName").value); savePrefs(); if (window.TB && TB.setName) TB.setName(PREFS.name);
   if (PREFS.mode !== "online") { $("#mMode").hidden = true; newLocalGame(PREFS.mode, PREFS.level); return; }
   if (PREFS.net === "create") { $("#mMode").hidden = true; startHost(); return; }
   const code = normCode($("#joinCode").value);
@@ -1395,7 +1399,7 @@ function copyResult() {
    ============================================================ */
 $("#btnNew").onclick = () => openMode();
 $("#btnRules").onclick = () => { $("#mRules").hidden = false; };
-$("#rulesOk").onclick = () => { $("#mRules").hidden = true; if (!PLAYED && !G && !NET.role) openMode(); };
+$("#rulesOk").onclick = () => { $("#mRules").hidden = true; if (!PLAYED && !G && !NET.role && !hasStart()) openMode(); };
 $("#segMode").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.mode = b.dataset.v; savePrefs(); syncModeUI(); } };
 $("#lvCards").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { PREFS.level = b.dataset.v; savePrefs(); syncModeUI(); } };
 $("#lvCards").ondblclick = e => { if (e.target.closest("[data-v]")) modeStart(); };
@@ -1404,7 +1408,7 @@ $("#joinCode").oninput = e => { e.target.value = normCode(e.target.value); };
 $("#joinCode").onkeydown = e => { if (e.key === "Enter") modeStart(); };
 $("#myName").onkeydown = e => { if (e.key === "Enter") modeStart(); };
 $("#modeStart").onclick = modeStart;
-$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!PLAYED) $("#mRules").hidden = false; };
+$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!PLAYED) { if (hasStart()) TB.showStart(); else $("#mRules").hidden = false; } };
 $("#netCopy").onclick = () => {
   const inp = $("#netLink"), done = () => { $("#netCopy").textContent = tr("n_copied"); setTimeout(() => { $("#netCopy").textContent = tr("n_copy"); }, 1500); };
   if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); document.execCommand("copy"); done(); });
@@ -1466,7 +1470,8 @@ window.game = { get G() { return G; }, NET, HOST, genRound, standings, plan, sco
     PLAYED = true;
     if (PREFS.name) startGuest(room);
     else { PREFS.mode = "online"; PREFS.net = "join"; openMode(); $("#joinCode").value = room; $("#myName").focus(); }
-  } else $("#mRules").hidden = false;   // mở trang: Luật chơi trước, "Đã hiểu" → bảng chọn cách chơi
+  } else if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: () => { $("#mRules").hidden = false; } });   // màn hình bắt đầu chung
+  else $("#mRules").hidden = false;   // không có platform: Luật chơi trước, "Đã hiểu" → bảng chọn cách chơi
   render();
 })();
 </script>

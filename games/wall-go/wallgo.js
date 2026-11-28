@@ -51,8 +51,7 @@ document.getElementById("wg-root").outerHTML = `
     <ul><li data-i18n="r_end"></li><li data-i18n="r_score"></li><li data-i18n="r_frozen"></li><li data-i18n="r_tie"></li></ul>
     <h3 data-i18n="r_h_play"></h3>
     <ul><li data-i18n="r_ctl"></li><li data-i18n="r_time"></li><li data-i18n="r_away"></li></ul>
-    <p class="note" data-i18n="r_inspired"></p>
-    <div class="foot"><span class="note credit tb-credit"></span><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
   </div>
 </div>
 
@@ -132,18 +131,18 @@ const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;
 const I18N = {
   vi: {
     title: "Wall Go", brand: "Wall Go", tagline: "Đi quân, dựng tường, khoanh đất nhiều nhất",
-    b_rules: "Luật chơi", b_new: "Ván mới", ok: "Đã hiểu", ok_close: "Đóng", cancel: "Huỷ", m_back: "Xem lại Luật chơi",
+    b_rules: "Luật chơi", b_new: "Ván mới", ok: "Đã hiểu", ok_close: "Đóng", cancel: "Quay lại", m_back: "Xem lại Luật chơi",
     h_players: "Người chơi", h_log: "Diễn biến", you: "Bạn", n_you: " (bạn)",
     col0: "Đỏ", col1: "Xanh", col2: "Lá", col3: "Vàng",
     fmt2: "2 người · 4 quân mỗi bên", fmt3: "3 người · 2 quân · phá tường", fmt4: "4 người · 2 quân",
     fmtn2: "2 người: mỗi bên 4 quân, 2 quân đặt sẵn, 2 quân tự đặt. Không có phá tường.",
-    fmtn3: "3 người: mỗi người 2 quân tự đặt, mỗi người được phá tường 1 lần (giống ván 3 người trong show).",
+    fmtn3: "3 người: mỗi người 2 quân tự đặt, mỗi người được phá tường 1 lần.",
     fmtn4: "4 người: mỗi người 2 quân tự đặt, không có phá tường.",
-    m_title: "Chọn cách chơi", m_name: "Tên của bạn", m_vs: "Chơi với", m_bot: "Máy", m_online: "Bạn bè (online)", m_bots: "Số người chơi (bạn + máy)",
+    m_title: "Chọn cách chơi", m_name: "Tên của bạn", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online", m_bots: "Số người chơi (bạn + máy)",
     m_bots_n: "{0} người", m_level: "Mức độ", m_bot_n: "Máy {0}", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★", n_lv_tip: "Bấm để đổi mức",
     lvn_easy: "★ Máy đi khá tuỳ hứng, hay để hở đường.", lvn_medium: "★★ Máy biết chặn đường và tính trước nước đáp của đối thủ.",
     lvn_hard: "★★★ Máy tính trước nhiều nước, giành đất rất chặt.",
-    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu", def_name: "Người chơi",
+    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu ván mới", def_name: "Người chơi",
     m_net_note: "Phòng 2 đến 4 ghế, chủ phòng có thể cho máy ngồi ghế trống. Bạn bè mở link mời là vào phòng ngay.",
     n_title_host: "Phòng của bạn", n_title_guest: "Phòng {0}", n_copy: "Sao chép", n_copied: "Đã chép", n_seats: "Người chơi",
     n_addbot: "Thêm máy", n_leave: "Rời phòng", n_start: "Bắt đầu ({0} người)", n_host: "Chủ phòng", n_human: "Người chơi", n_bot: "Máy · {0}",
@@ -194,7 +193,7 @@ const I18N = {
     r_ctl: "Bấm quân → bấm ô muốn tới (bấm lại quân nếu muốn đứng yên) → bấm một trong các cạnh tô màu quanh quân để dựng tường. Trước khi dựng tường vẫn đổi ý được.",
     r_time: "Chơi online: mỗi lượt 90 giây, hết giờ máy đi hộ bạn. Đấu máy không tính giờ.",
     r_away: "Ai rớt mạng thì máy chơi thay; mở lại link mời là lấy lại ghế.",
-    r_inspired: "Lấy cảm hứng từ Wall Go trong The Devil's Plan mùa 2.",
+    r_inspired: "Lấy cảm hứng từ Wall Go trong The Devil's Plan mùa 2 (Netflix), tập 10",
 
     // ---- chung (dùng cả bản I) ----
     s_stuck: "Không đi được, bỏ lượt", l_skip: "{0} không đi được, bỏ lượt", r_frozen: "", k_r: "tròn", k_s: "vuông",
@@ -219,22 +218,22 @@ const I18N = {
     r_end_v2: "Ván kết thúc khi không còn ai đi được: mọi quân đã chốt, hoặc các quân còn lại đều bị kẹt.",
     r_frozen_v2: "Quân của nhiều người bị nhốt chung một vùng mà không quân nào đi được: mỗi quân được 1 điểm cho ô nó đứng.",
     r_ctl_v2: "Bấm quân → bấm ô muốn tới (các chấm) → bấm một trong các cạnh tô màu quanh quân để dựng tường. Trước khi dựng tường vẫn đổi ý được.",
-    r_inspired_v2: "Lấy cảm hứng từ Wall Go II trong The Devil's Plan mùa 3, luật theo quoridorgame.com.",
+    r_inspired_v2: "Lấy cảm hứng từ Wall Go II trong The Devil's Plan mùa 3 (Netflix)",
   },
   en: {
     title: "Wall Go", brand: "Wall Go", tagline: "Move, build walls, claim the most land",
-    b_rules: "Rules", b_new: "New game", ok: "Got it", ok_close: "Close", cancel: "Cancel", m_back: "Back to the rules",
+    b_rules: "Rules", b_new: "New game", ok: "Got it", ok_close: "Close", cancel: "Back", m_back: "Back to the rules",
     h_players: "Players", h_log: "Game log", you: "You", n_you: " (you)",
     col0: "Red", col1: "Blue", col2: "Green", col3: "Yellow",
     fmt2: "2 players · 4 pieces each", fmt3: "3 players · 2 pieces · wall break", fmt4: "4 players · 2 pieces",
     fmtn2: "2 players: 4 pieces each, 2 already on the board and 2 you place. No wall breaking.",
-    fmtn3: "3 players: 2 pieces each, all placed by the players; everyone may break one wall (like the 3-player game on the show).",
+    fmtn3: "3 players: 2 pieces each, all placed by the players; everyone may break one wall.",
     fmtn4: "4 players: 2 pieces each, all placed by the players; no wall breaking.",
-    m_title: "Choose a mode", m_name: "Your name", m_vs: "Play against", m_bot: "Bots", m_online: "Friends (online)", m_bots: "Players (you + bots)",
+    m_title: "Choose a mode", m_name: "Your name", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online", m_bots: "Players (you + bots)",
     m_bots_n: "{0} players", m_level: "Difficulty", m_bot_n: "Bot {0}", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★", n_lv_tip: "Click to change the level",
     lvn_easy: "★ Plays on a whim and often leaves gaps.", lvn_medium: "★★ Blocks your paths and looks one reply ahead.",
     lvn_hard: "★★★ Looks several moves ahead and fights hard for every square.",
-    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start", def_name: "Player",
+    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start new game", def_name: "Player",
     m_net_note: "Rooms hold 2 to 4 seats; the host can fill empty seats with bots. Friends join straight from the invite link.",
     n_title_host: "Your room", n_title_guest: "Room {0}", n_copy: "Copy", n_copied: "Copied", n_seats: "Players",
     n_addbot: "Add bot", n_leave: "Leave", n_start: "Start ({0} players)", n_host: "Host", n_human: "Player", n_bot: "Bot · {0}",
@@ -285,7 +284,7 @@ const I18N = {
     r_ctl: "Click a piece → click where to go (click the piece again to stay) → click one of the tinted sides around the piece to build a wall. You can change your mind until the wall is built.",
     r_time: "Online: 90 seconds per turn; when time runs out a bot moves for you. No clock against bots.",
     r_away: "If someone disconnects, a bot plays their seat; reopening the invite link takes the seat back.",
-    r_inspired: "Inspired by Wall Go from The Devil's Plan season 2.",
+    r_inspired: "Inspired by Wall Go on The Devil's Plan season 2 (Netflix), ep.10",
 
     // ---- shared (also used by version I) ----
     s_stuck: "Can't move, turn skipped", l_skip: "{0} can't move, turn skipped", r_frozen: "", k_r: "round", k_s: "square",
@@ -310,7 +309,7 @@ const I18N = {
     r_end_v2: "The game ends when nobody can move: every piece is settled, or the rest are stuck.",
     r_frozen_v2: "If pieces of different players are shut in together and none of them can move, each piece scores the square it stands on.",
     r_ctl_v2: "Click a piece → click where to go (the dots) → click one of the tinted sides around it to build a wall. You can change your mind until the wall is built.",
-    r_inspired_v2: "Inspired by Wall Go II from The Devil's Plan season 3; rules as on quoridorgame.com.",
+    r_inspired_v2: "Inspired by Wall Go II on The Devil's Plan season 3 (Netflix)",
   },
 };
 let LANG = (() => { try { const s = localStorage.getItem("lang"); if (s === "vi" || s === "en") return s; } catch (e) {} return (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"; })();
@@ -775,6 +774,7 @@ function aiPick(G, level, rnd = Math.random) {
 const PREFS_KEY = "wallgo.prefs";
 const PREFS = { name: "", vs: "bot", bots: 1, levels: ["medium", "medium", "medium"], net: "create", botLv: "medium", id: "" };
 try { Object.assign(PREFS, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) {}
+if (window.TB && TB.getName) { const n = TB.getName(); if (n != null) PREFS.name = n; else if (PREFS.name) TB.setName(PREFS.name); }   // tên dùng chung mọi game (tb.name); chưa có thì lấy tên cũ của game này
 if (!PREFS.id) PREFS.id = Math.random().toString(36).slice(2, 12);
 const LEVELS = ["easy", "medium", "hard"];
 if (!Array.isArray(PREFS.levels)) PREFS.levels = [];
@@ -785,7 +785,7 @@ const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(P
 savePrefs();   // lưu ngay mã người chơi (id): khách vào bằng link rồi tải lại trang vẫn lấy lại được ghế
 const MAX_SEATS = 4;
 const COLORS = ["#e5484d", "#3b7be0", "#23a25a", "#f0a01e"], SOFT = ["#fbd9d9", "#d6e4fa", "#d3f0de", "#fcecc8"];
-const BOT_NAMES = ["Atlas", "Cleo", "Juno", "Milo", "Nova", "Otto", "Wren", "Basil", "Ivy", "Rook", "Luna", "Mason", "Hana", "Bảo", "Linh", "Khoa"];
+const BOT_NAMES = ["Atlas", "Cleo", "Juno", "Milo", "Nova", "Otto", "Wren", "Basil", "Ivy", "Rook", "Luna", "Mason", "Hana", "Bảo", "Linh", "Khoa", "Kai", "Zara", "Leo", "Mira", "Felix", "Sage", "Remy", "Yuki", "Omar", "Nia", "Minh", "Thảo", "Duy", "Vy"];   // tên máy tối đa 8 chữ cái (chủ game yêu cầu 29/11/2026)
 const cleanName = s => String(s || "").replace(/[<>&"'`]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);   // tên tối đa 12 ký tự (mọi game có đặt tên)
 const myName = () => cleanName(PREFS.name) || tr("def_name");
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -814,7 +814,7 @@ const HOST = { deadline: 0, dlKey: "", jobs: new Map() };
 const TURN_MS = 90000;
 const botSeat = p => T.seats[p].kind === "bot" || T.seats[p].away;
 function job(key, ms, fn) { if (HOST.jobs.has(key)) return; HOST.jobs.set(key, setTimeout(() => { HOST.jobs.delete(key); fn(); }, ms)); }
-function clearJobs() { for (const t of HOST.jobs.values()) clearTimeout(t); HOST.jobs.clear(); }
+function clearJobs() { for (const t of HOST.jobs.values()) clearTimeout(t); HOST.jobs.clear(); HOST.botK = null; }
 function hostUpdate() {
   if (!T) return;
   setDeadline();
@@ -826,11 +826,16 @@ function hostUpdate() {
 function scheduleBots() {
   const G = T.G;
   if (G.over || !botSeat(G.turn)) return;
-  const p = G.turn, ply = G.ply;
-  job(`b${ply}:${p}`, G.phase === "place" ? 450 + Math.random() * 350 : 600 + Math.random() * 450, () => {
-    if (!T || T.G !== G || G.ply !== ply || G.over || G.turn !== p || !botSeat(p)) return;
+  // máy đi sau 2-3 giây kể từ lúc tới lượt (cả lúc đặt quân), tính cả lúc nghĩ (chủ game chọn 29/11/2026): nghĩ sau 450 ms, rồi chờ tới mốc at
+  const p = G.turn, ply = G.ply, key = `b${ply}:${p}`;
+  if (HOST.botK === key) return;   // lượt này đã hẹn rồi (hostUpdate gọi lại nhiều lần)
+  HOST.botK = key;
+  const at = performance.now() + 2000 + Math.random() * 1000;
+  const alive = () => T && T.G === G && G.ply === ply && !G.over && G.turn === p && botSeat(p);
+  job(key, 450, () => {
+    if (!alive()) return;
     const s = T.seats[p], a = aiPick(G, s.kind === "bot" ? s.level : "medium");
-    if (a) hostAct(p, a);
+    if (a) job(`b${ply}:${p}:go`, Math.max(0, at - performance.now()), () => { if (alive()) hostAct(p, a); });
   });
 }
 function setDeadline() {
@@ -1419,11 +1424,15 @@ function syncModeUI() {
   $("#botOpts").hidden = PREFS.vs !== "bot";
   $("#netOpts").hidden = PREFS.vs !== "online";
   $("#joinCode").hidden = PREFS.net !== "join";
-  $("#modeCancel").textContent = played ? tr("cancel") : tr("m_back");
+  $("#modeCancel").textContent = played || hasStart() ? tr("cancel") : tr("m_back");
+  // nút chính ghi "Tạo phòng" / "Vào phòng" khi chơi online, như các game khác (QC 29/11/2026); đổi data-i18n để đổi ngôn ngữ vẫn đúng chữ
+  { const ms = $("#modeStart"), mk = PREFS.vs === "online" ? (PREFS.net === "join" ? "m_join" : "m_create") : "m_start"; ms.dataset.i18n = mk; ms.textContent = tr(mk); }
 }
+// màn hình bắt đầu chung của platform (TB.mountStart, chủ game yêu cầu 28/11/2026): thay cho mở trang là hiện Luật chơi; Huỷ khi chưa chơi thì về lại màn đó
+const hasStart = () => !!(window.TB && TB.mountStart);
 function openMode() { $("#myName").value = cleanName(PREFS.name); syncModeUI(); $("#mMode").hidden = false; }
 function modeStart() {
-  PREFS.name = cleanName($("#myName").value); savePrefs();
+  PREFS.name = cleanName($("#myName").value); savePrefs(); if (window.TB && TB.setName) TB.setName(PREFS.name);
   if (PREFS.vs === "bot") { $("#mMode").hidden = true; startBotGame(); return; }
   if (PREFS.net === "create") { $("#mMode").hidden = true; startHost(); return; }
   const code = normCode($("#joinCode").value);
@@ -1487,7 +1496,7 @@ function fit() {
    ============================================================ */
 $("#btnNew").onclick = () => openMode();
 $("#btnRules").onclick = () => { $("#mRules").hidden = false; };
-$("#rulesOk").onclick = () => { $("#mRules").hidden = true; if (!played && !NET.role) openMode(); };
+$("#rulesOk").onclick = () => { $("#mRules").hidden = true; if (!played && !NET.role && !hasStart()) openMode(); };
 $("#segVs").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.vs = b.dataset.v; syncModeUI(); } };
 $("#segBots").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.bots = +b.dataset.v; syncModeUI(); } };
 $("#botLevels").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) { PREFS.levels[+b.dataset.i] = b.dataset.v; syncModeUI(); } };
@@ -1496,7 +1505,7 @@ $("#joinCode").oninput = e => { e.target.value = normCode(e.target.value); };
 $("#joinCode").onkeydown = e => { if (e.key === "Enter") modeStart(); };
 $("#myName").onkeydown = e => { if (e.key === "Enter") modeStart(); };
 $("#modeStart").onclick = modeStart;
-$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!played) $("#mRules").hidden = false; };
+$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!played) { if (hasStart()) TB.showStart(); else $("#mRules").hidden = false; } };
 $("#netCopy").onclick = () => {
   const inp = $("#netLink"), done = () => { $("#netCopy").textContent = tr("n_copied"); setTimeout(() => { $("#netCopy").textContent = tr("n_copy"); }, 1500); };
   if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); document.execCommand("copy"); done(); });
@@ -1559,7 +1568,8 @@ window.game = {
   if (room.length === CODE_LEN) {
     if (PREFS.name) startGuest(room);
     else { PREFS.vs = "online"; PREFS.net = "join"; openMode(); $("#joinCode").value = room; $("#myName").focus(); }
-  } else $("#mRules").hidden = false;
+  } else if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: () => { $("#mRules").hidden = false; } });
+  else $("#mRules").hidden = false;
   render();
 })();
 

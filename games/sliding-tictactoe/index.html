@@ -105,7 +105,6 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #info{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);font-size:13.5px}
 #info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
 #info dt{color:var(--muted)} #info dd{margin:0;font-weight:800;text-align:right}
-#tip{margin:10px 0 0;color:var(--gold-ink);font-weight:700;line-height:1.4}
 
 #gameover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,25,40,.35);z-index:20;animation:fade .3s;border-radius:24px}
 .go-card{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:22px 26px;text-align:center;max-width:90%;box-shadow:var(--tb-shadow-lg);position:relative}
@@ -130,6 +129,19 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
 .seg button:disabled{cursor:not-allowed;pointer-events:none}
 #segLevel button{min-width:0;padding:9px 4px}
+/* độ khó 1-5 sao tô màu theo mức như 4 game cờ (chủ game bỏ chữ Dễ...Bậc thầy 29/11/2026) */
+#segLevel button{white-space:nowrap;letter-spacing:-1px}
+#segLevel button[data-v="easy"]{border-color:#9fd83c;background:rgba(159,216,60,.2)}
+#segLevel button[data-v="normal"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+#segLevel button[data-v="hard"]{border-color:#3d8bff;background:rgba(61,139,255,.22)}
+#segLevel button[data-v="expert"]{border-color:#e5453b;background:rgba(229,69,59,.22)}
+#segLevel button[data-v="master"]{border-color:#9b59e0;background:rgba(155,89,224,.24)}
+#segLevel button.on[data-v="easy"]{background:#9fd83c;border-color:#9fd83c;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#segLevel button.on[data-v="normal"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+#segLevel button.on[data-v="hard"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
+#segLevel button.on[data-v="expert"]{background:#e5453b;border-color:#e5453b;color:#fff}
+#segLevel button.on[data-v="master"]{background:#9b59e0;border-color:#9b59e0;color:#fff}
+@media (max-width:600px){#segLevel{flex-wrap:nowrap}#segLevel button{flex:1 1 0!important;min-width:0;padding:10px 0;font-size:min(16px,3.7vw)}}   /* điện thoại: 5 mức sao một hàng */
 #segSide button,#segSize button{display:flex;align-items:center;justify-content:center;gap:8px}
 #segSide button svg{width:18px;height:18px;flex:none}
 .off{opacity:.28;filter:grayscale(1)}
@@ -141,6 +153,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #joinCode{flex:1 1 140px;min-width:0;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
 #joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
 #joinCode:disabled{opacity:.35}
+@media (max-width:720px){#joinCode:disabled{display:none}}   /* điện thoại: phần đang khoá thì ẩn hẳn (popup toàn trang, chủ game yêu cầu 29/11/2026) */
 #mNet .card{max-width:460px;text-align:center}
 #mNet .foot{justify-content:center}
 .netcode{font-family:var(--tb-font-brand);font-size:46px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--gold-ink);margin:4px 0 12px;user-select:all}
@@ -159,12 +172,13 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 body.portrait .brand{display:none}
 body.portrait .actions{width:100%} body.portrait #btnNew{margin-left:auto}
 body.portrait #status{font-size:13px;margin-bottom:8px;min-height:58px}
+body.portrait #status{display:none}   /* điện thoại: ẩn thanh trạng thái cho gọn (chủ game yêu cầu 29/11/2026) */
 body.portrait #stage{flex-direction:column;align-items:center;gap:10px}
 body.portrait .side{display:contents}
 body.portrait .panel{width:var(--S)}
 body.portrait .panel.top-p{order:1} body.portrait #boardWrap{order:2} body.portrait .panel.bot-p{order:3} body.portrait #info{order:4;width:var(--S)}
 body.portrait .ptime{font-size:22px}
-@media (max-width:600px){#segLevel button{flex:0 0 calc((100% - 16px) / 3)}#segLevel{justify-content:center}.seg button{min-width:0}}
+@media (max-width:600px){#segLevel button{flex:1 1 calc((100% - 16px) / 3)}.seg button{min-width:0}}
 </style>
 </head>
 <body>
@@ -197,7 +211,7 @@ body.portrait .ptime{font-size:22px}
     <aside class="side">
       <section class="panel" id="panel-0"><span class="picon"></span><div class="pinfo"><b></b><span></span></div><div class="ptime"></div><div class="pbar"><i></i></div><div class="phand"></div></section>
       <section class="panel" id="panel-1"><span class="picon"></span><div class="pinfo"><b></b><span></span></div><div class="ptime"></div><div class="pbar"><i></i></div><div class="phand"></div></section>
-      <section id="info"><dl id="infoList"></dl><p id="tip"></p></section>
+      <section id="info"><dl id="infoList"></dl></section>
     </aside>
   </main>
 </div>
@@ -421,7 +435,7 @@ function aiPick(R, S, xm, om, s, level, rnd = Math.random) {
 const I18N = {
 vi: {
   title: "Cờ ca-rô trượt", brand: "Cờ ca-rô trượt",
-  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", cancel: "Huỷ",
+  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", cancel: "Quay lại",
   r_intro: "Cờ ca-rô 3×3 quen thuộc, nhưng mỗi bên chỉ có <b>3 quân</b>. Đặt hết quân rồi thì phải <b>kéo quân cũ</b> sang chỗ mới, nên ván cờ không bao giờ đứng yên.",
   r_h_rules: "Luật chơi",
   r_turn: "<b>X đi trước</b>. Hai bên lần lượt đặt 1 quân vào một ô trống.",
@@ -436,7 +450,7 @@ vi: {
   r_ctl_place: "Đặt quân: bấm vào ô trống.",
   r_ctl_move: "Kéo quân: kéo quân của bạn thả vào ô trống, hoặc bấm vào quân rồi bấm vào ô muốn tới.",
   r_h_opp: "Đối thủ",
-  r_ai: "<b>AI</b> có 5 mức. Mức Bậc thầy đã tính hết mọi thế cờ nên không bao giờ thua: cầm hoà được đã là rất giỏi.",
+  r_ai: "<b>AI</b> có 5 mức. Mức ★★★★★ đã tính hết mọi thế cờ nên không bao giờ thua: cầm hoà được đã là rất giỏi.",
   r_online: "<b>Chơi online</b>: một người tạo phòng rồi gửi mã 5 ký tự hoặc link mời cho bạn. Chủ phòng chọn bàn và bên cầm quân. Chơi lại thì hai bên đổi bên.",
   r_ok: "Đã hiểu", m_back: "Xem lại Luật chơi",
   m_title: "Ván mới", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online",
@@ -444,9 +458,9 @@ vi: {
   m_net_create: "Bàn cờ và bên cầm quân bạn chọn ở dưới sẽ áp dụng cho cả hai người.",
   m_net_join: "Nhập mã phòng bạn bè gửi, hoặc mở thẳng link mời của họ. Chủ phòng chọn luật.",
   m_size: "Bàn cờ", sz_3: "3 quân liền hàng thì thắng, mỗi bên 3 quân.", sz_4: "4 quân liền hàng thì thắng, mỗi bên 5 quân.",
-  m_side: "Bạn cầm quân", m_x: "X (đi trước)", m_o: "O (đi sau)",
+  m_side: "Bạn cầm quân", m_x: "Đi trước", m_o: "Đi sau",
   m_level: "Độ khó của AI", m_start: "Bắt đầu ván mới", m_forfeit: "Bỏ ván này, chơi ván mới",
-  lv_easy: "Dễ", lv_normal: "Vừa", lv_hard: "Khó", lv_expert: "Cao thủ", lv_master: "Bậc thầy",
+  lv_easy: "★", lv_normal: "★★", lv_hard: "★★★", lv_expert: "★★★★", lv_master: "★★★★★",
   lvn_easy: "Đi khá ngẫu hứng, hay bỏ lỡ nước thắng và quên chặn.",
   lvn_normal: "Thường thấy nước thắng ngay, thỉnh thoảng quên chặn.",
   lvn_hard: "Luôn thấy nước thắng, hiếm khi quên chặn, đôi lúc tính xa.",
@@ -469,8 +483,6 @@ vi: {
   gs_rep: "Cùng một thế cờ đã lặp lại 3 lần.", gs_left: "Đối thủ đã rời phòng.", gs_aborted: "Ván online bị dừng giữa chừng.",
   go_rematch: "Chơi lại", go_rm_wait: "Đã mời chơi lại, đang chờ đối thủ đồng ý…", go_rm_them: "Đối thủ muốn chơi lại! Bấm Chơi lại để bắt đầu (hai bên đổi bên).",
   i_board: "Bàn cờ", i_board_v: "{0}×{0} · {1} liền hàng", i_pieces: "Mỗi bên", i_pieces_v: "{0} quân", i_time: "Thời gian", i_time_v: "10 giây mỗi nước", i_moves: "Số nước đã đi",
-  tip_place: "Đặt hết quân rồi sẽ phải kéo quân cũ đi. Nghĩ trước xem quân nào sẽ phải rời chỗ!",
-  tip_move: "Kéo quân đi là bỏ trống ô cũ: coi chừng mở đường cho đối thủ.",
   n_title_host: "Phòng của bạn", n_title_join: "Vào phòng", n_title_err: "Không kết nối được",
   n_connecting: "Đang kết nối…", n_wait: "Gửi mã hoặc link này cho bạn bè. Đang chờ đối thủ vào phòng…",
   n_joining: "Đang vào phòng {0}…", n_copy: "Chép link", n_copied: "Đã chép!", n_close: "Đóng",
@@ -485,7 +497,7 @@ vi: {
 },
 en: {
   title: "Sliding Tic Tac Toe", brand: "Sliding Tic Tac Toe",
-  b_rules: "Rules", b_new: "New game", b_view: "View board", cancel: "Cancel",
+  b_rules: "Rules", b_new: "New game", b_view: "View board", cancel: "Back",
   r_intro: "Good old 3×3 tic tac toe, except each side only has <b>3 pieces</b>. Once they are all placed you must <b>slide an old piece</b> to a new spot, so the board never stands still.",
   r_h_rules: "Rules",
   r_turn: "<b>X moves first</b>. Players take turns placing 1 piece on an empty square.",
@@ -500,7 +512,7 @@ en: {
   r_ctl_place: "Place: tap an empty square.",
   r_ctl_move: "Move: drag your piece onto an empty square, or tap the piece and then tap where it should go.",
   r_h_opp: "Opponent",
-  r_ai: "The <b>AI</b> has 5 levels. Master has solved every position, so it never loses: a draw is already a great result.",
+  r_ai: "The <b>AI</b> has 5 levels. ★★★★★ has solved every position, so it never loses: a draw is already a great result.",
   r_online: "<b>Online</b>: one player creates a room and sends the 5-letter code or invite link to a friend. The host picks the board and the sides. In a rematch the sides are swapped.",
   r_ok: "Got it", m_back: "Back to Rules",
   m_title: "New Game", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online",
@@ -508,9 +520,9 @@ en: {
   m_net_create: "The board and side you pick below apply to both players.",
   m_net_join: "Enter the room code your friend sent you, or just open their invite link. The host picks the rules.",
   m_size: "Board", sz_3: "3 in a row wins, 3 pieces each.", sz_4: "4 in a row wins, 5 pieces each.",
-  m_side: "You play", m_x: "X (moves first)", m_o: "O (moves second)",
+  m_side: "You play", m_x: "Moves first", m_o: "Moves second",
   m_level: "AI difficulty", m_start: "Start new game", m_forfeit: "Abandon this game, start new",
-  lv_easy: "Easy", lv_normal: "Normal", lv_hard: "Hard", lv_expert: "Expert", lv_master: "Master",
+  lv_easy: "★", lv_normal: "★★", lv_hard: "★★★", lv_expert: "★★★★", lv_master: "★★★★★",
   lvn_easy: "Plays on a whim, often misses wins and forgets to block.",
   lvn_normal: "Usually sees an instant win, sometimes forgets to block.",
   lvn_hard: "Always sees an instant win, rarely forgets to block, sometimes looks far ahead.",
@@ -533,8 +545,6 @@ en: {
   gs_rep: "The same position appeared 3 times.", gs_left: "Your opponent left the room.", gs_aborted: "The online game was stopped midway.",
   go_rematch: "Rematch", go_rm_wait: "Rematch requested, waiting for your opponent…", go_rm_them: "Your opponent wants a rematch! Press Rematch to start (sides are swapped).",
   i_board: "Board", i_board_v: "{0}×{0} · {1} in a row", i_pieces: "Each side", i_pieces_v: "{0} pieces", i_time: "Time", i_time_v: "10 s per move", i_moves: "Moves played",
-  tip_place: "Once your pieces run out you have to move old ones. Think about which piece will have to leave!",
-  tip_move: "Moving a piece empties its old square: watch out for opening a line for your opponent.",
   n_title_host: "Your room", n_title_join: "Joining room", n_title_err: "Could not connect",
   n_connecting: "Connecting…", n_wait: "Send this code or link to a friend. Waiting for an opponent to join…",
   n_joining: "Joining room {0}…", n_copy: "Copy link", n_copied: "Copied!", n_close: "Close",
@@ -699,7 +709,8 @@ function humanAct(a, snap) {
 let deadline = 0, clockTimer = null, lastTick = 0, lastBeep = -1;
 function startClock() {
   lastBeep = -1;
-  deadline = started && !over && !isBot(turn) ? performance.now() + TIME * 1000 : 0;   // AI không bị tính giờ
+  // AI không bị xử thua vì hết giờ, nhưng thanh giờ của AI vẫn chạy trong lúc AI "nghĩ" 2-3 giây cho giống người thật (chủ game yêu cầu 29/11/2026)
+  deadline = started && !over ? performance.now() + TIME * 1000 : 0;
   lastTick = performance.now();
   if (!clockTimer) clockTimer = setInterval(tickClock, 100);
 }
@@ -739,7 +750,7 @@ function scheduleBot() {
     if (anyModal()) return scheduleBot();   // đang mở bảng: chờ người chơi đóng rồi mới đi
     const a = aiPick(sol.R, sol.S, XM, OM, turn, MODE.level);
     if (a && legal(a, turn)) act(a);
-  }, 450 + Math.random() * 450);
+  }, 2000 + Math.random() * 1000);   // AI đi sau 2-3 giây kể từ lúc tới lượt, tính cả lúc nghĩ (chủ game chọn 29/11/2026)
 }
 
 /* ============================================================
@@ -985,7 +996,6 @@ function renderClocks() {
     const p = $("#panel-" + s), t = p.querySelector(".ptime"), bar = p.querySelector(".pbar i");
     const active = started && !over && turn === s;
     p.classList.toggle("active", active);
-    if (isBot(s)) { t.textContent = ""; t.classList.remove("low"); bar.style.transform = "scaleX(1)"; bar.classList.remove("low"); continue; }
     const left = active && deadline ? timeLeft() : TIME * 1000;
     const sec = Math.ceil(left / 1000);
     t.textContent = sec + "s";
@@ -1029,7 +1039,6 @@ function renderStatus() {
 function renderInfo() {
   $("#infoList").innerHTML = `<dt>${tr("i_board")}</dt><dd>${tr("i_board_v", R.n, R.k)}</dd><dt>${tr("i_pieces")}</dt><dd>${tr("i_pieces_v", R.p)}</dd>` +
     `<dt>${tr("i_time")}</dt><dd>${tr("i_time_v")}</dd><dt>${tr("i_moves")}</dt><dd>${moves.length}</dd>`;
-  $("#tip").textContent = tr(started && !placing(humanS()) ? "tip_move" : "tip_place");
 }
 function renderOver() {
   const go = $("#gameover");
@@ -1126,14 +1135,15 @@ function syncMode() {
   $("#levelOpts").classList.toggle("off", online);
   $("#segLevel").querySelectorAll("button").forEach(b => { b.disabled = online; });
   $("#sizeNote").textContent = tr("sz_" + modeDraft.size);
-  $("#levelNote").textContent = tr("lv_" + modeDraft.level) + ": " + tr("lvn_" + modeDraft.level);
+  $("#levelNote").textContent = tr("lvn_" + modeDraft.level);
   $("#modeStart").textContent = online ? tr(join ? "m_join" : "m_create") : started && !over ? tr("m_forfeit") : tr("m_start");
   if (!online && modeDraft.size === "4") solverFor("4");   // giải trước bảng 4x4 trong lúc người chơi chọn
+  document.querySelectorAll("#mMode .off, #mMode .tb-off").forEach(e => e.classList.toggle("tb-off", e.classList.contains("off")));   // điện thoại: phần đang mờ thì ẩn hẳn (platform.css)
 }
 function openMode() {
   modeDraft = clone(PREFS); modeDraft.net = MODE.net || "create"; modeDraft.code = "";
   syncMode();
-  $("#modeCancel").textContent = started ? tr("cancel") : tr("m_back");
+  $("#modeCancel").textContent = started || (window.TB && TB.showStart) ? tr("cancel") : tr("m_back");   // có màn hình bắt đầu thì Huỷ quay về đó
   $("#mMode").hidden = false;
 }
 let returnToMode = true;
@@ -1171,7 +1181,7 @@ $("#netCopy").addEventListener("click", () => {
 window.addEventListener("pagehide", () => { if (netOpen()) try { NET.conn.send({ t: "bye" }); } catch (e) {} });
 $("#modeCancel").addEventListener("click", () => {
   $("#mMode").hidden = true;
-  if (!started) { returnToMode = true; openRules(); }
+  if (!started) { if (window.TB && TB.showStart) TB.showStart(); else { returnToMode = true; openRules(); } }
 });
 $("#modeStart").addEventListener("click", () => {
   for (const k of ["vs", "human", "level", "size"]) if (!(modeDraft.vs === "online" && modeDraft.net === "join" && k !== "vs")) PREFS[k] = modeDraft[k];
@@ -1216,7 +1226,8 @@ window.addEventListener("resize", fit);
     try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
     modeDraft = { ...clone(PREFS), vs: "online", net: "join", code: room };
     startOnline();
-  } else openRules();
+  } else if (window.TB && TB.mountStart) { returnToMode = false; TB.mountStart({ onPlay: openMode, onRules: () => { returnToMode = false; openRules(); } }); }   // màn hình bắt đầu (logo, tên, Chơi game / Luật chơi / Thoát)
+  else openRules();
   if (PREFS.vs === "bot" && PREFS.size === "4") solverFor("4");   // lần trước chơi 4x4 với AI: giải trước
   if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mNet": "#netCancel", "#gameover": "#goView" });
   window.game = {   // tiện debug ở console

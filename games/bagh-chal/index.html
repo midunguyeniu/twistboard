@@ -85,7 +85,6 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #info{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);font-size:13.5px}
 #info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
 #info dt{color:var(--muted)} #info dd{margin:0;font-weight:800;text-align:right}
-#tip{margin:10px 0 0;color:var(--gold-ink);font-weight:700;line-height:1.4}
 
 #gameover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(40,25,5,.35);z-index:20;animation:fade .3s;border-radius:22px}
 .go-card{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:22px 26px;text-align:center;max-width:90%;box-shadow:var(--tb-shadow-lg);position:relative}
@@ -129,6 +128,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #joinCode{flex:1 1 140px;min-width:0;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
 #joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
 #joinCode:disabled{opacity:.35}
+@media (max-width:720px){#joinCode:disabled{display:none}}   /* điện thoại: phần đang khoá thì ẩn hẳn (popup toàn trang, chủ game yêu cầu 29/11/2026) */
 #mNet .card{max-width:460px;text-align:center}
 #mNet .foot{justify-content:center}
 .netcode{font-family:var(--tb-font-brand);font-size:46px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--gold-ink);margin:4px 0 12px;user-select:all}
@@ -143,13 +143,18 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 body.portrait .brand{display:none}
 body.portrait .actions{width:100%} body.portrait #btnNew{margin-left:auto}
 body.portrait #status{font-size:13px;margin-bottom:8px;min-height:58px}
+body.portrait #status{display:none}   /* điện thoại: ẩn thanh "Lượt Hổ · ..." cho gọn, khối đang đi đã có viền vàng (chủ game yêu cầu 29/11/2026) */
 body.portrait #stage{flex-direction:column;align-items:center;gap:10px}
 body.portrait .side{display:contents}
 body.portrait .panel{width:var(--S)}
 body.portrait .panel.top-p{order:1} body.portrait #boardWrap{order:2} body.portrait .panel.bot-p{order:3} body.portrait #info{order:4;width:var(--S)}
 body.portrait .clock{font-size:20px}
+/* điện thoại: dòng phụ (Chưa đặt · Trên bàn / Đã ăn) canh phải ngay trên hàng tên thay vì xuống dòng riêng, đỡ tốn chỗ (chủ game yêu cầu 29/11/2026) */
+body.portrait .panel{grid-template-columns:auto auto minmax(0,1fr) auto}
+body.portrait .pline{grid-column:3;grid-row:1;justify-content:flex-end;text-align:right;row-gap:4px}
+body.portrait .clock{grid-column:4;grid-row:1}
 @media (max-width:600px){.figs{gap:8px;flex-wrap:nowrap}.fig{width:calc((100% - 16px) / 3);font-size:11px}.fig svg{width:100%;height:auto}}
-@media (max-width:600px){#segTime button{flex:0 0 calc((100% - 16px) / 3)}#segTime{justify-content:center}.seg button{min-width:0}}
+@media (max-width:600px){#segTime button{flex:1 1 calc((100% - 16px) / 3)}.seg button{min-width:0}}
 </style>
 </head>
 <body>
@@ -209,7 +214,7 @@ body.portrait .clock{font-size:20px}
     <aside class="side">
       <section class="panel" id="panel-1"><span class="picon"><svg><use href="#icTiger"/></svg></span><div class="pinfo"><b></b><span></span></div><div class="clock"></div><div class="pline"></div></section>
       <section class="panel" id="panel-2"><span class="picon"><svg><use href="#icGoat"/></svg></span><div class="pinfo"><b></b><span></span></div><div class="clock"></div><div class="pline"></div></section>
-      <section id="info"><dl id="infoList"></dl><p id="tip"></p></section>
+      <section id="info"><dl id="infoList"></dl></section>
     </aside>
   </main>
 </div>
@@ -225,8 +230,7 @@ body.portrait .clock{font-size:20px}
     <ul><li data-i18n="r_twin"></li><li data-i18n="r_gwin"></li><li data-i18n="r_stuck"></li><li data-i18n="r_draw"></li></ul>
     <h3 data-i18n="r_h_opp"></h3>
     <ul><li data-i18n="r_ai"></li><li data-i18n="r_online"></li></ul>
-    <p class="note" data-i18n="r_origin"></p>
-    <div class="foot"><span class="note credit tb-credit"></span><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_origin"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
   </div>
 </div>
 
@@ -502,7 +506,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const I18N = {
 vi: {
   title: "Bagh Chal", brand: "Bagh Chal",
-  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", b_undo: "Đi lại", cancel: "Huỷ",
+  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", b_undo: "Đi lại", cancel: "Quay lại",
   r_intro: "Trò chơi dân gian Nepal (Bagh Chal nghĩa là \"Hổ đi\"): <b>4 Hổ</b> săn <b>20 Dê</b>. Hổ cần ăn 5 Dê, còn Dê phải vây kín cả 4 Hổ.",
   f1: "Hổ đi 1 bước theo đường kẻ, hoặc nhảy qua 1 Dê để ăn.", f2: "Dê đặt quân trước, đủ 20 con mới được đi.", f3: "Dê vây kín: không Hổ nào đi được.",
   r_h_rules: "Luật chơi",
@@ -518,13 +522,13 @@ vi: {
   r_h_opp: "Đối thủ",
   r_ai: "<b>AI</b> có 3 mức ★ ★★ ★★★, bạn chọn cầm Dê hoặc Hổ. Khi chơi với AI có nút <b>Đi lại</b>.",
   r_online: "<b>Chơi online</b>: một người tạo phòng rồi gửi mã 5 ký tự hoặc link mời. Chủ phòng chọn bên và thời gian; chơi lại thì hai bên đổi bên. Hết giờ là thua.",
-  r_origin: "Bagh Chal là ván thứ hai của trận chung kết The Devil's Plan mùa 2.",
+  r_origin: "Lấy cảm hứng từ Bagh Chal trong The Devil's Plan mùa 2 (Netflix), tập 12",
   r_ok: "Đã hiểu", m_back: "Xem lại Luật chơi",
   m_title: "Ván mới", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online",
   m_net: "Phòng online", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng",
   m_net_create: "Bên cầm quân và thời gian bạn chọn ở dưới áp dụng cho cả hai người.",
   m_net_join: "Nhập mã phòng bạn bè gửi, hoặc mở thẳng link mời của họ. Chủ phòng chọn luật.",
-  m_side: "Bạn cầm", m_goat: "Dê (đi trước)", m_tiger: "Hổ",
+  m_side: "Bạn cầm", m_goat: "Dê", m_tiger: "Hổ",
   m_time: "Thời gian (chơi online)", tc_none: "Không tính giờ",
   tcn: "Mỗi bên {0} phút cho cả ván, cộng {1} giây sau mỗi nước. Hết giờ là thua.", tcn_none: "Không có đồng hồ.",
   tcn_bot: "Chơi với AI không tính giờ.", tcn_join: "Chủ phòng chọn thời gian.",
@@ -553,8 +557,6 @@ vi: {
   gs_draw: "Thế cờ lặp lại lần thứ 3.", gs_left: "Đối thủ đã rời phòng.", gs_aborted: "Ván online bị dừng giữa chừng.",
   go_rematch: "Chơi lại", go_rm_wait: "Đã mời chơi lại, đang chờ đối thủ đồng ý…", go_rm_them: "Đối thủ muốn chơi lại! Bấm Chơi lại để bắt đầu (hai bên đổi bên).",
   i_mode: "Chế độ", i_mode_bot: "Đấu AI · {0}", i_mode_online: "Online", i_time: "Thời gian", i_moves: "Số nước đã đi", i_phase: "Giai đoạn", ph_place: "Dê đặt quân", ph_move: "Dê đi quân",
-  tip_goat: "Mẹo cho Dê: đặt quân ở mép và góc trước, luôn để Dê đứng thành khối sát nhau, đừng để trống điểm ngay sau lưng Dê.",
-  tip_tiger: "Mẹo cho Hổ: tản ra các phía, giữ chỗ trống quanh mình và tìm Dê đứng lẻ có điểm trống phía sau.",
   n_title_host: "Phòng của bạn", n_title_join: "Vào phòng", n_title_err: "Không kết nối được",
   n_connecting: "Đang kết nối…", n_wait: "Gửi mã hoặc link này cho bạn bè. Đang chờ đối thủ vào phòng…",
   n_joining: "Đang vào phòng {0}…", n_copy: "Chép link", n_copied: "Đã chép!", n_close: "Đóng",
@@ -569,7 +571,7 @@ vi: {
 },
 en: {
   title: "Bagh Chal", brand: "Bagh Chal",
-  b_rules: "Rules", b_new: "New game", b_view: "View board", b_undo: "Undo", cancel: "Cancel",
+  b_rules: "Rules", b_new: "New game", b_view: "View board", b_undo: "Undo", cancel: "Back",
   r_intro: "A traditional game from Nepal (Bagh Chal means \"tiger moves\"): <b>4 tigers</b> hunt <b>20 goats</b>. The tigers need to capture 5 goats; the goats must trap all 4 tigers.",
   f1: "A tiger steps along a line, or jumps over a goat to capture it.", f2: "Goats are placed first and can move only once all 20 are in.", f3: "Goats win when no tiger can move.",
   r_h_rules: "Rules",
@@ -585,13 +587,13 @@ en: {
   r_h_opp: "Opponent",
   r_ai: "The <b>AI</b> has 3 levels ★ ★★ ★★★, and you choose to play goats or tigers. Against the AI you can <b>Undo</b>.",
   r_online: "<b>Online</b>: one player creates a room and sends the 5-letter code or invite link. The host picks the sides and the time control; in a rematch the sides are swapped. Run out of time and you lose.",
-  r_origin: "Bagh Chal was the second game of The Devil's Plan season 2 final.",
+  r_origin: "Inspired by Bagh Chal on The Devil's Plan season 2 (Netflix), ep.12",
   r_ok: "Got it", m_back: "Back to Rules",
   m_title: "New Game", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online",
   m_net: "Online room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code",
   m_net_create: "The side and time control you pick below apply to both players.",
   m_net_join: "Enter the room code your friend sent you, or just open their invite link. The host picks the rules.",
-  m_side: "You play", m_goat: "Goats (move first)", m_tiger: "Tigers",
+  m_side: "You play", m_goat: "Goats", m_tiger: "Tigers",
   m_time: "Time control (online)", tc_none: "No clock",
   tcn: "{0} minutes each for the whole game, plus {1} seconds per move. Run out of time and you lose.", tcn_none: "No clock.",
   tcn_bot: "Games against the AI have no clock.", tcn_join: "The host picks the time control.",
@@ -620,8 +622,6 @@ en: {
   gs_draw: "The same position appeared for the 3rd time.", gs_left: "Your opponent left the room.", gs_aborted: "The online game was stopped midway.",
   go_rematch: "Rematch", go_rm_wait: "Rematch requested, waiting for your opponent…", go_rm_them: "Your opponent wants a rematch! Press Rematch to start (sides are swapped).",
   i_mode: "Mode", i_mode_bot: "Vs AI · {0}", i_mode_online: "Online", i_time: "Time", i_moves: "Moves played", i_phase: "Phase", ph_place: "Placing goats", ph_move: "Moving goats",
-  tip_goat: "Goat tip: fill edges and corners first, keep your goats in tight blocks, and never leave an empty point right behind a goat.",
-  tip_tiger: "Tiger tip: spread out, keep open space around you, and hunt lone goats with an empty point behind them.",
   n_title_host: "Your room", n_title_join: "Joining room", n_title_err: "Could not connect",
   n_connecting: "Connecting…", n_wait: "Send this code or link to a friend. Waiting for an opponent to join…",
   n_joining: "Joining room {0}…", n_copy: "Copy link", n_copied: "Copied!", n_close: "Close",
@@ -792,7 +792,7 @@ function scheduleBot() {
   if (!started || over || !isBot(S.turn)) { renderStatus(); return; }
   if (anyModal()) { botTimer = setTimeout(scheduleBot, 300); return; }   // đang mở bảng: chờ đóng rồi mới nghĩ
   botThinking = true; renderStatus();
-  const id = ++aiReq, gid = gameId; aiPending = { id, gid, t0: Date.now() };
+  const id = ++aiReq, gid = gameId; aiPending = { id, gid, t0: Date.now(), dl: 2000 + Math.random() * 1000 };   // AI đi sau 2-3 giây kể từ lúc tới lượt, tính cả lúc nghĩ (chủ game chọn 29/11/2026)
   const req = { id, s: plainState(S), level: MODE.level, seen: [...rep] };
   if (worker) worker.postMessage(req);
   else botTimer = setTimeout(() => { let m = -1; try { m = aiPick(fromPlain(req.s), req.level, { seen: new Map(req.seen) }); } catch (e) {} aiDone(id, m); }, 30);
@@ -800,7 +800,7 @@ function scheduleBot() {
 function aiDone(id, m) {
   const p = aiPending;
   if (!p || p.id !== id || p.gid !== gameId) return;
-  const wait = Math.max(0, 450 - (Date.now() - p.t0));   // nghĩ nhanh quá thì chờ chút cho tự nhiên
+  const wait = Math.max(0, p.dl - (Date.now() - p.t0));
   botTimer = setTimeout(() => {
     if (!aiPending || aiPending.id !== id || over || !isBot(S.turn)) return;
     if (anyModal()) return scheduleBot();
@@ -1098,7 +1098,6 @@ function renderInfo() {
   $("#infoList").innerHTML = `<dt>${tr("i_mode")}</dt><dd>${MODE.vs === "bot" ? tr("i_mode_bot", tr("lv_" + MODE.level)) : tr("i_mode_online")}</dd>` +
     (MODE.vs === "online" ? `<dt>${tr("i_time")}</dt><dd>${TC ? TC.label : tr("tc_none")}</dd>` : "") +
     `<dt>${tr("i_phase")}</dt><dd>${tr(S.placed < GOATS ? "ph_place" : "ph_move")}</dd><dt>${tr("i_moves")}</dt><dd>${moves.length}</dd>`;
-  $("#tip").textContent = tr(humanP() === TIGER ? "tip_tiger" : "tip_goat");
   const u = $("#btnUndo"); u.hidden = MODE.vs !== "bot"; u.disabled = !undoStack.length;
 }
 function renderOver() {
@@ -1162,11 +1161,12 @@ function syncMode() {
   $("#segLevel").querySelectorAll("button").forEach(b => { b.disabled = online; });
   $("#levelNote").textContent = tr("lvn_" + modeDraft.level);
   $("#modeStart").textContent = online ? tr(join ? "m_join" : "m_create") : started && !over ? tr("m_forfeit") : tr("m_start");
+  document.querySelectorAll("#mMode .off, #mMode .tb-off").forEach(e => e.classList.toggle("tb-off", e.classList.contains("off")));   // điện thoại: phần đang mờ thì ẩn hẳn (platform.css)
 }
 function openMode() {
   modeDraft = clone(PREFS); modeDraft.net = MODE.net || "create"; modeDraft.code = "";
   syncMode();
-  $("#modeCancel").textContent = started ? tr("cancel") : tr("m_back");
+  $("#modeCancel").textContent = started || (window.TB && TB.showStart) ? tr("cancel") : tr("m_back");   // có màn hình bắt đầu thì Huỷ quay về đó
   $("#mMode").hidden = false;
 }
 let returnToMode = true;
@@ -1213,7 +1213,7 @@ $("#netCopy").addEventListener("click", () => {
 window.addEventListener("pagehide", () => { if (netOpen()) try { NET.conn.send({ t: "bye" }); } catch (e) {} });
 $("#modeCancel").addEventListener("click", () => {
   $("#mMode").hidden = true;
-  if (!started) { returnToMode = true; openRules(); }
+  if (!started) { if (window.TB && TB.showStart) TB.showStart(); else { returnToMode = true; openRules(); } }
 });
 $("#modeStart").addEventListener("click", () => {
   for (const k of ["vs", "human", "level", "tc"]) if (!(modeDraft.vs === "online" && modeDraft.net === "join" && k !== "vs")) PREFS[k] = modeDraft[k];
@@ -1260,7 +1260,8 @@ window.addEventListener("resize", fit);
     try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
     modeDraft = { ...clone(PREFS), vs: "online", net: "join", code: room };
     startOnline();
-  } else openRules();
+  } else if (window.TB && TB.mountStart) { returnToMode = false; TB.mountStart({ onPlay: openMode, onRules: () => { returnToMode = false; openRules(); } }); }   // màn hình bắt đầu (logo, tên, Chơi game / Luật chơi / Thoát)
+  else openRules();
   if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mNet": "#netCancel", "#gameover": "#goView" });
   window.game = {   // tiện debug ở console
     get mode() { return MODE; }, get state() { return { S, over, moves, clock, undoStack, rep }; },

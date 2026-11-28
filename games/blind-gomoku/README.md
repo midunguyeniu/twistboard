@@ -10,7 +10,7 @@
 
 ## English
 
-Gomoku on a 15×15 board, except the stones may all look the same. You have to remember which stones are yours. Inspired by Blind Omok from The Devil's Plan.
+Gomoku on a 15×15 board, except the stones may all look the same. You have to remember which stones are yours. Inspired by Blind Gomoku on The Devil's Plan season 1 (Netflix)
 
 ### Rules
 
@@ -36,7 +36,7 @@ When the game ends, the real color of every stone is revealed.
 
 ## Tiếng Việt
 
-Cờ ca-rô trên bàn 15×15, nhưng quân cờ có thể trông giống hệt nhau. Bạn phải tự nhớ quân nào là của mình. Lấy cảm hứng từ trò Blind Omok trong The Devil's Plan.
+Cờ ca-rô trên bàn 15×15, nhưng quân cờ có thể trông giống hệt nhau. Bạn phải tự nhớ quân nào là của mình. Lấy cảm hứng từ Blind Gomoku trong The Devil's Plan mùa 1 (Netflix)
 
 ### Luật chơi
 

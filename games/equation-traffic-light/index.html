@@ -127,7 +127,6 @@ body.portrait #app{width:100%;padding:8px 8px 0}
 #info{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);font-size:13.5px}
 #info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
 #info dt{color:var(--muted)} #info dd{margin:0;font-weight:800;text-align:right}
-#tip{margin:10px 0 0;color:var(--gold-ink);font-weight:700;line-height:1.4}
 
 #gameover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,25,40,.4);z-index:20;animation:fade .3s;border-radius:20px;padding:10px}
 .go-card{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:20px 22px;text-align:center;max-width:100%;box-shadow:var(--tb-shadow-lg);position:relative}
@@ -157,6 +156,14 @@ body.portrait #app{width:100%;padding:8px 8px 0}
 .seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
 .seg button:disabled{cursor:not-allowed;pointer-events:none}
 #segLevel button,#segTime button{min-width:0;padding:9px 4px}
+/* độ khó 1-3 sao tô màu theo mức như các game khác (chủ game bỏ chữ Dễ/Vừa/Khó 29/11/2026) */
+#segLevel button{font-size:17px;letter-spacing:.08em}
+#segLevel button[data-v="easy"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+#segLevel button[data-v="medium"]{border-color:#3d8bff;background:rgba(61,139,255,.16)}
+#segLevel button[data-v="hard"]{border-color:#e5453b;background:rgba(229,69,59,.16)}
+#segLevel button.on[data-v="easy"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+#segLevel button.on[data-v="medium"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
+#segLevel button.on[data-v="hard"]{background:#e5453b;border-color:#e5453b;color:#fff}
 .off{opacity:.28;filter:grayscale(1)}
 .off .seg button.on{background:var(--btn);color:var(--text);border-color:var(--line);box-shadow:none}
 #levelNote,#timeNote{line-height:1.4;margin:6px 0 0}
@@ -208,9 +215,9 @@ body.portrait .key{height:46px;font-size:20px}
 body.portrait .key.wide{font-size:14px}
 /* màn máy tính thấp: phím thấp hơn để bàn vẫn hiện đủ 10 hàng */
 body.short .key{height:44px}
-body.short .mini:not(.reveal) .mr{grid-template-columns:repeat(9,13px);gap:3px} body.short .mini:not(.reveal) i{height:13px} body.short .side{gap:8px} body.short #btnGiveUp{height:40px} body.short #info{padding:9px 12px} body.short #tip{margin-top:6px;line-height:1.35} body.short .plabel{margin-bottom:4px}
+body.short .mini:not(.reveal) .mr{grid-template-columns:repeat(9,13px);gap:3px} body.short .mini:not(.reveal) i{height:13px} body.short .side{gap:8px} body.short #btnGiveUp{height:40px} body.short #info{padding:9px 12px} body.short .plabel{margin-bottom:4px}
 body.portrait .clock{font-size:20px}
-@media (max-width:600px){#segLevel button,#segTime button{flex:0 0 calc((100% - 16px) / 3)}#segLevel,#segTime{justify-content:center}.seg button{min-width:0}.demo .dr{grid-template-columns:repeat(9,28px);gap:4px}.demo .dr i{height:30px;font-size:16px}}
+@media (max-width:600px){#segLevel button{flex:1 1 calc((100% - 16px) / 3)}#segTime button{flex:1 1 calc((100% - 8px) / 2)}.seg button{min-width:0}.demo .dr{grid-template-columns:repeat(9,28px);gap:4px}.demo .dr i{height:30px;font-size:16px}}
 </style>
 </head>
 <body>
@@ -260,7 +267,7 @@ body.portrait .clock{font-size:20px}
     <aside class="side">
       <section class="panel" id="panel-opp"><span class="picon"></span><div class="pinfo"><b></b><span></span></div><div></div><div class="pextra"></div></section>
       <section class="panel" id="panel-me"><span class="picon"></span><div class="pinfo"><b></b><span></span></div><div class="clock"></div><div class="pextra"></div></section>
-      <section id="info"><dl id="infoList"></dl><p id="tip"></p></section>
+      <section id="info"><dl id="infoList"></dl></section>
       <button id="btnGiveUp" type="button"></button>
     </aside>
   </main>
@@ -278,7 +285,7 @@ body.portrait .clock{font-size:20px}
     <ul><li data-i18n="r_win1"></li><li data-i18n="r_win2"></li><li data-i18n="r_win3"></li><li data-i18n="r_give"></li></ul>
     <h3 data-i18n="r_h_opp"></h3>
     <ul><li data-i18n="r_ai"></li><li data-i18n="r_online"></li></ul>
-    <div class="foot"><span class="note credit tb-credit"></span><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
   </div>
 </div>
 
@@ -605,7 +612,7 @@ const KEYMAP = { x: "*", X: "*", ":": "/", "÷": "/", "×": "*", "−": "-" };
 const I18N = {
 vi: {
   title: "Phương trình màu sắc", brand: "Phương trình màu sắc",
-  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem lại", cancel: "Huỷ",
+  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem lại", cancel: "Quay lại",
   r_intro: "Có một <b>phép tính bí mật dài 9 ô</b>, gồm các chữ số 0-9 và các dấu + − × ÷ ^ =. Gõ một lượt đoán đủ 9 ô, mỗi ô sẽ sáng một màu đèn cho biết bạn đoán trúng tới đâu.",
   r_demo_ans: "Phép tính bí mật", r_demo_guess: "Lượt đoán",
   r_g: "<b>Xanh</b>: đúng ký hiệu, đúng ô.",
@@ -622,10 +629,11 @@ vi: {
   r_win3: "Hết 10 lượt hoặc hết giờ mà chưa giải ra thì thua người đã giải ra. Cả hai không giải ra thì hoà.",
   r_give: "<b>Bỏ cuộc</b> (bấm 2 lần để chắc chắn): dừng đoán, hiện đáp án và AI thắng (AI cũng đã hết lượt hoặc hết giờ mà chưa giải ra thì hoà). Chỉ có khi đấu AI, chơi online không có nút này.",
   r_h_opp: "Đối thủ",
-  r_ai: "<b>Đấu AI</b>: bạn và AI cùng đoán một phép tính do game ra. AI có 3 mức Dễ, Vừa, Khó.",
+  r_ai: "<b>Chơi với AI</b>: bạn và AI cùng đoán một phép tính do game ra. AI có 3 mức: ★, ★★, ★★★.",
   r_online: "<b>Chơi online</b>: một người tạo phòng rồi gửi mã 5 ký tự hoặc link mời. Mỗi người viết một phép tính bí mật (90 giây, quá giờ thì máy chọn ngẫu nhiên), rồi đoán phép tính của nhau. Phép tính được niêm phong từ đầu, hết ván máy tự kiểm tra để không ai báo đèn sai được.",
   r_ok: "Đã hiểu", m_back: "Xem lại Luật chơi",
-  m_title: "Ván mới", m_vs: "Đối thủ", m_bot: "Đấu AI", m_online: "Chơi online",
+  r_inspired: "Lấy cảm hứng từ Equation Traffic Light trong The Devil's Plan mùa 3 (Netflix)",
+  m_title: "Ván mới", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online",
   m_net: "Phòng online", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng",
   m_net_create: "Thời gian bạn chọn ở dưới áp dụng cho cả hai người.",
   m_net_join: "Nhập mã phòng bạn bè gửi, hoặc mở thẳng link mời của họ. Chủ phòng chọn thời gian.",
@@ -633,7 +641,7 @@ vi: {
   tmn: "Mỗi bên có {0} phút để giải. Hết giờ mà chưa giải ra thì tính là không giải được.", tmn_none: "Không giới hạn thời gian. Bằng số lượt thì vẫn so ai giải nhanh hơn.",
   tmn_join: "Chủ phòng chọn thời gian.",
   m_start: "Bắt đầu ván mới", m_forfeit: "Bỏ ván này, chơi ván mới",
-  lv_easy: "Dễ", lv_medium: "Vừa", lv_hard: "Khó",
+  lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
   lvn_easy: "Chỉ để ý đèn xanh và đèn đỏ, hay quên đèn vàng. Thường cần 4-8 lượt, thỉnh thoảng không giải ra.",
   lvn_medium: "Dùng đủ cả ba màu đèn nhưng suy luận chưa thật kỹ. Thường cần 3-5 lượt.",
   lvn_hard: "Xét hết 405.570 phép tính hợp lệ, chọn lượt đoán loại được nhiều nhất. Thường giải trong 3-4 lượt.",
@@ -662,7 +670,6 @@ vi: {
   warn_cheat: "Cảnh báo: phép tính đối thủ gửi lúc hết ván không khớp với niêm phong hoặc với đèn đã báo cho bạn.",
   go_rematch: "Chơi lại", go_rm_wait: "Đã mời chơi lại, đang chờ đối thủ đồng ý…", go_rm_them: "Đối thủ muốn chơi lại! Bấm Chơi lại để bắt đầu.",
   i_mode: "Chế độ", i_mode_bot: "Đấu AI · {0}", i_mode_online: "Online", i_time: "Thời gian", i_left: "Lượt còn lại",
-  tip: "Mẹo: lượt đầu nên dùng nhiều chữ số khác nhau và vài dấu khác nhau. Dấu = gần như luôn ở ô 6, 7 hoặc 8.",
   k_del: "Xoá", k_enter: "Đoán", k_giveup: "Bỏ cuộc", k_giveup_sure: "Bấm lần nữa để bỏ cuộc", k_full: "Điền đủ 9 ô rồi mới đoán được.",
   w_title: "Phép tính bí mật của bạn", w_note: "Đối thủ sẽ đoán phép tính này. Phải là phép tính đúng theo luật (xem Luật chơi).",
   w_rand: "Ngẫu nhiên", w_lock: "Khoá phép tính", w_left: "Còn {0} giây", w_ok: "Phép tính hợp lệ. Bấm Khoá để chốt.",
@@ -686,7 +693,7 @@ vi: {
 },
 en: {
   title: "Equation Traffic Light", brand: "Equation Traffic Light",
-  b_rules: "Rules", b_new: "New game", b_view: "Review", cancel: "Cancel",
+  b_rules: "Rules", b_new: "New game", b_view: "Review", cancel: "Back",
   r_intro: "There is a <b>secret 9-cell equation</b> made of the digits 0-9 and the signs + − × ÷ ^ =. Type a 9-cell guess and every cell lights up to show how close you are.",
   r_demo_ans: "Secret equation", r_demo_guess: "Guess",
   r_g: "<b>Green</b>: right symbol, right cell.",
@@ -703,10 +710,11 @@ en: {
   r_win3: "Running out of guesses or time without solving loses to a player who solved it. If neither solves it, it's a draw.",
   r_give: "<b>Give up</b> (tap twice to be sure) stops guessing, shows the answer and the AI wins (a draw if the AI had also run out of guesses or time). Vs AI only; there is no Give up online.",
   r_h_opp: "Opponent",
-  r_ai: "<b>Vs AI</b>: you and the AI guess the same equation made by the game. The AI has 3 levels: Easy, Medium, Hard.",
+  r_ai: "<b>Play vs AI</b>: you and the AI guess the same equation made by the game. The AI has 3 levels: ★, ★★, ★★★.",
   r_online: "<b>Online</b>: one player creates a room and sends the 5-letter code or invite link. Each player writes a secret equation (90 seconds, or a random one is picked), then you guess each other's. Equations are sealed at the start and checked at the end, so nobody can fake the lights.",
   r_ok: "Got it", m_back: "Back to Rules",
-  m_title: "New Game", m_vs: "Opponent", m_bot: "Vs AI", m_online: "Play online",
+  r_inspired: "Inspired by Equation Traffic Light on The Devil's Plan season 3 (Netflix)",
+  m_title: "New Game", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online",
   m_net: "Online room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code",
   m_net_create: "The time limit you pick below applies to both players.",
   m_net_join: "Enter the room code your friend sent you, or just open their invite link. The host picks the time limit.",
@@ -714,7 +722,7 @@ en: {
   tmn: "Each player has {0} minutes to solve. Running out of time counts as not solving it.", tmn_none: "No time limit. With the same number of guesses, the faster solver still wins.",
   tmn_join: "The host picks the time limit.",
   m_start: "Start new game", m_forfeit: "Abandon this game, start new",
-  lv_easy: "Easy", lv_medium: "Medium", lv_hard: "Hard",
+  lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
   lvn_easy: "Only pays attention to green and red lights and tends to forget yellows. Usually needs 4-8 guesses and sometimes fails.",
   lvn_medium: "Uses all three colours but doesn't reason very carefully. Usually needs 3-5 guesses.",
   lvn_hard: "Checks all 405,570 valid equations and picks the guess that rules out the most. Usually solves it in 3-4.",
@@ -743,7 +751,6 @@ en: {
   warn_cheat: "Warning: the equation your opponent sent at the end does not match its seal or the lights they gave you.",
   go_rematch: "Rematch", go_rm_wait: "Rematch requested, waiting for your opponent…", go_rm_them: "Your opponent wants a rematch! Press Rematch to start.",
   i_mode: "Mode", i_mode_bot: "Vs AI · {0}", i_mode_online: "Online", i_time: "Time", i_left: "Guesses left",
-  tip: "Tip: open with many different digits and a few different signs. The = sign is almost always in cell 6, 7 or 8.",
   k_del: "Delete", k_enter: "Guess", k_giveup: "Give up", k_giveup_sure: "Tap again to give up", k_full: "Fill all 9 cells before guessing.",
   w_title: "Your secret equation", w_note: "Your opponent will try to guess this. It must be a valid equation (see Rules).",
   w_rand: "Random", w_lock: "Lock equation", w_left: "{0} seconds left", w_ok: "Valid equation. Press Lock to confirm.",
@@ -1437,7 +1444,6 @@ function renderInfo() {
   $("#infoList").innerHTML = `<dt>${tr("i_mode")}</dt><dd>${MODE.vs === "bot" ? tr("i_mode_bot", tr("lv_" + MODE.level)) : tr("i_mode_online")}</dd>` +
     `<dt>${tr("i_time")}</dt><dd>${lim ? lim / 60e3 + "′" : tr("tm_none")}</dd>` +
     (G.phase === "guess" ? `<dt>${tr("i_left")}</dt><dd>${MAX_GUESSES - G.me.rows.length}</dd>` : "");
-  $("#tip").textContent = tr("tip");
 }
 function sumLine(s) {
   if (s.out === "solved") return tr("sum_solved", s.n, fmtDur(s.ms));
@@ -1552,15 +1558,15 @@ const playing = () => G.phase === "write" || G.phase === "guess" || G.phase === 
 function syncMode() {
   for (const [id, key] of MODE_SEGS) document.querySelectorAll(id + " button").forEach(b => b.classList.toggle("on", b.dataset.v === modeDraft[key]));
   const online = modeDraft.vs === "online", join = online && modeDraft.net === "join";
-  $("#netOpts").classList.toggle("off", !online);
+  $("#netOpts").classList.toggle("off", !online); $("#netOpts").classList.toggle("tb-off", !online);   // tb-off: điện thoại ẩn hẳn phần đang mờ (platform.css)
   $("#segNet").querySelectorAll("button").forEach(b => { b.disabled = !online; });
-  $("#joinCode").disabled = !join; $("#joinCode").placeholder = tr("m_code_ph");
+  $("#joinCode").disabled = !join; $("#joinCode").classList.toggle("tb-off", !join); $("#joinCode").placeholder = tr("m_code_ph");
   if (!$("#joinCode").value && modeDraft.code) $("#joinCode").value = modeDraft.code;
   $("#netNote").textContent = tr(join ? "m_net_join" : "m_net_create");
-  $("#levelOpts").classList.toggle("off", online);
+  $("#levelOpts").classList.toggle("off", online); $("#levelOpts").classList.toggle("tb-off", online);
   $("#segLevel").querySelectorAll("button").forEach(b => { b.disabled = online; });
-  $("#levelNote").textContent = tr("lv_" + modeDraft.level) + ": " + tr("lvn_" + modeDraft.level);
-  $("#timeOpts").classList.toggle("off", join);
+  $("#levelNote").textContent = tr("lvn_" + modeDraft.level);
+  $("#timeOpts").classList.toggle("off", join); $("#timeOpts").classList.toggle("tb-off", join);
   $("#segTime").querySelectorAll("button").forEach(b => { b.disabled = join; });
   const lim = TIMES[modeDraft.tm];
   $("#timeNote").textContent = join ? tr("tmn_join") : lim ? tr("tmn", lim / 60e3) : tr("tmn_none");
@@ -1569,10 +1575,12 @@ function syncMode() {
 function openMode() {
   modeDraft = clone(PREFS); modeDraft.net = MODE.net || "create"; modeDraft.code = "";
   syncMode();
-  $("#modeCancel").textContent = G.phase !== "idle" ? tr("cancel") : tr("m_back");
+  $("#modeCancel").textContent = G.phase !== "idle" || hasStart() ? tr("cancel") : tr("m_back");
   $("#mMode").hidden = false;
 }
 let returnToMode = true;
+// màn hình bắt đầu chung của platform (TB.mountStart, chủ game yêu cầu 28/11/2026): thay cho mở trang là hiện Luật chơi; Huỷ khi chưa chơi thì về lại màn đó
+const hasStart = () => !!(window.TB && TB.mountStart);
 function openRules() { $("#mRules").hidden = false; }
 function buildDemo() {   // ví dụ trong trang hướng dẫn của bản gốc
   const ans = "48/6+7=15", g = "12+3*4=24", f = feedback(g, ans);
@@ -1607,7 +1615,7 @@ $("#netCopy").addEventListener("click", () => {
 window.addEventListener("pagehide", () => { if (netOpen()) try { NET.conn.send({ t: "bye" }); } catch (e) {} });
 $("#modeCancel").addEventListener("click", () => {
   $("#mMode").hidden = true;
-  if (G.phase === "idle") { returnToMode = true; openRules(); }
+  if (G.phase === "idle") { if (hasStart()) TB.showStart(); else { returnToMode = true; openRules(); } }
 });
 $("#modeStart").addEventListener("click", () => {
   for (const k of ["vs", "level", "tm"]) if (!(modeDraft.vs === "online" && modeDraft.net === "join" && k !== "vs")) PREFS[k] = modeDraft[k];
@@ -1646,7 +1654,8 @@ window.addEventListener("resize", fit);
     try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
     modeDraft = { ...clone(PREFS), vs: "online", net: "join", code: room };
     startOnline();
-  } else openRules();
+  } else if (hasStart()) { returnToMode = false; TB.mountStart({ onPlay: openMode, onRules: () => { returnToMode = false; openRules(); } }); }
+  else openRules();
   if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mNet": "#netCancel", "#gameover": "#goView" });
   window.game = {   // tiện debug ở console
     get mode() { return MODE; }, get G() { return G; }, get NET() { return NET; }, Engine, AI,

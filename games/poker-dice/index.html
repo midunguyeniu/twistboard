@@ -145,11 +145,10 @@ body:not(.portrait) .seat.me .minis .hits{padding-left:6px;border-left:1.5px das
 .dz.big{--dw:54px;border-width:1.5px;border-radius:12px;box-shadow:0 3px 0 #aeb6c7,0 5px 10px rgba(20,30,60,.16)}
 .dz.big.up{box-shadow:0 0 0 3px var(--gold),0 3px 0 #aeb6c7,0 5px 10px rgba(20,30,60,.16)}
 .dz.sel{transform:translateY(-8px) rotate(-7deg);box-shadow:0 0 0 3px var(--hit),0 9px 14px rgba(224,104,43,.35)}
-/* lăn 0,7 giây (ROLL_DUR trong JS): rơi xuống, lộn vài vòng, nảy nhẹ; mặt số chỉ hiện ra lúc gần nằm yên */
-.dz[data-roll]{animation:tumble .7s cubic-bezier(.2,.7,.3,1) var(--rd,0ms) both}
-.dz[data-roll] b,.dz[data-roll].back::after{animation:facein .7s linear var(--rd,0ms) both}
-@keyframes tumble{0%{transform:translate(-10px,-24px) rotate(-320deg) scale(.45);opacity:0}12%{opacity:1}40%{transform:translate(2px,3px) rotate(-70deg) scale(1.08)}58%{transform:translate(0,-7px) rotate(18deg) scale(1)}76%{transform:translate(0,1px) rotate(-6deg) scale(1.03)}100%{transform:none;opacity:1}}
-@keyframes facein{0%,70%{opacity:0}100%{opacity:1}}
+/* lăn 1,5-2,3 giây (--rdur, mỗi viên một thời gian, xem ROLL_MAX trong JS): rơi xuống quay rất nhanh (--rt: viên lăn lâu nhất 5 vòng, viên ngắn ít vòng hơn để mọi viên cùng tốc độ ban đầu ~2.300°/s, không bị nhìn như quay ngược; góc giảm theo (1-p)^3 nên lúc đầu nhanh nhất rồi chậm dần đều), nảy nhẹ vài lần rồi nằm yên.
+   Trong lúc lăn mặt số nhảy ngẫu nhiên (rollTick), gần nằm yên mới hiện mặt thật */
+.dz[data-roll]{animation:tumble var(--rdur,2000ms) linear var(--rd,0ms) both}
+@keyframes tumble{0%{transform:translate(-10px,-24px) rotate(calc(var(--rt,1800deg) * -1)) scale(0.45);opacity:0}2.5%{transform:translate(-5.8px,-14px) rotate(calc(var(--rt,1800deg) * -0.9271)) scale(0.7)}5%{transform:translate(-1.7px,-4px) rotate(calc(var(--rt,1800deg) * -0.8576)) scale(0.95);opacity:1}7.5%{transform:translate(2.8px,-1.6px) rotate(calc(var(--rt,1800deg) * -0.7917)) scale(1.055)}10%{transform:translate(2.2px,-3.9px) rotate(calc(var(--rt,1800deg) * -0.7292)) scale(1.048)}12.5%{transform:translate(1px,-5.7px) rotate(calc(var(--rt,1800deg) * -0.6701)) scale(1.038)}15%{transform:translate(-0.4px,-6.9px) rotate(calc(var(--rt,1800deg) * -0.6139)) scale(1.025)}17.5%{transform:translate(-1.6px,-7.4px) rotate(calc(var(--rt,1800deg) * -0.5618)) scale(1.011)}20%{transform:translate(-2.3px,-7.3px) rotate(calc(var(--rt,1800deg) * -0.5118)) scale(1.003)}22.5%{transform:translate(-2.3px,-6.6px) rotate(calc(var(--rt,1800deg) * -0.4653)) scale(1.016)}25%{transform:translate(-1.6px,-5.3px) rotate(calc(var(--rt,1800deg) * -0.4215)) scale(1.0270000000000001)}27.5%{transform:translate(-0.5px,-3.7px) rotate(calc(var(--rt,1800deg) * -0.3813)) scale(1.035)}30%{transform:translate(0.6px,-2px) rotate(calc(var(--rt,1800deg) * -0.3431)) scale(1.04)}35%{transform:translate(1.9px,-1.4px) rotate(calc(var(--rt,1800deg) * -0.2743)) scale(1.038)}40%{transform:translate(1.1px,-3.6px) rotate(calc(var(--rt,1800deg) * -0.216)) scale(1.024)}45%{transform:translate(-0.7px,-4.3px) rotate(calc(var(--rt,1800deg) * -0.1667)) scale(1.005)}50%{transform:translate(-1.5px,-3.4px) rotate(calc(var(--rt,1800deg) * -0.125)) scale(1.013)}55%{transform:translate(-0.6px,-1.7px) rotate(calc(var(--rt,1800deg) * -0.091)) scale(1.023)}60%{transform:translate(0.7px,-0.1px) rotate(calc(var(--rt,1800deg) * -0.0639)) scale(1.024)}65%{transform:translate(1px,-1.3px) rotate(calc(var(--rt,1800deg) * -0.0431)) scale(1.0170000000000001)}70%{transform:translate(0.3px,-1.7px) rotate(calc(var(--rt,1800deg) * -0.0271)) scale(1.006)}75%{transform:translate(-0.5px,-1.4px) rotate(calc(var(--rt,1800deg) * -0.0153)) scale(1.003)}80%{transform:translate(-0.6px,-0.7px) rotate(calc(var(--rt,1800deg) * -0.0083)) scale(1.0090000000000001)}85%{transform:translate(-0.1px,-0.1px) rotate(calc(var(--rt,1800deg) * -0.0035)) scale(1.0090000000000001)}90%{transform:translate(0.2px,-0.2px) rotate(calc(var(--rt,1800deg) * -0.0007)) scale(1.006)}95%{transform:translate(0.1px,-0.1px) rotate(0deg) scale(1.002)}100%{transform:none;opacity:1}}
 /* viên vừa đổi trạng thái (lật ngửa khi giữ lại, lật ra lúc so tay) */
 .dz.flip{animation:flipup .38s ease-out}
 @keyframes flipup{0%{transform:rotateY(90deg) scale(.9)}100%{transform:none}}
@@ -199,18 +198,20 @@ body.portrait .hand.dice{gap:7px}
 .ctl .btn.fold{border-color:#e6b3b0;color:#b3241e}
 .ctl .btn.call{background:#13824a;color:#fff;border-color:transparent}
 .ctl .btn.raise{background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent}
+/* Bỏ bài | Theo | Tố luôn chung một hàng, ba nút bằng nhau (cả điện thoại) */
+.ctl .btn.fold,.ctl .btn.call,.ctl .btn.raise{flex:1 1 0;min-width:0}
+@media (max-width:520px){.ctl .btn.fold,.ctl .btn.call,.ctl .btn.raise{padding:10px 6px;font-size:14px}}
 .ctl .btn.hsb{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 12px;color:#fff;border-color:transparent}
 .ctl .btn.hsb span{font-family:var(--tb-font-brand);font-size:19px;letter-spacing:.06em;line-height:1.1}
 .ctl .btn.hsb small{font-size:12px;font-weight:700;opacity:.9}
 .ctl .btn.hit{background:var(--hit)} .ctl .btn.hit:hover{filter:brightness(1.07)}
 .ctl .btn.stay{background:var(--stay)} .ctl .btn.stay:hover{filter:brightness(1.07)}
 .raisebox{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:var(--field);border:1px solid var(--line)}
-.raisebox .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.raisebox .row button{flex:1 1 60px;padding:6px 8px;border-radius:9px;border:1.5px solid var(--btn-line);background:#fff;font-weight:800;font-size:12.5px;cursor:pointer}
-.raisebox input[type=range]{flex:1;min-width:140px;accent-color:#f0a020}
-.raisebox .row button.back{flex:0 0 auto;padding:8px 14px}
-.raisebox .row .btn.raise{flex:0 0 auto;min-width:150px;padding:8px 16px;background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent;font-size:13.5px}
-.raisebox input[type=number]{width:80px;padding:6px 8px;border-radius:9px;border:1.5px solid var(--btn-line);font:inherit;font-weight:900;text-align:right}
+.ctl + .raisebox{margin-top:8px}
+.raisebox .row{display:flex;gap:6px;align-items:center}
+.raisebox .row button{flex:1 1 0;min-width:0;padding:6px 8px;border-radius:9px;border:1.5px solid var(--btn-line);background:#fff;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.raisebox input[type=range]{flex:1;min-width:0;accent-color:#f0a020}
+.raisebox input[type=number]{width:80px;flex:0 0 auto;padding:6px 8px;border-radius:9px;border:1.5px solid var(--btn-line);font:inherit;font-weight:900;text-align:right}
 .wait{color:var(--muted);font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;margin:0}
 .wait b{color:var(--text)}
 .dots::after{content:"";animation:dots 1.4s infinite steps(4)}
@@ -337,6 +338,8 @@ body.portrait .brand{display:none}   /* điện thoại: ẩn logo + tên game c
 body.portrait .brand h1{font-size:21px}
 body.portrait .actions .btn{padding:7px 11px;font-size:13px}
 body.portrait #status{font-size:13px;min-height:52px}
+body.portrait #status{display:none}   /* điện thoại: ẩn thanh trạng thái cho gọn (chủ game yêu cầu 29/11/2026) */
+body.portrait #table > #timer{position:absolute;right:0;bottom:2px;z-index:6;box-shadow:var(--tb-shadow)}   /* đồng hồ lượt đi: góc phải dưới bàn, cạnh ghế của mình */
 body.portrait .sbox{padding:3px 9px 3px 3px;max-width:112px}
 body.portrait .av{width:32px;height:32px;font-size:15px}
 body.portrait .sinfo b{max-width:66px;font-size:12px}
@@ -415,8 +418,7 @@ body.portrait .sinfo b.me{max-width:130px}
     <ul><li data-i18n="r_tie"></li><li data-i18n="r_split"></li><li data-i18n="r_fold"></li></ul>
     <h3 data-i18n="r_h_end"></h3>
     <ul><li data-i18n="r_out"></li><li data-i18n="r_time"></li><li data-i18n="r_away"></li></ul>
-    <p class="note" data-i18n="r_inspired"></p>
-    <div class="foot"><span class="note credit tb-credit"></span><button class="btn" id="rulesTut" data-i18n="b_tut"></button><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn tb-off" id="rulesTut" data-i18n="b_tut"></button><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
   </div>
 </div>
 
@@ -533,13 +535,13 @@ const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;
 const I18N = {
   vi: {
     title: "Poker Xúc Xắc", brand: "Poker Xúc Xắc", tagline: "Đổ 5 xúc xắc ghép tay poker, viên giữ lại phải lật ngửa",
-    b_tut: "Hướng dẫn", b_rules: "Luật chơi", b_new: "Trận mới", ok: "Đã hiểu", cancel: "Huỷ", next: "Tiếp",
+    b_tut: "Hướng dẫn", b_rules: "Luật chơi", b_new: "Trận mới", ok: "Đã hiểu", cancel: "Quay lại", next: "Tiếp",
     h_log: "Diễn biến", you: "Bạn",
-    m_title: "Chọn cách chơi", m_name: "Tên của bạn", m_vs: "Chơi với", m_bot: "Máy", m_online: "Bạn bè (online)", m_bots: "Số máy cùng bàn",
+    m_title: "Chọn cách chơi", m_name: "Tên của bạn", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online", m_bots: "Số máy cùng bàn",
     m_level: "Mức độ", m_bot_n: "Máy {0}", i_mode_mix: "Đấu máy · nhiều mức", i_bots: "Máy: {0}", n_lv_tip: "Bấm để đổi mức", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
     lvn_easy: "Máy giữ xúc xắc theo cảm tính, đôi khi giữ nhầm, cược tuỳ hứng.", lvn_medium: "Máy tính xác suất từng cách giữ xúc xắc và cược theo sức tay.",
     lvn_hard: "Máy tính kỹ hơn, đọc cả cách đối thủ tố để đoán viên úp, thỉnh thoảng tố bịp.",
-    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu", def_name: "Người chơi",
+    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu ván mới", def_name: "Người chơi",
     m_net_note: "Bàn tối đa 5 ghế, chủ phòng có thể cho máy ngồi ghế trống. Bạn bè mở link mời là vào phòng ngay.",
     n_title_host: "Phòng của bạn", n_title_guest: "Phòng {0}", n_copy: "Sao chép", n_copied: "Đã chép", n_seats: "Người chơi",
     n_addbot: "Thêm máy", n_leave: "Rời phòng", n_start: "Bắt đầu ({0} người)", n_host: "Chủ phòng", n_human: "Người chơi", n_bot: "Máy · {0}",
@@ -559,7 +561,7 @@ const I18N = {
     st_over: "<b>{0} vô địch!</b>", st_over_me: "<b>Bạn vô địch!</b>", st_lobby: "Đang ở phòng chờ.",
     me_title: "Xúc xắc của bạn",
     c_fold: "Bỏ bài", c_check: "Theo", c_call: "Theo {0}", c_raise: "Tố...", c_bet: "Cược thêm...",
-    c_raise_to: "Tố lên {0}", c_bet_to: "Cược thêm {0}", c_min: "Tối thiểu", c_half: "½ pot", c_pot: "Cả pot", c_max: "Tối đa", c_back: "Quay lại",
+    c_raise_to: "Tố lên {0}", c_bet_to: "Cược thêm {0}", c_min: "Tối thiểu", c_half: "½ pot", c_pot: "Cả pot", c_max: "Tối đa", c_allin: "All-in", c_back: "Quay lại",
     c_roll: "Đổ lại {0} viên", c_keep_all: "Giữ cả 5 viên", c_roll_s: "viên giữ lật ngửa", c_keep_s: "lộ cả 5 viên cho cả bàn",
     tg_up: "Ngửa", tg_hidden: "Úp", tg_re: "Đổ lại", tg_keep: "Giữ",
     me_re1: "Bấm vào viên muốn <b>đổ lại</b>. Viên giữ sẽ lật ngửa cho cả bàn thấy, viên đổ lại nằm úp, chỉ mình bạn thấy. Còn 1 lần đổ lại nữa sau vòng cược 1.",
@@ -625,13 +627,13 @@ const I18N = {
   },
   en: {
     title: "Poker Dice", brand: "Poker Dice", tagline: "Roll five dice into a poker hand; the dice you keep go face up",
-    b_tut: "Tutorial", b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Cancel", next: "Next",
+    b_tut: "Tutorial", b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Back", next: "Next",
     h_log: "Game log", you: "You",
-    m_title: "Choose a mode", m_name: "Your name", m_vs: "Play against", m_bot: "Bots", m_online: "Friends (online)", m_bots: "Bots at the table",
+    m_title: "Choose a mode", m_name: "Your name", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online", m_bots: "Bots at the table",
     m_level: "Difficulty", m_bot_n: "Bot {0}", i_mode_mix: "Vs bots · mixed levels", i_bots: "Bots: {0}", n_lv_tip: "Click to change the level", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
     lvn_easy: "Bots keep dice by feel, sometimes keep the wrong ones, and bet on a whim.", lvn_medium: "Bots work out the odds of every way to keep their dice and bet on hand strength.",
     lvn_hard: "Bots calculate harder, read who has been raising to guess hidden dice, and bluff now and then.",
-    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start", def_name: "Player",
+    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start new game", def_name: "Player",
     m_net_note: "Up to 5 seats; the host can fill empty seats with bots. Friends join straight from the invite link.",
     n_title_host: "Your room", n_title_guest: "Room {0}", n_copy: "Copy", n_copied: "Copied", n_seats: "Players",
     n_addbot: "Add bot", n_leave: "Leave", n_start: "Start ({0} players)", n_host: "Host", n_human: "Player", n_bot: "Bot · {0}",
@@ -651,7 +653,7 @@ const I18N = {
     st_over: "<b>{0} wins the game!</b>", st_over_me: "<b>You win the game!</b>", st_lobby: "In the lobby.",
     me_title: "Your dice",
     c_fold: "Fold", c_check: "Check", c_call: "Call {0}", c_raise: "Raise...", c_bet: "Bet...",
-    c_raise_to: "Raise to {0}", c_bet_to: "Bet {0}", c_min: "Min", c_half: "½ pot", c_pot: "Pot", c_max: "Max", c_back: "Back",
+    c_raise_to: "Raise to {0}", c_bet_to: "Bet {0}", c_min: "Min", c_half: "½ pot", c_pot: "Pot", c_max: "Max", c_allin: "All-in", c_back: "Back",
     c_roll: "Reroll {0}", c_keep_all: "Keep all 5", c_roll_s: "kept dice go face up", c_keep_s: "shows all 5 dice to the table",
     tg_up: "Face up", tg_hidden: "Hidden", tg_re: "Reroll", tg_keep: "Keep",
     me_re1: "Tap the dice you want to <b>reroll</b>. Kept dice go face up for everyone; rerolled dice land hidden, for your eyes only. You get one more reroll after betting round 1.",
@@ -724,7 +726,7 @@ const fmtC = v => v < 0 ? "−" + (-v) : String(v);   // giá trị lá: −1 d�
 /* ---------- ÂM THANH (tổng hợp bằng Web Audio, không có file) ---------- */
 let AC = null;
 try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
-if (AC && window.TB && TB.preloadSfx) TB.preloadSfx(AC, ["chip", "pot", "check"]);   // tiếng đặt chip / đẩy chip vào pot dạng file (assets/sfx), chưa nạp xong thì dùng tiếng tổng hợp
+if (AC && window.TB && TB.preloadSfx) TB.preloadSfx(AC, ["chip", "pot", "check", "dice"]);   // tiếng đặt chip / đẩy chip vào pot dạng file (assets/sfx), chưa nạp xong thì dùng tiếng tổng hợp
 function tone(freq, start, dur, type = "sine", vol = .16) {
   const o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.value = freq; o.connect(g); g.connect(AC.destination);
@@ -754,7 +756,7 @@ function sfx(name) {
     else if (name === "pot") { if (!(window.TB && TB.playSfx && TB.playSfx(AC, "pot", t))) [0, .05, .09, .14, .2].forEach((d, i) => tone(2100 + Math.random() * 1300, t + d, .05, "triangle", .09 - i * .01)); }   // đẩy hết chip vào pot   // xèng rơi vào pot
     else if (name === "slide") { noise(t, .2, 900, .22); tone(1900, t + .2, .05, "triangle", .07); }   // chip người đi đầu trượt sang ghế mới
     else if (name === "turn") { tone(660, t, .12, "triangle", .14); tone(880, t + .1, .16, "triangle", .14); }
-    else if (name === "rattle") { let at = 0; for (let i = 0; i < 6; i++) { noise(t + at, .045, 1400 + Math.random() * 1800, .26 - i * .025); at += .06 + i * .025; } tone(1700 + Math.random() * 400, t + at, .04, "triangle", .06); }   // xúc xắc lăn ~0,6 giây rồi nằm yên
+    else if (name === "rattle") { if (window.TB && TB.playSfx && TB.playSfx(AC, "dice", t)) return; let at = 0; for (let i = 0; i < 6; i++) { noise(t + at, .045, 1400 + Math.random() * 1800, .26 - i * .025); at += .06 + i * .025; } tone(1700 + Math.random() * 400, t + at, .04, "triangle", .06); }   // lắc xúc xắc: file dice.mp3 (chủ game gửi 28/11/2026, ~2,3 giây: lắc rồi rơi xuống bàn); chưa nạp xong thì tiếng tổng hợp ~0,6 giây
     else if (name === "tick") tone(1500, t, .035, "triangle", .07);
     else if (name === "reveal") [0, .06, .12].forEach(d => noise(t + d, .05, 2400, .2));
     else if (name === "stay") tone(440, t, .14, "triangle", .12);
@@ -1101,6 +1103,7 @@ function botAction(T, s, rng = Math.random) {
 const PREFS_KEY = "pokerdice.prefs";
 const PREFS = { name: "", bots: 2, level: "easy", levels: null, vs: "bot", net: "create", botLv: "easy", tutSeen: false, id: "" };
 try { Object.assign(PREFS, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) {}
+if (window.TB && TB.getName) { const n = TB.getName(); if (n != null) PREFS.name = n; else if (PREFS.name) TB.setName(PREFS.name); }   // tên dùng chung mọi game (tb.name); chưa có thì lấy tên cũ của game này
 if (!PREFS.id) PREFS.id = Math.random().toString(36).slice(2, 12);
 const LEVELS = ["easy", "medium", "hard"];
 // mức của từng máy khi đấu máy (máy 1 ngồi ngay bên trái mình, rồi theo chiều kim đồng hồ), mặc định 1 sao
@@ -1109,7 +1112,7 @@ for (let i = 0; i < 4; i++) if (!LEVELS.includes(PREFS.levels[i])) PREFS.levels[
 if (!LEVELS.includes(PREFS.botLv)) PREFS.botLv = "easy";
 const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} };
 savePrefs();
-const BOT_NAMES = ["Euclid", "Hypatia", "Gauss", "Euler", "Noether", "Ramanujan", "Fermat", "Turing", "Lovelace", "Archimedes", "Lương Thế Vinh", "Khwarizmi", "Descartes", "Kovalevskaya"];
+const BOT_NAMES = ["Euclid", "Hypatia", "Gauss", "Euler", "Noether", "Riemann", "Fermat", "Turing", "Lovelace", "Pascal", "Thế Vinh", "Leibniz", "Galois", "Germain", "Newton", "Kepler", "Curie", "Tesla", "Galileo", "Hilbert", "Cantor", "Boole", "Laplace", "Hopper", "Agnesi", "Khayyam", "Liu Hui", "Seki", "Bhaskara", "Bảo Châu", "Erdős", "Conway", "Nash", "Abel"];   // tên máy tối đa 8 chữ cái (chủ game yêu cầu 29/11/2026)
 const SEAT_COLORS = ["#ef7a2e", "#4a6fd8", "#2ea65a", "#d6457a", "#8e5bd8"];
 const cleanName = s => String(s || "").replace(/[<>&"'`]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);   // tên tối đa 12 ký tự (mọi game có đặt tên)
 const myName = () => cleanName(PREFS.name) || tr("def_name");
@@ -1157,12 +1160,22 @@ const botSeat = s => T.seats[s].kind === "bot" || T.seats[s].away;
 function job(key, ms, fn) { if (HOST.jobs.has(key)) return; HOST.jobs.set(key, setTimeout(() => { HOST.jobs.delete(key); fn(); }, ms)); }
 function clearJobs() { for (const t of HOST.jobs.values()) clearTimeout(t); HOST.jobs.clear(); }
 const botDelay = () => MODE.kind === "tutorial" ? 1100 : 650 + Math.random() * 750;
+// đồng hồ lượt đi chỉ bắt đầu đếm khi hiệu ứng (chia bài, chip bay, xúc xắc lăn) đã chạy hết (chủ game yêu cầu 29/11/2026):
+// gọi sau render() vì render mới lên lịch hiệu ứng; trong lúc chờ, số trên đồng hồ đứng yên ở mức đầy (updateTimers)
+function holdDeadline() {
+  if (!HOST.dlFresh) return;
+  HOST.dlFresh = false;
+  const k = HOST.dlKey.charAt(0);
+  if (!HOST.deadline || k === "n" || !TIMES[k]) return;
+  HOST.deadline = Math.max(HOST.deadline, performance.now() + Math.max(actWait(), rollWait()) + TIMES[k] * 1000);
+}
 function hostUpdate() {
   if (!T) return;
   HOST.seq++;
   setDeadline();
   V = viewFor(ME);
   render();          // vẽ trước để lên lịch xúc xắc lăn (ROLLS), máy chờ xúc xắc dừng mới đi
+  holdDeadline();
   scheduleBots();
   if (MODE.kind === "online") broadcast();
 }
@@ -1196,12 +1209,12 @@ function setDeadline() {
     if (H.phase === "re" && H.toAct >= 0 && !botSeat(H.toAct)) {
       key = `r:${T.handNo}:${H.reN}:${H.toAct}`; seats = [H.toAct];
       // lượt đổ lại đầu tiên của ván: cộng thời gian chuyển chip, ante và lần đổ đầu; các lượt sau: cộng lúc xúc xắc người trước lăn
-      extra = H.reN === 1 && H.live.every(s => !H.rer[s]) ? introMs(H.live.length, T.handNo > 1) + rollIntroMs(H.live.length) : ROLL_DUR + 150;
+      extra = H.reN === 1 && H.live.every(s => !H.rer[s]) ? introMs(H.live.length, T.handNo > 1) + rollIntroMs(H.live.length) : ROLL_MAX + 150;
     }
-    else if (H.phase === "bet" && H.toAct >= 0 && !botSeat(H.toAct)) { key = `b:${T.handNo}:${H.street}:${H.toAct}:${H.raises}:${potTotal(H)}`; seats = [H.toAct]; extra = ROLL_DUR + 150; }
+    else if (H.phase === "bet" && H.toAct >= 0 && !botSeat(H.toAct)) { key = `b:${T.handNo}:${H.street}:${H.toAct}:${H.raises}:${potTotal(H)}`; seats = [H.toAct]; extra = ROLL_MAX + 150; }
     else if (H.phase === "done") key = `n:${T.handNo}`;
   }
-  if (key !== HOST.dlKey) { HOST.dlKey = key; HOST.deadline = key ? performance.now() + TIMES[key.charAt(0)] * 1000 + extra : 0; }
+  if (key !== HOST.dlKey) { HOST.dlKey = key; HOST.dlFresh = true; HOST.deadline = key ? performance.now() + TIMES[key.charAt(0)] * 1000 + extra : 0; }
   HOST.timerSeats = seats;
 }
 // hết giờ (online): máy đi thay lượt đó (ghế người mang mức "medium" cho việc này)
@@ -1484,34 +1497,65 @@ const OWL = `<svg class="owl" viewBox="0 0 80 92" aria-hidden="true">
   <ellipse cx="32" cy="90" rx="6" ry="2.4" fill="#f0a020"/><ellipse cx="48" cy="90" rx="6" ry="2.4" fill="#f0a020"/>
 </svg>`;
 /* ---------- XÚC XẮC LĂN ----------
-   Mỗi lần một người đổ (lần đổ đầu: cả 5 viên; đổ lại: các viên được chọn), các viên đó lộn vài vòng rồi nằm yên.
-   Lần đổ đầu đi lần lượt từng người theo vòng từ người đi đầu (như chia bài ở Hit, Stay), mỗi người một tiếng lắc.
-   Khoá mỗi viên: `ván:ghế:viên:số lần đã đổ`; ROLLS.land[khoá] = lúc bắt đầu lăn. Trước lúc đó viên còn ẩn
-   (animation có delay, delay âm khi vẽ lại giữa chừng), nên không cần vẽ lại đúng lúc. */
-const ROLL_DUR = 700, ROLL_GAP = 300;   // ms một lần lăn, khoảng cách giữa 2 người ở lần đổ đầu
-const rollIntroMs = n => n > 0 ? (n - 1) * ROLL_GAP + ROLL_DUR : 0;
-const ROLLS = { hand: -1, land: {}, next: 0, end: 0 };
+   Mỗi lần đổ (lần đổ đầu: cả bàn cùng đổ 5 viên một lúc; đổ lại: các viên được chọn), các viên lộn nhiều vòng rồi nằm yên.
+   Mỗi lần đổ phát một tiếng lắc (file dice.mp3, ~2,3 giây). Mỗi viên lăn một thời gian ngẫu nhiên, mỗi người luôn có
+   ít nhất 1 viên lăn trọn ROLL_MAX để nằm yên đúng lúc tiếng tắt (chủ game chọn 28/11/2026: đầu ván 1,8-2,3 giây, đổ lại 1,5-2,3 giây).
+   Khoá mỗi viên: `ván:ghế:viên:số lần đã đổ`; ROLLS.land[khoá] = lúc bắt đầu lăn, ROLLS.dur[khoá] = thời gian lăn.
+   Trước lúc bắt đầu viên còn ẩn (animation có delay, delay âm khi vẽ lại giữa chừng), nên không cần vẽ lại đúng lúc.
+   Trong lúc lăn, rollTick đổi mặt số ngẫu nhiên (nhanh rồi chậm dần) trên DOM; ROLLS.fl[khoá] giữ mặt đang hiện để vẽ lại không bị nháy. */
+const ROLL_MAX = 2300, ROLL_MIN = 1800, REROLL_MIN = 1500;   // ms
+const ROLL_SPIN = 1800;   // độ: viên lăn ROLL_MAX quay 5 vòng, viên ngắn hơn quay ít hơn theo tỉ lệ (cùng tốc độ lúc đầu)
+const ROLL_SETTLE = .82;   // qua tỉ lệ này của thời gian lăn thì hiện mặt thật (đoạn cuối chỉ còn nảy nhẹ)
+const rollIntroMs = n => n > 0 ? ROLL_MAX : 0;
+const ROLLS = { hand: -1, land: {}, dur: {}, fl: {}, next: 0, end: 0, timer: 0 };
 const rollWait = () => Math.max(0, ROLLS.end - performance.now());
 const dieKey = (h, s, i, rc) => `${h}:${s}:${i}:${rc}`;
-// groups: [[khoá các viên mới của ghế]] theo thứ tự đổ; mỗi nhóm lăn cùng lúc, nhóm sau cách nhóm trước ROLL_GAP
+const rollDurOf = k => ROLLS.dur[k] || ROLL_MAX;
+// groups: [[khoá các viên của ghế]]; mọi viên mới (chưa lăn) của mọi ghế lăn cùng lúc, một tiếng lắc
 function rollPlan(groups) {
-  let t = Math.max(performance.now(), ROLLS.next);
-  for (const g of groups) {
-    const fresh = g.filter(k => ROLLS.land[k] == null);
-    if (!fresh.length) continue;
-    fresh.forEach((k, j) => { ROLLS.land[k] = t + j * 30; });
-    setTimeout(() => sfx("rattle"), Math.max(0, t - performance.now()));
-    ROLLS.end = Math.max(ROLLS.end, t + ROLL_DUR + 30 * (fresh.length - 1));
-    t += ROLL_GAP;
+  const fresh = groups.map(g => g.filter(k => ROLLS.land[k] == null)).filter(g => g.length);
+  if (!fresh.length) return;
+  const t = Math.max(performance.now(), ROLLS.next);
+  for (const g of fresh) {
+    const lo = g.some(k => k.endsWith(":0")) ? ROLL_MIN : REROLL_MIN, full = Math.floor(Math.random() * g.length);
+    g.forEach((k, j) => { ROLLS.land[k] = t; ROLLS.dur[k] = j === full ? ROLL_MAX : Math.round(lo + Math.random() * (ROLL_MAX - lo)); });
   }
-  ROLLS.next = Math.max(ROLLS.next, t - ROLL_GAP + 60);
+  setTimeout(() => sfx("rattle"), Math.max(0, t - performance.now() - (typeof audioLagMs === "function" ? audioLagMs() : 0)));
+  ROLLS.end = Math.max(ROLLS.end, t + ROLL_MAX);
+  ROLLS.next = Math.max(ROLLS.next, t + 60);
+  if (!ROLLS.timer) ROLLS.timer = setInterval(rollTick, 40);
 }
-// thuộc tính cho viên đang lăn: class "roll" + delay (âm nếu đã lăn được một lúc); lăn xong lâu rồi thì không có gì
+// mặt đang hiện của viên đang lăn: ngẫu nhiên tới ROLL_SETTLE, sau đó là mặt thật (null). Mặt nhảy mỗi 55 ms lúc đầu, ~350 ms lúc gần dừng
+function rollFace(k, now) {
+  const t0 = ROLLS.land[k];
+  if (t0 == null) return null;
+  const p = (now - t0) / rollDurOf(k);
+  if (p >= ROLL_SETTLE) return null;
+  let c = ROLLS.fl[k];
+  if (!c || now - c.t > 55 + 300 * Math.max(0, p) / ROLL_SETTLE) {
+    let f = Math.floor(Math.random() * 6);
+    if (c && f === c.f) f = (f + 1 + Math.floor(Math.random() * 5)) % 6;
+    ROLLS.fl[k] = c = { t: now, f };
+  }
+  return c.f;
+}
+function rollTick() {
+  const now = performance.now();
+  document.querySelectorAll(".dz[data-rk]").forEach(el => {
+    const k = el.dataset.rk, f = rollFace(k, now), show = f == null ? +el.dataset.rf : f;
+    if (+el.dataset.cf === show) return;
+    el.dataset.cf = show;
+    el.className = el.className.replace(/\bf\d\b/, "f" + show);
+    const b = el.firstElementChild; if (b) b.textContent = FACES[show];
+  });
+  if (now > ROLLS.end + 100) { clearInterval(ROLLS.timer); ROLLS.timer = 0; }
+}
+// thuộc tính cho viên đang lăn: data-roll + delay (âm nếu đã lăn được một lúc) + thời gian lăn; lăn xong lâu rồi thì không có gì
 function rollAttr(key) {
   const t = key && ROLLS.land[key];
   if (t == null) return "";
-  const d = Math.round(t - performance.now());
-  return d > -ROLL_DUR ? ` data-roll style="--rd:${d}ms"` : "";
+  const d = Math.round(t - performance.now()), dur = rollDurOf(key);
+  return d > -dur ? ` data-roll style="--rd:${d}ms;--rdur:${dur}ms;--rt:${Math.round(ROLL_SPIN * dur / ROLL_MAX)}deg"` : "";
 }
 
 /* ---------- CHIP NGƯỜI ĐI ĐẦU ----------
@@ -1566,11 +1610,12 @@ function dieHTML(f, o = {}) {
   const ra = rollAttr(o.rk);
   if (o.seen && !SEEN.has(o.seen)) { SEEN.add(o.seen); if (!ra && o.anim !== false) cls.push("flip"); }
   if (f == null || f < 0) return `<span class="${cls.join(" ")} back"${ra}></span>`;
-  cls.push("f" + f);
+  const rf = ra ? rollFace(o.rk, performance.now()) : null, sf = rf == null ? f : rf;   // đang lăn: hiện mặt nhảy ngẫu nhiên
+  cls.push("f" + sf);
   if (o.up) cls.push("up");
   if (o.hid) cls.push("hid");
   if (o.sel) cls.push("sel");
-  return `<span class="${cls.join(" ")}"${ra}${o.i != null ? ` data-i="${o.i}"` : ""}><b>${FACES[f]}</b></span>`;
+  return `<span class="${cls.join(" ")}"${ra}${ra ? ` data-rk="${o.rk}" data-rf="${f}" data-cf="${sf}"` : ""}${o.i != null ? ` data-i="${o.i}"` : ""}><b>${FACES[sf]}</b></span>`;
 }
 // tên tay: "Sám cô K", "Cù lũ K·Q"...
 function handName(cat, tb) {
@@ -1689,7 +1734,7 @@ function flyPx(sx, sy, ex, ey, color, n, dl = 0, snd = "") {
 const betOff = dir => dir === "u" ? [0, -124] : dir === "r" ? [125, 50] : dir === "l" ? [-125, 50] : [0, 120];
 // xúc xắc trên ghế theo thứ tự đổ (từ người đi đầu, chiều kim đồng hồ), dùng để lên lịch lăn
 function planRolls(n) {
-  if (ROLLS.hand !== V.handNo) { ROLLS.hand = V.handNo; ROLLS.land = {}; ROLLS.end = 0; ROLLS.next = performance.now() + BETFX.lead + 60; }   // ván mới: chip người đi đầu, ante từng người, rồi mới đổ
+  if (ROLLS.hand !== V.handNo) { ROLLS.hand = V.handNo; ROLLS.land = {}; ROLLS.dur = {}; ROLLS.fl = {}; ROLLS.end = 0; ROLLS.next = performance.now() + BETFX.lead + 60; }   // ván mới: chip người đi đầu, ante từng người, rồi mới đổ
   const ord = V.seats.map((s, i) => i).filter(i => V.seats[i].live).sort((a, b) => ((a - V.first + n) % n) - ((b - V.first + n) % n));
   rollPlan(ord.map(i => V.seats[i].rc.map((rc, k) => dieKey(V.handNo, i, k, rc))));
 }
@@ -1786,7 +1831,7 @@ function resetFx() {
   BETFX.hand = -1; BETFX.potShown = 0; BETFX.delay = []; BETFX.lead = 0;
   FCHIP.hand = -1; FCHIP.seat = -1; FCHIP.pos = null;
   { const fc = $("#fchip"); if (fc) { fc.hidden = true; fc.getAnimations().forEach(x => x.cancel()); } }
-  ROLLS.hand = -1; ROLLS.land = {}; ROLLS.next = 0; ROLLS.end = 0;
+  ROLLS.hand = -1; ROLLS.land = {}; ROLLS.dur = {}; ROLLS.fl = {}; ROLLS.next = 0; ROLLS.end = 0;
   const fx = $("#fx"); if (fx) fx.innerHTML = "";
 }
 
@@ -1813,7 +1858,7 @@ function rollEndOf(i) {
   const s = V && V.seats[i];
   if (!s || !s.live) return 0;
   let t = 0;
-  s.rc.forEach((rc, k) => { const l = ROLLS.land[dieKey(V.handNo, i, k, rc)]; if (l != null) t = Math.max(t, l + ROLL_DUR); });
+  s.rc.forEach((rc, k) => { const l = ROLLS.land[dieKey(V.handNo, i, k, rc)]; if (l != null) t = Math.max(t, l + rollDurOf(dieKey(V.handNo, i, k, rc))); });
   return t;
 }
 function renderMine() {
@@ -1873,12 +1918,12 @@ function renderActions(ctl) {
     const callLbl = L.check ? tr("c_check") : tr("c_call", fmt(L.call));
     const isBet = L.curBet === 0;
     let h = `<div class="ctl"><button class="btn fold" id="bFold">${tr("c_fold")}</button><button class="btn call" id="bCall">${callLbl}</button>`
-      + (L.raise && !RAISE.open ? `<button class="btn raise" id="bRaise">${tr(isBet ? "c_bet" : "c_raise")}</button>` : "") + `</div>`;
+      + (!L.raise ? "" : RAISE.open ? `<button class="btn raise" id="rGo"></button>` : `<button class="btn raise" id="bRaise">${tr(isBet ? "c_bet" : "c_raise")}</button>`) + `</div>`;
     if (L.raise && RAISE.open) {
       const r = L.raise, pot = L.pot + L.toCall, clampV = v => Math.max(r.min, Math.min(r.max, Math.round(v)));
-      const presets = [["c_min", r.min], ["c_half", clampV(L.curBet + pot / 2)], ["c_pot", clampV(L.curBet + pot)], ["c_max", r.max]];
-      h += `<div class="raisebox"><div class="row">${presets.map(([k, v]) => `<button data-rv="${v}">${tr(k)}</button>`).join("")}</div>
-        <div class="row"><input type="range" id="rRange" min="${r.min}" max="${r.max}" step="1" value="${RAISE.val}"><input type="number" id="rNum" min="${r.min}" max="${r.max}" value="${RAISE.val}"><button id="rBack" class="back">${tr("c_back")}</button><button class="btn raise" id="rGo"></button></div></div>`;
+      const presets = [["c_min", r.min], ["c_half", clampV(L.curBet + pot / 2)], ["c_pot", clampV(L.curBet + pot)], [isAllIn(r.max) ? "c_allin" : "c_max", r.max]];
+      h += `<div class="raisebox"><div class="row"><input type="range" id="rRange" min="${r.min}" max="${r.max}" step="1" value="${RAISE.val}"><input type="number" id="rNum" min="${r.min}" max="${r.max}" value="${RAISE.val}"></div>
+        <div class="row">${presets.map(([k, v]) => `<button data-rv="${v}">${tr(k)}</button>`).join("")}</div></div>`;
     }
     return h;
   });
@@ -1888,6 +1933,8 @@ function renderActions(ctl) {
   }
   return built;
 }
+// mức tố này dồn hết chip của mình (trần của bàn đúng bằng chồng chip của mình)
+function isAllIn(to) { const me = V && V.seats[ME]; return !!me && to - (me.bet || 0) >= me.chips; }
 function setRaise(v) {
   const L = V && V.legal; if (!L || !L.raise) return;
   RAISE.val = Math.max(L.raise.min, Math.min(L.raise.max, Math.round(Number(v) || 0)));
@@ -1947,7 +1994,7 @@ function updateTimers() {
   const el = $("#timer"), dl = deadlineAt();
   let txt = "", low = false;
   if (V && dl && V.phase !== "done" && rollWait() <= 0) {   // xúc xắc đang lăn thì chưa hiện giờ
-    const s = Math.max(0, Math.ceil((dl - performance.now()) / 1000));
+    const s = Math.max(0, Math.ceil(Math.min(dl - performance.now(), (TIMES[V.timerKind] || 1e9) * 1000) / 1000));   // chờ hiệu ứng: đứng yên ở mức đầy
     txt = String(s);
     low = s <= 10 && (V.timerSeats || []).includes(ME);
   }
@@ -2177,10 +2224,12 @@ function syncModeUI() {
   $("#netOpts").hidden = PREFS.vs !== "online";
   $("#joinCode").hidden = PREFS.net !== "join";
   $("#levelNote").textContent = tr("lvn_" + PREFS.level);
+  // nút chính ghi "Tạo phòng" / "Vào phòng" khi chơi online, như các game khác (QC 29/11/2026); đổi data-i18n để đổi ngôn ngữ vẫn đúng chữ
+  { const ms = $("#modeStart"), mk = PREFS.vs === "online" ? (PREFS.net === "join" ? "m_join" : "m_create") : "m_start"; ms.dataset.i18n = mk; ms.textContent = tr(mk); }
 }
 function openMode() { $("#myName").value = cleanName(PREFS.name); syncModeUI(); $("#mMode").hidden = false; }
 function modeStart() {
-  PREFS.name = cleanName($("#myName").value); savePrefs();
+  PREFS.name = cleanName($("#myName").value); savePrefs(); if (window.TB && TB.setName) TB.setName(PREFS.name);
   if (PREFS.vs === "bot") { $("#mMode").hidden = true; startBotGame(); return; }
   if (PREFS.net === "create") { $("#mMode").hidden = true; startHost(); return; }
   const code = normCode($("#joinCode").value);
@@ -2233,6 +2282,7 @@ if (window.TB) TB.onLang(l => setLang(l));
 function fit() {
   PORTRAIT = innerWidth < 700;
   document.body.classList.toggle("portrait", PORTRAIT);
+  { const tm = $("#timer"), home = PORTRAIT ? $("#table") : $("#status"); if (tm && home && tm.parentElement !== home) home.appendChild(tm); }   // điện thoại: thanh trạng thái ẩn, đồng hồ lượt đi đứng cố định ở góc phải dưới bàn (chủ game chọn 29/11/2026)
   const w = Math.max(290, Math.floor($("#play").clientWidth));
   let h = PORTRAIT ? Math.round(Math.max(440, Math.min(560, w * 1.2))) : Math.round(Math.max(340, Math.min(470, w * .52)));
   if (!PORTRAIT) {
@@ -2279,7 +2329,7 @@ $("#btnNew").onclick = () => openMode();
 $("#btnRules").onclick = () => { $("#mRules").hidden = false; };
 $("#btnTut").onclick = () => { $("#mRules").hidden = true; startTutorial(); };
 $("#rulesOk").onclick = () => { $("#mRules").hidden = true; };
-$("#rulesTut").onclick = () => { $("#mRules").hidden = true; startTutorial(); };
+$("#rulesTut").onclick = () => { $("#mRules").hidden = true; if (window.TB && TB.hideStart) TB.hideStart(); startTutorial(); };
 $("#segVs").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.vs = b.dataset.v; syncModeUI(); } };
 $("#segBots").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.bots = +b.dataset.v; syncModeUI(); } };
 $("#botLevels").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) { PREFS.levels[+b.dataset.i] = b.dataset.v; PREFS.level = b.dataset.v; syncModeUI(); } };
@@ -2288,7 +2338,7 @@ $("#joinCode").oninput = e => { e.target.value = normCode(e.target.value); };
 $("#joinCode").onkeydown = e => { if (e.key === "Enter") modeStart(); };
 $("#myName").onkeydown = e => { if (e.key === "Enter") modeStart(); };
 $("#modeStart").onclick = modeStart;
-$("#modeCancel").onclick = () => { $("#mMode").hidden = true; };
+$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!T && !V && window.TB && TB.showStart) TB.showStart(); };   // chưa chơi ván nào: về màn hình bắt đầu
 $("#netCopy").onclick = () => {
   const inp = $("#netLink"), done = () => { $("#netCopy").textContent = tr("n_copied"); setTimeout(() => { $("#netCopy").textContent = tr("n_copy"); }, 1500); };
   if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); document.execCommand("copy"); done(); });
@@ -2353,7 +2403,6 @@ mine.addEventListener("click", e => {
   if (t.id === "bFold") doAct({ type: "fold" });
   else if (t.id === "bCall" && L) doAct(L.check ? { type: "check" } : { type: "call" });
   else if (t.id === "bRaise" && L && L.raise) { RAISE.open = true; RAISE.val = L.raise.min; renderActions($("#mCtl")); }
-  else if (t.id === "rBack") { RAISE.open = false; renderActions($("#mCtl")); }
   else if (t.id === "rGo" && L && L.raise) doAct({ type: "raise", to: RAISE.val });
   else if (t.dataset.rv) setRaise(t.dataset.rv);
   else if (t.id === "bRoll") doReroll(SELM.mask);
@@ -2385,7 +2434,7 @@ window.game = {
   if (room.length === CODE_LEN) {
     if (PREFS.name) startGuest(room);
     else { PREFS.vs = "online"; PREFS.net = "join"; openMode(); $("#joinCode").value = room; $("#myName").focus(); }
-  } else if (!PREFS.tutSeen) $("#mWelcome").hidden = false;
+  } else if (window.TB && TB.mountStart) TB.mountStart({ onPlay: openMode, onTutorial: startTutorial, onRules: () => { $("#mRules").hidden = false; } });   // màn hình bắt đầu (thay hộp mời chơi hướng dẫn lần đầu)
   else openMode();
   render();
 })();

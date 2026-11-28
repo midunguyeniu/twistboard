@@ -325,8 +325,7 @@ body.portrait .lrow{justify-content:center}
     <ul><li data-i18n="r_win"></li><li data-i18n="r_60"></li></ul>
     <h3 data-i18n="r_h_opp"></h3>
     <ul><li data-i18n="r_ai"></li><li data-i18n="r_online"></li></ul>
-    <p class="note" data-i18n="r_origin"></p>
-    <div class="foot"><span class="note credit tb-credit"></span><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_origin"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
   </div>
 </div>
 
@@ -740,7 +739,7 @@ const CARD_KEYS = ["rat", "horse", "monkey", "elephant", "giraffe"];
 const I18N = {
 vi: {
   title: "Cờ Tướng Thẻ Bài", brand: "Cờ Tướng Thẻ Bài",
-  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", b_undo: "Đi lại", cancel: "Huỷ",
+  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", b_undo: "Đi lại", cancel: "Quay lại",
   c_rat: "Chuột", c_horse: "Ngựa", c_monkey: "Khỉ", c_elephant: "Voi", c_giraffe: "Hươu cao cổ",
   f_rat: "1 ô ngang hoặc dọc.", f_horse: "Nhảy chữ L (2 ô rồi rẽ 1 ô), không bị cản.", f_monkey: "1 ô theo bất kỳ hướng nào, kể cả chéo.",
   f_elephant: "1 hoặc 2 ô chéo. Ô chéo đầu tiên có quân thì không đi tiếp được.", f_giraffe: "Đúng 2 ô ngang hoặc dọc, nhảy qua quân ở giữa.",
@@ -756,7 +755,7 @@ vi: {
   r_h_opp: "Đối thủ",
   r_ai: "<b>AI</b> có 3 mức ★ ★★ ★★★ và không bao giờ nhìn trộm thẻ úp của bạn. Bạn chọn đi trước hoặc đi sau. Đấu AI không tính giờ và có nút <b>Đi lại</b>.",
   r_online: "<b>Chơi online</b>: 90 giây để xếp thẻ (hết giờ thì xếp ngẫu nhiên), 90 giây mỗi nước. Hết giờ đi thì <b>đối thủ chọn nước đi hộ</b> quân của bạn bằng thẻ đang ngửa của bạn (20 giây, không chọn thì đi ngẫu nhiên). Quá giờ 3 lần liên tiếp là thua. Chơi lại thì hai bên đổi lượt đi trước.",
-  r_origin: "Theo ván 1 vòng chung kết The Devil's Plan mùa 3; luật tham khảo bản web của puzzlthink.com.",
+  r_origin: "Lấy cảm hứng từ Card Janggi trong The Devil's Plan mùa 3 (Netflix)",
   r_ok: "Đã hiểu", m_back: "Xem lại Luật chơi",
   m_title: "Ván mới", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online",
   m_net: "Phòng online", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng",
@@ -813,7 +812,7 @@ vi: {
 },
 en: {
   title: "Card Janggi", brand: "Card Janggi",
-  b_rules: "Rules", b_new: "New game", b_view: "View board", b_undo: "Undo", cancel: "Cancel",
+  b_rules: "Rules", b_new: "New game", b_view: "View board", b_undo: "Undo", cancel: "Back",
   c_rat: "Rat", c_horse: "Horse", c_monkey: "Monkey", c_elephant: "Elephant", c_giraffe: "Giraffe",
   f_rat: "1 square orthogonally.", f_horse: "L-shaped jump (2 then 1 to the side); can't be blocked.", f_monkey: "1 square in any direction, diagonals included.",
   f_elephant: "1 or 2 squares diagonally. A piece on the first diagonal square stops it.", f_giraffe: "Exactly 2 squares orthogonally, jumping over the middle.",
@@ -829,7 +828,7 @@ en: {
   r_h_opp: "Opponent",
   r_ai: "The <b>AI</b> has 3 levels ★ ★★ ★★★ and never peeks at your face-down cards. You choose to move first or second. Games against the AI have no clock and you can <b>Undo</b>.",
   r_online: "<b>Online</b>: 90 seconds to lay out your cards (otherwise they are dealt at random) and 90 seconds per move. If your move clock runs out, <b>your opponent picks a move</b> for your pieces with your face-up card (20 seconds, otherwise a random move). Three timeouts in a row lose the game. In a rematch the players swap who moves first.",
-  r_origin: "Based on match 1 of The Devil's Plan season 3 final; rules follow the web version on puzzlthink.com.",
+  r_origin: "Inspired by Card Janggi on The Devil's Plan season 3 (Netflix)",
   r_ok: "Got it", m_back: "Back to Rules",
   m_title: "New Game", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online",
   m_net: "Online room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code",
@@ -1118,8 +1117,8 @@ function workerStart() {
     worker.onerror = () => { worker = null; };
   } catch (e) { worker = null; }
 }
-/* AI đi sau 1,5-3,5 giây (ngẫu nhiên) kể từ lúc tới lượt, kể cả mức nghĩ nhanh (chủ game chọn 28/11/2026) */
-const AI_DELAY = [1500, 3500];
+/* AI đi sau 2-3 giây (ngẫu nhiên) kể từ lúc tới lượt, kể cả mức nghĩ nhanh (chủ game chọn 28/11/2026, đổi từ 1,5-3,5 giây 29/11/2026) */
+const AI_DELAY = [2000, 3000];
 function aiCancel() { clearTimeout(botTimer); aiPending = null; }
 function requestBot(kind, s) {
   const key = kind + ":" + s + ":" + S.ply + ":" + S.lays[s];
@@ -1757,15 +1756,15 @@ const MODE_SEGS = [["#segVs", "vs"], ["#segNet", "net"], ["#segSide", "side"], [
 function syncMode() {
   for (const [id, key] of MODE_SEGS) document.querySelectorAll(id + " button").forEach(b => b.classList.toggle("on", b.dataset.v === modeDraft[key]));
   const isOnline = modeDraft.vs === "online", join = isOnline && modeDraft.net === "join";
-  $("#netOpts").classList.toggle("off", !isOnline);
+  ["off", "tb-off"].forEach(c => $("#netOpts").classList.toggle(c, !isOnline));
   $("#segNet").querySelectorAll("button").forEach(b => { b.disabled = !isOnline; });
-  $("#joinCode").disabled = !join; $("#joinCode").placeholder = tr("m_code_ph");
+  $("#joinCode").disabled = !join; $("#joinCode").classList.toggle("tb-off", !join); $("#joinCode").placeholder = tr("m_code_ph");
   if (!$("#joinCode").value && modeDraft.code) $("#joinCode").value = modeDraft.code;
   $("#netNote").textContent = tr(join ? "m_net_join" : "m_net_create");
-  $("#sideOpts").classList.toggle("off", join);
+  ["off", "tb-off"].forEach(c => $("#sideOpts").classList.toggle(c, join));
   $("#segSide").querySelectorAll("button").forEach(b => { b.disabled = join; });
   $("#sideNote").textContent = tr("sn_" + modeDraft.side);
-  $("#levelOpts").classList.toggle("off", isOnline);
+  ["off", "tb-off"].forEach(c => $("#levelOpts").classList.toggle(c, isOnline));
   $("#segLevel").querySelectorAll("button").forEach(b => { b.disabled = isOnline; });
   $("#levelNote").textContent = tr("lvn_" + modeDraft.level);
   $("#modeStart").textContent = isOnline ? tr(join ? "m_join" : "m_create") : started && !over ? tr("m_forfeit") : tr("m_start");
@@ -1773,10 +1772,11 @@ function syncMode() {
 function openMode() {
   modeDraft = clone(PREFS); modeDraft.net = MODE.net || "create"; modeDraft.code = "";
   syncMode();
-  $("#modeCancel").textContent = started ? tr("cancel") : tr("m_back");
+  $("#modeCancel").textContent = started || hasStart() ? tr("cancel") : tr("m_back");
   $("#mMode").hidden = false;
 }
-let returnToMode = true;
+let returnToMode = false;   // Luật chơi đóng xong có mở bảng chế độ không (chỉ khi không có màn hình bắt đầu của platform)
+const hasStart = () => !!(window.TB && TB.mountStart);
 function openRules() { $("#mRules").hidden = false; }
 
 /* ---------- NGÔN NGỮ ---------- */
@@ -1806,7 +1806,7 @@ $("#netCopy").addEventListener("click", () => {
 window.addEventListener("pagehide", () => { if (netOpen()) try { NET.conn.send({ t: "bye" }); } catch (e) {} });
 $("#modeCancel").addEventListener("click", () => {
   $("#mMode").hidden = true;
-  if (!started) { returnToMode = true; openRules(); }
+  if (!started) { if (hasStart()) TB.showStart(); else { returnToMode = true; openRules(); } }   // chưa chơi: về màn hình bắt đầu
 });
 $("#modeStart").addEventListener("click", () => {
   for (const k of ["vs", "side", "level"]) if (!(modeDraft.vs === "online" && modeDraft.net === "join" && k !== "vs")) PREFS[k] = modeDraft[k];
@@ -1825,7 +1825,7 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if (!$("#mNet").hidden) $("#netCancel").click();
   else if (!$("#mRules").hidden) $("#rulesOk").click();
-  else if (!$("#mMode").hidden) { if (started) $("#mMode").hidden = true; }
+  else if (!$("#mMode").hidden) $("#modeCancel").click();
   else if (SEL >= 0) { SEL = -1; renderBoard(); renderStatus(); }
 });
 $("#btnNew").addEventListener("click", () => {
@@ -1853,7 +1853,8 @@ window.addEventListener("resize", () => { fit(); });
     try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
     modeDraft = { ...clone(PREFS), vs: "online", net: "join", code: room };
     startOnline();
-  } else openRules();
+  } else if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: openRules });   // màn hình bắt đầu
+  else { returnToMode = true; openRules(); }
   if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mNet": "#netCancel", "#gameover": "#goView" });
   window.game = {   // tiện debug ở console
     get mode() { return MODE; }, get state() { return { S, over, SECRET, LAYQ, LAYD, PROXY, streak, LOG, NETS }; },

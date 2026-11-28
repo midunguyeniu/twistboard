@@ -51,10 +51,10 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 
 /* layout */
 #stage{display:flex;gap:20px;align-items:flex-start;justify-content:center}
-#boardWrap{position:relative;flex:none;padding:0 0 22px 22px}
+#boardWrap{position:relative;flex:none;padding:7px 7px 29px 29px}   /* 7px = khung trắng quanh bàn (box-shadow), 22px = cột số / hàng chữ */
 #ranks,#files{position:absolute;display:grid;color:var(--muted);font-size:13px;font-weight:700;user-select:none;pointer-events:none}
-#ranks{left:0;top:0;width:22px;height:calc(var(--cell)*8);grid-template-rows:repeat(8,1fr)}
-#files{left:22px;bottom:0;width:calc(var(--cell)*8);height:22px;grid-template-columns:repeat(8,1fr)}
+#ranks{left:0;top:7px;width:22px;height:calc(var(--cell)*8);grid-template-rows:repeat(8,1fr)}
+#files{left:29px;bottom:0;width:calc(var(--cell)*8);height:22px;grid-template-columns:repeat(8,1fr)}
 #ranks span,#files span{display:grid;place-items:center}
 #ranks span{padding-right:6px}
 #board{position:relative;width:calc(var(--cell)*8);height:calc(var(--cell)*8);box-shadow:0 0 0 6px #fff,0 0 0 7px var(--tb-border),0 14px 34px rgba(20,30,60,.22);border-radius:2px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -164,7 +164,7 @@ body.flip .side #panel-white{order:1} body.flip .side #panel-black{order:3}
 #log img{width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin:0 -1px 0 -2px}
 
 /* game over */
-#gameover{position:absolute;inset:0 0 22px 22px;display:grid;place-items:center;background:rgba(20,25,40,.45);z-index:20;animation:fade .3s}
+#gameover{position:absolute;inset:7px 7px 29px 29px;display:grid;place-items:center;background:rgba(20,25,40,.45);z-index:20;animation:fade .3s}
 .go-card{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:22px 26px;text-align:center;max-width:90%;box-shadow:var(--tb-shadow-lg)}
 .go-card h2{margin:0 0 6px;font-family:var(--tb-font-brand);font-size:30px;letter-spacing:.02em}
 .go-card p{margin:0 0 16px;color:var(--muted)}
@@ -193,6 +193,7 @@ body.flip .side #panel-white{order:1} body.flip .side #panel-black{order:3}
 @media (max-width:380px){.cbox{padding-left:2px;padding-right:2px}.cbox .chip img{width:17px;height:17px}body.portrait .cbox .cost{gap:1px;flex-wrap:nowrap}.cbox .plus{font-size:11px;margin:0 -2px}}
 kbd{background:var(--field);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:720px){.grid3{gap:8px}.grid3 label{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}.grid3 label input[type=number]{flex:1 1 0;min-width:0;width:auto}}   /* điện thoại: 3 ô tài nguyên đầu ván vừa 1 hàng */
 .card label{display:flex;align-items:center;gap:8px;font-size:14px}
 .card input[type=number]{width:62px;background:#fff;color:var(--text);border:1.5px solid var(--btn-line);border-radius:7px;padding:6px 8px;font:inherit}
 .card label img,.costtbl img{width:24px;height:24px;object-fit:contain}
@@ -220,8 +221,9 @@ kbd{background:var(--field);border:1px solid var(--line);border-radius:5px;paddi
 #mRules .card{position:relative}
 /* Luật chơi: cao cố định (đủ cho bản dài nhất) để đổi vi/en popup không đổi kích thước; nút "Đã hiểu" luôn nằm đáy */
 #mRules .card{height:min(760px,calc(100vh - 28px));max-height:none}
-#mRules .card > .foot{position:sticky;bottom:-20px;background:var(--panel);padding:10px 24px 20px;margin:0 -24px -20px}   /* bottom âm bằng lề dưới của bảng: thanh nút dính sát mép, chữ cuộn không lọt xuống dưới */   /* màn thấp phải cuộn: nút Đã hiểu vẫn dính ở đáy */
+@media (min-width:721px){#mRules .card > .foot{position:sticky;bottom:-20px;background:var(--panel);padding:10px 24px 20px;margin:0 -24px -20px}}   /* chỉ máy tính: điện thoại dùng màn toàn trang của platform (nút dính đáy màn) */   /* bottom âm bằng lề dưới của bảng: thanh nút dính sát mép, chữ cuộn không lọt xuống dưới */   /* màn thấp phải cuộn: nút Đã hiểu vẫn dính ở đáy */
 .langsw{position:absolute;top:18px;right:58px;display:flex;gap:4px;z-index:2}
+@media (max-width:720px){.modal .langsw{display:none}}   /* điện thoại: đã có nút đổi ngôn ngữ trên thanh trên cùng của màn toàn trang */
 .langsw button{background:var(--btn);color:var(--text);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .langsw button{display:inline-flex;align-items:center;justify-content:center;padding:4px}
 .langsw svg{width:18px;height:18px;flex:none;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
@@ -250,7 +252,7 @@ kbd{background:var(--field);border:1px solid var(--line);border-radius:5px;paddi
 #segLevel button.on[data-v="hard"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
 #segLevel button.on[data-v="expert"]{background:#e5453b;border-color:#e5453b;color:#fff}
 #segLevel button.on[data-v="master"]{background:#9b59e0;border-color:#9b59e0;color:#fff}
-@media (max-width:600px){#segLevel{justify-content:center}#segLevel button{flex:0 0 calc((100% - 16px) / 3)}}   /* điện thoại: 3 sao ở dòng trên, 4-5 sao xuống dòng dưới, cùng cỡ và canh giữa */
+@media (max-width:600px){#segLevel{flex-wrap:nowrap}#segLevel button{flex:1 1 0;min-width:0;padding:10px 0;font-size:min(16px,3.7vw)}}   /* điện thoại: 5 mức sao nằm gọn một hàng (trước đây 3+2 lệch, QC 29/11/2026) */
 .seg button:disabled{cursor:not-allowed;pointer-events:none}
 .seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
 /* chơi online */
@@ -277,8 +279,8 @@ body.portrait .top{margin-bottom:8px}
 body.portrait .brand{display:none}   /* mobile: bỏ tên game để tiết kiệm chỗ */
 body.portrait #status{font-size:13px;margin-bottom:8px}
 /* mobile: khung trạng thái cao cố định (đủ 3 dòng) để bàn cờ không nhảy lên xuống khi chữ trạng thái dài/ngắn khác nhau */
-body.portrait #status{height:68px;min-height:68px;box-sizing:border-box;padding-top:6px;padding-bottom:6px}
-body.portrait #statusText{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+body.portrait #status{height:50px;min-height:50px;box-sizing:border-box;padding-top:6px;padding-bottom:6px}   /* 2 dòng (chủ game thấy 3 dòng thừa chỗ 29/11/2026; chữ dài nhất ở 390px là 2 dòng) */
+body.portrait #statusText{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
 body.portrait #stage{flex-direction:column;align-items:center;gap:10px}
 body.portrait .side{display:contents}
 body.portrait #panel-black{order:1} body.portrait #boardWrap{order:2} body.portrait #panel-white{order:3} body.portrait #mid{order:4}
@@ -376,7 +378,7 @@ body.portrait .cbox{flex:0 0 calc((100% - 16px) / 3);min-width:0}
   <div class="card">
     <h2 data-i18n="m_title">Ván mới</h2>
     <h3 data-i18n="m_vs">Đối thủ</h3>
-    <div class="seg" id="segVs"><button data-v="bot" data-i18n="m_bot">Chơi với AI</button><button data-v="pvp" data-i18n="m_pvp">2 người (chung máy)</button><button data-v="online" data-i18n="m_online">Chơi online</button></div>
+    <div class="seg" id="segVs"><button data-v="bot" data-i18n="m_bot">Chơi với AI</button><button data-v="online" data-i18n="m_online">Chơi online</button></div>
     <div id="netOpts">
       <h3 data-i18n="m_net">Phòng online</h3>
       <div class="netrow">
@@ -397,7 +399,7 @@ body.portrait .cbox{flex:0 0 calc((100% - 16px) / 3);min-width:0}
     <h3 data-i18n="m_theme">Màu bàn cờ</h3>
     <div class="seg" id="segTheme"></div>
     <div class="foot">
-      <button class="btn" id="modeCancel" data-i18n="cancel">Huỷ</button>
+      <button class="btn" id="modeCancel" data-i18n="cancel">Quay lại</button>
       <button class="btn primary" id="modeStart" data-i18n="m_start">Bắt đầu ván mới</button>
     </div>
   </div>
@@ -411,7 +413,7 @@ body.portrait .cbox{flex:0 0 calc((100% - 16px) / 3);min-width:0}
       <div class="netlink"><input id="netLink" readonly><button class="btn" id="netCopy" data-i18n="n_copy">Chép link</button></div>
     </div>
     <p id="netMsg"></p>
-    <div class="foot"><button class="btn" id="netCancel" data-i18n="cancel">Huỷ</button></div>
+    <div class="foot"><button class="btn" id="netCancel" data-i18n="cancel">Quay lại</button></div>
   </div>
 </div>
 
@@ -422,7 +424,7 @@ body.portrait .cbox{flex:0 0 calc((100% - 16px) / 3);min-width:0}
     <div id="setForm"></div>
     <div class="foot">
       <button class="btn" id="setReset" data-i18n="s_reset">Khôi phục mặc định</button>
-      <button class="btn" id="setCancel" data-i18n="cancel">Huỷ</button>
+      <button class="btn" id="setCancel" data-i18n="cancel">Quay lại</button>
       <button class="btn primary" id="setApply" data-i18n="s_apply">Áp dụng cho ván mới</button>
     </div>
   </div>
@@ -486,9 +488,10 @@ function sfx(name, delay) {
     playNow(name);
   } catch (e) {}
 }
-const isBtn = e => { const b = e.target.closest && e.target.closest("button"); return b && !b.disabled; };
+const isBtn = e => { const b = e.target.closest && e.target.closest("button"); return b && !b.disabled && !b.closest("#tb-start, #tb-header, .tb-sheet-top"); };   // nút của platform (màn bắt đầu, thanh đầu trang, thanh trên popup) do platform phát tiếng
 document.addEventListener("pointerdown", e => { if (isBtn(e)) sfx("tap"); }, true);              // phát ngay lúc chạm/nhấn, không chờ nhả chuột
 document.addEventListener("click", e => { if (e.detail === 0 && isBtn(e)) sfx("tap"); }, true);   // bấm bằng bàn phím (Enter/Space)
+if (window.TB) TB.ownButtonSfx = true;   // game tự có tiếng bấm nút ("tap"), platform không phát tiếng click chung
 </script>
 
 <script>
@@ -505,7 +508,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const I18N = {
 vi: {
   title: "Cờ Vua Triệu Hồi", brand: "Cờ Vua Triệu Hồi",
-  b_rules: "Luật chơi", b_settings: "Cân bằng", b_new: "Ván mới", b_view: "Xem bàn cờ", cancel: "Huỷ",
+  b_rules: "Luật chơi", b_settings: "Cân bằng", b_new: "Ván mới", b_view: "Xem bàn cờ", cancel: "Quay lại",
   r_intro: "Mỗi bên bắt đầu chỉ với <b>1 Vua</b>. Hãy thu thập tài nguyên để triệu hồi quân, và <b>ăn Vua đối phương</b> để thắng.",
   r_h_turn: "Mỗi lượt chọn 1 trong 2",
   r_move: "<b>Đi quân</b>: nhấp quân của mình → nhấp ô đích (có chấm xanh). Các quân đi như cờ vua truyền thống; riêng <b>Tốt</b> còn được lùi 1 ô (không phong cấp).",
@@ -517,7 +520,7 @@ vi: {
   r_respawn: "Khi một quân bị ăn, số tài nguyên đã dùng để triệu hồi quân đó sẽ <b>sinh lại ngẫu nhiên</b> trên bàn.",
   m_back: "Xem lại Luật chơi",
   r_h_costs: "Giá triệu hồi", r_ok: "Đã hiểu",
-  m_title: "Ván mới", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_pvp: "2 người (chung máy)",
+  m_title: "Ván mới", m_vs: "Đối thủ", m_bot: "Chơi với AI",
   m_side: "Bạn cầm quân", m_white: "Trắng (đi trước)", m_black: "Đen (đi sau)", m_level: "Độ khó của AI", m_theme: "Màu bàn cờ", m_start: "Bắt đầu ván mới", m_forfeit: "Đầu hàng và chơi ván mới",
   lvl_easy: "★", lvl_normal: "★★", lvl_hard: "★★★", lvl_expert: "★★★★", lvl_master: "★★★★★",
   lvln_easy: "Chỉ nhìn 1 nước, hay đi ẩu và bỏ quên Vua của mình.",
@@ -543,9 +546,9 @@ vi: {
   st_idle: "<b>Lượt {0}</b> · Chọn quân để đi, hoặc bấm quân ở bảng bên để triệu hồi <span class=\"muted\">(tốn 1 lượt)</span>",
   w_mate: "⚠ Chiếu hết — không còn cách cứu Vua!", w_check: "⚠ Vua đang bị đe doạ!",
   tl_board: "Trên bàn:", tl_move: "Nước thứ {0}",
-  go_you: "BẠN THẮNG!", go_bot: "AI THẮNG!", go_side: "{0} THẮNG!", go_draw: "HOÀ",
+  go_you: "BẠN THẮNG!", go_bot: "AI THẮNG!", go_draw: "HOÀ",
   gs_win: "{0} đã bị ăn ở nước thứ {1}.", gs_mate: "{0} bị chiếu hết ở nước thứ {1}.", gs_draw: "Không bên nào còn nước đi.",
-  l_new_bot: "Ván mới — bạn cầm {0}, AI cầm {1} ({2}). Trắng đi trước.", l_new_pvp: "Ván mới — 2 người. Trắng đi trước.",
+  l_new_bot: "Ván mới — bạn cầm {0}, AI cầm {1} ({2}). Trắng đi trước.",
   l_eatres: "{0} ăn 1 {1}", l_cap: "{0} ăn {1}", l_resp: " → sinh lại {0} trên bàn", l_move: "{0} di chuyển",
   l_kcap: "{0} ăn {1} — {2} thắng!", l_mate: "Chiếu hết — {0} thắng!", l_summon: "{0} triệu hồi {1} (−{2})",
   l_skip: "{0} không còn nước đi — bỏ lượt", l_draw: "Hoà — không bên nào còn nước đi.",
@@ -571,7 +574,7 @@ vi: {
 },
 en: {
   title: "Summoning Chess", brand: "Summoning Chess",
-  b_rules: "Rules", b_settings: "Balance", b_new: "New game", b_view: "View board", cancel: "Cancel",
+  b_rules: "Rules", b_settings: "Balance", b_new: "New game", b_view: "View board", cancel: "Back",
   r_intro: "Each side starts with just <b>1 King</b>. Collect resources to summon pieces, and <b>capture the enemy King</b> to win.",
   r_h_turn: "Each turn, choose 1 of 2",
   r_move: "<b>Move</b>: click one of your pieces → click a destination square (green dot). Pieces move like in traditional chess; the <b>Pawn</b> may also step back 1 square (no promotion).",
@@ -583,7 +586,7 @@ en: {
   r_respawn: "When a piece is captured, the resources spent summoning it <b>respawn at random</b> on the board.",
   m_back: "Back to Game rules",
   r_h_costs: "Summon costs", r_ok: "Got it",
-  m_title: "New Game", m_vs: "Opponent", m_bot: "Play vs AI", m_pvp: "2 players (same device)",
+  m_title: "New Game", m_vs: "Opponent", m_bot: "Play vs AI",
   m_side: "You play", m_white: "White (moves first)", m_black: "Black (moves second)", m_level: "AI difficulty", m_theme: "Board colors", m_start: "Start new game", m_forfeit: "Forfeit and start new game",
   lvl_easy: "★", lvl_normal: "★★", lvl_hard: "★★★", lvl_expert: "★★★★", lvl_master: "★★★★★",
   lvln_easy: "Looks only 1 move ahead, often blunders and forgets about its own King.",
@@ -609,9 +612,9 @@ en: {
   st_idle: "<b>{0}'s turn</b> · Pick a piece to move, or press a piece in the side panel to summon it <span class=\"muted\">(costs a whole turn)</span>",
   w_mate: "⚠ Checkmate — no way to save the King!", w_check: "⚠ King under threat!",
   tl_board: "On board:", tl_move: "Move {0}",
-  go_you: "YOU WIN!", go_bot: "AI WINS!", go_side: "{0} WINS!", go_draw: "DRAW",
+  go_you: "YOU WIN!", go_bot: "AI WINS!", go_draw: "DRAW",
   gs_win: "The {0} was captured on move {1}.", gs_mate: "The {0} was checkmated on move {1}.", gs_draw: "Neither side has any moves left.",
-  l_new_bot: "New game — you play {0}, the AI plays {1} ({2}). White moves first.", l_new_pvp: "New game — 2 players. White moves first.",
+  l_new_bot: "New game — you play {0}, the AI plays {1} ({2}). White moves first.",
   l_eatres: "{0} collects 1 {1}", l_cap: "{0} captures {1}", l_resp: " → {0} respawn on the board", l_move: "{0} moves",
   l_kcap: "{0} captures {1} — {2} wins!", l_mate: "Checkmate — {0} wins!", l_summon: "{0} summons {1} (−{2})",
   l_skip: "{0} has no moves left — turn skipped", l_draw: "Draw — neither side has any moves left.",
@@ -650,7 +653,7 @@ function applyI18n() {
   document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
   document.querySelectorAll("[data-i18n]").forEach(e => {
     let h = tr(e.dataset.i18n);
-    if (e.closest("#mMode")) h = h.replace(/\([^)]*\)/g, m => `<span style="white-space:nowrap">${m}</span>`);   // bảng chế độ: phần trong ngoặc không bị cắt đôi khi xuống dòng
+    if (e.closest("#mMode")) h = window.TB && TB.subParen ? TB.subParen(h) : h.replace(/\([^)]*\)/g, m => `<span style="white-space:nowrap">${m}</span>`);   // bảng chế độ: phần trong ngoặc không bị cắt đôi khi xuống dòng
     e.innerHTML = h;
   });
   document.querySelectorAll("#langSw button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
@@ -683,7 +686,7 @@ let CONFIG = clone(CONFIG_DEFAULT);
 /* vân gỗ rất nhẹ phủ lên ô cờ (chỉ theme gỗ): sọc dọc mảnh + chuyển sáng tối từ trên xuống */
 const WOOD_GRAIN = "repeating-linear-gradient(90deg, rgba(0,0,0,.055) 0 2px, rgba(255,255,255,.045) 2px 5px, rgba(0,0,0,.03) 5px 9px, rgba(255,255,255,.03) 9px 12px), linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.07))";
 const THEMES = { "1": { name: "Theme 1", d: "#B58963", l: "#EFDAB6" }, "2": { name: "Theme 2", d: "#729053", l: "#E6E6CA" }, "3": { name: "Theme 3", d: "#613E3E", l: "#885C4F" }, "4": { name: "Theme 4", d: "#4A4948", l: "#696868" } };
-let MODE = { vs: "bot", human: "white", level: "normal", theme: "1", net: "create", code: "" };      // vs: "bot" | "pvp" | "online"; net: "create" | "join"
+let MODE = { vs: "bot", human: "white", level: "normal", theme: "1", net: "create", code: "" };      // vs: "bot" | "online" (2 người chung máy đã bỏ 29/11/2026); net: "create" | "join"
 const isBot = color => MODE.vs === "bot" && color !== MODE.human;
 const isRemote = color => MODE.vs === "online" && color !== MODE.human;   // bên do người ở máy kia điều khiển
 const isLocal = color => !isBot(color) && !isRemote(color);               // bên người ngồi trước máy này được bấm
@@ -750,7 +753,7 @@ function newGame(blank, opt = {}) {
   gameId++; clearTimeout(botTimer); botSeen.clear();
   B = Array.from({ length: 8 }, () => Array.from({ length: 8 }, () => ({ p: null, res: null })));
   pieces = new Map(); nextId = 1;
-  FLIP = MODE.vs !== "pvp" && MODE.human === "black";
+  FLIP = MODE.human === "black";
   document.body.classList.toggle("flip", FLIP);
   buildBoardView();
   addPiece("K", "white", 0, 4);   // e1  (bàn trống lúc mới mở game vẫn có sẵn 2 Vua, chưa có tài nguyên)
@@ -763,7 +766,7 @@ function newGame(blank, opt = {}) {
   let i = 0;
   if (!blank) for (const k of RES) for (const s of spawnRes(k, CONFIG.startRes[k])) spawnFx.set(s.r + "," + s.c, 30 + (i++) * 14);
   spawnRing = false;
-  if (!blank) { const m0 = clone(MODE); logMsg(() => m0.vs === "bot" ? tr("l_new_bot", CNAME[m0.human], CNAME[opp(m0.human)], tr("lvl_" + m0.level)) : m0.vs === "online" ? tr("l_new_online", CNAME[m0.human]) : tr("l_new_pvp"), "sys"); }
+  if (!blank) { const m0 = clone(MODE); logMsg(() => m0.vs === "bot" ? tr("l_new_bot", CNAME[m0.human], CNAME[opp(m0.human)], tr("lvl_" + m0.level)) : tr("l_new_online", CNAME[m0.human]), "sys"); }
   render();
   if (!blank) scheduleBot();
 }
@@ -1103,21 +1106,30 @@ function botChoose(color, levelKey) {
 
 /* Lên lịch cho máy đi khi tới lượt máy */
 let botTimer = null, gameId = 0;
+// AI đi sau 2-3 giây kể từ lúc tới lượt máy (người chơi vừa đi xong), Master 4-5 giây; thời gian nghĩ nằm trong khoảng này (chủ game chọn 29/11/2026)
+const aiWait = lv => (lv === "master" ? 4000 : 2000) + Math.random() * 1000;
 function scheduleBot() {
   clearTimeout(botTimer);
   if (over || !isBot(turn)) return;
-  const gid = gameId;
-  botTimer = setTimeout(() => { if (gid === gameId && !over && isBot(turn)) botMove(); }, 600);
+  const gid = gameId, at = performance.now() + aiWait(MODE.level);
+  botTimer = setTimeout(() => { if (gid === gameId && !over && isBot(turn)) botMove(gid, at); }, 600);
 }
 /* Chọn + thực hiện + ghi nhớ vị trí (dùng chung cho game và test) */
 function botPlay(color, levelKey) {
   const act = botChoose(color, levelKey);
   if (!act) return false;
+  botApply(act); return true;
+}
+function botApply(act) {
   if (act.t === "m") doMove(act.pc, act.m); else doSummon(act.type, act.r, act.c);
   const k = posKey(); botSeen.set(k, (botSeen.get(k) || 0) + 1);
-  return true;
 }
-function botMove() { botPlay(turn, MODE.level); }
+// nghĩ ngay, nhưng chờ tới mốc at mới đi (ván đổi/đi lại trong lúc chờ thì gameId đổi, bỏ nước này)
+function botMove(gid, at) {
+  const color = turn, act = botChoose(color, MODE.level);
+  if (!act) return;
+  botTimer = setTimeout(() => { if (gid === gameId && !over && turn === color) botApply(act); }, Math.max(0, at - performance.now()));
+}
 
 
 /* ============================================================
@@ -1495,10 +1507,10 @@ function renderMid() {
 function renderOver() {
   const go = $("#gameover");
   if (!over || overDismissed) { go.hidden = true; return; }
-  if (go.hidden) sfx(!over.winner ? "draw" : MODE.vs !== "pvp" && over.winner !== MODE.human ? "lose" : "win", 250);   // vừa hiện popup kết thúc ván; trễ chút để nghe hết tiếng đi quân vừa rồi
+  if (go.hidden) sfx(!over.winner ? "draw" : over.winner !== MODE.human ? "lose" : "win", 250);   // vừa hiện popup kết thúc ván; trễ chút để nghe hết tiếng đi quân vừa rồi
   go.hidden = false;
   $("#goTitle").textContent = over.aborted ? tr("go_aborted") : over.winner ? (MODE.vs === "bot" ? (over.winner === MODE.human ? tr("go_you") : tr("go_bot"))
-    : MODE.vs === "online" ? (over.winner === MODE.human ? tr("go_you") : tr("go_opp")) : tr("go_side", CNAME[over.winner].toUpperCase())) : tr("go_draw");
+    : (over.winner === MODE.human ? tr("go_you") : tr("go_opp"))) : tr("go_draw");
   $("#goSub").textContent = over.aborted ? tr("gs_aborted") : over.left ? tr("gs_left", over.move) : over.winner ? tr(over.mate ? "gs_mate" : "gs_win", pnT("K", opp(over.winner)), over.move) : tr("gs_draw");
   const rematch = MODE.vs === "online" && netOpen();   // online còn kết nối: nút chính thành "Chơi lại" (cả hai bấm thì bắt đầu, đổi màu quân)
   $("#goNew").textContent = tr(rematch ? "go_rematch" : "b_new");
@@ -1519,8 +1531,8 @@ function fit() {
   const portrait = vw < 900;
   document.body.classList.toggle("portrait", portrait);
   let cell;
-  if (portrait) cell = Math.floor((vw - 16 - 22) / 8);
-  else cell = Math.min(Math.floor((vw - 24 - 312 - 20 - 22) / 8), Math.floor((vh - 150 - 22) / 8));
+  if (portrait) cell = Math.floor((vw - 16 - 22 - 14) / 8);   // 14 = khung trắng 2 bên
+  else cell = Math.min(Math.floor((vw - 24 - 312 - 20 - 22 - 14) / 8), Math.floor((vh - 150 - 22 - 14) / 8));
   cell = Math.max(portrait ? 34 : 58, Math.min(cell, 96));
   let ps = Math.round(cell * 0.85 / 16); if (ps * 16 > cell * 0.95) ps--; ps = Math.max(ps, 1);
   document.documentElement.style.setProperty("--cell", cell + "px");
@@ -1565,20 +1577,20 @@ function readSettings() {
 /* ---------- MODAL: CHẾ ĐỘ ---------- */
 let modeDraft = null;
 function syncMode() {
-  $("#modeCancel").textContent = started ? tr("cancel") : tr("m_back");   // đặt lại cả khi đổi ngôn ngữ lúc bảng đang mở
+  $("#modeCancel").textContent = tr("cancel");   // chưa có ván nào thì Huỷ về màn hình bắt đầu (TB.mountStart)
   for (const [id, key] of MODE_SEGS)
     document.querySelectorAll(id + " button").forEach(b => b.classList.toggle("on", b.dataset.v === modeDraft[key]));
   // lựa chọn không dùng tới vẫn hiện nhưng khoá, để popup không đổi kích thước
   const vs = modeDraft.vs, online = vs === "online", join = online && modeDraft.net === "join";
-  const sideOff = vs === "pvp" || join, levelOff = vs !== "bot";   // vào phòng người khác: chủ phòng chọn màu
-  $("#netOpts").classList.toggle("off", !online);
+  const sideOff = join, levelOff = vs !== "bot";   // vào phòng người khác: chủ phòng chọn màu
+  { const off = !online; $("#netOpts").classList.toggle("off", off); $("#netOpts").classList.toggle("tb-off", off); }   // tb-off: điện thoại ẩn hẳn phần đang mờ
   $("#segNet").querySelectorAll("button").forEach(b => { b.disabled = !online; });
-  $("#joinCode").disabled = !join; $("#joinCode").placeholder = tr("m_code_ph");
+  $("#joinCode").disabled = !join; $("#joinCode").classList.toggle("tb-off", !join); $("#joinCode").placeholder = tr("m_code_ph");
   if (!$("#joinCode").value && modeDraft.code) $("#joinCode").value = modeDraft.code;
   $("#netNote").textContent = tr(join ? "m_net_join" : "m_net_create");
-  $("#botOpts").classList.toggle("off", sideOff);
+  { const off = sideOff; $("#botOpts").classList.toggle("off", off); $("#botOpts").classList.toggle("tb-off", off); }   // tb-off: điện thoại ẩn hẳn phần đang mờ
   $("#segSide").querySelectorAll("button").forEach(b => { b.disabled = sideOff; });
-  $("#levelOpts").classList.toggle("off", levelOff && !sideOff);
+  { const off = levelOff && !sideOff; $("#levelOpts").classList.toggle("off", off); $("#levelOpts").classList.toggle("tb-off", off); }   // tb-off: điện thoại ẩn hẳn phần đang mờ
   $("#segLevel").querySelectorAll("button").forEach(b => { b.disabled = levelOff; });
   $("#levelNote").textContent = tr("lvln_" + modeDraft.level);
   $("#modeStart").textContent = online ? tr(join ? "m_join" : "m_create") : started && !over ? tr("m_forfeit") : tr("m_start");   // đang giữa ván thì bấm là đầu hàng ván hiện tại
@@ -1595,7 +1607,6 @@ function previewBlank() {
 }
 function openMode() {
   modeDraft = clone(MODE); syncMode();
-  $("#modeCancel").textContent = started ? tr("cancel") : tr("m_back");   // chưa có ván nào thì không có gì để Huỷ: nút này thành "Xem lại Luật chơi"
   $("#mMode").hidden = false;
 }
 
@@ -1630,7 +1641,7 @@ $("#netCopy").addEventListener("click", () => {
 window.addEventListener("pagehide", () => { if (netOpen()) try { NET.conn.send({ t: "bye" }); } catch (e) {} });   // đóng tab: báo đối thủ ngay, không để họ chờ
 $("#modeCancel").addEventListener("click", () => {
   $("#mMode").hidden = true;
-  if (!started) { returnToMode = true; openRules(); }      // quay lại Luật chơi; bấm "Đã hiểu" sẽ về lại bảng chọn chế độ
+  if (!started) { if (window.TB && TB.showStart) TB.showStart(); else { returnToMode = true; openRules(); } }   // chưa chơi: về màn hình bắt đầu (không có platform thì quay lại Luật chơi như cũ)
 });
 $("#modeStart").addEventListener("click", () => {
   if (modeDraft.vs === "online") {
@@ -1656,7 +1667,7 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if (!$("#mNet").hidden) $("#netCancel").click();
   else if (!$("#mRules").hidden) $("#mRules").hidden = true;
-  else if (!$("#mMode").hidden) { if (started) $("#mMode").hidden = true; }
+  else if (!$("#mMode").hidden) $("#modeCancel").click();
   else if (!$("#mSettings").hidden) $("#mSettings").hidden = true;
   else if (sel || summon) cancelAll();
 });
@@ -1670,7 +1681,7 @@ $("#goNew").addEventListener("click", () => {                      // hết ván
 });
 $("#goView").addEventListener("click", () => { overDismissed = true; renderOver(); });
 $("#btnRules").addEventListener("click", () => { returnToMode = false; openRules(); });
-let returnToMode = true;   // lần mở đầu (hoặc quay lại từ bảng chế độ): bấm "Đã hiểu" xong thì hiện bảng chọn chế độ
+let returnToMode = false;   // true: bấm "Đã hiểu" xong thì hiện bảng chọn chế độ (chỉ khi không có màn hình bắt đầu của platform)
 $("#rulesOk").addEventListener("click", () => { $("#mRules").hidden = true; if (returnToMode) { returnToMode = false; openMode(); } });
 $("#btnSettings").addEventListener("click", () => openSettings());
 $("#setCancel").addEventListener("click", () => { $("#mSettings").hidden = true; });
@@ -1694,7 +1705,8 @@ window.addEventListener("resize", fit);
     try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
     modeDraft = { ...clone(MODE), vs: "online", net: "join", code: room };
     startOnline();
-  } else openRules();
+  } else if (window.TB && TB.mountStart) TB.mountStart({ onPlay: openMode, onRules: () => { returnToMode = false; openRules(); } });   // mở trang: màn hình bắt đầu (Chơi game → bảng chọn chế độ)
+  else { returnToMode = true; openRules(); }
   if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mNet": "#netCancel", "#mSettings": "#setCancel", "#gameover": "#goView" });   // nút × góc trên phải mỗi popup, bấm = nút đóng/huỷ sẵn có
   window.game = { get config() { return CONFIG; }, get mode() { return MODE; }, get state() { return { B, pieces, inv, turn, over, move, FLIP }; } };  // tiện debug ở console
 })();

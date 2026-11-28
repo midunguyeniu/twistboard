@@ -82,7 +82,6 @@ body.look-classic .st.k2,body.reveal .st.k2{background:var(--st-2)}
 #info{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);font-size:13.5px}
 #info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
 #info dt{color:var(--muted)} #info dd{margin:0;font-weight:800;text-align:right}
-#tip{margin:10px 0 0;color:var(--gold-ink);font-weight:700;line-height:1.4}
 
 #gameover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,25,40,.35);z-index:20;animation:fade .3s;border-radius:6px}
 .go-card{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:22px 26px;text-align:center;max-width:90%;box-shadow:var(--tb-shadow-lg)}
@@ -107,8 +106,20 @@ body.look-classic .st.k2,body.reveal .st.k2{background:var(--st-2)}
 .seg button:hover{background:var(--btn-hover)}
 .seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
 .seg button:disabled{cursor:not-allowed;pointer-events:none}
-#segLevel button{min-width:0;padding:8px 2px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
-#segLevel button small{font-size:10px;font-weight:700;opacity:.75}
+#segLevel button{min-width:0;padding:9px 2px}
+/* độ khó 5 mức sao như 4 game cờ (chủ game bỏ IQ + tên mức 29/11/2026); data-v vẫn là mức IQ của AI */
+#segLevel button{white-space:nowrap;letter-spacing:-1px;font-size:16px}
+#segLevel button[data-v="40"]{border-color:#9fd83c;background:rgba(159,216,60,.2)}
+#segLevel button[data-v="80"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+#segLevel button[data-v="100"]{border-color:#3d8bff;background:rgba(61,139,255,.22)}
+#segLevel button[data-v="120"]{border-color:#e5453b;background:rgba(229,69,59,.22)}
+#segLevel button[data-v="160"]{border-color:#9b59e0;background:rgba(155,89,224,.24)}
+#segLevel button.on[data-v="40"]{background:#9fd83c;border-color:#9fd83c;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#segLevel button.on[data-v="80"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+#segLevel button.on[data-v="100"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
+#segLevel button.on[data-v="120"]{background:#e5453b;border-color:#e5453b;color:#fff}
+#segLevel button.on[data-v="160"]{background:#9b59e0;border-color:#9b59e0;color:#fff}
+@media (max-width:600px){#segLevel{flex-wrap:nowrap}#segLevel button{flex:1 1 0!important;min-width:0;padding:10px 0;font-size:min(16px,3.7vw)}}   /* điện thoại: 5 mức sao một hàng */
 #segLook button .sw{display:inline-flex;gap:3px;vertical-align:-3px;margin-right:8px}
 #segLook button .sw i{width:14px;height:14px;border-radius:50%;display:block}
 #segSide button[data-v="black"]{background:#141414;color:#f4f1ea;border-color:#5a5a5a;opacity:.82}
@@ -117,7 +128,14 @@ body.look-classic .st.k2,body.reveal .st.k2{background:var(--st-2)}
 .off{opacity:.28;filter:grayscale(1)}
 .off .seg button.on{background:var(--btn);color:var(--text);border-color:var(--line);box-shadow:none}
 .trow{display:flex;align-items:center;gap:14px}
-.trow input[type=range]{flex:1;accent-color:#e3a300}
+/* thanh kéo thời gian: vùng chạm cao 40px (trước đây thanh mặc định chỉ 16px, khó chạm trên điện thoại; QC 29/11/2026), rãnh 8px tô vàng tới nút kéo, nút kéo 28px */
+.trow input[type=range]{flex:1;min-width:0;height:40px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:50%}
+.trow input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,#e3a300 var(--p),var(--tb-border,#e2e6ee) var(--p))}
+.trow input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--tb-border,#e2e6ee)}
+.trow input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:#e3a300}
+.trow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid #e3a300;box-shadow:0 1px 4px rgba(20,30,60,.25)}
+.trow input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #e3a300;box-shadow:0 1px 4px rgba(20,30,60,.25)}
+.trow input[type=range]:focus-visible{outline:3px solid var(--tb-blue,#3d8bff);outline-offset:2px;border-radius:8px}
 .trow b{min-width:72px;text-align:right;font-size:16px}
 #levelNote,#lookNote{min-height:2.8em;line-height:1.4;margin:6px 0 0}
 .netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
@@ -125,6 +143,7 @@ body.look-classic .st.k2,body.reveal .st.k2{background:var(--st-2)}
 #joinCode{flex:1 1 140px;min-width:0;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
 #joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
 #joinCode:disabled{opacity:.35}
+@media (max-width:720px){#joinCode:disabled{display:none}}   /* điện thoại: phần đang khoá thì ẩn hẳn (popup toàn trang, chủ game yêu cầu 29/11/2026) */
 #mNet .card{max-width:460px;text-align:center}
 #mNet .foot{justify-content:center}
 .netcode{font-family:var(--tb-font-brand);font-size:46px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--gold-ink);margin:4px 0 12px;user-select:all}
@@ -135,12 +154,13 @@ body.look-classic .st.k2,body.reveal .st.k2{background:var(--st-2)}
 body.portrait .brand{display:none}
 body.portrait .actions{width:100%} body.portrait #btnNew{margin-left:auto}
 body.portrait #status{font-size:13px;margin-bottom:8px;height:58px}
+body.portrait #status{display:none}   /* điện thoại: ẩn thanh trạng thái cho gọn (chủ game yêu cầu 29/11/2026) */
 body.portrait #stage{flex-direction:column;align-items:center;gap:10px}
 body.portrait .side{display:contents}
 body.portrait .panel{width:var(--S)}
 body.portrait .panel.top-p{order:1} body.portrait #boardWrap{order:2} body.portrait .panel.bot-p{order:3} body.portrait #info{order:4;width:var(--S)}
 body.portrait .ptime{font-size:22px}
-@media (max-width:600px){#segLevel button{flex:0 0 calc((100% - 24px) / 4)}#segLevel{justify-content:center}
+@media (max-width:600px){#segLevel button{flex:1 1 calc((100% - 24px) / 4)}
   #segLook button{min-width:0;padding:10px 4px;font-size:13.5px;white-space:nowrap}#segLook button .sw{display:none}}
 </style>
 </head>
@@ -174,7 +194,7 @@ body.portrait .ptime{font-size:22px}
     <aside class="side">
       <section class="panel" id="panel-1"><span class="pdot c1"></span><div class="pinfo"><b></b><span></span></div><div class="ptime"></div><div class="pbar"><i></i></div></section>
       <section class="panel" id="panel-2"><span class="pdot c2"></span><div class="pinfo"><b></b><span></span></div><div class="ptime"></div><div class="pbar"><i></i></div></section>
-      <section id="info"><dl id="infoList"></dl><p id="tip"></p></section>
+      <section id="info"><dl id="infoList"></dl></section>
     </aside>
   </main>
 </div>
@@ -189,8 +209,7 @@ body.portrait .ptime{font-size:22px}
     <ul><li data-i18n="r_classic"></li><li data-i18n="r_blind"></li><li data-i18n="r_reveal"></li></ul>
     <h3 data-i18n="r_h_opp"></h3>
     <ul><li data-i18n="r_ai"></li><li data-i18n="r_online"></li></ul>
-    <p class="note" data-i18n="r_inspired"></p>
-    <div class="foot"><span class="note credit tb-credit"></span><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
   </div>
 </div>
 
@@ -259,7 +278,7 @@ const N = 15, NN = N * N;
 const I18N = {
 vi: {
   title: "Cờ Ca-rô Mù", brand: "Cờ Ca-rô Mù",
-  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", cancel: "Huỷ",
+  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", cancel: "Quay lại",
   r_intro: "Cờ ca-rô trên bàn 15x15, nhưng quân cờ có thể <b>trông giống hệt nhau</b>. Bạn phải tự nhớ quân nào của mình, quân nào của đối thủ.",
   r_h_rules: "Luật chơi",
   r_turn: "<b>Đen đi trước</b>. Hai bên lần lượt đặt 1 quân vào một giao điểm còn trống.",
@@ -272,9 +291,9 @@ vi: {
   r_blind: "<b>Mù</b>: mọi quân giống hệt nhau. Chỉ có nước vừa đi được đánh dấu.",
   r_reveal: "Hết ván, màu thật của mọi quân sẽ hiện ra.",
   r_h_opp: "Đối thủ",
-  r_ai: "<b>AI</b> có 7 mức, từ IQ 40 đến IQ 160. Ở mức thấp, AI cũng hay nhớ nhầm quân giống người.",
+  r_ai: "<b>AI</b> có 5 mức, từ ★ tới ★★★★★. Ở mức thấp, AI cũng hay nhớ nhầm quân giống người.",
   r_online: "<b>Chơi online</b>: một người tạo phòng rồi gửi mã 5 ký tự hoặc link mời cho bạn. Chủ phòng chọn kiểu quân, thời gian và bên cầm quân. Chơi lại thì hai bên đổi màu.",
-  r_inspired: "Lấy cảm hứng từ trò Blind Omok trong The Devil's Plan.",
+  r_inspired: "Lấy cảm hứng từ Blind Gomoku trong The Devil's Plan mùa 1 (Netflix)",
   r_ok: "Đã hiểu", m_back: "Xem lại Luật chơi",
   m_title: "Ván mới", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online",
   m_net: "Phòng online", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng",
@@ -295,7 +314,7 @@ vi: {
   lvn_140: "Nhớ hết mọi quân, biết dồn ép bằng chuỗi nước 4 liên tiếp.",
   lvn_160: "Nhớ hết mọi quân, tính sâu nhất. Thắng được một ván đã là rất giỏi.",
   n_1: "Đen", n_2: "Trắng",
-  role_you: "BẠN", role_bot: "AI · IQ {0}", role_opp: "ĐỐI THỦ",
+  role_you: "BẠN", role_bot: "AI · {0}", role_opp: "ĐỐI THỦ",
   st_notstarted: "<b>Chưa bắt đầu</b> · Bấm <b>Ván mới</b> để chọn chế độ và bắt đầu chơi",
   st_you: "<b>Lượt của bạn</b> ({0}) · Chọn một giao điểm còn trống",
   st_bot: "<b>AI đang nghĩ…</b>",
@@ -309,8 +328,6 @@ vi: {
   gs_draw: "Bàn đã kín quân mà chưa ai có 5 quân liền hàng.", gs_left: "Đối thủ đã rời phòng.", gs_aborted: "Ván online bị dừng giữa chừng.",
   go_rematch: "Chơi lại", go_rm_wait: "Đã mời chơi lại, đang chờ đối thủ đồng ý…", go_rm_them: "Đối thủ muốn chơi lại! Bấm Chơi lại để bắt đầu (hai bên đổi màu quân).",
   i_look: "Kiểu quân", i_time: "Thời gian", i_time_v: "{0} giây mỗi lượt", i_moves: "Số nước đã đi",
-  tip_classic: "Ai có đúng 5 quân liền hàng trước thì thắng. 6 quân liền không tính.",
-  tip_blind: "Mọi quân giống hệt nhau. Hãy nhớ quân nào là của bạn!",
   n_title_host: "Phòng của bạn", n_title_join: "Vào phòng", n_title_err: "Không kết nối được",
   n_connecting: "Đang kết nối…", n_wait: "Gửi mã hoặc link này cho bạn bè. Đang chờ đối thủ vào phòng…",
   n_joining: "Đang vào phòng {0}…", n_copy: "Chép link", n_copied: "Đã chép!", n_close: "Đóng",
@@ -325,7 +342,7 @@ vi: {
 },
 en: {
   title: "Blind Gomoku", brand: "Blind Gomoku",
-  b_rules: "Rules", b_new: "New game", b_view: "View board", cancel: "Cancel",
+  b_rules: "Rules", b_new: "New game", b_view: "View board", cancel: "Back",
   r_intro: "Gomoku on a 15x15 board, except the stones may <b>all look the same</b>. You have to remember which stones are yours and which are your opponent's.",
   r_h_rules: "Rules",
   r_turn: "<b>Black moves first</b>. Players take turns placing 1 stone on an empty intersection.",
@@ -338,9 +355,9 @@ en: {
   r_blind: "<b>Blind</b>: all stones look exactly the same. Only the last move is marked.",
   r_reveal: "When the game ends, the real color of every stone is revealed.",
   r_h_opp: "Opponent",
-  r_ai: "The <b>AI</b> has 7 levels, from IQ 40 to IQ 160. At low levels it also mixes up stones, just like us.",
+  r_ai: "The <b>AI</b> has 5 levels, from ★ to ★★★★★. At low levels it also mixes up stones, just like us.",
   r_online: "<b>Online</b>: one player creates a room and sends the 5-letter code or invite link to a friend. The host picks the stone style, the time limit and the sides. In a rematch the colors are swapped.",
-  r_inspired: "Inspired by Blind Omok from The Devil's Plan.",
+  r_inspired: "Inspired by Blind Gomoku on The Devil's Plan season 1 (Netflix)",
   r_ok: "Got it", m_back: "Back to Rules",
   m_title: "New Game", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online",
   m_net: "Online room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code",
@@ -361,7 +378,7 @@ en: {
   lvn_140: "Remembers every stone and can force a win with a chain of fours.",
   lvn_160: "Remembers every stone and searches the deepest. Even one win is an amazing feat.",
   n_1: "Black", n_2: "White",
-  role_you: "YOU", role_bot: "AI · IQ {0}", role_opp: "OPPONENT",
+  role_you: "YOU", role_bot: "AI · {0}", role_opp: "OPPONENT",
   st_notstarted: "<b>Not started</b> · Press <b>New game</b> to choose a mode and start playing",
   st_you: "<b>Your turn</b> ({0}) · Pick an empty intersection",
   st_bot: "<b>The AI is thinking…</b>",
@@ -375,8 +392,6 @@ en: {
   gs_draw: "The board is full and nobody got five in a row.", gs_left: "Your opponent left the room.", gs_aborted: "The online game was stopped midway.",
   go_rematch: "Rematch", go_rm_wait: "Rematch requested, waiting for your opponent…", go_rm_them: "Your opponent wants a rematch! Press Rematch to start (colors are swapped).",
   i_look: "Stone style", i_time: "Time", i_time_v: "{0} s per turn", i_moves: "Moves played",
-  tip_classic: "The first to get exactly 5 in a row wins. Six in a row does not count.",
-  tip_blind: "All stones look the same. Remember which ones are yours!",
   n_title_host: "Your room", n_title_join: "Joining room", n_title_err: "Could not connect",
   n_connecting: "Connecting…", n_wait: "Send this code or link to a friend. Waiting for an opponent to join…",
   n_joining: "Joining room {0}…", n_copy: "Copy link", n_copied: "Copied!", n_close: "Close",
@@ -396,6 +411,7 @@ const tr = (key, ...a) => String((I18N[LANG][key] ?? I18N.vi[key] ?? key)).repla
 function applyI18n() {
   document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
   document.querySelectorAll("[data-i18n]").forEach(e => { e.innerHTML = tr(e.dataset.i18n); });
+  if (window.TB && TB.subParen) document.querySelectorAll("#segSide [data-i18n]").forEach(e => { e.innerHTML = TB.subParen(e.innerHTML); });   // "(đi trước)" thành dòng phụ
 }
 
 /* ---------- ÂM THANH (tổng hợp bằng Web Audio, không cần file) ---------- */
@@ -428,12 +444,15 @@ function sfx(name) {
 
 /* ---------- CHẾ ĐỘ, CÀI ĐẶT ---------- */
 const TIMES = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120];   // giống thanh chọn của bản gốc: 3 tới 120 giây
-const LEVELS = ["40", "60", "80", "100", "120", "140", "160"];
+const LEVELS = ["40", "80", "100", "120", "160"];   // 5 mức sao (chủ game 29/11/2026); bỏ 60 (gần ngang 40/80) và 140 (gần 160)
+const LV_STAR = { "40": "★", "80": "★★", "100": "★★★", "120": "★★★★", "160": "★★★★★" };
+const LV_OLD = { "60": "80", "140": "160" };   // mức đã lưu từ trước
 const LOOKS = ["classic", "blind"];
 const PREFS_KEY = "blindgomoku.prefs";
 const PREFS_DEFAULT = { vs: "bot", human: "black", level: "80", look: "blind", time: 90, net: "create", code: "" };
 let PREFS = clone(PREFS_DEFAULT);
 try { const s = JSON.parse(localStorage.getItem(PREFS_KEY) || "null"); if (s && typeof s === "object") for (const k of ["vs", "human", "level", "look", "time"]) if (s[k] !== undefined) PREFS[k] = s[k]; } catch (e) {}
+if (LV_OLD[PREFS.level]) PREFS.level = LV_OLD[PREFS.level];
 if (!LEVELS.includes(PREFS.level)) PREFS.level = "80";
 if (!LOOKS.includes(PREFS.look)) PREFS.look = "blind";
 if (!TIMES.includes(+PREFS.time)) PREFS.time = 90;
@@ -508,7 +527,8 @@ function clickCell(i) {
 let deadline = 0, clockTimer = null, lastTick = 0, lastBeep = -1;
 function startClock() {
   lastBeep = -1;
-  deadline = started && !over && !isBot(turn) ? performance.now() + MODE.time * 1000 : 0;   // AI không bị tính giờ (AI đi trong khoảng 1 giây)
+  // AI không bị xử thua vì hết giờ, nhưng thanh giờ của AI vẫn chạy trong lúc AI "nghĩ" cho giống người thật (chủ game yêu cầu 29/11/2026)
+  deadline = started && !over ? performance.now() + MODE.time * 1000 : 0;
   lastTick = performance.now();
   if (!clockTimer) clockTimer = setInterval(tickClock, 100);
 }
@@ -812,15 +832,19 @@ let botTimer = null;
 function scheduleBot() {
   clearTimeout(botTimer);
   if (!started || over || !isBot(turn)) return;
-  const gid = gameId;
+  const gid = gameId, at = performance.now() + Math.min(2000 + Math.random() * 1000, MODE.time * 1000 * (.6 + Math.random() * .2));   // giờ mỗi lượt ngắn (3-5 giây) thì đi khi còn 20-40% giờ, không để thanh giờ của AI cạn   // AI đi sau 2-3 giây kể từ lúc tới lượt, tính cả lúc nghĩ (chủ game chọn 29/11/2026)
   botTimer = setTimeout(() => {
     if (gid !== gameId || over || !isBot(turn)) return;
     if (anyModal()) return scheduleBot();   // đang mở bảng: chờ người chơi đóng rồi mới đi
     const cfg = AI[MODE.level] || AI["80"];
     let i = aiChoose(aiBelief(cfg), turn, cfg);
     if (bd[i]) i = candidates(bd)[0] ?? bd.findIndex(v => !v);   // an toàn: không bao giờ đặt vào ô đã có quân
-    place(i);
-  }, 450 + Math.random() * 450);
+    botTimer = setTimeout(() => {
+      if (gid !== gameId || over || !isBot(turn)) return;
+      if (anyModal()) return scheduleBot();
+      place(i);
+    }, Math.max(0, at - performance.now()));
+  }, 450);
 }
 
 /* ============================================================
@@ -1024,7 +1048,7 @@ function renderBoard() {
   boardEl.style.cursor = showGhost ? "pointer" : "default";
 }
 function roleOf(c) {
-  if (isBot(c)) return tr("role_bot", MODE.level);
+  if (isBot(c)) return tr("role_bot", LV_STAR[MODE.level] || MODE.level);
   if (isRemote(c)) return tr("role_opp");
   return tr("role_you");
 }
@@ -1033,7 +1057,6 @@ function renderClocks() {
     const p = $("#panel-" + c), t = p.querySelector(".ptime"), bar = p.querySelector(".pbar i");
     const active = started && !over && turn === c;
     p.classList.toggle("active", active);
-    if (isBot(c)) { t.textContent = ""; t.classList.remove("low"); bar.style.transform = "scaleX(1)"; bar.classList.remove("low"); continue; }
     const left = active && deadline ? timeLeft() : MODE.time * 1000;
     const s = Math.ceil(left / 1000);
     t.textContent = s + "s";
@@ -1073,7 +1096,6 @@ function renderStatus() {
 }
 function renderInfo() {
   $("#infoList").innerHTML = `<dt>${tr("i_look")}</dt><dd>${tr("look_" + MODE.look)}</dd><dt>${tr("i_time")}</dt><dd>${tr("i_time_v", MODE.time)}</dd><dt>${tr("i_moves")}</dt><dd>${moves.length}</dd>`;
-  $("#tip").textContent = tr("tip_" + MODE.look);
 }
 function renderOver() {
   const go = $("#gameover");
@@ -1106,7 +1128,7 @@ function fit() {
 
 /* ---------- BẢNG CHỌN CHẾ ĐỘ ---------- */
 let modeDraft = null;
-$("#segLevel").innerHTML = LEVELS.map(l => `<button data-v="${l}"><span>IQ ${l}</span><small data-i18n="lv_${l}"></small></button>`).join("");
+$("#segLevel").innerHTML = LEVELS.map(l => `<button data-v="${l}">${LV_STAR[l]}</button>`).join("");
 const MODE_SEGS = [["#segVs", "vs"], ["#segNet", "net"], ["#segLook", "look"], ["#segSide", "human"], ["#segLevel", "level"]];
 function syncMode() {
   for (const [id, key] of MODE_SEGS) document.querySelectorAll(id + " button").forEach(b => b.classList.toggle("on", b.dataset.v === modeDraft[key]));
@@ -1121,16 +1143,18 @@ function syncMode() {
   $("#levelOpts").classList.toggle("off", online);
   $("#segLevel").querySelectorAll("button").forEach(b => { b.disabled = online; });
   $("#lookNote").textContent = tr("lookn_" + modeDraft.look);
-  $("#levelNote").textContent = "IQ " + modeDraft.level + " · " + tr("lv_" + modeDraft.level) + ": " + tr("lvn_" + modeDraft.level);
+  $("#levelNote").textContent = tr("lvn_" + modeDraft.level);
   $("#timeRange").value = TIMES.indexOf(+modeDraft.time);
+  $("#timeRange").style.setProperty("--p", (100 * $("#timeRange").value / 9) + "%");   // phần rãnh tô vàng tới nút kéo
   $("#timeVal").textContent = tr("m_time_v", modeDraft.time);
   $("#modeStart").textContent = online ? tr(join ? "m_join" : "m_create") : started && !over ? tr("m_forfeit") : tr("m_start");
   if (!started) { MODE.look = modeDraft.look; applyLook(); }
+  document.querySelectorAll("#mMode .off, #mMode .tb-off").forEach(e => e.classList.toggle("tb-off", e.classList.contains("off")));   // điện thoại: phần đang mờ thì ẩn hẳn (platform.css)
 }
 function openMode() {
   modeDraft = clone(PREFS); modeDraft.net = MODE.net || "create"; modeDraft.code = "";
   syncMode();
-  $("#modeCancel").textContent = started ? tr("cancel") : tr("m_back");
+  $("#modeCancel").textContent = started || (window.TB && TB.showStart) ? tr("cancel") : tr("m_back");   // có màn hình bắt đầu thì Huỷ quay về đó
   $("#mMode").hidden = false;
 }
 let returnToMode = true;
@@ -1164,7 +1188,7 @@ $("#netCopy").addEventListener("click", () => {
 window.addEventListener("pagehide", () => { if (netOpen()) try { NET.conn.send({ t: "bye" }); } catch (e) {} });
 $("#modeCancel").addEventListener("click", () => {
   $("#mMode").hidden = true;
-  if (!started) { MODE.look = PREFS.look; applyLook(); returnToMode = true; openRules(); }
+  if (!started) { MODE.look = PREFS.look; applyLook(); if (window.TB && TB.showStart) TB.showStart(); else { returnToMode = true; openRules(); } }
 });
 $("#modeStart").addEventListener("click", () => {
   for (const k of ["vs", "human", "level", "look", "time"]) if (!(modeDraft.vs === "online" && modeDraft.net === "join" && k !== "vs")) PREFS[k] = modeDraft[k];
@@ -1216,7 +1240,8 @@ window.addEventListener("resize", fit);
     try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
     modeDraft = { ...clone(PREFS), vs: "online", net: "join", code: room };
     startOnline();
-  } else openRules();
+  } else if (window.TB && TB.mountStart) { returnToMode = false; TB.mountStart({ onPlay: openMode, onRules: () => { returnToMode = false; openRules(); } }); }   // màn hình bắt đầu (logo, tên, Chơi game / Luật chơi / Thoát)
+  else openRules();
   if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mNet": "#netCancel", "#gameover": "#goView" });   // nút × góc trên phải mỗi popup, bấm = nút đóng/huỷ sẵn có
   window.game = {   // tiện debug ở console
     get mode() { return MODE; }, get state() { return { bd, turn, over, moves, aiMem }; },

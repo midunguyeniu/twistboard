@@ -29,15 +29,15 @@
   const KI = {
     vi: {
       b_rules: "Luật chơi", b_new: "Chơi mới", r_ok: "Đã hiểu", cv_idle: "Chưa bắt đầu", cv_idle_p: "Bấm Chơi mới để chọn chế độ và bắt đầu.",
-      m_title: "Chọn chế độ", m_solo: "Chơi một mình", m_online: "Online 2 người",
+      m_title: "Chọn chế độ", m_solo: "Chơi một mình", m_online: "Chơi online",
       m_solo_note: "Vượt {0} màn từ dễ tới khó. Đồng hồ chỉ chạy khi đang giải, trả lời sai bị cộng 5 giây.",
       m_solo_note_lv: "Vượt {0} màn của độ khó bạn chọn. Đồng hồ chỉ chạy khi đang giải, trả lời sai bị cộng 5 giây.",
       m_online_note: "Hai người cùng giải một đề, ai đúng trước được 1 điểm. Ai đạt {0} điểm trước thì thắng.",
       m_net: "Phòng online", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng",
       m_net_create: "Bạn tạo phòng rồi gửi mã (hoặc link) cho bạn bè. Chủ phòng chọn độ khó.",
       m_net_join: "Nhập mã 5 ký tự bạn bè gửi. Độ khó do chủ phòng chọn.",
-      m_level: "Độ khó", lv_easy: "Dễ", lv_normal: "Vừa", lv_hard: "Khó",
-      m_start: "Bắt đầu", m_back: "Xem lại Luật chơi", cancel: "Huỷ",
+      m_level: "Độ khó", lv_easy: "★", lv_normal: "★★", lv_hard: "★★★",
+      m_start: "Bắt đầu ván mới", m_back: "Xem lại Luật chơi", cancel: "Quay lại",
       n_title_host: "Tạo phòng", n_title_join: "Vào phòng", n_title_err: "Có lỗi kết nối",
       n_connecting: "Đang kết nối máy chủ...", n_wait: "Gửi mã này (hoặc link) cho bạn bè. Đang chờ người vào phòng...",
       n_joining: "Đang vào phòng {0}...", n_copy: "Chép link", n_copied: "Đã chép", n_close: "Đóng",
@@ -68,15 +68,15 @@
     },
     en: {
       b_rules: "Rules", b_new: "New game", r_ok: "Got it", cv_idle: "Not started", cv_idle_p: "Press New game to choose a mode and start.",
-      m_title: "Game mode", m_solo: "Solo", m_online: "Online 2 players",
+      m_title: "Game mode", m_solo: "Solo", m_online: "Play online",
       m_solo_note: "Clear {0} stages from easy to hard. The clock only runs while you solve, and each wrong answer adds 5 seconds.",
       m_solo_note_lv: "Clear {0} stages at the difficulty you pick. The clock only runs while you solve, and each wrong answer adds 5 seconds.",
       m_online_note: "Both players solve the same puzzle and the first correct answer scores a point. First to {0} points wins.",
       m_net: "Online room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code",
       m_net_create: "Create a room, then send the code (or link) to a friend. The host picks the difficulty.",
       m_net_join: "Enter the 5-character code your friend sent. The host picks the difficulty.",
-      m_level: "Difficulty", lv_easy: "Easy", lv_normal: "Medium", lv_hard: "Hard",
-      m_start: "Start", m_back: "Back to Game rules", cancel: "Cancel",
+      m_level: "Difficulty", lv_easy: "★", lv_normal: "★★", lv_hard: "★★★",
+      m_start: "Start new game", m_back: "Back to Game rules", cancel: "Back",
       n_title_host: "Create room", n_title_join: "Join room", n_title_err: "Connection problem",
       n_connecting: "Connecting to the server...", n_wait: "Send this code (or the link) to a friend. Waiting for them to join...",
       n_joining: "Joining room {0}...", n_copy: "Copy link", n_copied: "Copied", n_close: "Close",
@@ -210,7 +210,7 @@
   </main>
 </div>
 <div class="pk-modal" id="pkRules" hidden><div class="card"><h2 id="pkRulesTitle"></h2><div id="pkRulesBody"></div>
-  <div class="foot"><span class="note tb-credit"></span><button class="btn primary" id="pkRulesOk"></button></div></div></div>
+  <div class="foot"><div class="tb-fcred"><span class="note tb-src" id="pkRulesSrc"></span><span class="note tb-credit"></span></div><button class="btn primary" id="pkRulesOk"></button></div></div></div>
 <div class="pk-modal" id="pkMode" hidden><div class="card">
   <h2 data-k="m_title"></h2>
   <div class="seg" id="pkSegVs"><button data-v="solo" data-k="m_solo"></button><button data-v="online" data-k="m_online"></button></div>
@@ -247,8 +247,8 @@
     $('#pkKeys [data-k="del"]').setAttribute("aria-label", tr("k_del"));
     $("#pkRulesTitle").textContent = tr("brand");
     $("#pkRulesBody").innerHTML = `<p>${tr("r_intro")}</p>` + ruleCardsHtml() + G.rules.map(([h, list]) =>
-      `<h3>${esc(tr(h))}</h3><ul>${[].concat(...list.map(k => { const v = tr(k); return Array.isArray(v) ? v : [v]; })).map(x => `<li>${x}</li>`).join("")}</ul>`).join("") +
-      (tr("r_note") !== "r_note" ? `<p class="note">${tr("r_note")}</p>` : "");
+      `<h3>${esc(tr(h))}</h3><ul>${[].concat(...list.map(k => { const v = tr(k); return Array.isArray(v) ? v : [v]; })).map(x => `<li>${x}</li>`).join("")}</ul>`).join("") ;
+    $("#pkRulesSrc").textContent = tr("r_note") !== "r_note" ? tr("r_note") : "";   // dòng ghi nguồn nằm ở chân hộp, ngay trên dòng ghi công (chủ game yêu cầu 29/11/2026)
     $("#pkNetCopy").textContent = tr("n_copy");
   }
 
@@ -799,18 +799,22 @@
     const online = draft.vs === "online", join = online && draft.net === "join";
     const soloNote = !online && G.solo.noteFor ? G.solo.noteFor(draft.level) : null;
     $("#pkVsNote").textContent = online ? tr("m_online_note", G.online.target) : soloNote || tr(G.solo.useLevel && nStages(draft.level) > 1 ? "m_solo_note_lv" : "m_solo_note", nStages(draft.level));
-    $("#pkNetOpts").classList.toggle("off", !online);
+    $("#pkNetOpts").classList.toggle("off", !online); $("#pkNetOpts").classList.toggle("tb-off", !online);   // tb-off: điện thoại ẩn hẳn phần đang mờ (platform.css)
     $("#pkSegNet").querySelectorAll("button").forEach(b => { b.disabled = !online; });
-    $("#pkCode").disabled = !join; $("#pkCode").placeholder = tr("m_code_ph");
+    $("#pkCode").disabled = !join; $("#pkCode").classList.toggle("tb-off", !join); $("#pkCode").placeholder = tr("m_code_ph");
     $("#pkNetNote").textContent = tr(join ? "m_net_join" : "m_net_create");
     const lvOff = online ? join : !G.solo.useLevel;
-    $("#pkLevelOpts").classList.toggle("off", lvOff);
-    $("#pkSegLevel").querySelectorAll("button").forEach(b => { b.disabled = lvOff || (online && !!G.online.levels && !G.online.levels.includes(b.dataset.v)); b.classList.toggle("pk-solo-only", online && !!G.online.levels && !G.online.levels.includes(b.dataset.v)); });
+    $("#pkLevelOpts").classList.toggle("off", lvOff); $("#pkLevelOpts").classList.toggle("tb-off", lvOff);
+    $("#pkSegLevel").querySelectorAll("button").forEach(b => { b.disabled = lvOff || (online && !!G.online.levels && !G.online.levels.includes(b.dataset.v)); const so = online && !!G.online.levels && !G.online.levels.includes(b.dataset.v); b.classList.toggle("pk-solo-only", so); b.classList.toggle("tb-off", so); });
     if (G.solo.labelFor) $("#pkSegLevel").querySelectorAll("button").forEach(b => { b.textContent = (!online && G.solo.labelFor(b.dataset.v)) || tr("lv_" + b.dataset.v); });   // vd. Mật mã: "Bộ 3 mã ★" khi chơi một mình
     $("#pkLevelNote").textContent = G.online.levels ? tr("lvn_" + draft.level) : "";
     $("#pkModeStart").textContent = online ? tr(join ? "m_join" : "m_create") : tr("m_start");
-    $("#pkModeCancel").textContent = ST.mode ? tr("cancel") : tr("m_back");
+    $("#pkModeCancel").textContent = ST.mode || hasStart() ? tr("cancel") : tr("m_back");
   }
+  /* màn hình bắt đầu chung của platform (TB.mountStart, chủ game yêu cầu 28/11/2026): mở trang là thấy màn đó thay vì hộp Luật chơi;
+     Huỷ ở bảng Ván mới khi chưa chơi thì về lại màn đó, không về Luật chơi. Không có TB thì giữ luồng cũ (Luật chơi → Ván mới). */
+  const hasStart = () => !!(window.TB && TB.mountStart);
+  const startOpen = () => !!(window.TB && TB.startOpen && TB.startOpen());
   function openMode() {
     draft = loadPrefs();
     if (!$("#pkCode").value) $("#pkCode").value = "";
@@ -850,7 +854,7 @@
     $("#pkRulesBtn").addEventListener("click", () => { $("#pkRules").hidden = false; });
     $("#pkRulesOk").addEventListener("click", () => {
       $("#pkRules").hidden = true;
-      if (!ST.mode) openMode();
+      if (!ST.mode && !startOpen() && !hasStart()) openMode();
     });
     $("#pkNewBtn").addEventListener("click", openMode);
     for (const [id, key] of [["#pkSegVs", "vs"], ["#pkSegNet", "net"], ["#pkSegLevel", "level"]])
@@ -860,7 +864,7 @@
       }));
     $("#pkCode").addEventListener("input", e => { const v = normCode(e.target.value); if (e.target.value !== v) e.target.value = v; });
     $("#pkCode").addEventListener("keydown", e => { if (e.key === "Enter") $("#pkModeStart").click(); });
-    $("#pkModeCancel").addEventListener("click", () => { $("#pkMode").hidden = true; if (!ST.mode) $("#pkRules").hidden = false; });
+    $("#pkModeCancel").addEventListener("click", () => { $("#pkMode").hidden = true; if (!ST.mode) { if (hasStart()) TB.showStart(); else $("#pkRules").hidden = false; } });
     $("#pkModeStart").addEventListener("click", () => {
       savePrefs();
       if (draft.vs === "online") {
@@ -907,7 +911,8 @@
       draft = loadPrefs();
       startOnline("join", room);
     } else {
-      $("#pkRules").hidden = false;   // như các game khác: mở trang là hiện Luật chơi, bấm OK mới tới bảng Ván mới
+      if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: () => { $("#pkRules").hidden = false; } });   // màn hình bắt đầu chung
+      else $("#pkRules").hidden = false;   // không có platform: mở trang là hiện Luật chơi, bấm OK mới tới bảng Ván mới
     }
     window.game = { get state() { return ST; }, get net() { return NET; }, G, RNG, tr, submitAnswer(v) { ST.input = String(v); submit(); } };
   }

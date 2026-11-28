@@ -113,7 +113,6 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
 #info dt{color:var(--muted)} #info dd{margin:0;font-weight:800;text-align:right}
 #info dd.warn{color:#d2421f}
-#tip{margin:10px 0 0;color:var(--gold-ink);font-weight:700;line-height:1.4}
 
 #gameover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,25,40,.35);z-index:20;animation:fade .3s;border-radius:22px}
 .go-card{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:22px 26px;text-align:center;max-width:90%;box-shadow:var(--tb-shadow-lg);position:relative}
@@ -155,6 +154,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #joinCode{flex:1 1 140px;min-width:0;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
 #joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
 #joinCode:disabled{opacity:.35}
+@media (max-width:720px){#joinCode:disabled{display:none}}   /* điện thoại: phần đang khoá thì ẩn hẳn (popup toàn trang, chủ game yêu cầu 29/11/2026) */
 #mNet .card{max-width:460px;text-align:center}
 #mNet .foot{justify-content:center}
 .netcode{font-family:var(--tb-font-brand);font-size:46px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--gold-ink);margin:4px 0 12px;user-select:all}
@@ -170,12 +170,13 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 body.portrait .brand{display:none}
 body.portrait .actions{width:100%} body.portrait #btnNew{margin-left:auto}
 body.portrait #status{font-size:13px;margin-bottom:8px;min-height:58px}
+body.portrait #status{display:none}   /* điện thoại: ẩn thanh trạng thái cho gọn (chủ game yêu cầu 29/11/2026); lúc cối xay, quân ăn được đã có vòng đỏ nhấp nháy trên bàn */
 body.portrait #stage{flex-direction:column;align-items:center;gap:10px}
 body.portrait .side{display:contents}
 body.portrait .panel{width:var(--S)}
 body.portrait .panel.top-p{order:1} body.portrait #boardWrap{order:2} body.portrait .panel.bot-p{order:3} body.portrait #info{order:4;width:var(--S)}
 body.portrait .clock{font-size:20px}
-@media (max-width:600px){#segTime button{flex:0 0 calc((100% - 16px) / 3)}#segTime{justify-content:center}.seg button{min-width:0}}
+@media (max-width:600px){#segTime button{flex:1 1 calc((100% - 16px) / 3)}.seg button{min-width:0}}
 </style>
 </head>
 <body>
@@ -210,7 +211,7 @@ body.portrait .clock{font-size:20px}
     <aside class="side">
       <section class="panel" id="panel-1"><span class="picon"></span><div class="pinfo"><b></b><span></span></div><div class="clock"></div><div class="pstock"></div></section>
       <section class="panel" id="panel-2"><span class="picon"></span><div class="pinfo"><b></b><span></span></div><div class="clock"></div><div class="pstock"></div></section>
-      <section id="info"><dl id="infoList"></dl><p id="tip"></p></section>
+      <section id="info"><dl id="infoList"></dl></section>
     </aside>
   </main>
 </div>
@@ -543,8 +544,8 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const I18N = {
 vi: {
   title: "Nine Men's Morris", brand: "Nine Men's Morris",
-  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", b_undo: "Đi lại", cancel: "Huỷ",
-  r_intro: "Trò cờ cổ có từ hàng nghìn năm trước: mỗi bên 9 quân, xếp 3 quân thẳng hàng thành <b>cối xay</b> để ăn quân đối thủ. Game dùng <b>luật TV show</b>: quân trong cối xay không bao giờ bị ăn.",
+  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", b_undo: "Đi lại", cancel: "Quay lại",
+  r_intro: "Trò cờ cổ có từ hàng nghìn năm trước: mỗi bên 9 quân, xếp 3 quân thẳng hàng thành <b>cối xay</b> để ăn quân đối thủ. Trong game này, quân nằm trong cối xay <b>không bao giờ bị ăn</b>.",
   r_fig1: "Đen có cối xay ở hàng trên cùng (vạch vàng). 3 quân này không bị ăn.",
   r_fig2: "Trắng vừa khép cối xay ở cột phải nên được ăn 1 quân Đen nằm ngoài cối xay.",
   r_h_rules: "Luật chơi",
@@ -596,7 +597,6 @@ vi: {
   go_rematch: "Chơi lại", go_rm_wait: "Đã mời chơi lại, đang chờ đối thủ đồng ý…", go_rm_them: "Đối thủ muốn chơi lại! Bấm Chơi lại để bắt đầu (hai bên đổi bên).",
   i_mode: "Chế độ", i_mode_bot: "Đấu AI · {0}", i_mode_online: "Online", i_time: "Thời gian", i_moves: "Số nước đã đi",
   i_nocap: "Chưa ăn quân", i_nocap_v: "{0} / 50 nước", i_count: "Luật 10 vòng", i_count_v: "còn {0} vòng", i_count_off: "chưa áp dụng",
-  tip: "Vạch vàng là cối xay: quân trên đó không bị ăn. Xếp 2 quân chờ sẵn ở 2 đường cùng lúc thì đối thủ chỉ chặn được 1.",
   t_safe: "Mọi quân của đối thủ đều nằm trong cối xay, không ăn được quân nào.",
   t_safe_opp: "Cối xay! Nhưng mọi quân của bạn đều nằm trong cối xay nên không bị ăn quân nào.",
   t_count: "Một bên chỉ còn 3 quân: bắt đầu đếm 10 vòng.",
@@ -614,8 +614,8 @@ vi: {
 },
 en: {
   title: "Nine Men's Morris", brand: "Nine Men's Morris",
-  b_rules: "Rules", b_new: "New game", b_view: "View board", b_undo: "Undo", cancel: "Cancel",
-  r_intro: "An ancient game, thousands of years old: each side has 9 pieces, and lining up 3 makes a <b>mill</b> that lets you take an enemy piece. This version uses the <b>TV show rules</b>: pieces in a mill can never be taken.",
+  b_rules: "Rules", b_new: "New game", b_view: "View board", b_undo: "Undo", cancel: "Back",
+  r_intro: "An ancient game, thousands of years old: each side has 9 pieces, and lining up 3 makes a <b>mill</b> that lets you take an enemy piece. In this version, pieces in a mill <b>can never be taken</b>.",
   r_fig1: "Black has a mill on the top row (gold line). These 3 pieces cannot be taken.",
   r_fig2: "White just closed a mill on the right side, so White takes a Black piece that is not in a mill.",
   r_h_rules: "Rules",
@@ -667,7 +667,6 @@ en: {
   go_rematch: "Rematch", go_rm_wait: "Rematch requested, waiting for your opponent…", go_rm_them: "Your opponent wants a rematch! Press Rematch to start (sides are swapped).",
   i_mode: "Mode", i_mode_bot: "Vs AI · {0}", i_mode_online: "Online", i_time: "Time", i_moves: "Moves played",
   i_nocap: "No capture for", i_nocap_v: "{0} / 50 moves", i_count: "10-round rule", i_count_v: "{0} rounds left", i_count_off: "not active",
-  tip: "Gold lines are mills: pieces on them are safe. Set up two lines that each need one more piece and your opponent can only block one.",
   t_safe: "All of your opponent's pieces are in mills, so nothing can be taken.",
   t_safe_opp: "A mill! But all of your pieces are in mills, so none is taken.",
   t_count: "One side is down to 3 pieces: the 10-round count has started.",
@@ -691,8 +690,9 @@ const MINI = p => `<span class="mini b${p}"></span>`;
 function applyI18n() {
   document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
   document.querySelectorAll("[data-i18n]").forEach(e => { e.innerHTML = tr(e.dataset.i18n); });
-  $("#segSide").querySelector('[data-v="b"]').innerHTML = MINI(1) + tr("m_b");
-  $("#segSide").querySelector('[data-v="w"]').innerHTML = MINI(2) + tr("m_w");
+  const SP = h => `<span>${window.TB && TB.subParen ? TB.subParen(h) : h}</span>`;   // "(đi trước)" thành dòng phụ
+  $("#segSide").querySelector('[data-v="b"]').innerHTML = MINI(1) + SP(tr("m_b"));
+  $("#segSide").querySelector('[data-v="w"]').innerHTML = MINI(2) + SP(tr("m_w"));
   $("#segTime").querySelectorAll("button").forEach(b => { const tc = TIME_CONTROLS[b.dataset.v]; b.textContent = tc ? tc.label : tr("tc_none"); });
   buildDemo();
 }
@@ -874,11 +874,11 @@ function scheduleBot() {
   stopBot();
   if (!started || over || !isBot(S.turn)) { renderStatus(); return; }
   botThinking = true;
-  const gid = gameId, req = botReq, t0 = Date.now();
+  const gid = gameId, req = botReq, t0 = Date.now(), dl = 2000 + Math.random() * 1000;   // AI đi sau 2-3 giây kể từ lúc tới lượt, tính cả lúc nghĩ (chủ game chọn 29/11/2026)
   const alive = () => gid === gameId && req === botReq && !over && isBot(S.turn);
   const done = a => {
     if (!alive()) return;
-    const wait = Math.max(0, 700 - (Date.now() - t0));   // nghĩ nhanh quá thì chờ chút cho tự nhiên
+    const wait = Math.max(0, dl - (Date.now() - t0));
     botTimer = setTimeout(function play() {
       if (!alive()) return;
       if (anyModal()) { botTimer = setTimeout(play, 300); return; }
@@ -1250,7 +1250,6 @@ function renderInfo() {
     `<dt>${tr("i_moves")}</dt><dd>${moves.length}</dd>` +
     `<dt>${tr("i_nocap")}</dt><dd>${tr("i_nocap_v", Math.floor(S.nocap / 2))}</dd>` +
     `<dt>${tr("i_count")}</dt><dd class="${cnt ? "warn" : ""}">${cnt ? tr("i_count_v", Math.max(0, Math.ceil((COUNT_PLIES - S.nocap) / 2))) : over ? "–" : tr("i_count_off")}</dd>`;
-  $("#tip").textContent = tr("tip");
   const u = $("#btnUndo"); u.hidden = MODE.vs !== "bot"; u.disabled = !undoStack.length && !PEND;
 }
 function renderOver() {
@@ -1307,11 +1306,12 @@ function syncMode() {
   $("#segLevel").querySelectorAll("button").forEach(b => { b.disabled = online; });
   $("#levelNote").textContent = tr("lv_" + modeDraft.level) + ": " + tr("lvn_" + modeDraft.level);
   $("#modeStart").textContent = online ? tr(join ? "m_join" : "m_create") : started && !over ? tr("m_forfeit") : tr("m_start");
+  document.querySelectorAll("#mMode .off, #mMode .tb-off").forEach(e => e.classList.toggle("tb-off", e.classList.contains("off")));   // điện thoại: phần đang mờ thì ẩn hẳn (platform.css)
 }
 function openMode() {
   modeDraft = clone(PREFS); modeDraft.net = MODE.net || "create"; modeDraft.code = "";
   syncMode();
-  $("#modeCancel").textContent = started ? tr("cancel") : tr("m_back");
+  $("#modeCancel").textContent = started || (window.TB && TB.showStart) ? tr("cancel") : tr("m_back");   // có màn hình bắt đầu thì Huỷ quay về đó
   $("#mMode").hidden = false;
 }
 let returnToMode = true;
@@ -1360,7 +1360,7 @@ $("#netCopy").addEventListener("click", () => {
 window.addEventListener("pagehide", () => { if (netOpen()) try { NET.conn.send({ t: "bye" }); } catch (e) {} });
 $("#modeCancel").addEventListener("click", () => {
   $("#mMode").hidden = true;
-  if (!started) { returnToMode = true; openRules(); }
+  if (!started) { if (window.TB && TB.showStart) TB.showStart(); else { returnToMode = true; openRules(); } }
 });
 $("#modeStart").addEventListener("click", () => {
   for (const k of ["vs", "human", "level", "tc"]) if (!(modeDraft.vs === "online" && modeDraft.net === "join" && k !== "vs")) PREFS[k] = modeDraft[k];
@@ -1407,7 +1407,8 @@ window.addEventListener("resize", fit);
     try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
     modeDraft = { ...clone(PREFS), vs: "online", net: "join", code: room };
     startOnline();
-  } else openRules();
+  } else if (window.TB && TB.mountStart) { returnToMode = false; TB.mountStart({ onPlay: openMode, onRules: () => { returnToMode = false; openRules(); } }); }   // màn hình bắt đầu (logo, tên, Chơi game / Luật chơi / Thoát)
+  else openRules();
   if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mNet": "#netCancel", "#gameover": "#goView" });
   window.game = {   // tiện debug ở console
     get mode() { return MODE; }, get state() { return { S, over, moves, clock, undoStack, SEL, PEND }; },

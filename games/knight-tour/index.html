@@ -39,7 +39,9 @@
 .ktr-b .v.lt{background:#dde6f8}.ktr-b .v.dk{background:#c2d0ee}.ktr-b .v{color:#2c3e6e}
 .ktr-b .cur{background:#fff6d8}.ktr-b .cur.stuck{background:#f5c4bf}
 .ktr-b .can::after{content:"";width:30%;height:30%;border-radius:50%;background:#2ea65a;box-shadow:0 0 0 2px rgba(46,166,90,.25)}
-.ktr-b img{width:110%;height:110%;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.ktr-b .cur{position:relative}
+/* ảnh Mã khung 240px, phần hình lệch xuống 10px: kéo lên 4,2% để hình nằm giữa ô, cách đều mép trên/dưới */
+.ktr-b img{position:absolute;left:50%;top:50%;transform:translate(-50%,-54.2%);width:104%;height:104%;max-width:none;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .ktr-undo{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #2b2f3a;border-radius:8px;padding:1px 9px;font-weight:900;font-size:12px;color:#1d2330}
 @media (max-width:780px){.kt-board{width:min(100%,calc(100vh - 250px));box-shadow:0 0 0 3px #fff,0 0 0 4px var(--tb-border),0 8px 18px rgba(20,30,60,.18)}}
 </style>
@@ -194,7 +196,7 @@ PK.start({
   },
   stageNote: (pz) => PK.tr("stage_note", pz.n, PK.tr(pz.at === "center" ? "at_center" : "at_corner")),
   progressText: (pz, n) => PK.tr("opp_prog", n || 1, pz.n * pz.n),
-  rules: [["h_rules", ["r_rules"]], ["h_solo", ["r_solo"]], ["h_online", ["r_online"]], ["h_tips", ["r_tips"]]],
+  rules: [["h_rules", ["r_rules"]], ["h_solo", ["r_solo"]], ["h_online", ["r_online"]]],
   i18n: {
     vi: {
       brand: "Mã đi tuần", tagline: "Cho quân Mã nhảy qua mọi ô trên bàn, mỗi ô đúng một lần.",
@@ -202,16 +204,14 @@ PK.start({
       c1_h: "Mã đi hình chữ L", c1_p: "2 ô theo một hướng rồi 1 ô sang ngang. Chỉ nhảy được vào ô có chấm xanh.",
       c2_h: "Đi qua mỗi ô đúng một lần", c2_p: "Ô đã đi giữ số thứ tự và không đi vào lại được. Đi kín bàn là xong.",
       c3_h: "Bí đường thì lùi lại", c3_p: "Hết chỗ nhảy thì bấm Đi lại để lùi rồi thử đường khác. Lùi không bị phạt nhưng đồng hồ vẫn chạy.",
-      h_rules: "Luật", h_solo: "Chơi một mình", h_online: "Online 2 người", h_tips: "Mẹo",
+      h_rules: "Luật", h_solo: "Chơi một mình", h_online: "Chơi online",
       r_rules: ["Mã nhảy hình chữ L: 2 ô theo một hướng rồi 1 ô sang ngang. Ô có chấm xanh là ô Mã nhảy tới được.",
         "Ô đã đi giữ số thứ tự và không được đi vào lần nữa. Không cần quay về ô xuất phát.",
         "Hết đường thì bấm <b>Đi lại</b> (hoặc bấm vào ô vừa đi) để lùi một bước, <b>Làm lại</b> để về ô đầu. Lùi không bị phạt nhưng đồng hồ vẫn chạy."],
       r_solo: ["Chọn kích thước bàn từ 5×5 tới 8×8. Mã xuất phát ở góc, riêng bàn 7×7 xuất phát giữa bàn.", "Kỷ lục thời gian lưu riêng cho từng kích thước bàn, trên máy này."],
       r_online: ["Chủ phòng chọn kích thước bàn (5×5 tới 8×8), cả trận đấu trên bàn đó. Ô xuất phát mỗi đề chọn ngẫu nhiên, hai người giống nhau.", "Ai đi kín bàn trước được 1 điểm. Thắng 2 đề là thắng trận (tối đa 3 đề).",
         "Thanh trên cùng cho biết đối thủ đã đi được bao nhiêu ô."],
-      r_tips: ["Ưu tiên nhảy vào ô có ít đường đi tiếp nhất (luật Warnsdorff). Đi sát mép và góc trước, để giữa bàn lại sau.",
-        "Bị kẹt thì đừng chỉ lùi 1 bước: tìm ô trống không còn đường vào, lỗi thường nằm vài bước trước đó."],
-      r_note: "Lấy cảm hứng từ thử thách Knight's Tour trong show The Devil's Plan (Netflix). Game không liên kết với Netflix.",
+      r_note: "Lấy cảm hứng từ Knight's Tour trong The Devil's Plan mùa 2 (Netflix)",
       t_undo: "Đi lại", t_reset: "Làm lại", stuck: "Hết đường! Bấm Đi lại để lùi.",
       prompt_q: "Bàn {0}×{0}", prompt: "Đã đi <b>{0}/{1}</b> ô", hint: "Bấm ô có chấm xanh để nhảy. Bấm vào ô vừa đi để lùi.",
       opp_prog: "Đối thủ đã đi {0}/{1} ô", stage_note: "Bàn {0}×{0}, Mã xuất phát ở {1}.", at_corner: "góc", at_center: "giữa bàn",
@@ -228,16 +228,14 @@ PK.start({
       c1_h: "The knight moves in an L", c1_p: "Two squares one way, then one sideways. Only the squares with a green dot can be reached.",
       c2_h: "Land on every square once", c2_p: "Each square you land on keeps its number and can't be used again. Fill the board to finish.",
       c3_h: "Stuck? Undo", c3_p: "With nowhere to go, press Undo to step back and try another way. Undoing has no penalty, but the clock keeps running.",
-      h_rules: "Rules", h_solo: "Solo", h_online: "Online 2 players", h_tips: "Tips",
+      h_rules: "Rules", h_solo: "Solo", h_online: "Play online",
       r_rules: ["The knight jumps in an L: two squares one way, then one sideways. Green dots mark the squares it can reach.",
         "Each square you land on keeps its number and can't be used again. You don't need to return to the start.",
         "Stuck? Press <b>Undo</b> (or tap the square you just left) to step back, or <b>Restart</b> to go back to the first square. Undoing has no penalty, but the clock keeps running."],
       r_solo: ["Pick a board size from 5×5 to 8×8. The knight starts in a corner, except on 7×7 where it starts in the centre.", "Your best time is saved separately for each board size, on this device."],
       r_online: ["The host picks the board size (5×5 to 8×8) and the whole match uses it. Each puzzle has a random start square, the same for both players.", "The first to fill the board scores a point. Win 2 puzzles to win the match (3 at most).",
         "The top bar shows how many squares your opponent has covered."],
-      r_tips: ["Jump to the square with the fewest onward moves (Warnsdorff's rule). Cover edges and corners first and leave the middle for later.",
-        "When stuck, don't just undo once: find the empty square with no way in left; the mistake is usually a few moves back."],
-      r_note: "Inspired by the Knight's Tour challenge on The Devil's Plan (Netflix). Not affiliated with Netflix.",
+      r_note: "Inspired by Knight's Tour on The Devil's Plan season 2 (Netflix)",
       t_undo: "Undo", t_reset: "Restart", stuck: "Dead end! Press Undo to step back.",
       prompt_q: "{0}×{0} board", prompt: "Covered <b>{0}/{1}</b> squares", hint: "Tap a green dot to jump. Tap the square you just left to step back.",
       opp_prog: "Opponent: {0}/{1} squares", stage_note: "{0}×{0} board, the knight starts in {1}.", at_corner: "a corner", at_center: "the centre",

@@ -109,7 +109,6 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #info{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);font-size:13.5px}
 #info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
 #info dt{color:var(--muted)} #info dd{margin:0;font-weight:800;text-align:right}
-#tip{margin:10px 0 0;color:var(--gold-ink);font-weight:700;line-height:1.4}
 
 #gameover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,30,20,.4);z-index:20;animation:fade .3s;border-radius:22px}
 .go-card{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:22px 26px;text-align:center;max-width:90%;box-shadow:var(--tb-shadow-lg);position:relative}
@@ -167,6 +166,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 body.portrait .brand{display:none}
 body.portrait .actions{width:100%} body.portrait #btnNew{margin-left:auto}
 body.portrait #status{font-size:13px;margin-bottom:8px;min-height:52px}
+body.portrait #status{display:none}   /* điện thoại: ẩn thanh trạng thái cho gọn (chủ game yêu cầu 29/11/2026); đồng hồ đã có thanh riêng #tbar */
 body.portrait #stage{flex-direction:column;align-items:center;gap:8px}
 body.portrait .side{display:contents}
 body.portrait #panels{order:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
@@ -229,7 +229,7 @@ body.portrait .hn{font-size:12px}
         <section class="panel" id="pn1"><div class="ph"><span class="av"></span><div class="pinfo"><b></b><span></span></div><div class="pips"></div></div><div class="hand"><div class="mcs"></div><div class="hn"></div></div></section>
         <section class="panel" id="pn0"><div class="ph"><span class="av"></span><div class="pinfo"><b></b><span></span></div><div class="pips"></div></div><div class="hand"><div class="mcs"></div><div class="hn"></div></div></section>
       </div>
-      <section id="info"><dl id="infoList"></dl><p id="tip"></p></section>
+      <section id="info"><dl id="infoList"></dl></section>
     </aside>
   </main>
 </div>
@@ -248,8 +248,7 @@ body.portrait .hn{font-size:12px}
     <ul><li data-i18n="r_time1"></li></ul>
     <h3 data-i18n="r_h_modes"></h3>
     <ul><li data-i18n="r_ai"></li><li data-i18n="r_practice"></li><li data-i18n="r_online"></li></ul>
-    <p class="note" data-i18n="r_inspired"></p>
-    <div class="foot"><span class="note credit tb-credit"></span><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
   </div>
 </div>
 
@@ -405,7 +404,7 @@ function aiPick(grid, comm, level, rnd = Math.random) {
 const I18N = {
 vi: {
   title: "Poker Trí Nhớ", brand: "Poker Trí Nhớ",
-  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn", cancel: "Huỷ",
+  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn", cancel: "Quay lại",
   r_intro: "Nhớ vị trí <b>16 lá bài trong 30 giây</b>, rồi lật đúng <b>2 lá úp</b> để ghép với 3 lá chung thành tay poker mạnh nhất.",
   r_h_rules: "Luật chơi",
   r_1: "16 lá ngẫu nhiên trong bộ 52 lá được bày ngửa thành lưới 4×4. Bạn có <b>30 giây</b> để nhớ lá nào nằm ở đâu.",
@@ -420,17 +419,17 @@ vi: {
   r_h_time: "Thời gian",
   r_time1: "Ghi nhớ <b>30 giây</b>, chọn lá <b>30 giây</b>. Hết giờ chọn mà chưa đủ 2 lá thì máy chọn ngẫu nhiên phần còn thiếu.",
   r_h_modes: "Chế độ chơi",
-  r_ai: "<b>Đấu AI</b>: 3 mức sao là trí nhớ của AI. ★ hay nhớ nhầm, ★★★ gần như nhớ hết.",
+  r_ai: "<b>Chơi với AI</b>: 3 mức sao là trí nhớ của AI. ★ hay nhớ nhầm, ★★★ gần như nhớ hết.",
   r_practice: "<b>Luyện tập</b>: chơi một mình 10 ván. Mỗi ván bạn chọn được tay tốt nhất có thể thì được 1 điểm.",
   r_online: "<b>Chơi online</b>: một người tạo phòng rồi gửi mã 5 ký tự hoặc link mời cho bạn bè.",
-  r_inspired: "Lấy cảm hứng từ Memory Poker trong The Devil's Plan mùa 3.",
+  r_inspired: "Lấy cảm hứng từ Memory Poker trong The Devil's Plan mùa 3 (Netflix)",
   r_ok: "Đã hiểu", m_back: "Xem lại Luật chơi",
-  m_title: "Ván mới", m_vs: "Chế độ", m_bot: "Đấu AI", m_practice: "Luyện tập", m_online: "Chơi online",
+  m_title: "Ván mới", m_vs: "Chế độ", m_bot: "Chơi với AI", m_practice: "Luyện tập", m_online: "Chơi online",
   vn_bot: "Đấu với AI, ai thắng 2 ván trước là thắng trận.", vn_practice: "Chơi một mình 10 ván, tính số ván chọn được tay tốt nhất.", vn_online: "Đấu 1 với 1 cùng bạn bè, ai thắng 2 ván trước là thắng trận.",
   m_net: "Phòng online", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng",
   m_net_create: "Tạo phòng rồi gửi mã hoặc link mời cho bạn bè.",
   m_net_join: "Nhập mã phòng bạn bè gửi, hoặc mở thẳng link mời của họ.",
-  m_level: "Trí nhớ của AI", m_start: "Bắt đầu", m_forfeit: "Bỏ trận này, chơi trận mới",
+  m_level: "Trí nhớ của AI", m_start: "Bắt đầu ván mới", m_forfeit: "Bỏ trận này, chơi trận mới",
   lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
   lvn_easy: "Hay quên: nhớ đúng khoảng một nửa số lá.",
   lvn_medium: "Nhớ đúng khoảng 3/4 số lá.",
@@ -465,7 +464,6 @@ vi: {
   go_rematch: "Chơi lại", go_rm_wait: "Đã mời chơi lại, đang chờ đối thủ đồng ý…", go_rm_them: "Đối thủ muốn chơi lại! Bấm Chơi lại để bắt đầu.",
   i_mode: "Chế độ", i_mode_bot: "Đấu AI · {0}", i_mode_online: "Online", i_mode_practice: "Luyện tập",
   i_score: "Tỉ số", i_round: "Ván", i_round_v: "{0} (chạm 2)", i_deal: "Lượt chia", i_prac: "Đã chơi", i_opt: "Tay tốt nhất", i_best: "Kỷ lục",
-  tip: "Đừng cố nhớ hết 16 lá: ưu tiên lá cao (A, K, Q), các đôi, và các lá cùng chất.",
   n_title_host: "Phòng của bạn", n_title_join: "Vào phòng", n_title_err: "Không kết nối được",
   n_connecting: "Đang kết nối…", n_wait: "Gửi mã hoặc link này cho bạn bè. Đang chờ đối thủ vào phòng…",
   n_joining: "Đang vào phòng {0}…", n_copy: "Chép link", n_copied: "Đã chép!", n_close: "Đóng",
@@ -480,7 +478,7 @@ vi: {
 },
 en: {
   title: "Memory Poker", brand: "Memory Poker",
-  b_rules: "Rules", b_new: "New game", b_view: "View table", cancel: "Cancel",
+  b_rules: "Rules", b_new: "New game", b_view: "View table", cancel: "Back",
   r_intro: "Memorize where <b>16 cards</b> sit in <b>30 seconds</b>, then turn over the right <b>2 face-down cards</b> to make the best poker hand with the 3 community cards.",
   r_h_rules: "Rules",
   r_1: "Sixteen random cards from a 52-card deck are laid out face up, 4×4. You get <b>30 seconds</b> to remember which card sits where.",
@@ -495,17 +493,17 @@ en: {
   r_h_time: "Time",
   r_time1: "<b>30 seconds</b> to memorize, <b>30 seconds</b> to pick. If time runs out before you pick 2 cards, the rest are picked at random for you.",
   r_h_modes: "Modes",
-  r_ai: "<b>Vs AI</b>: the 3 star levels are the AI's memory. ★ often misremembers, ★★★ remembers almost everything.",
+  r_ai: "<b>Play vs AI</b>: the 3 star levels are the AI's memory. ★ often misremembers, ★★★ remembers almost everything.",
   r_practice: "<b>Practice</b>: play 10 deals alone. You score a point each time you pick the best possible hand.",
   r_online: "<b>Online</b>: one player creates a room and sends the 5-letter code or invite link to a friend.",
-  r_inspired: "Inspired by Memory Poker from The Devil's Plan season 3.",
+  r_inspired: "Inspired by Memory Poker on The Devil's Plan season 3 (Netflix)",
   r_ok: "Got it", m_back: "Back to Rules",
-  m_title: "New Game", m_vs: "Mode", m_bot: "Vs AI", m_practice: "Practice", m_online: "Play online",
+  m_title: "New Game", m_vs: "Mode", m_bot: "Play vs AI", m_practice: "Practice", m_online: "Play online",
   vn_bot: "Play the AI. First to win 2 rounds wins the match.", vn_practice: "Play 10 deals alone and count how often you find the best hand.", vn_online: "1 v 1 with a friend. First to win 2 rounds wins the match.",
   m_net: "Online room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code",
   m_net_create: "Create a room, then send the code or invite link to a friend.",
   m_net_join: "Enter the room code your friend sent you, or just open their invite link.",
-  m_level: "AI memory", m_start: "Start", m_forfeit: "Abandon this match, start new",
+  m_level: "AI memory", m_start: "Start new game", m_forfeit: "Abandon this match, start new",
   lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
   lvn_easy: "Forgetful: remembers about half of the cards correctly.",
   lvn_medium: "Remembers about 3 in 4 cards correctly.",
@@ -540,7 +538,6 @@ en: {
   go_rematch: "Rematch", go_rm_wait: "Rematch requested, waiting for your opponent…", go_rm_them: "Your opponent wants a rematch! Press Rematch to start.",
   i_mode: "Mode", i_mode_bot: "Vs AI · {0}", i_mode_online: "Online", i_mode_practice: "Practice",
   i_score: "Score", i_round: "Round", i_round_v: "{0} (first to 2)", i_deal: "Deal", i_prac: "Played", i_opt: "Best hands", i_best: "Record",
-  tip: "Don't try to remember all 16: focus on high cards (A, K, Q), pairs, and cards of the same suit.",
   n_title_host: "Your room", n_title_join: "Joining room", n_title_err: "Could not connect",
   n_connecting: "Connecting…", n_wait: "Send this code or link to a friend. Waiting for an opponent to join…",
   n_joining: "Joining room {0}…", n_copy: "Copy link", n_copied: "Copied!", n_close: "Close",
@@ -1043,7 +1040,6 @@ function renderInfo() {
     rows += `<dt>${tr("i_score")}</dt><dd>${tr("you")} ${G.wins[me]} – ${G.wins[1 - me]} ${oppName()}</dd><dt>${tr("i_round")}</dt><dd>${tr("i_round_v", round)}</dd><dt>${tr("i_deal")}</dt><dd>${G.d + 1}</dd>`;
   }
   $("#infoList").innerHTML = rows;
-  $("#tip").textContent = tr("tip");
 }
 function renderOver() {
   const go = $("#gameover");
@@ -1108,13 +1104,13 @@ function syncMode() {
   for (const [id, key] of MODE_SEGS) document.querySelectorAll(id + " button").forEach(b => b.classList.toggle("on", b.dataset.v === modeDraft[key]));
   const online = modeDraft.vs === "online", join = online && modeDraft.net === "join";
   $("#vsNote").textContent = tr("vn_" + modeDraft.vs);
-  $("#netOpts").classList.toggle("off", !online);
+  ["off", "tb-off"].forEach(c => $("#netOpts").classList.toggle(c, !online));
   $("#segNet").querySelectorAll("button").forEach(b => { b.disabled = !online; });
-  $("#joinCode").disabled = !join; $("#joinCode").placeholder = tr("m_code_ph");
+  $("#joinCode").disabled = !join; $("#joinCode").classList.toggle("tb-off", !join); $("#joinCode").placeholder = tr("m_code_ph");
   if (!$("#joinCode").value && modeDraft.code) $("#joinCode").value = modeDraft.code;
   $("#netNote").textContent = tr(join ? "m_net_join" : "m_net_create");
   const lvOff = modeDraft.vs !== "bot";
-  $("#levelOpts").classList.toggle("off", lvOff);
+  ["off", "tb-off"].forEach(c => $("#levelOpts").classList.toggle(c, lvOff));
   $("#segLevel").querySelectorAll("button").forEach(b => { b.disabled = lvOff; });
   $("#levelNote").textContent = tr("lvn_" + modeDraft.level);
   $("#modeStart").textContent = online ? tr(join ? "m_join" : "m_create") : matchLive() ? tr("m_forfeit") : tr("m_start");
@@ -1123,10 +1119,11 @@ let everStarted = false;
 function openMode() {
   modeDraft = clone(PREFS); modeDraft.net = MODE.net || "create"; modeDraft.code = "";
   syncMode();
-  $("#modeCancel").textContent = everStarted ? tr("cancel") : tr("m_back");
+  $("#modeCancel").textContent = everStarted || hasStart() ? tr("cancel") : tr("m_back");
   $("#mMode").hidden = false;
 }
-let returnToMode = true;
+let returnToMode = false;   // Luật chơi đóng xong có mở bảng chế độ không (chỉ khi không có màn hình bắt đầu của platform)
+const hasStart = () => !!(window.TB && TB.mountStart);
 function openRules() { $("#mRules").hidden = false; }
 
 /* ---------- NGÔN NGỮ ---------- */
@@ -1156,7 +1153,7 @@ $("#netCopy").addEventListener("click", () => {
 window.addEventListener("pagehide", () => { if (netOpen()) try { NET.conn.send({ t: "bye" }); } catch (e) {} });
 $("#modeCancel").addEventListener("click", () => {
   $("#mMode").hidden = true;
-  if (!everStarted) { returnToMode = true; openRules(); }
+  if (!everStarted) { if (hasStart()) TB.showStart(); else { returnToMode = true; openRules(); } }   // chưa chơi: về màn hình bắt đầu
 });
 $("#modeStart").addEventListener("click", () => {
   for (const k of ["vs", "level"]) PREFS[k] = modeDraft[k];
@@ -1177,7 +1174,7 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if (!$("#mNet").hidden) $("#netCancel").click();
   else if (!$("#mRules").hidden) $("#rulesOk").click();
-  else if (!$("#mMode").hidden) { if (everStarted) $("#mMode").hidden = true; }
+  else if (!$("#mMode").hidden) $("#modeCancel").click();
 });
 $("#btnNew").addEventListener("click", () => {
   if (MODE.vs === "online" && netOpen() && G && G.over) { overDismissed = false; overShowAt = 0; return renderOver(); }
@@ -1204,7 +1201,8 @@ window.addEventListener("resize", fit);
     everStarted = true;
     modeDraft = { ...clone(PREFS), vs: "online", net: "join", code: room };
     startOnline();
-  } else openRules();
+  } else if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: openRules });   // màn hình bắt đầu
+  else { returnToMode = true; openRules(); }
   if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mNet": "#netCancel" });   // thẻ hết trận không có × (chủ game bỏ, 11/2026)
   window.game = {   // tiện debug ở console
     get G() { return G; }, get mode() { return MODE; }, get net() { return NET; },

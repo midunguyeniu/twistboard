@@ -184,6 +184,9 @@ body:not(.portrait) .seat.l .cards{align-items:flex-end}
 .ctl .btn.fold{border-color:#e6b3b0;color:#b3241e}
 .ctl .btn.call{background:#13824a;color:#fff;border-color:transparent}
 .ctl .btn.raise{background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent}
+/* Bỏ bài | Theo | Tố luôn chung một hàng, ba nút bằng nhau (cả điện thoại) */
+.ctl .btn.fold,.ctl .btn.call,.ctl .btn.raise{flex:1 1 0;min-width:0}
+@media (max-width:520px){.ctl .btn.fold,.ctl .btn.call,.ctl .btn.raise{padding:10px 6px;font-size:14px}}
 .btn.shoot{background:var(--scope);color:#fff;border-color:transparent;display:flex;align-items:center;justify-content:center;gap:7px}
 .btn.shoot:hover{background:#c4650f}
 .btn.shoot svg{width:18px;height:18px;flex:none}
@@ -214,12 +217,11 @@ body.portrait .snbody{grid-template-columns:1fr}
 body.portrait .snipe .snbtn{width:100%}
 body.portrait .snipe .snbtn .btn{flex:1}
 .raisebox{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:var(--field);border:1px solid var(--line)}
-.raisebox .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.raisebox .row button{flex:1 1 60px;padding:6px 8px;border-radius:9px;border:1.5px solid var(--btn-line);background:#fff;font-weight:800;font-size:12.5px;cursor:pointer}
-.raisebox input[type=range]{flex:1;min-width:140px;accent-color:#f0a020}
-.raisebox .row button.back{flex:0 0 auto;padding:8px 14px}
-.raisebox .row .btn.raise{flex:0 0 auto;min-width:150px;padding:8px 16px;background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent;font-size:13.5px}
-.raisebox input[type=number]{width:80px;padding:6px 8px;border-radius:9px;border:1.5px solid var(--btn-line);font:inherit;font-weight:900;text-align:right}
+.ctl + .raisebox{margin-top:8px}
+.raisebox .row{display:flex;gap:6px;align-items:center}
+.raisebox .row button{flex:1 1 0;min-width:0;padding:6px 8px;border-radius:9px;border:1.5px solid var(--btn-line);background:#fff;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.raisebox input[type=range]{flex:1;min-width:0;accent-color:#f0a020}
+.raisebox input[type=number]{width:80px;flex:0 0 auto;padding:6px 8px;border-radius:9px;border:1.5px solid var(--btn-line);font:inherit;font-weight:900;text-align:right}
 .wait{color:var(--muted);font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;margin:0}
 .wait b{color:var(--text)}
 .dots::after{content:"";animation:dots 1.4s infinite steps(4)}
@@ -353,6 +355,8 @@ body.portrait .brand{display:none}   /* điện thoại: ẩn logo + tên game c
 body.portrait .brand h1{font-size:21px}
 body.portrait .actions .btn{padding:7px 11px;font-size:13px}
 body.portrait #status{font-size:13px;min-height:52px}
+body.portrait #status{display:none}   /* điện thoại: ẩn thanh trạng thái cho gọn (chủ game yêu cầu 29/11/2026) */
+body.portrait #table > #timer{position:absolute;right:0;bottom:2px;z-index:6;box-shadow:var(--tb-shadow)}   /* đồng hồ lượt đi: góc phải dưới bàn, cạnh ghế của mình */
 body.portrait .sbox{padding:3px 9px 3px 3px;max-width:112px}
 body.portrait .av{width:32px;height:32px;font-size:15px}
 body.portrait .sinfo b{max-width:66px;font-size:12px}
@@ -447,8 +451,7 @@ body.portrait .sinfo b.me{max-width:130px}
     <ul><li data-i18n="r_win"></li><li data-i18n="r_tie"></li><li data-i18n="r_allshot"></li><li data-i18n="r_fold"></li></ul>
     <h3 data-i18n="r_h_end"></h3>
     <ul><li data-i18n="r_out"></li><li data-i18n="r_time"></li><li data-i18n="r_away"></li></ul>
-    <p class="note" data-i18n="r_inspired"></p>
-    <div class="foot"><span class="note credit tb-credit"></span><button class="btn" id="rulesTut" data-i18n="b_tut"></button><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn tb-off" id="rulesTut" data-i18n="b_tut"></button><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
   </div>
 </div>
 
@@ -565,13 +568,13 @@ const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;
 const I18N = {
   vi: {
     title: "Poker Bắn Tỉa", brand: "Poker Bắn Tỉa", tagline: "Tay mạnh nhất thắng, trừ khi bị bắn tỉa trúng",
-    b_tut: "Hướng dẫn", b_rules: "Luật chơi", b_new: "Trận mới", ok: "Đã hiểu", cancel: "Huỷ", next: "Tiếp",
+    b_tut: "Hướng dẫn", b_rules: "Luật chơi", b_new: "Trận mới", ok: "Đã hiểu", cancel: "Quay lại", next: "Tiếp",
     h_log: "Diễn biến", you: "Bạn",
-    m_title: "Chọn cách chơi", m_name: "Tên của bạn", m_vs: "Chơi với", m_bot: "Máy", m_online: "Bạn bè (online)", m_bots: "Số máy cùng bàn",
+    m_title: "Chọn cách chơi", m_name: "Tên của bạn", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online", m_bots: "Số máy cùng bàn",
     m_level: "Mức độ", m_bot_n: "Máy {0}", i_mode_mix: "Đấu máy · nhiều mức", i_bots: "Máy: {0}", n_lv_tip: "Bấm để đổi mức", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
     lvn_easy: "Máy cược tuỳ hứng và hay bắn theo cảm tính.", lvn_medium: "Máy tính xác suất trước mỗi lần cược và chọn tay để bắn sao cho có lợi nhất.",
     lvn_hard: "Máy đọc cả cách đối thủ tố để đoán bài, cược chặt tay, thỉnh thoảng tố bịp.",
-    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu", def_name: "Người chơi",
+    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu ván mới", def_name: "Người chơi",
     m_net_note: "Bàn tối đa 5 ghế, chủ phòng có thể cho máy ngồi ghế trống. Bạn bè mở link mời là vào phòng ngay.",
     n_title_host: "Phòng của bạn", n_title_guest: "Phòng {0}", n_copy: "Sao chép", n_copied: "Đã chép", n_seats: "Người chơi",
     n_addbot: "Thêm máy", n_leave: "Rời phòng", n_start: "Bắt đầu ({0} người)", n_host: "Chủ phòng", n_human: "Người chơi", n_bot: "Máy · {0}",
@@ -591,7 +594,7 @@ const I18N = {
     st_over: "<b>{0} vô địch!</b>", st_over_me: "<b>Bạn vô địch!</b>", st_lobby: "Đang ở phòng chờ.",
     me_title: "Bài của bạn", me_hand: "Tay: <b>{0}</b>", tg_hole: "Lá riêng", tg_board: "Lá chung",
     c_fold: "Bỏ bài", c_check: "Theo", c_call: "Theo {0}", c_raise: "Tố...", c_bet: "Cược thêm...",
-    c_raise_to: "Tố lên {0}", c_bet_to: "Cược thêm {0}", c_min: "Tối thiểu", c_half: "½ pot", c_pot: "Cả pot", c_max: "Tối đa", c_back: "Quay lại",
+    c_raise_to: "Tố lên {0}", c_bet_to: "Cược thêm {0}", c_min: "Tối thiểu", c_half: "½ pot", c_pot: "Cả pot", c_max: "Tối đa", c_allin: "All-in", c_back: "Quay lại",
     sn_title: "Bắn tỉa", sn_none_t: "Chưa chọn", sn_cat: "Tay", sn_num: "Số", sn_skip: "Không bắn", sn_fire: "Bắn",
     sn_help: "Chọn số và loại tay muốn bắn. Ô mờ là tay không ai có được với các lá chung này.",
     sn_means: "Bắn trúng người có tay mạnh nhất là <b>{0}</b>.", sn_self: "Tay của bạn cũng đang là {0}: bắn tay này thì chính bạn cũng bị xếp cuối.",
@@ -644,7 +647,7 @@ const I18N = {
     r_h_end: "Hết trận", r_out: "Hết chip là bị loại. Người cuối cùng còn chip vô địch.",
     r_time: "Chơi online: mỗi lượt cược có 30 giây, bắn tỉa có 30 giây; hết giờ thì máy đi thay lượt đó. Đấu máy không tính giờ.",
     r_away: "Ai rớt mạng thì máy chơi thay; mở lại link mời là lấy lại ghế.",
-    r_inspired: "Lấy cảm hứng từ Sniper Hold'em trong The Devil's Plan. Luật tham khảo bản web snipeholdem.web.app.",
+    r_inspired: "Lấy cảm hứng từ Sniper Hold'em trong The Devil's Plan mùa 2 (Netflix), tập 6-7",
     tut_step: "Hướng dẫn · {0}/{1}", tut_skip: "Thoát hướng dẫn", tut_play: "Chơi với máy", tut_rules: "Xem luật",
     tut_welcome_h: "Chào bạn mới!", tut_welcome: "Tôi là Thầy Cú. Ta sẽ chơi thử một ván Poker Bắn Tỉa với hai học trò của tôi là Hypatia và Euclid. Bạn ngồi ở ghế dưới cùng.",
     tut_goal_h: "Mục tiêu", tut_goal: "Giống poker: tay mạnh nhất ăn cả pot. Điểm khác là bộ bài chỉ có số 1 đến 10, và trước khi lật bài mỗi người được <b>bắn tỉa</b> một tay. Ai có đúng tay bị bắn thì xếp cuối.",
@@ -664,13 +667,13 @@ const I18N = {
   },
   en: {
     title: "Sniper Hold'em", brand: "Sniper Hold'em", tagline: "The best hand wins, unless it gets sniped",
-    b_tut: "Tutorial", b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Cancel", next: "Next",
+    b_tut: "Tutorial", b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Back", next: "Next",
     h_log: "Game log", you: "You",
-    m_title: "Choose a mode", m_name: "Your name", m_vs: "Play against", m_bot: "Bots", m_online: "Friends (online)", m_bots: "Bots at the table",
+    m_title: "Choose a mode", m_name: "Your name", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online", m_bots: "Bots at the table",
     m_level: "Difficulty", m_bot_n: "Bot {0}", i_mode_mix: "Vs bots · mixed levels", i_bots: "Bots: {0}", n_lv_tip: "Click to change the level", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
     lvn_easy: "Bots bet on a whim and snipe on gut feeling.", lvn_medium: "Bots work out the odds before every bet and pick the snipe that pays off best.",
     lvn_hard: "Bots also read who has been raising to guess their hands, play tighter and bluff now and then.",
-    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start", def_name: "Player",
+    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start new game", def_name: "Player",
     m_net_note: "Up to 5 seats; the host can fill empty seats with bots. Friends join straight from the invite link.",
     n_title_host: "Your room", n_title_guest: "Room {0}", n_copy: "Copy", n_copied: "Copied", n_seats: "Players",
     n_addbot: "Add bot", n_leave: "Leave", n_start: "Start ({0} players)", n_host: "Host", n_human: "Player", n_bot: "Bot · {0}",
@@ -690,7 +693,7 @@ const I18N = {
     st_over: "<b>{0} wins the game!</b>", st_over_me: "<b>You win the game!</b>", st_lobby: "In the lobby.",
     me_title: "Your cards", me_hand: "Hand: <b>{0}</b>", tg_hole: "Your cards", tg_board: "Board",
     c_fold: "Fold", c_check: "Check", c_call: "Call {0}", c_raise: "Raise...", c_bet: "Bet...",
-    c_raise_to: "Raise to {0}", c_bet_to: "Bet {0}", c_min: "Min", c_half: "½ pot", c_pot: "Pot", c_max: "Max", c_back: "Back",
+    c_raise_to: "Raise to {0}", c_bet_to: "Bet {0}", c_min: "Min", c_half: "½ pot", c_pot: "Pot", c_max: "Max", c_allin: "All-in", c_back: "Back",
     sn_title: "Snipe", sn_none_t: "Nothing yet", sn_cat: "Hand", sn_num: "Number", sn_skip: "No snipe", sn_fire: "Fire",
     sn_help: "Pick the number and hand to snipe. Faded buttons are hands nobody can make with this board.",
     sn_means: "Hits anyone whose best hand is <b>{0}</b>.", sn_self: "Your own hand is {0} too: snipe it and you get ranked last as well.",
@@ -743,7 +746,7 @@ const I18N = {
     r_h_end: "End of the game", r_out: "Run out of chips and you're out. The last player with chips wins.",
     r_time: "Online: 30 seconds per betting turn and 30 seconds to snipe; time out and a bot plays that turn for you. No clock against bots.",
     r_away: "If someone disconnects, a bot plays their seat; reopening the invite link takes the seat back.",
-    r_inspired: "Inspired by Sniper Hold'em from The Devil's Plan. Rules follow the web version at snipeholdem.web.app.",
+    r_inspired: "Inspired by Sniper Hold'em on The Devil's Plan season 2 (Netflix), ep.6-7",
     tut_step: "Tutorial · {0}/{1}", tut_skip: "Exit tutorial", tut_play: "Play vs bots", tut_rules: "Read the rules",
     tut_welcome_h: "Welcome!", tut_welcome: "I'm Professor Hoot. Let's play one hand of Sniper Hold'em with two of my students, Hypatia and Euclid. You sit at the bottom.",
     tut_goal_h: "The goal", tut_goal: "Like poker, the best hand takes the pot. The twist: the deck only has the numbers 1 to 10, and before the showdown everyone gets to <b>snipe</b> one hand. Whoever holds the sniped hand is ranked last.",
@@ -1225,6 +1228,7 @@ function botAction(T, s, rng = Math.random) {
 const PREFS_KEY = "sniperholdem.prefs";
 const PREFS = { name: "", bots: 2, level: "easy", levels: null, vs: "bot", net: "create", botLv: "easy", tutSeen: false, id: "" };
 try { Object.assign(PREFS, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) {}
+if (window.TB && TB.getName) { const n = TB.getName(); if (n != null) PREFS.name = n; else if (PREFS.name) TB.setName(PREFS.name); }   // tên dùng chung mọi game (tb.name); chưa có thì lấy tên cũ của game này
 if (!PREFS.id) PREFS.id = Math.random().toString(36).slice(2, 12);
 const LEVELS = ["easy", "medium", "hard"];
 // mức của từng máy khi đấu máy (máy 1 ngồi ngay bên trái mình, rồi theo chiều kim đồng hồ), mặc định 1 sao
@@ -1233,7 +1237,7 @@ for (let i = 0; i < 4; i++) if (!LEVELS.includes(PREFS.levels[i])) PREFS.levels[
 if (!LEVELS.includes(PREFS.botLv)) PREFS.botLv = "easy";
 const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} };
 savePrefs();
-const BOT_NAMES = ["Euclid", "Hypatia", "Gauss", "Euler", "Noether", "Ramanujan", "Fermat", "Turing", "Lovelace", "Archimedes", "Lương Thế Vinh", "Khwarizmi", "Descartes", "Kovalevskaya"];
+const BOT_NAMES = ["Euclid", "Hypatia", "Gauss", "Euler", "Noether", "Riemann", "Fermat", "Turing", "Lovelace", "Pascal", "Thế Vinh", "Leibniz", "Galois", "Germain", "Newton", "Kepler", "Curie", "Tesla", "Galileo", "Hilbert", "Cantor", "Boole", "Laplace", "Hopper", "Agnesi", "Khayyam", "Liu Hui", "Seki", "Bhaskara", "Bảo Châu", "Erdős", "Conway", "Nash", "Abel"];   // tên máy tối đa 8 chữ cái (chủ game yêu cầu 29/11/2026)
 const SEAT_COLORS = ["#ef7a2e", "#4a6fd8", "#2ea65a", "#d6457a", "#8e5bd8"];
 const cleanName = s => String(s || "").replace(/[<>&"'`]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);   // tên tối đa 12 ký tự (mọi game có đặt tên)
 const myName = () => cleanName(PREFS.name) || tr("def_name");
@@ -1280,12 +1284,22 @@ const botSeat = s => T.seats[s].kind === "bot" || T.seats[s].away;
 function job(key, ms, fn) { if (HOST.jobs.has(key)) return; HOST.jobs.set(key, setTimeout(() => { HOST.jobs.delete(key); fn(); }, ms)); }
 function clearJobs() { for (const t of HOST.jobs.values()) clearTimeout(t); HOST.jobs.clear(); }
 const botDelay = () => MODE.kind === "tutorial" ? 1100 : 650 + Math.random() * 750;
+// đồng hồ lượt đi chỉ bắt đầu đếm khi hiệu ứng (chia bài, chip bay, xúc xắc lăn) đã chạy hết (chủ game yêu cầu 29/11/2026):
+// gọi sau render() vì render mới lên lịch hiệu ứng; trong lúc chờ, số trên đồng hồ đứng yên ở mức đầy (updateTimers)
+function holdDeadline() {
+  if (!HOST.dlFresh) return;
+  HOST.dlFresh = false;
+  const k = HOST.dlKey.charAt(0);
+  if (!HOST.deadline || k === "n" || !TIMES[k]) return;
+  HOST.deadline = Math.max(HOST.deadline, performance.now() + Math.max(actWait(), dealWait()) + TIMES[k] * 1000);
+}
 function hostUpdate() {
   if (!T) return;
   HOST.seq++;
   setDeadline();
   V = viewFor(ME);
   render();          // vẽ trước để lên lịch chia bài (DEAL), máy chờ chia xong mới đi
+  holdDeadline();
   scheduleBots();
   if (MODE.kind === "online") broadcast();
 }
@@ -1321,7 +1335,7 @@ function setDeadline() {
   }
   // lượt cược đầu ván tính giờ từ lúc chia bài và lật lá chung xong
   if (key !== HOST.dlKey) {
-    HOST.dlKey = key;
+    HOST.dlKey = key; HOST.dlFresh = true;
     const intro = key && H.street === 1 && H.phase === "bet" && !H.raises && !Object.keys(H.acted).length ? introMs(H.live.length, T.handNo > 1) + dealMs(H.live.length * 2) + BOARD_GAP * 2 : dealWait();
     HOST.deadline = key ? performance.now() + TIMES[key.charAt(0)] * 1000 + (key.charAt(0) === "n" ? resShowMs(H.result) : intro) : 0;
   }
@@ -2102,12 +2116,12 @@ function renderActions(ctl) {
     const callLbl = L.check ? tr("c_check") : tr("c_call", fmt(L.call));
     const isBet = L.curBet === 0;
     let h = `<div class="ctl"><button class="btn fold" id="bFold">${tr("c_fold")}</button><button class="btn call" id="bCall">${callLbl}</button>`
-      + (L.raise && !RAISE.open ? `<button class="btn raise" id="bRaise">${tr(isBet ? "c_bet" : "c_raise")}</button>` : "") + `</div>`;
+      + (!L.raise ? "" : RAISE.open ? `<button class="btn raise" id="rGo"></button>` : `<button class="btn raise" id="bRaise">${tr(isBet ? "c_bet" : "c_raise")}</button>`) + `</div>`;
     if (L.raise && RAISE.open) {
       const r = L.raise, pot = L.pot + L.toCall, clampV = v => Math.max(r.min, Math.min(r.max, Math.round(v)));
-      const presets = [["c_min", r.min], ["c_half", clampV(L.curBet + pot / 2)], ["c_pot", clampV(L.curBet + pot)], ["c_max", r.max]];
-      h += `<div class="raisebox"><div class="row">${presets.map(([k, v]) => `<button data-rv="${v}">${tr(k)}</button>`).join("")}</div>
-        <div class="row"><input type="range" id="rRange" min="${r.min}" max="${r.max}" step="1" value="${RAISE.val}"><input type="number" id="rNum" min="${r.min}" max="${r.max}" value="${RAISE.val}"><button id="rBack" class="back">${tr("c_back")}</button><button class="btn raise" id="rGo"></button></div></div>`;
+      const presets = [["c_min", r.min], ["c_half", clampV(L.curBet + pot / 2)], ["c_pot", clampV(L.curBet + pot)], [isAllIn(r.max) ? "c_allin" : "c_max", r.max]];
+      h += `<div class="raisebox"><div class="row"><input type="range" id="rRange" min="${r.min}" max="${r.max}" step="1" value="${RAISE.val}"><input type="number" id="rNum" min="${r.min}" max="${r.max}" value="${RAISE.val}"></div>
+        <div class="row">${presets.map(([k, v]) => `<button data-rv="${v}">${tr(k)}</button>`).join("")}</div></div>`;
     }
     return h;
   });
@@ -2117,6 +2131,8 @@ function renderActions(ctl) {
   }
   return built;
 }
+// mức tố này dồn hết chip của mình (trần của bàn đúng bằng chồng chip của mình)
+function isAllIn(to) { const me = V && V.seats[ME]; return !!me && to - (me.bet || 0) >= me.chips; }
 function setRaise(v) {
   const L = V && V.legal; if (!L || !L.raise) return;
   RAISE.val = Math.max(L.raise.min, Math.min(L.raise.max, Math.round(Number(v) || 0)));
@@ -2192,7 +2208,7 @@ function updateTimers() {
   const el = $("#timer"), dl = deadlineAt();
   let txt = "", low = false;
   if (V && dl && V.phase !== "done" && dealWait() <= 0) {   // đang chia bài, lật lá chung thì chưa hiện giờ
-    const s = Math.max(0, Math.ceil((dl - performance.now()) / 1000));
+    const s = Math.max(0, Math.ceil(Math.min(dl - performance.now(), (TIMES[V.timerKind] || 1e9) * 1000) / 1000));   // chờ hiệu ứng: đứng yên ở mức đầy
     txt = String(s);
     low = s <= 10 && (V.timerSeats || []).includes(ME);
   }
@@ -2424,10 +2440,12 @@ function syncModeUI() {
   $("#netOpts").hidden = PREFS.vs !== "online";
   $("#joinCode").hidden = PREFS.net !== "join";
   $("#levelNote").textContent = tr("lvn_" + PREFS.level);
+  // nút chính ghi "Tạo phòng" / "Vào phòng" khi chơi online, như các game khác (QC 29/11/2026); đổi data-i18n để đổi ngôn ngữ vẫn đúng chữ
+  { const ms = $("#modeStart"), mk = PREFS.vs === "online" ? (PREFS.net === "join" ? "m_join" : "m_create") : "m_start"; ms.dataset.i18n = mk; ms.textContent = tr(mk); }
 }
 function openMode() { $("#myName").value = cleanName(PREFS.name); syncModeUI(); $("#mMode").hidden = false; }
 function modeStart() {
-  PREFS.name = cleanName($("#myName").value); savePrefs();
+  PREFS.name = cleanName($("#myName").value); savePrefs(); if (window.TB && TB.setName) TB.setName(PREFS.name);
   if (PREFS.vs === "bot") { $("#mMode").hidden = true; startBotGame(); return; }
   if (PREFS.net === "create") { $("#mMode").hidden = true; startHost(); return; }
   const code = normCode($("#joinCode").value);
@@ -2484,6 +2502,7 @@ if (window.TB) TB.onLang(l => setLang(l));
 function fit() {
   PORTRAIT = innerWidth < 700;
   document.body.classList.toggle("portrait", PORTRAIT);
+  { const tm = $("#timer"), home = PORTRAIT ? $("#table") : $("#status"); if (tm && home && tm.parentElement !== home) home.appendChild(tm); }   // điện thoại: thanh trạng thái ẩn, đồng hồ lượt đi đứng cố định ở góc phải dưới bàn (chủ game chọn 29/11/2026)
   const w = Math.max(290, Math.floor($("#play").clientWidth));
   let h = PORTRAIT ? Math.round(Math.max(440, Math.min(560, w * 1.2))) : Math.round(Math.max(340, Math.min(470, w * .52)));
   if (!PORTRAIT) {
@@ -2530,7 +2549,7 @@ $("#btnNew").onclick = () => openMode();
 $("#btnRules").onclick = () => { $("#mRules").hidden = false; };
 $("#btnTut").onclick = () => { $("#mRules").hidden = true; startTutorial(); };
 $("#rulesOk").onclick = () => { $("#mRules").hidden = true; };
-$("#rulesTut").onclick = () => { $("#mRules").hidden = true; startTutorial(); };
+$("#rulesTut").onclick = () => { $("#mRules").hidden = true; if (window.TB && TB.hideStart) TB.hideStart(); startTutorial(); };
 $("#segVs").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.vs = b.dataset.v; syncModeUI(); } };
 $("#segBots").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.bots = +b.dataset.v; syncModeUI(); } };
 $("#botLevels").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) { PREFS.levels[+b.dataset.i] = b.dataset.v; PREFS.level = b.dataset.v; syncModeUI(); } };
@@ -2539,7 +2558,7 @@ $("#joinCode").oninput = e => { e.target.value = normCode(e.target.value); };
 $("#joinCode").onkeydown = e => { if (e.key === "Enter") modeStart(); };
 $("#myName").onkeydown = e => { if (e.key === "Enter") modeStart(); };
 $("#modeStart").onclick = modeStart;
-$("#modeCancel").onclick = () => { $("#mMode").hidden = true; };
+$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!T && !V && window.TB && TB.showStart) TB.showStart(); };   // chưa chơi ván nào: về màn hình bắt đầu
 $("#netCopy").onclick = () => {
   const inp = $("#netLink"), done = () => { $("#netCopy").textContent = tr("n_copied"); setTimeout(() => { $("#netCopy").textContent = tr("n_copy"); }, 1500); };
   if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); document.execCommand("copy"); done(); });
@@ -2599,7 +2618,6 @@ mine.addEventListener("click", e => {
   if (t.id === "bFold") doAct({ type: "fold" });
   else if (t.id === "bCall" && L) doAct(L.check ? { type: "check" } : { type: "call" });
   else if (t.id === "bRaise" && L && L.raise) { RAISE.open = true; RAISE.val = L.raise.min; renderActions($("#mCtl")); }
-  else if (t.id === "rBack") { RAISE.open = false; renderActions($("#mCtl")); }
   else if (t.id === "rGo" && L && L.raise) doAct({ type: "raise", to: RAISE.val });
   else if (t.dataset.rv) setRaise(t.dataset.rv);
   else if (t.dataset.scat != null) { SNIPE.cat = +t.dataset.scat; renderSnipe($("#mCtl")); }
@@ -2634,7 +2652,7 @@ window.game = {
   if (room.length === CODE_LEN) {
     if (PREFS.name) startGuest(room);
     else { PREFS.vs = "online"; PREFS.net = "join"; openMode(); $("#joinCode").value = room; $("#myName").focus(); }
-  } else if (!PREFS.tutSeen) $("#mWelcome").hidden = false;
+  } else if (window.TB && TB.mountStart) TB.mountStart({ onPlay: openMode, onTutorial: startTutorial, onRules: () => { $("#mRules").hidden = false; } });   // màn hình bắt đầu (thay hộp mời chơi hướng dẫn lần đầu)
   else openMode();
   render();
 })();
