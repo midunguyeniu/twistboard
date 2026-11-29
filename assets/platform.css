@@ -269,8 +269,9 @@ body.tb-starting{overflow:hidden}
   .tb-sheet-top b{flex:1;min-width:0;font-family:var(--tb-font-brand);font-weight:800;font-size:20px;line-height:1.1;color:var(--tb-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tb-sheet-top .tb-lang{flex:none}
   .modal > .card .tb-rlogo,.pk-modal > .card .tb-rlogo{display:none!important}
-  .modal > .card > .foot,.pk-modal > .card > .foot{margin-top:auto!important;position:sticky;bottom:0;z-index:6;flex:none;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:stretch!important;
-    justify-content:center!important;gap:10px!important;padding:14px 0 calc(14px + env(safe-area-inset-bottom))!important;background:var(--tb-bg);box-shadow:0 -10px 14px -10px rgba(20,30,60,.12)}
+  .modal > .card > .foot,.pk-modal > .card > .foot{margin:auto -16px 0!important;position:sticky;bottom:0;z-index:20;flex:none;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:stretch!important;
+    justify-content:center!important;gap:10px!important;padding:14px 16px calc(14px + env(safe-area-inset-bottom))!important;background:var(--tb-bg)!important;
+    box-shadow:0 -10px 14px -10px rgba(20,30,60,.12),0 60px 0 0 var(--tb-bg)}   /* phủ kín bề ngang (lề trái/phải -16px bằng lề thẻ) + bóng đặc 60px kéo xuống dưới đáy: nội dung cuộn bên dưới không lộ ra hai mép hay khe đáy (chủ game báo 29/11/2026) */
   .modal > .card > .foot .btn,.pk-modal > .card > .foot .btn{flex:1 1 0!important;min-width:0!important;width:auto!important;height:54px!important;margin:0!important;padding:0 10px!important;border-radius:16px!important;box-sizing:border-box;
     font-family:var(--tb-font-brand)!important;font-weight:800!important;font-size:18px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;background:transparent!important;border:2.5px solid var(--tb-orange)!important;color:#e07a00!important;box-shadow:none!important}
   .modal > .card > .foot .btn.primary,.pk-modal > .card > .foot .btn.primary{order:1;background:var(--tb-orange)!important;color:#fff!important;box-shadow:none!important}

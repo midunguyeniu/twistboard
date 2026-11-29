@@ -427,9 +427,9 @@ const BX_CARDS = [
 ];
 
 PK.start({
-  id: "box-count", ruleCards: BX_CARDS, ruleCardsBg: "#ecd8c0", peerPrefix: "boxcount-", proto: 3, kind: "number",   // proto 3: thêm Bỏ cuộc (tin "give")
+  id: "box-count", ruleCards: BX_CARDS, ruleCardsBg: "#ecd8c0", peerPrefix: "boxcount-", proto: 4, kind: "number",   // proto 3: thêm Bỏ cuộc (tin "give"); 4: sai khoá 20 giây, tối đa 3 lần
   solo: { stages: BX_SOLO_N, gen: bxGen, useLevel: true },
-  online: { target: 3, maxRounds: 7, roundMs: 180000, levels: ["easy", "normal", "hard"], defaultLevel: "easy", wrong: "out", gen: bxOnline },
+  online: { target: 3, maxRounds: 7, roundMs: 180000, levels: ["easy", "normal", "hard"], defaultLevel: "easy", wrong: "lock", lockMs: 20000, maxWrong: 3, gen: bxOnline },
   answer: pz => pz.answer,
   mount: mountBX,
   prompt: (pz, ctx) => `${ctx.tr("prompt", bxTargetText(pz))}<span class="hint">${ctx.tr("hint")}</span>`,   // bỏ dòng tiêu đề nhỏ "Đích = N" (chủ game yêu cầu 29/11/2026; số đích đã có trong câu hỏi và trên khung hình)
@@ -453,7 +453,7 @@ PK.start({
       r_solo: ["Chọn độ khó ★, ★★ hoặc ★★★. Mỗi mức có 5 câu, lưới lớn dần: ★ là lưới nhỏ, ★★ là lưới vừa có nhiều ô trắng và ô mồi, ★★★ là lưới lớn có số âm.",
         "Trả lời sai bị cộng 5 giây. Sai từ lần thứ 3 trong cùng một câu thì phải chờ lâu dần.", "Tính tổng thời gian cả 5 câu. Kỷ lục lưu riêng từng mức trên máy này."],
       r_online: ["Hai người cùng giải một lưới, ai trả lời đúng trước được 1 điểm. Ai đạt 3 điểm trước thì thắng.",
-        "Trả lời sai là mất quyền trả lời đề đó. Cả hai cùng sai thì không ai được điểm.", "Mỗi đề có 3 phút.",
+        "Trả lời sai bị khoá 20 giây, trong lúc đó đối thủ vẫn trả lời được. Mỗi đề trả lời tối đa 3 lần, sai cả 3 là mất quyền trả lời đề đó. Cả hai cùng mất quyền thì không ai được điểm.", "Mỗi đề có 3 phút.",
         "Thứ tự đúng tính theo thời gian giải trên máy mỗi người, nên mạng chậm không bị thiệt."],
       r_note: "Lấy cảm hứng từ trò đếm hình chữ nhật trong The Devil's Plan (Netflix)",
       prompt: "Có bao nhiêu hình chữ nhật có tổng bằng <b>{0}</b>?",
@@ -479,7 +479,7 @@ PK.start({
       r_solo: ["Pick ★, ★★ or ★★★. Each level has 5 puzzles that grow as you go: ★ uses small grids, ★★ medium grids with more empty cells and decoys, ★★★ big grids with negatives.",
         "A wrong answer adds 5 seconds. From the 3rd miss on the same puzzle you wait longer and longer.", "Your total time over the 5 puzzles counts. Your best is saved per level on this device."],
       r_online: ["Both players solve the same grid and the first correct answer scores a point. First to 3 points wins.",
-        "A wrong answer loses you the right to answer that puzzle. If both answer wrong, nobody scores.", "Each puzzle has 3 minutes.",
+        "A wrong answer locks you out for 20 seconds while your opponent can still answer. You get 3 answers per puzzle; miss all 3 and you can't answer it any more. If both players run out, nobody scores.", "Each puzzle has 3 minutes.",
         "Who answered first is decided by each player's own solving time, so a slow connection doesn't cost you."],
       r_note: "Inspired by the rectangle counting game on The Devil's Plan (Netflix)",
       prompt: "How many rectangles add up to <b>{0}</b>?",

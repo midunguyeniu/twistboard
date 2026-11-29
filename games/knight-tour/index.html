@@ -14,7 +14,7 @@
 <script src="../../assets/puzzle-kit.js"></script>
 <style>
 .kt{width:100%;display:grid;place-items:center}
-.kt-board{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));width:min(100%,560px,calc(100vh - 230px));min-width:250px;aspect-ratio:1;
+.kt-board{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));width:min(100%,calc(100vh - 230px));min-width:250px;aspect-ratio:1;
   border-radius:6px;box-shadow:0 0 0 5px #fff,0 0 0 6px var(--tb-border),0 12px 28px rgba(20,30,60,.2);user-select:none;-webkit-user-select:none;container-type:inline-size;touch-action:manipulation}
 .kt-cell{position:relative;border:0;padding:0;margin:0;min-width:0;min-height:0;line-height:1;font:inherit;font-weight:800;color:#6b5636;display:grid;place-items:center;cursor:default;
   font-size:calc(100cqw / var(--n) * .32);font-variant-numeric:tabular-nums;transition:background-color .15s}

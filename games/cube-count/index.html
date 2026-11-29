@@ -294,10 +294,10 @@ const CC_CARDS = [
 ];
 
 PK.start({
-  id: "cube-count", peerPrefix: "cubecount-", proto: 4, kind: "number",   // proto 3: đề lấy từ thư viện 70 màn; 4: thêm Bỏ cuộc (tin "give")
+  id: "cube-count", peerPrefix: "cubecount-", proto: 5, kind: "number",   // proto 3: đề lấy từ thư viện 70 màn; 4: thêm Bỏ cuộc (tin "give"); 5: tối đa 3 lần trả lời mỗi đề
   ruleCards: CC_CARDS, ruleCardsBg: "#d5ddd6",
   solo: { stages: CC_SOLO, gen: ccGen, useLevel: true, levels: ["easy", "normal", "hard", "beyond"], bestTag: "lib" },
-  online: { target: 3, maxRounds: 7, roundMs: 150000, levels: ["easy", "normal", "hard"], defaultLevel: "hard", wrong: "lock", lockMs: 20000, gen: ccOnline },
+  online: { target: 3, maxRounds: 7, roundMs: 150000, levels: ["easy", "normal", "hard"], defaultLevel: "hard", wrong: "lock", lockMs: 20000, maxWrong: 3, gen: ccOnline },
   answer: pz => pz.total,
   mount: mountCC,
   prompt: (pz, ctx) => ctx.tr("prompt"),   // 1 dòng duy nhất, bỏ dòng tiêu đề nhỏ và dòng gợi ý kéo xoay (chủ game yêu cầu 29/11/2026)
@@ -318,7 +318,7 @@ PK.start({
       r_solo: ["Chọn mức ★ (khoảng 4 tới 105 khối), ★★ (17 tới 180), ★★★ (34 tới 350) hoặc ★★★★ (380 tới 740 khối, chỉ có khi chơi một mình). Mỗi lượt 5 câu, khó dần.", "Trả lời sai bị cộng 5 giây. Sai từ lần thứ 3 trong cùng một câu thì phải chờ lâu dần mới được trả lời lại.",
         "Tính tổng thời gian cả 5 câu. Kỷ lục (câu xa nhất, thời gian ngắn nhất) lưu riêng từng mức trên máy này."],
       r_online: ["Hai người cùng xem một khối hình, ai trả lời đúng trước được 1 điểm. Ai đạt 3 điểm trước thì thắng.",
-        "Trả lời sai bị khoá 20 giây, trong lúc đó đối thủ vẫn trả lời được.", "Mỗi đề có 2 phút 30 giây. Hết giờ mà không ai đúng thì không ai được điểm.",
+        "Trả lời sai bị khoá 20 giây, trong lúc đó đối thủ vẫn trả lời được. Mỗi đề trả lời tối đa 3 lần, sai cả 3 là mất quyền trả lời đề đó. Cả hai cùng mất quyền thì không ai được điểm.", "Mỗi đề có 2 phút 30 giây. Hết giờ mà không ai đúng thì không ai được điểm.",
         "Thứ tự đúng tính theo thời gian giải trên máy mỗi người, nên mạng chậm không bị thiệt."],
       r_note: "Lấy cảm hứng từ trò đếm khối lập phương trong The Devil's Plan (Netflix)",
       prompt: "Đếm xem có tất cả bao nhiêu khối lập phương",
@@ -343,7 +343,7 @@ PK.start({
       r_solo: ["Pick ★ (about 4 to 105 cubes), ★★ (17 to 180), ★★★ (34 to 350) or ★★★★ (380 to 740 cubes, solo only). Each run has 5 puzzles that get harder.", "A wrong answer adds 5 seconds. From the 3rd miss on the same puzzle you wait longer and longer before you can answer again.",
         "Your total time over the 5 puzzles counts. Your best (furthest puzzle, shortest time) is saved per level on this device."],
       r_online: ["Both players see the same stack and the first correct answer scores a point. First to 3 points wins.",
-        "A wrong answer locks you out for 20 seconds while your opponent can still answer.", "Each puzzle has 2 minutes 30 seconds. If nobody gets it, nobody scores.",
+        "A wrong answer locks you out for 20 seconds while your opponent can still answer. You get 3 answers per puzzle; miss all 3 and you can't answer it any more. If both players run out, nobody scores.", "Each puzzle has 2 minutes 30 seconds. If nobody gets it, nobody scores.",
         "Who answered first is decided by each player's own solving time, so a slow connection doesn't cost you."],
       r_note: "Inspired by the cube counting game on The Devil's Plan (Netflix)",
       prompt: "Count how many cubes there are in total",

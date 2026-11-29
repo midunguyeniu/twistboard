@@ -233,6 +233,13 @@
       tags: ["strategy", "online", "ai"], aliases: ["heavy 13", "heavy13", "heavy", "can da", "can 13", "13", "da", "devils plan", "chien thuat", "strategy"],
     },
     {
+      id: "color-link", status: "live", path: "games/color-link/", thumb: "assets/thumbs/color-link.svg",
+      name: { vi: "Nối màu", en: "Color Link" },
+      meta: { vi: "Đấu máy · Online 2 người", en: "Vs AI · Online 2 players" },
+      tagline: { vi: "Đặt viên màu sao cho mọi cặp vẫn nối được, bắt lỗi thì hô Không thể!", en: "Place colored stones so every pair stays linkable; catch a broken board and call Impossible!" },
+      tags: ["strategy", "online", "ai", "2p"], aliases: ["color link", "colour link", "color link duel", "colorlink", "noi mau", "noi day", "numberlink", "flow", "khong the", "impossible", "devils plan", "chien thuat", "strategy"],
+    },
+    {
       id: "equation-traffic-light", status: "live", path: "games/equation-traffic-light/", thumb: "assets/thumbs/equation-traffic-light.svg",
       name: { vi: "Phương trình màu sắc", en: "Equation Traffic Light" },
       meta: { vi: "Đấu AI · Online 2 người", en: "Vs AI · Online 2 players" },
@@ -282,11 +289,26 @@
       tags: ["puzzle", "online", "2p"], aliases: ["secret code","mat ma","mat ma bi mat","ma bi mat","giai ma","the bai","devils plan","do tri","puzzle"],
     },
     {
+      id: "tower-of-hanoi", status: "live", path: "games/tower-of-hanoi/", thumb: "assets/thumbs/tower-of-hanoi.svg",
+      name: { vi: "Tháp Hà Nội", en: "Tower of Hanoi" },
+      meta: { vi: "Một mình · Online 2 người", en: "Solo · Online 2 players" },
+      tagline: { vi: "Chuyển cả chồng đĩa sang cọc xanh, đĩa lớn không đè đĩa nhỏ", en: "Move the whole stack to the green peg, never big on small" },
+      srcShort: { vi: "Bài toán cổ điển của Édouard Lucas", en: "Classic puzzle by Édouard Lucas" },
+      tags: ["puzzle", "online", "2p"], aliases: ["tower of hanoi","towers of hanoi","hanoi","thap ha noi","thap hanoi","ha noi","chong dia","dia","do tri","puzzle"],
+    },
+    {
       id: "flags-around-the-world", status: "live", path: "games/flags-around-the-world/", thumb: "assets/thumbs/flags-around-the-world.svg",
       name: { vi: "Nhớ cờ thế giới", en: "Flags Around the World" },
       meta: { vi: "Một mình · Đề hôm nay · Online 2-6 người", en: "Solo · Daily · Online 2-6 players" },
       tagline: { vi: "Cờ các nước chiếu qua thật nhanh, nhớ rồi chọn lại cho đúng", en: "Flags flash by fast: remember them, then pick them out" },
       tags: ["puzzle", "online"], aliases: ["flags around the world","flags","quoc ky","co cac nuoc","nho co","nho co the gioi","co the gioi","tri nho","memory","devils plan","do tri","puzzle"],
+    },
+    {
+      id: "hidden-word", startExtra: { vi: "Thử độ giống", en: "Similarity test" }, status: "live", path: "games/hidden-word/", thumb: "assets/thumbs/hidden-word.svg",
+      name: { vi: "Đoán Từ Ẩn", en: "Hidden Word" },
+      meta: { vi: "Đấu AI · Online 2-6 người", en: "vs AI · Online 2-6 players" },
+      tagline: { vi: "Gợi ý đủ gần mà không lộ từ, đoán từ đối thủ qua % giống", en: "Hint close without giving it away; guess theirs from similarity" },
+      tags: ["puzzle", "online", "ai"], aliases: ["hidden word","doan tu an","tu an","doan tu","word","goi y","semantle","devils plan","do tri","puzzle"],
     },
   ];
   const CATS = [
@@ -725,12 +747,13 @@
 
   /* Màn hình bắt đầu của mọi game (chủ game yêu cầu 28/11/2026): bấm vào game là thấy màn này phủ kín vùng game (thanh Twistboard vẫn ở trên):
      logo game, tên game, rồi các nút Chơi game (nền cam) / Hướng dẫn (chỉ game có Thầy Cú, viền cam) / Luật chơi (viền cam) / Thoát (nền đỏ, về trang chủ).
-     Game gọi TB.mountStart({ onPlay, onRules, onTutorial }) lúc khởi động (vào bằng link mời thì không gọi). Thiếu onRules / onTutorial thì không có nút đó.
+     Game gọi TB.mountStart({ onPlay, onRules, onTutorial, onExtra }) lúc khởi động (vào bằng link mời thì không gọi). Thiếu onRules / onTutorial thì không có nút đó.
+     Nút phụ (viền cam, sau Hướng dẫn, trước Luật chơi): game khai chữ ở GAMES.startExtra {vi, en} (để vẽ sẵn lúc mountHeader) và truyền onExtra; đang dùng: Đoán Từ Ẩn "Thử độ giống".
      Chơi game và Hướng dẫn tắt màn này rồi gọi hàm của game; Luật chơi giữ màn này phía dưới (z-index 39, dưới popup 50), nên đóng hộp luật là về lại đây.
      TB.showStart() hiện lại (vd. bấm Huỷ ở bảng chọn chế độ khi chưa chơi ván nào), TB.hideStart(), TB.startOpen(). */
   let startOpt = null;
   function startHTML(gid = headerOpt.gameId) {
-    const g = GAMES.find(x => x.id === gid) || {}, o = gid === headerOpt.gameId && startOpt || { onTutorial: !!g.tut, onRules: true };   // chưa có lệnh của game: vẽ sẵn theo GAMES (tut) để lúc game gọi mountStart không đổi gì
+    const g = GAMES.find(x => x.id === gid) || {}, o = gid === headerOpt.gameId && startOpt || { onTutorial: !!g.tut, onRules: true, onExtra: !!g.startExtra };   // chưa có lệnh của game: vẽ sẵn theo GAMES (tut) để lúc game gọi mountStart không đổi gì
     const name = g.name ? (g.name[LANG] || g.name.en) : document.title;
     return `<div class="tb-start-in">
       ${g.thumb ? `<img class="tb-start-logo" src="${ROOT + g.thumb}" alt="" draggable="false">` : ""}
@@ -738,6 +761,7 @@
       <div class="tb-start-btns">
         <button type="button" class="tb-sbtn play" data-st="play">${t("st_play")}</button>
         ${o.onTutorial ? `<button type="button" class="tb-sbtn line" data-st="tut">${t("st_tut")}</button>` : ""}
+        ${o.onExtra && g.startExtra ? `<button type="button" class="tb-sbtn line" data-st="extra">${g.startExtra[LANG] || g.startExtra.en}</button>` : ""}
         ${o.onRules ? `<button type="button" class="tb-sbtn line" data-st="rules">${t("st_rules")}</button>` : ""}
         <a class="tb-sbtn exit" data-st="exit" href="${link("")}">${t("st_exit")}</a>
       </div>
@@ -760,6 +784,7 @@
       if (a === "play") { hideStart(); o.onPlay && o.onPlay(); }
       else if (a === "tut") { hideStart(); o.onTutorial && o.onTutorial(); }
       else if (a === "rules") o.onRules && o.onRules();
+      else if (a === "extra") o.onExtra && o.onExtra();   // nút phụ của game (GAMES.startExtra), mở popup đè lên màn này như Luật chơi
     });
     return el;
   }
@@ -1106,7 +1131,7 @@
     for (const card of popCards()) {
       const els = card.querySelectorAll("*"), changed = [];
       for (const el of els) {
-        if (el.closest(".tb-sheet-top, [data-tb-ghost]")) continue;
+        if (el.closest(".tb-sheet-top, [data-tb-ghost], [data-tb-nopop]")) continue;   // data-tb-nopop: game tự lo (vd. danh sách gợi ý nổi), không trượt/mờ
         const disp = getComputedStyle(el).display, now = disp !== "none", had = POPVIS.has(el), prev = had ? POPVIS.get(el) : null;
         const lv = popLeaving.get(el);
         if (lv && now) { lv.anims.forEach(x => x.cancel()); lv.drop(); }   // đang có bản sao chạy hiệu ứng ẩn mà game cho hiện lại: bỏ bản sao
@@ -1197,7 +1222,7 @@
   addEventListener("resize", () => { hcStale = true; });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hcStale = true; });
   const hMeasurable = el => {
-    if (el.closest(".tb-sheet-top, [data-tb-ghost]")) return false;
+    if (el.closest(".tb-sheet-top, [data-tb-ghost], [data-tb-nopop]")) return false;
     const d = getComputedStyle(el).display;
     return d !== "none" && d !== "contents" && d !== "inline";
   };
@@ -1291,7 +1316,6 @@
   const BTN_NOSND = '.cslot, [data-nosnd]';
   const FLICK_MS = 170;
   const HOVER_MP3 = /* HOVER-START */"SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMAAAAAAAAAAAAAAA//tQwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAEAAAEEwBmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmaZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzP////////////////////////////////8AAAAATGF2YzYyLjI4AAAAAAAAAAAAAAAAJAZzAAAAAAAABBPAapOrAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7UMQAAAjYVpo0EwABo59ntylAAAB+AAIAf98Rlk09PTvmECCB4ACMPJk0xwPqcTLnygIDQQE4P0qOA+fB8oGPw//1h+XPlAQCIICcPiD/D6++J/l4fKHPKQwsOiEUCQWgQBgUCAQAgDuF+wNLZ0GACVgZDpmBoB9HwBInPF8FPoGpO+buF1QGlKgYsT/hYuBiw4BQMT//4b+GNBBjln/8TuJ8HwKUC5gcH/+sOUJUiaJFzf//8g7sbEUJwnzf/6QwcRD6YAAAQaolVNXjMMz/+1LEBYAL2NdNPciAAVQR7L2EibahGplTvMBlIJxBwhPgoQpeq5cmHS8bOZDlg2YAvxgmr9cumo1BgESSSS6i6YjcHs8zek7Um/YyLZAU7MvrLxuTt0KXWy9VuySzgGfkhYC8795Uh63kzMARSSWyRyCl96W5bgpdUMx51oiF6CypFeAoIGyN7AfwVPjDNj98sCx4eQujKv0SYaUQrbW7laVAxeyBjlwVI0CWo9iKWdOiX+6enbl1PTF7nU+iFAAAABE1x/vWKCkGxASaWGAmcv/7UsQJgQwgdy+NJLKBOgmjBMywYJHnAzmsAmkCA1OPPUuo9L4BjElnVstcYlIzMa3JXklxNtIa1DWqIgCBW/uNMhoiqHcjQCoKy1wshhVbpMNFZmlz1HkuaWeKpG0x9hHbFU355SB4LDlvDRGWSjsooKpnpeFGAV0kSSiSsiewyKYHYmXK161nrQiCjdBpAdlirlBotKuErlPxKo8Wrdu7ZbW7U//+uVdyp3/8s8ReeqoQFSZWsqOMAgQUMDBBwgscSwMEDR0lllhkoYKCBgg4//tSxA+Dx4xWkEGIaAAAADSAAAAEJmuKCwsLEgELCws3wZFRUVOeoWFm//FWf/////11TEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU="/* HOVER-END */;   // rê chuột vào nút / thẻ game (tools/sfx/hover.mp3, chủ game gửi 29/11/2026)
-  const PLAYGAME_MP3 = /* PLAYGAME-START */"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"/* PLAYGAME-END */;   // nút "Chơi game" của màn bắt đầu thay cho tiếng click (tools/sfx/playgame.mp3, chủ game gửi 29/11/2026)
   const GAMECLICK_MP3 = /* GAMECLICK-START */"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"/* GAMECLICK-END */;   // bấm thẻ game ở trang chủ (tools/sfx/gameclick.mp3, chủ game gửi 29/11/2026)
   const CLICK_WAV = /* CLICK-WAV-START */"UklGRqgFAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YYQFAAAAAAAAAAAAAAAAAAAAAAAA/v8BAAAABAAHAA0ADAAQAA4ABgD9/+T/2P+2/5j/i/+m/9//HwBwALMA9AAiAUABDgFpADz/lv3a+136dPlI+SD6+vum/goCywWrCUYNRBCEEuETORQ3E94Q/AyDB5sAaPi070/nCOAu2kfWhtTI1FrX1ts14kzqufNk/vsJDBbvIeQs0TXtO4g+HD3DN7kuoiKBFGEFbvbM6HjdOdWI0KnPYdJj2BrhkusK94wCQQ1SFjkdmyEqIw4ibh7IGHQRNAm0AEn43PCX6unlE+P34a7i5eRm6MXsu/HP9qr7DQCmA2QGFgjXCLcIywdUBoIEegKaAOb+iv25/Fv8nPw4/Vb+wP9IAfUCgATuBQsH2wdaCG0IIwiZB8cGwAW1BJEDgAKRAcMAMQDF/5b/kf+s//T/QgCTAOAALwFTAWgBaQEzAQUBrQBKAOL/cv8L/6/+Z/4o/gz++f39/RX+Pf5s/qP+1v4M/0D/XP9+/4//lP+L/4b/cv9h/07/Nf8w/xv/Jf8g/yv/Ov9L/27/ef+j/7H/z//l/+v/BgD8/wgABQD///z/8v/u/+P/4f/h/9v/1//l/+n/5v/x/wQAAQAKABoAEwAhABsAHwAfABkAFwATABcAAgAKAAgA//8DAPz/CQD+/wAAEAAHAAwAEAASABAAEgAdAA4ADwAaAAkADQASAP7/EAAKAP7/DgD7/woABgD//wwAAQAPAAgACAAKABAADgABABQABgAFAA4ABQAFAAcABgADAAMABwAFAP//CgACAAAACwD+/wgACQD+/w0ABgD//wkABQABAAMABwACAAIABAAFAAUAAwADAAIABgADAAQAAQAGAP3/AAALAPn/AgAIAPv/AgAKAPn/BAAEAP3/AgABAAMA/P8HAAAAAgD//wEACAD+/wMAAAAIAPv/AQAJAPr/BAADAPz/AAAIAP3//f8DAAEABAD9/wEABQAAAP//BgAEAP7/AQADAP///v8FAPz///8CAP7/BgD+/wEAAwABAP//BwD+/wAACAD5/wcA+f8CAAcA+P8DAP7/AgAAAPj/CAD8//r/CwD2/wQAAAD8/woA9f8GAAEA+v8GAAAA/f8AAAAAAAAAAAAA/v8BAAQA+v8GAP7//v8DAP////8AAAIA+/8CAAAAAAAAAAAAAAAAAAIAAAD//wIAAAD9/wgA+v8BAAMA/P8DAP7/BAD8/wAAAwD+/wAAAQD9/wIAAQD8/wUA/f8CAP//AQABAP3/BAD+/wEA/v8CAP7/AAAAAP7/BQD5/wQA///+/wQA/f8CAP7/AAABAP7/AgAAAP7/AgAAAAAAAAAAAAAA//8DAP7/AAABAP3/BAD/////AAABAAAA/P8EAP3/AgAAAPz/BAD/////AAAAAP//AAAAAP//AwD+/wAAAQD+/wIAAAD+/wEAAQD+/wEA/////wMA/v8AAAAAAAAAAP//AwD8/wAAAQD+/wIA/f8AAAAAAAAAAAAAAAD//wEAAAABAP//AAAAAP7/AQAAAAAAAAAAAAAAAQD+/wEAAAD//wIA//8AAP//AQABAP//AAAAAAAAAAAAAAAA//8CAP7/AQAAAP7/AgD//wAAAAAAAAAAAAAAAP//AgD+/wAAAAD//wEA//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8CAAAA//8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="/* CLICK-WAV-END */;
   let uiAC = null;
@@ -1299,7 +1323,7 @@
   function uiAudio() {
     if (uiAC) return;
     try { uiAC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { uiAC = null; return; }
-    for (const [k, b64] of [["click", CLICK_WAV], ["game", GAMECLICK_MP3], ["play", PLAYGAME_MP3], ["hover", HOVER_MP3]]) {
+    for (const [k, b64] of [["click", CLICK_WAV], ["game", GAMECLICK_MP3], ["hover", HOVER_MP3]]) {
       if (!b64) continue;
       const bin = atob(b64), u = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
@@ -1315,7 +1339,7 @@
       g.gain.value = vol; src.buffer = uiBuf[k]; src.connect(g); g.connect(uiAC.destination); src.start();
     } catch (e) {}
   }
-  const playClick = el => el && el.matches('#tb-start [data-st="play"]') ? playUi("play", .4) : playUi("click", .91);   // nút Chơi game: chủ game giảm còn một nửa (29/11/2026); tiếng click .7 -> .91 (chủ game tăng 30%, 29/11/2026)
+  const playClick = el => playUi("click", .91);   // mọi nút cùng tiếng click, kể cả Chơi game (chủ game bỏ tiếng riêng playgame.mp3, 30/11/2026); tiếng click .7 -> .91 (chủ game tăng 30%, 29/11/2026)
   const btnOf = t => { const el = t && t.closest ? t.closest(BTN_SEL) : null; return el && !el.disabled && !el.closest(BTN_NOFX) ? el : null; };
   const PLATFORM_UI = "#tb-start, #tb-header, .tb-sheet-top";   // nút của platform luôn kêu tiếng chung, kể cả ở game tự có tiếng nút (game đó bỏ qua vùng này)
   const wantSnd = el => !!el.closest(PLATFORM_UI) || !(window.TB && TB.ownButtonSfx) && !el.closest(BTN_NOSND);
@@ -1362,7 +1386,9 @@
   function liveGame(id) { const g = GAMES.find(x => x.id === id); return g && g.status === "live" ? g : null; }
   function cameFromHome() {
     try {
-      if (history.length < 2 || !document.referrer) return false;
+      if (history.length < 2) return false;
+      // mở bằng file:// thì trình duyệt không cho biết trang trước (referrer rỗng): dựa vào dấu thẻ game vừa bấm ở trang chủ (tb.homePos ghi id game)
+      if (!document.referrer) { const p = homePos(); return !!(p && p.id && p.id === headerOpt.gameId); }
       const r = new URL(document.referrer), h = new URL(link(""), location.href), p = u => u.pathname.replace(/index\.html$/, "");
       return r.origin === h.origin && p(r) === p(h);
     } catch (e) { return false; }
@@ -1405,6 +1431,10 @@
     // phông Baloo 2 (tên game, nút) trang chủ chưa dùng tới nên chưa tải: tải sẵn, không thì lần bấm thẻ đầu tiên tên game hiện bằng phông thay thế rồi mới đổi (đã gặp)
     window.addEventListener("load", () => { try { ["700", "800"].forEach(w => document.fonts.load(w + ' 20px "Baloo 2"', "Aa Ờờ Ăă Ââ Đđ Êê Ôô Ơơ Ưư")); } catch (e) {} });
     const v = zoomGet("out");
+    let back = false; try { back = performance.getEntriesByType("navigation")[0].type === "back_forward"; } catch (e) {}
+    if (back && !(v && liveGame(v.id))) {   // quay lại bằng Back/logo nhưng trình duyệt tải lại trang chủ (không có bfcache): về đúng danh mục cũ, trình duyệt tự cuộn về chỗ cũ
+      const p = homePos(); if (p && CATS.some(c => c.id === p.cat)) homeState.cat = p.cat;
+    }
     if (v && liveGame(v.id) && !noMotion()) {
       const p = homePos(); if (p && CATS.some(c => c.id === p.cat)) homeState.cat = p.cat;   // tải mới: về đúng danh mục lúc bấm thẻ để thẻ còn trên lưới
       zoomEl(v.id);
@@ -1482,8 +1512,12 @@
       if (!a.classList.contains("tb-logo")) a.animate([{ scale: "1" }, { scale: ".94" }], { duration: GCARD_MS, easing: "cubic-bezier(.3,.7,.4,1)", fill: "forwards" });
     } catch (err) {}
     setTimeout(() => {
-      if (!zoom) { location.href = a.href; return; }
-      try { sessionStorage.setItem(HOME_POS, JSON.stringify({ y: scrollY, cat: homeState.cat })); } catch (err) {}
+      if (!zoom) {
+        // logo Twistboard trong trang game, vào game từ trang chủ: quay lại đúng trang chủ cũ (giữ vị trí cuộn + danh mục) như nút Thoát (chủ game yêu cầu 29/11/2026)
+        if (a.classList.contains("tb-logo") && headerOpt.page !== "home" && cameFromHome()) history.back(); else location.href = a.href;
+        return;
+      }
+      try { sessionStorage.setItem(HOME_POS, JSON.stringify({ y: scrollY, cat: homeState.cat, id: gid })); } catch (err) {}
       try { zoomOpen(a, gid, () => { zoomSet({ id: gid, dir: "in" }); location.href = a.href; }); }
       catch (err) { console.error(err); location.href = a.href; }
     }, GCARD_MS + 20);

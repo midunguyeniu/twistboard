@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="vi" data-tb-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nối màu · Twistboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Twistboard">
+<link rel="stylesheet" href="../../assets/platform.css">
+<script src="../../assets/platform.js"></script>
+<style>
+:root{
+  --S:520px; --n:7; --cf:20px;
+  --bg:var(--tb-bg); --panel:var(--tb-surface); --line:var(--tb-border); --text:var(--tb-text); --muted:var(--tb-muted);
+  --btn:#fff; --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
+  --frame:#3e3b8e; --frame2:#34317a; --cellbg:#fbf7ee; --cellline:#e4dcc6; --danger:#e5453b;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--tb-font);min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;transition:transform .12s ease-out,background-color .15s,filter .15s,opacity .15s}
+#app{width:fit-content;margin:0 auto;padding:14px 12px 16px}
+body.portrait #app{width:100%;padding:8px 8px 12px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-family:var(--tb-font-brand);font-size:26px;line-height:1.1}
+.actions{display:flex;gap:8px}
+.btn{background:var(--btn);color:var(--text);border:1.5px solid var(--btn-line);border-radius:10px;padding:8px 15px;font-size:14px;font-weight:800;cursor:pointer}
+.btn:hover{background:var(--btn-hover)}
+.btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.btn.primary{background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent}
+.btn.primary:hover{background:var(--tb-primary-hover)}
+.btn.danger{color:var(--danger);border-color:var(--danger);background:#fff}
+.btn.danger:hover{background:#fdecea}
+.btn.danger.armed{background:var(--danger);color:#fff;animation:armed .6s infinite alternate}
+@keyframes armed{to{filter:brightness(1.15)}}
+
+#vsBar{margin-bottom:10px}
+#stage{display:flex;gap:20px;align-items:flex-start;justify-content:center}
+#boardCol{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;width:var(--S)}
+#bchip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:800;font-size:13.5px;box-shadow:var(--tb-shadow)}
+#bchip svg{width:22px;height:22px;border-radius:5px}
+.stars{font-size:11px;font-weight:900;letter-spacing:.04em;padding:2px 7px;border-radius:999px;color:#fff}
+.stars.t1{background:#ffd24a;color:#3a2a00} .stars.t2{background:#3d8bff} .stars.t3{background:#e5453b} .stars.t4{background:#8b5cf6}
+#status{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);font-size:14px;min-height:40px}
+#status.think{color:var(--muted)}
+#status.alarm{border-color:var(--danger);background:#fff2f1}
+#tbar{width:100%;height:7px;border-radius:9px;background:var(--field);overflow:hidden}
+#tbar i{display:block;height:100%;width:100%;background:var(--tb-green);border-radius:9px;transition:width .1s linear}
+
+#boardWrap{position:relative;flex:none}
+#board{position:relative;width:var(--S);height:var(--S);border-radius:18px;background:linear-gradient(160deg,var(--frame),var(--frame2));box-shadow:0 14px 34px rgba(40,36,110,.28);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#board.drawing{touch-action:none}
+#bin{position:absolute;inset:calc(var(--S) * .02)}
+.cell{position:absolute;background:var(--cellbg);box-shadow:inset 0 0 0 .5px var(--cellline)}
+.cell.can{cursor:pointer}
+.cell.can:hover::after{content:"";position:absolute;inset:12%;border-radius:50%;background:var(--selc);opacity:.4}
+.cell.draw{cursor:crosshair}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#lines polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#stones{position:absolute;inset:0;pointer-events:none}
+.st{position:absolute;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.6),rgba(255,255,255,0) 46%),var(--sc);
+  box-shadow:0 2px 3px rgba(20,20,50,.35),inset 0 -2px 3px rgba(0,0,0,.18);color:var(--sk,#fff);font-family:var(--tb-font-brand);font-weight:800;font-size:var(--cf);line-height:1}
+.st span{transform:translateY(.06em)}
+.st.new{animation:pop .3s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+.st.pend{opacity:.8;animation:pend 1s infinite alternate}
+@keyframes pend{to{opacity:.55}}
+.st.last::after{content:"";position:absolute;inset:-14%;border-radius:50%;border:3px solid #1fae4b}
+.st.last.theirs::after{border-color:#8b5cf6}
+.st.ghost{opacity:.45;box-shadow:none;outline:2px dashed var(--sc);outline-offset:-2px;background:transparent;color:var(--sc)}
+.st.bad{animation:bad .5s 2}
+@keyframes bad{50%{transform:scale(1.18)}}
+
+.side{width:300px;flex:none;display:flex;flex-direction:column;gap:10px}
+.panel{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow)}
+#tray .hint{font-size:13px;font-weight:800;color:var(--muted);text-align:center;margin:0 0 8px}
+#palette{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#palette button{position:relative;aspect-ratio:1;border:2px solid var(--line);border-radius:10px;background:#fff;padding:0;cursor:pointer;display:grid;place-items:center}
+#palette button .st{position:static;width:74%;height:74%;font-size:15px}
+#palette button i{position:absolute;right:2px;top:1px;font-style:normal;font-size:10px;font-weight:900;color:var(--muted)}
+#palette button.on{border-color:var(--text);box-shadow:0 0 0 2px var(--text)}
+#palette button:disabled{opacity:.22;cursor:not-allowed}
+#palette button.used{opacity:.5}
+.tacts{display:flex;gap:8px;margin-top:10px}
+.tacts .btn{padding:10px 10px}
+#btnPlace{flex:1}
+#btnClear{min-width:44px}
+#proofList{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#proofList > span{position:relative;width:34px;height:34px}
+#proofList > span .st{position:static;width:100%;height:100%;font-size:15px}
+#proofList > span.ok::after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#1fae4b;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center}
+#proofList > span.bad .st{animation:bad .5s 2}
+#trayProof .tacts .btn{flex:1}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13.5px}
+#info dt{color:var(--muted)} #info dd{margin:0;font-weight:800;text-align:right}
+#quick{margin:10px 0 0;padding:10px 0 0 18px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--muted)}
+#quick li{margin-bottom:4px}
+#quick b{color:var(--text)}
+
+#gameover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(25,22,70,.38);z-index:20;animation:fade .3s;border-radius:18px}
+.go-card{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:22px 26px;text-align:center;max-width:90%;box-shadow:var(--tb-shadow-lg);position:relative}
+.go-card h2{margin:0 0 6px;font-family:var(--tb-font-brand);font-size:30px}
+.go-card p{margin:0 0 16px;color:var(--muted)}
+.go-card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#goNet{margin:-8px 0 14px}
+#goNet:empty{display:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.modal{position:fixed;inset:0;background:rgba(20,25,40,.5);display:grid;place-items:center;z-index:50;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:660px;width:100%;max-height:92vh;overflow:auto;padding:20px 24px;box-shadow:var(--tb-shadow-lg);position:relative}
+.card h2{margin:0 0 10px;font-family:var(--tb-font-brand);font-size:26px;line-height:1.15}
+.card h3{margin:16px 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.card p,.card li{font-size:14.5px;line-height:1.55}
+.card ul{margin:6px 0;padding-left:20px}
+.card .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;align-items:center}
+.card .foot .tb-credit{margin-right:auto}
+.note{color:var(--muted);font-size:12.5px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:110px;background:var(--btn);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-weight:800;cursor:pointer}
+.seg button:hover{background:var(--btn-hover)}
+.seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
+.seg button:disabled{cursor:not-allowed;pointer-events:none}
+#segLevel button{min-width:0;font-size:17px;letter-spacing:.08em}
+#segLevel button[data-v="easy"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+#segLevel button[data-v="medium"]{border-color:#3d8bff;background:rgba(61,139,255,.16)}
+#segLevel button[data-v="hard"]{border-color:#e5453b;background:rgba(229,69,59,.16)}
+#segLevel button.on[data-v="easy"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+#segLevel button.on[data-v="medium"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
+#segLevel button.on[data-v="hard"]{background:#e5453b;border-color:#e5453b;color:#fff}
+#segFirst button{min-width:0}
+#segBoard{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#segBoard button{min-width:0;padding:5px 3px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;line-height:1.15;border-width:2px}
+#segBoard button svg{width:100%;max-width:62px;aspect-ratio:1;border-radius:7px;display:block}
+#segBoard button .bn{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#segBoard button .stars{font-size:9.5px;padding:1px 5px}
+#segBoard button.on{background:#fff6d6;border-color:var(--gold);color:var(--text)}
+.off{opacity:.28;filter:grayscale(1)}
+.off .seg button.on{background:var(--btn);color:var(--text);border-color:var(--line);box-shadow:none}
+#levelNote,#boardNote{min-height:1.4em;line-height:1.4;margin:6px 0 0}
+#levelNote{min-height:2.8em}
+.netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.netrow .seg{flex:2 1 240px}
+#joinCode{flex:1 1 140px;min-width:0;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+#joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
+#joinCode:disabled{opacity:.35}
+@media (max-width:720px){#joinCode:disabled{display:none}}
+#mNet .card{max-width:460px;text-align:center}
+#mNet .foot{justify-content:center}
+.netcode{font-family:var(--tb-font-brand);font-size:46px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--gold-ink);margin:4px 0 12px;user-select:all}
+.netlink{display:flex;gap:8px}
+.netlink input{flex:1;min-width:0;background:var(--field);color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px}
+#netMsg{color:var(--muted);margin:14px 0 0}
+.figs{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+.fig{width:170px;text-align:center;font-size:12.5px;color:var(--muted);font-weight:700;line-height:1.35}
+.fig svg{width:150px;height:150px;display:block;margin:0 auto 6px;border-radius:12px}
+
+body.portrait .brand{display:none}
+body.portrait .actions{width:100%} body.portrait #btnNew{margin-left:auto}
+body.portrait #vsBar{margin-bottom:8px}
+body.portrait #bchip{display:none}
+body.portrait #stage{flex-direction:column;align-items:center;gap:8px}
+body.portrait .side{display:contents}
+body.portrait #boardCol{order:1}
+body.portrait #tray{order:2;width:var(--S)}
+body.portrait #info{display:none}
+body.portrait #status{font-size:13px;min-height:36px;padding:6px 10px}
+body.portrait #palette{gap:5px}
+@media (max-width:720px){
+  #segBoard{grid-template-columns:repeat(4,1fr)}
+  #segBoard button svg{max-width:56px}
+  .figs{gap:8px;flex-wrap:nowrap}.fig{width:calc((100% - 16px) / 3);font-size:11px}.fig svg{width:100%;height:auto}
+  .seg button{min-width:0}
+}
+</style>
+</head>
+<body>
+<div id="tb-header"></div>
+<script>TB.mountHeader({ page: "game", gameId: "color-link" });</script>
+<div id="app">
+  <header class="top">
+    <div class="brand"><h1 data-i18n="brand">Nối màu</h1></div>
+    <div class="actions">
+      <button class="btn" id="btnRules" data-i18n="b_rules">Luật chơi</button>
+      <button class="btn" id="btnUndo" data-i18n="b_undo">Đi lại</button>
+      <button class="btn primary" id="btnNew" data-i18n="b_new">Ván mới</button>
+    </div>
+  </header>
+  <div id="vsBar"></div>
+  <main id="stage">
+    <div id="boardCol">
+      <div id="bchip"></div>
+      <div id="tbar" hidden><i></i></div>
+      <div id="status"></div>
+      <div id="boardWrap">
+        <div id="board"><div id="bin"><div id="cells"></div><svg id="lines" aria-hidden="true"></svg><div id="stones"></div></div></div>
+        <div id="gameover" hidden>
+          <div class="go-card">
+            <h2 id="goTitle"></h2>
+            <p id="goSub"></p>
+            <p class="note" id="goNet"></p>
+            <div class="row">
+              <button class="btn primary" id="goNew" data-i18n="b_new">Ván mới</button>
+              <button class="btn" id="goView" data-i18n="b_view">Xem bàn cờ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="side">
+      <section class="panel" id="tray">
+        <div id="trayPlace">
+          <p class="hint" id="trayHint"></p>
+          <div id="palette"></div>
+          <div class="tacts">
+            <button class="btn danger" id="btnCall" data-i18n="b_call">Không thể!</button>
+            <button class="btn" id="btnClear" title="">↺</button>
+            <button class="btn primary" id="btnPlace"></button>
+          </div>
+        </div>
+        <div id="trayProof" hidden>
+          <p class="hint" id="proofHint"></p>
+          <div id="proofList"></div>
+          <div class="tacts" id="proofActs">
+            <button class="btn" id="btnPClear" data-i18n="b_pclear">Xoá hết</button>
+            <button class="btn danger" id="btnGiveUp" data-i18n="b_giveup">Bỏ cuộc</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="info"><dl id="infoList"></dl><ul id="quick"><li data-i18n="q1"></li><li data-i18n="q2"></li><li data-i18n="q3"></li><li data-i18n="q4"></li></ul></section>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="mRules" hidden>
+  <div class="card">
+    <h2 data-i18n="brand">Nối màu</h2>
+    <p data-i18n="r_intro"></p>
+    <div class="figs" id="rulesFigs"></div>
+    <h3 data-i18n="r_h_rules"></h3>
+    <ul><li data-i18n="r_stones"></li><li data-i18n="r_turn"></li><li data-i18n="r_cond"></li><li data-i18n="r_lone"></li><li data-i18n="r_walls"></li></ul>
+    <h3 data-i18n="r_h_call"></h3>
+    <ul><li data-i18n="r_call"></li><li data-i18n="r_proof"></li><li data-i18n="r_whole"></li><li data-i18n="r_out"></li></ul>
+    <h3 data-i18n="r_h_opp"></h3>
+    <ul><li data-i18n="r_boards"></li><li data-i18n="r_ai"></li><li data-i18n="r_online"></li></ul>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_origin"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
+  </div>
+</div>
+
+<div class="modal" id="mMode" hidden>
+  <div class="card">
+    <h2 data-i18n="m_title"></h2>
+    <h3 data-i18n="m_vs"></h3>
+    <div class="seg" id="segVs"><button data-v="bot" data-i18n="m_bot"></button><button data-v="online" data-i18n="m_online"></button></div>
+    <p class="note" id="timeNote"></p>
+    <div id="netOpts">
+      <h3 data-i18n="m_net"></h3>
+      <div class="netrow">
+        <div class="seg" id="segNet"><button data-v="create" data-i18n="m_create"></button><button data-v="join" data-i18n="m_join"></button></div>
+        <input id="joinCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <p class="note" id="netNote"></p>
+    </div>
+    <div id="boardOpts">
+      <h3 data-i18n="m_board"></h3>
+      <div class="seg" id="segBoard"></div>
+      <p class="note" id="boardNote"></p>
+    </div>
+    <div id="firstOpts">
+      <h3 data-i18n="m_first"></h3>
+      <div class="seg" id="segFirst"><button data-v="first" data-i18n="f_first"></button><button data-v="second" data-i18n="f_second"></button><button data-v="random" data-i18n="f_random"></button></div>
+    </div>
+    <div id="levelOpts">
+      <h3 data-i18n="m_level"></h3>
+      <div class="seg" id="segLevel"><button data-v="easy" data-i18n="lv_easy"></button><button data-v="medium" data-i18n="lv_medium"></button><button data-v="hard" data-i18n="lv_hard"></button></div>
+      <p class="note" id="levelNote"></p>
+    </div>
+    <div class="foot">
+      <button class="btn" id="modeCancel" data-i18n="cancel"></button>
+      <button class="btn primary" id="modeStart" data-i18n="m_start"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mNet" hidden>
+  <div class="card">
+    <h2 id="netTitle"></h2>
+    <div id="netCodeBox" hidden>
+      <div class="netcode" id="netCode"></div>
+      <div class="netlink"><input id="netLink" readonly><button class="btn" id="netCopy" data-i18n="n_copy"></button></div>
+    </div>
+    <p id="netMsg"></p>
+    <div class="foot"><button class="btn" id="netCancel" data-i18n="cancel"></button></div>
+  </div>
+</div>
+
+<script id="clRules">
+"use strict";
+/* RULES-AI-START */
+/* Luật + bộ giải + AI của Nối màu (Color Link), không đụng DOM: chạy trong trang, được chép nguyên văn vào Web Worker cho AI,
+   và cắt ra chạy bằng Node (tools/test-color-link.js).
+   Bàn nằm trong lưới 11x11, ô i = r*11 + c. b[i]: -1 tường (hoặc ngoài bàn), 0 trống, 1..14 quân màu A..N.
+   Mỗi màu 2 viên. Bàn "nối được" khi nối được mọi cặp cùng màu bằng các đường không chung ô, mỗi đường >= 6 ô tính cả 2 viên,
+   đường đi qua ô kề cạnh, không đi qua quân khác; màu mới có 1 viên thì vẫn phải kéo được 1 đường >= 6 ô từ viên đó (viên kia đặt ở cuối đường). */
+const GW = 11, NC = 121, COLORS = 14, MIN_LEN = 6;
+/* 13 bàn đầu hình dạng theo puzzlthink.com/en/color-link-duel (đọc 29/11/2026), Spiral + Bridge mình tự thiết kế.
+   tier 1-4 do chủ game chốt sau khi chơi thử (29/11/2026) */
+const BOARDS = [
+  { id: "classic", vi: "Cổ điển", en: "Classic", tier: 4, rows: ["#######", "#######", "#######", "#######", "#######", "#######", "#######"] },
+  { id: "four_rooms", vi: "Bốn phòng", en: "Four Rooms", tier: 1, rows: ["#####.#####", "#####.#####", "###########", "#####.#####", "###########", ".....#.....", "###########", "#####.#####", "###########", "#####.#####", "#####.#####"] },
+  { id: "donut", vi: "Bánh vòng", en: "Donut", tier: 3, rows: ["#########", "#########", "#########", "###...###", "###...###", "###...###", "#########", "#########", "#########"] },
+  { id: "pillars", vi: "Rừng cột", en: "Pillar Forest", tier: 3, rows: ["#########", "#.##.##.#", "#########", "#########", "#.##.##.#", "#########", "#########", "#.##.##.#", "#########"] },
+  { id: "frame", vi: "Khung tranh", en: "Frame", tier: 2, rows: ["##########", "##########", "##......##", "##.####.##", "##.####.##", "##.####.##", "##.####.##", "##...#..##", "##########", "##########"] },
+  { id: "stairs", vi: "Cầu thang", en: "Stairs", tier: 3, rows: ["###......", "####.....", "#####....", "######...", "#######..", "########.", "#########", ".########", "..#######"] },
+  { id: "h", vi: "Chữ H", en: "H", tier: 3, rows: ["###...###", "###...###", "###...###", "#########", "#########", "#########", "###...###", "###...###", "###...###"] },
+  { id: "zigzag", vi: "Ngoằn ngoèo", en: "Zigzag", tier: 3, rows: ["#########.", "#########.", ".......##.", ".########.", ".##.......", ".#########", ".#########", ".......##.", "#########.", "#########."] },
+  { id: "arrow", vi: "Mũi tên", en: "Arrow", tier: 2, rows: ["....#.....", "...##.....", "..###.....", ".#########", "##########", "##########", ".#########", "..###.....", "...##.....", "....#....."] },
+  { id: "heart", vi: "Trái tim", en: "Heart", tier: 3, rows: ["..##...##..", ".####.####.", "###########", "###########", "###########", "###########", ".#########.", "..#######..", "...#####...", "....###....", ".....#....."] },
+  { id: "diamond", vi: "Kim cương", en: "Diamond", tier: 1, rows: [".....#.....", "....###....", "...#####...", "..#######..", ".#########.", "###########", ".#########.", "..#######..", "...#####...", "....###....", ".....#....."] },
+  { id: "cross", vi: "Chữ thập", en: "Cross", tier: 2, rows: ["...###...", "...###...", "...###...", "#########", "#########", "#########", "...###...", "...###...", "...###..."] },
+  { id: "hourglass", vi: "Đồng hồ cát", en: "Hourglass", tier: 2, rows: ["#########", ".#######.", "..#####..", "...###...", "...###...", "...###...", "..#####..", ".#######.", "#########"] },
+  { id: "spiral", vi: "Xoắn ốc", en: "Spiral", tier: 3, rows: ["###########", "###########", ".........##", "#######..##", "#######..##", "##...##..##", "##..###..##", "##.......##", "##.......##", "###########", "###########"] },
+  { id: "bridge", vi: "Cây cầu", en: "Bridge", tier: 1, rows: ["####...####", "####...####", "####...####", "#########.#", ".....#.....", ".....#.....", ".....#.....", "#.#########", "####...####", "####...####", "####...####"] },
+];
+const boardById = id => BOARDS.find(x => x.id === id) || BOARDS[0];
+function emptyBoard(id) {
+  const b = new Int8Array(NC).fill(-1);
+  boardById(id).rows.forEach((row, r) => { for (let c = 0; c < row.length; c++) if (row[c] === "#") b[r * GW + c] = 0; });
+  return b;
+}
+const boardDims = id => { const B = boardById(id); return { rows: B.rows.length, cols: Math.max(...B.rows.map(x => x.length)) }; };
+const cellCount = id => boardById(id).rows.reduce((n, r) => n + [...r].filter(ch => ch === "#").length, 0);
+const NB = [];
+for (let i = 0; i < NC; i++) {
+  const r = (i / GW) | 0, c = i % GW, a = [];
+  if (r > 0) a.push(i - GW); if (r < GW - 1) a.push(i + GW); if (c > 0) a.push(i - 1); if (c < GW - 1) a.push(i + 1);
+  NB.push(a);
+}
+const dist = (a, b) => Math.abs(((a / GW) | 0) - ((b / GW) | 0)) + Math.abs((a % GW) - (b % GW));
+const adj = (a, b) => dist(a, b) === 1;
+const LETTER = c => "ABCDEFGHIJKLMN"[c - 1] || "?";
+function stonesOf(b) { const s = Array.from({ length: COLORS + 1 }, () => []); for (let i = 0; i < NC; i++) if (b[i] > 0) s[b[i]].push(i); return s; }
+const supplyOf = (b, c) => { let n = 2; for (let i = 0; i < NC; i++) if (b[i] === c) n--; return n; };
+const emptyCount = b => { let n = 0; for (let i = 0; i < NC; i++) if (b[i] === 0) n++; return n; };
+/* số viên phải đặt trong lượt: người mở ván 1 viên, sau đó 2 viên khác màu; thiếu màu/thiếu ô thì ít hơn (0 = chỉ còn cách hô Không thể) */
+function needCount(b, first) {
+  let cols = 0; for (let c = 1; c <= COLORS; c++) if (supplyOf(b, c) > 0) cols++;
+  return Math.min(first ? 1 : 2, cols, emptyCount(b));
+}
+/* stones: [[ô, màu], ...] */
+function validPlace(b, stones, first) {
+  const n = needCount(b, first);
+  if (!Array.isArray(stones) || !n || stones.length !== n) return false;
+  const cs = new Set(), cl = new Set();
+  for (const s of stones) {
+    if (!Array.isArray(s) || s.length !== 2) return false;
+    const [i, c] = s;
+    if (!Number.isInteger(i) || i < 0 || i >= NC || b[i] !== 0 || cs.has(i)) return false;
+    if (!Number.isInteger(c) || c < 1 || c > COLORS || cl.has(c) || supplyOf(b, c) < 1) return false;
+    cs.add(i); cl.add(c);
+  }
+  return true;
+}
+function applyPlace(b, stones) { const n = Int8Array.from(b); for (const [i, c] of stones) n[i] = c; return n; }
+/* Kiểm một lời giải: paths[c] = mảng ô của đường màu c (từ viên này tới viên kia; màu 1 viên: từ viên đó, >= 6 ô).
+   Trả { ok, bad: [màu sai], clash: [ô bị 2 đường dùng chung] } */
+function pathOk(b, c, st, p) {
+  if (!Array.isArray(p) || p.length < MIN_LEN || p.length > NC) return false;
+  if (!p.every(x => Number.isInteger(x) && x >= 0 && x < NC) || new Set(p).size !== p.length) return false;
+  for (let k = 1; k < p.length; k++) if (!adj(p[k - 1], p[k])) return false;
+  const a = p[0], z = p[p.length - 1];
+  if (st.length === 2) {
+    if (!((a === st[0] && z === st[1]) || (a === st[1] && z === st[0]))) return false;
+    for (let k = 1; k < p.length - 1; k++) if (b[p[k]] !== 0) return false;
+  } else {
+    if (a !== st[0]) return false;
+    for (let k = 1; k < p.length; k++) if (b[p[k]] !== 0) return false;
+  }
+  return true;
+}
+function checkPaths(b, paths) {
+  const st = stonesOf(b), bad = [], owner = new Map(), clash = new Set();
+  for (let c = 1; c <= COLORS; c++) {
+    if (!st[c].length) continue;
+    const p = paths && paths[c];
+    if (!pathOk(b, c, st[c], p)) { bad.push(c); continue; }
+    for (const x of p) { if (owner.has(x) && owner.get(x) !== c) { clash.add(x); if (!bad.includes(owner.get(x))) bad.push(owner.get(x)); if (!bad.includes(c)) bad.push(c); } owner.set(x, c); }
+  }
+  return { ok: !bad.length, bad: bad.sort((x, y) => x - y), clash: [...clash] };
+}
+
+/* ---------- BỘ GIẢI: có nối được không? ----------
+   Quay lui từng màu (màu bí nhất trước), kéo đường từ một đầu về đầu kia (ô gần đích trước).
+   Cắt nhánh: tách các vùng ô trống liền nhau; mỗi màu chưa nối cần 1 vùng chạm cả 2 đầu và đủ số ô tối thiểu (có tính chẵn lẻ),
+   màu chỉ có 1 vùng hợp thì cộng nhu cầu vào vùng đó, tổng nhu cầu không vượt số ô. Đường đang kéo không được chạm lại chính nó
+   nếu đi tắt vẫn đủ 6 ô (đi tắt luôn tốt hơn). Thế đã thử thất bại thì nhớ lại.
+   Trả { status: "ok" | "none" | "unknown" (quá giới hạn nút), paths, nodes } */
+function minInner(L, d) {   // đường đã có L ô (tính cả viên đầu), còn cách đích d: số ô giữa tối thiểu còn cần, đúng chẵn lẻ
+  let k = Math.max(MIN_LEN - 1 - L, d - 1, 0);
+  if ((k - (d - 1)) & 1) k++;
+  return k;
+}
+function solve(b0, opt = {}) {
+  const cap = opt.cap || 200000, rnd = opt.rnd || null;
+  // hint: lời giải cũ (paths theo màu); kéo đường thì thử đi theo ô của đường cũ trước
+  const HN = new Int16Array(NC * 2).fill(-1);
+  if (opt.hint) for (let c = 1; c <= COLORS; c++) { const p = opt.hint[c]; if (!p) continue; for (let k = 0; k < p.length; k++) { if (k + 1 < p.length) HN[p[k] * 2] = p[k + 1]; if (k > 0) HN[p[k] * 2 + 1] = p[k - 1]; } }
+  const hintOf = (x, prev) => { const a = HN[x * 2], z = HN[x * 2 + 1]; return a >= 0 && a !== prev ? a : z >= 0 && z !== prev ? z : -1; };
+  const blk = new Uint8Array(NC);
+  for (let i = 0; i < NC; i++) blk[i] = b0[i] !== 0 ? 1 : 0;
+  const st = stonesOf(b0), cols = [];
+  for (let c = 1; c <= COLORS; c++) if (st[c].length) cols.push(c);
+  const done = new Uint8Array(COLORS + 1), paths = Array(COLORS + 1).fill(null), pos = new Int16Array(NC).fill(-1), pc = new Int8Array(NC);
+  const comp = new Int16Array(NC), csize = [], stk = new Int16Array(NC), dem = [];
+  let nodes = 0, aborted = false, freeTotal = 0, doneMask = 0;
+  const memo = new Set();
+  function flood() {
+    comp.fill(-1); csize.length = 0; freeTotal = 0;
+    for (let i = 0; i < NC; i++) {
+      if (blk[i] || comp[i] >= 0) continue;
+      const id = csize.length; let n = 0, sz = 0; stk[n++] = i; comp[i] = id;
+      while (n) { const x = stk[--n]; sz++; for (const y of NB[x]) if (!blk[y] && comp[y] < 0) { comp[y] = id; stk[n++] = y; } }
+      csize.push(sz); freeTotal += sz;
+    }
+  }
+  const comps = x => { const a = []; for (const y of NB[x]) if (!blk[y] && !a.includes(comp[y])) a.push(comp[y]); return a; };
+  const freeNb = x => { let n = 0; for (const y of NB[x]) if (!blk[y]) n++; return n; };
+  // cur: màu đang kéo { c, h (đầu đường), t (đích, -1 nếu màu 1 viên), L (số ô đã có) }
+  function feasible(cur) {
+    flood(); dem.length = csize.length; dem.fill(0);
+    let total = 0;
+    const req = (cands, k) => {
+      if (k <= 0) return true;
+      let only = -1, n = 0;
+      for (const g of cands) if (csize[g] >= k) { n++; only = g; }
+      if (!n) return false;
+      total += k; if (n === 1) dem[only] += k;
+      return true;
+    };
+    const both = (a, z) => { const ca = comps(a), cz = comps(z); return ca.filter(g => cz.includes(g)); };
+    if (cur) {
+      if (cur.t >= 0) { if (!(adj(cur.h, cur.t) && cur.L + 1 >= MIN_LEN) && !req(both(cur.h, cur.t), minInner(cur.L, dist(cur.h, cur.t)))) return false; }
+      else if (!req(comps(cur.h), MIN_LEN - cur.L)) return false;
+    }
+    for (const c of cols) {
+      if (done[c] || (cur && c === cur.c)) continue;
+      const s = st[c];
+      if (s.length === 2) { if (!req(both(s[0], s[1]), minInner(1, dist(s[0], s[1])))) return false; }
+      else if (!req(comps(s[0]), MIN_LEN - 1)) return false;
+    }
+    if (total > freeTotal) return false;
+    for (let g = 0; g < dem.length; g++) if (dem[g] > csize[g]) return false;
+    return true;
+  }
+  function pick() {
+    let best = -1, bs = Infinity;
+    for (const c of cols) {
+      if (done[c]) continue;
+      const s = st[c];
+      const v = Math.min(...s.map(freeNb)) * 100 + (s.length === 2 ? dist(s[0], s[1]) : 50);
+      if (v < bs) { bs = v; best = c; }
+    }
+    return best;
+  }
+  const W4 = new Int32Array(4);
+  function key() { W4.fill(0); for (let i = 0; i < NC; i++) if (blk[i] && !b0[i]) W4[i >> 5] |= 1 << (i & 31); return W4.join(",") + "|" + doneMask; }
+  function commit(c, path) {
+    paths[c] = path.slice(); done[c] = 1; doneMask |= 1 << c;
+    const ok = feasible(null) && rest();
+    if (!ok) { done[c] = 0; doneMask &= ~(1 << c); paths[c] = null; }
+    return ok;
+  }
+  function rest() {
+    const c = pick();
+    if (c < 0) return true;
+    if (++nodes > cap) { aborted = true; return false; }
+    const k = key();
+    if (memo.has(k)) return false;
+    const s = st[c]; let ok;
+    if (s.length === 2) {
+      const [a, z] = freeNb(s[0]) <= freeNb(s[1]) ? [s[0], s[1]] : [s[1], s[0]];
+      pos[a] = 0; pc[a] = c; ok = pair(c, [a], z); pos[a] = -1; pc[a] = 0;
+    } else ok = lone(c, [s[0]], new Set());
+    if (!ok && !aborted) memo.add(k);
+    return ok;
+  }
+  // ô n chạm lại đường cũ (không phải ô đầu) mà đi tắt vẫn đủ 6 ô: bỏ
+  function touches(c, n, L, t) {
+    for (const o of NB[n]) { const p = pos[o]; if (pc[o] === c && p >= 0 && p < L - 1 && p + 2 + dist(n, t) >= MIN_LEN) return true; }
+    return false;
+  }
+  function pair(c, path, t) {
+    if (++nodes > cap) { aborted = true; return false; }
+    const h = path[path.length - 1], L = path.length;
+    if (adj(h, t) && L + 1 >= MIN_LEN) { path.push(t); const r = commit(c, path); path.pop(); return r; }
+    const cand = NB[h].filter(n => !blk[n] && !touches(c, n, L, t));
+    const hn = opt.hint ? hintOf(h, L > 1 ? path[L - 2] : -1) : -1;
+    cand.sort((x, y) => (y === hn) - (x === hn) || dist(x, t) - dist(y, t) || (rnd ? rnd() - .5 : 0));
+    for (const n of cand) {
+      blk[n] = 1; pos[n] = L; pc[n] = c; path.push(n);
+      const r = feasible({ c, h: n, t, L: L + 1 }) && pair(c, path, t);
+      path.pop(); blk[n] = 0; pos[n] = -1; pc[n] = 0;
+      if (r) return true;
+      if (aborted) return false;
+    }
+    return false;
+  }
+  function lone(c, path, seen) {
+    if (++nodes > cap) { aborted = true; return false; }
+    if (path.length === MIN_LEN) {
+      const k = path.slice().sort((x, y) => x - y).join(".");
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return commit(c, path);
+    }
+    const h = path[path.length - 1], hn = opt.hint ? hintOf(h, path.length > 1 ? path[path.length - 2] : -1) : -1;
+    const cand = NB[h].filter(n => !blk[n]);
+    cand.sort((x, y) => (y === hn) - (x === hn) || freeNb(x) - freeNb(y) || (rnd ? rnd() - .5 : 0));
+    for (const n of cand) {
+      blk[n] = 1; path.push(n);
+      const r = feasible({ c, h: n, t: -1, L: path.length }) && lone(c, path, seen);
+      path.pop(); blk[n] = 0;
+      if (r) return true;
+      if (aborted) return false;
+    }
+    return false;
+  }
+  const ok = feasible(null) && rest();
+  return { status: ok ? "ok" : aborted ? "unknown" : "none", paths: ok ? paths : null, nodes };
+}
+
+/* ---------- AI ----------
+   Không bao giờ tự làm hỏng bàn khi còn nước an toàn (mức ★ đôi khi đặt ẩu), luôn kiểm bàn đối thủ để lại, hỏng thì hô Không thể.
+   Kiểm một viên mới có an toàn không bằng lời giải đang có: viên nằm ngoài mọi đường và vẫn kéo được đường của nó qua phần trống
+   không ai dùng thì chắc chắn an toàn; không thì giải lại (đi theo đường cũ trước), quá giới hạn coi như không an toàn.
+   Màu chưa có viên nào thì như nhau nên chỉ thử 1 màu đại diện. ★★★ nhìn trước 1 lượt: nước nào để đối thủ hết đường đặt an toàn
+   thì đi ngay; còn lại chọn nước để đối thủ ít lựa chọn nhất (ít màu lẻ, ít chỗ trống cho màu mới). */
+const AI_LEVELS = {
+  easy:   { detect: 3000,   cap: 1500, sloppy: .25, want: 6,  look: 0, ms: 600 },
+  medium: { detect: 80000,  cap: 4000, sloppy: 0,   want: 24, look: 0, ms: 1200 },
+  hard:   { detect: 400000, cap: 6000, sloppy: 0,   want: 40, look: 1, ms: 1400 },
+};
+function shuffle(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+/* ô rảnh: ô trống không thuộc đường nào (trừ đường của màu skip) */
+function freeMask(b, paths, skip) {
+  const f = new Uint8Array(NC);
+  for (let i = 0; i < NC; i++) f[i] = b[i] === 0 ? 1 : 0;
+  for (let c = 1; c <= COLORS; c++) if (c !== skip && paths[c]) for (const x of paths[c]) f[x] = 0;
+  return f;
+}
+/* đường 6 ô bắt đầu từ ô x (x là viên mới), các ô sau đi trong ô rảnh */
+function freePath6(x, free) {
+  const path = [x], used = new Set([x]);
+  const go = () => {
+    if (path.length === MIN_LEN) return true;
+    for (const n of NB[path[path.length - 1]]) if (free[n] && !used.has(n)) { used.add(n); path.push(n); if (go()) return true; path.pop(); used.delete(n); }
+    return false;
+  };
+  return go() ? path.slice() : null;
+}
+/* đường từ viên s tới ô x (>= 6 ô) qua ô rảnh; tìm có giới hạn */
+function pathTo(s, x, free) {
+  const path = [s], used = new Uint8Array(NC); used[s] = 1;
+  let budget = 4000;
+  const go = () => {
+    if (--budget < 0) return false;
+    const h = path[path.length - 1];
+    const cand = NB[h].filter(n => free[n] && !used[n]).sort((p, q) => dist(p, x) - dist(q, x));
+    for (const n of cand) {
+      if (n === x) { if (path.length + 1 >= MIN_LEN) { path.push(n); return true; } continue; }
+      used[n] = 1; path.push(n);
+      if (go()) return true;
+      path.pop(); used[n] = 0;
+    }
+    return false;
+  };
+  return go() ? path.slice() : null;
+}
+/* Thêm viên (x, c) vào bàn b đang có lời giải sol. quick: chỉ dùng cách chắc chắn, không giải lại.
+   Trả lời giải mới { status, paths } hoặc null */
+function addStone(b, sol, x, c, cap, quick) {
+  const P = sol.paths, cnt = (() => { let n = 0; for (let i = 0; i < NC; i++) if (b[i] === c) n++; return n; })();
+  if (cnt === 1 && P[c]) {   // màu lẻ, x nằm trên chính đường của nó ở ô thứ 6 trở đi: cắt đường tại x
+    const k = P[c].indexOf(x);
+    if (k >= MIN_LEN - 1) { const np = P.slice(); np[c] = P[c].slice(0, k + 1); return { status: "ok", paths: np }; }
+  }
+  let on = false;
+  for (let d = 1; d <= COLORS && !on; d++) if (d !== c && P[d] && P[d].includes(x)) on = true;
+  if (!on) {
+    if (cnt === 1) {
+      const s = b.indexOf(c), f = freeMask(b, P, c), p = pathTo(s, x, f);
+      if (p) { const np = P.slice(); np[c] = p; return { status: "ok", paths: np }; }
+    } else if (cnt === 0 && (!P[c])) {
+      const f = freeMask(b, P, 0); f[x] = 0;
+      const p = freePath6(x, f);
+      if (p) { const np = P.slice(); np[c] = p; return { status: "ok", paths: np }; }
+    }
+  }
+  if (quick) return null;
+  const r = solve(applyPlace(b, [[x, c]]), { cap, hint: P });
+  return r.status === "ok" ? r : null;
+}
+/* Từ một lời giải: số màu lẻ (1 viên) và số đường 6 ô mới còn vẽ được trong phần trống không ai dùng (tối đa 3, không quá số màu chưa dùng) */
+function slack(b, sol) {
+  const st = stonesOf(b), free = freeMask(b, sol.paths, 0);
+  let lone = 0, absent = 0, room = 0;
+  for (let c = 1; c <= COLORS; c++) { if (st[c].length === 1) lone++; else if (!st[c].length) absent++; }
+  for (let i = 0; i < NC && room < 3; i++) if (free[i]) { free[i] = 0; const p = freePath6(i, free); if (p) { room++; for (const x of p) free[x] = 0; } }
+  return { lone, room: Math.min(room, absent) };
+}
+const quickSafe = (n, sl) => n === 0 ? false : n === 1 ? (sl.lone >= 1 || sl.room >= 1) : (sl.lone >= 2 || (sl.lone >= 1 && sl.room >= 1) || sl.room >= 2);
+/* Tìm các nước an toàn trên bàn b (đang nối được, lời giải sol). Trả [{ stones, sol }], tối đa want nước.
+   all = true: tìm kỹ (dùng để biết đối thủ còn nước không), dừng khi thấy 1 nước. */
+function safeMoves(b, first, sol, L, rnd, want, deadline, all) {
+  const n = needCount(b, first);
+  if (!n) return [];
+  const st = stonesOf(b), opts = [], absent = [];
+  for (let c = 1; c <= COLORS; c++) { if (st[c].length === 1) opts.push(c); else if (!st[c].length) absent.push(c); }
+  shuffle(absent, rnd);
+  if (absent.length) opts.push(absent[0]);
+  const empt = []; for (let i = 0; i < NC; i++) if (b[i] === 0) empt.push(i);
+  const cand = [];
+  for (const c of opts) for (const i of empt) cand.push([i, c]);
+  shuffle(cand, rnd);
+  // viên đơn an toàn: lượt 1 cách chắc chắn, lượt 2 giải lại (có giới hạn thời gian)
+  const singles = [], left = [];
+  const enough = () => n === 1 ? singles.length >= want : singles.length >= Math.max(12, want);
+  for (const s of cand) { const r = addStone(b, sol, s[0], s[1], 0, true); if (r) singles.push({ s, sol: r }); else left.push(s); if (enough()) break; }
+  if (!enough()) for (const s of left) {
+    if (Date.now() > deadline) break;
+    const r = addStone(b, sol, s[0], s[1], L.cap, false);
+    if (r) { singles.push({ s, sol: r }); if (all && n === 1) break; }
+    if (enough()) break;
+  }
+  if (n === 1) return singles.slice(0, want).map(x => ({ stones: [x.s], sol: x.sol }));
+  // ghép cặp: viên thứ hai thêm vào trên lời giải sau viên thứ nhất
+  const res = [], tried = new Set();
+  const pairsOf = [];
+  for (let p = 0; p < singles.length; p++) for (let q = 0; q < singles.length; q++) if (p !== q) pairsOf.push([p, q]);
+  shuffle(pairsOf, rnd);
+  for (const [p, q] of pairsOf) {
+    if (res.length >= want || (all && res.length) || Date.now() > deadline) break;
+    const a = singles[p], z = singles[q];
+    if (a.s[0] === z.s[0]) continue;
+    const ca = a.s[1]; let cz = z.s[1];
+    if (ca === cz) {
+      if (st[ca].length) continue;            // cùng 1 màu lẻ: không được
+      cz = absent[1]; if (!cz) continue;      // cả hai là màu mới: viên thứ hai lấy màu mới khác
+    }
+    const kk = [a.s[0] + ":" + ca, z.s[0] + ":" + cz].sort().join("|");
+    if (tried.has(kk)) continue;
+    tried.add(kk);
+    const b1 = applyPlace(b, [[a.s[0], ca]]);
+    const r = addStone(b1, a.sol, z.s[0], cz, L.cap, false);
+    if (r) res.push({ stones: [[a.s[0], ca], [z.s[0], cz]], sol: r });
+  }
+  return res;
+}
+/* Người tới lượt trên bàn b (đang nối được) còn nước đặt an toàn không? (không chắc thì coi như còn) */
+function hasSafeMove(b, first, sol, L, rnd, deadline) {
+  const n = needCount(b, first);
+  if (!n) return false;
+  if (quickSafe(n, slack(b, sol))) return true;
+  if (Date.now() > deadline) return true;
+  return safeMoves(b, first, sol, L, rnd, 1, deadline, true).length > 0 || Date.now() > deadline;
+}
+function randomMove(b, first, rnd) {
+  const n = needCount(b, first);
+  const empt = []; for (let i = 0; i < NC; i++) if (b[i] === 0) empt.push(i);
+  const cols = []; for (let c = 1; c <= COLORS; c++) if (supplyOf(b, c) > 0) cols.push(c);
+  shuffle(empt, rnd); shuffle(cols, rnd);
+  return { stones: Array.from({ length: n }, (_, k) => [empt[k], cols[k]]) };
+}
+/* Quyết định của AI ở lượt đặt: { declare: true } hoặc { stones, sol? }. opt.hint: lời giải AI biết ở lượt trước (cho nhanh). */
+function aiPick(b, first, level, opt = {}) {
+  const L = AI_LEVELS[level] || AI_LEVELS.medium, rnd = opt.rnd || Math.random, t0 = Date.now(), deadline = t0 + (opt.ms || L.ms);
+  b = Int8Array.from(b);
+  const n = needCount(b, first);
+  // 1) bàn đối thủ để lại còn nối được không?
+  let cur = solve(b, { cap: L.detect, hint: opt.hint });
+  if (cur.status === "none") return first ? randomMove(b, first, rnd) : { declare: true };
+  if (!n) return { declare: true };   // hết quân / hết ô: chỉ còn cách hô
+  if (L.sloppy && rnd() < L.sloppy) return randomMove(b, first, rnd);   // ★: đôi khi đặt bừa không kiểm
+  if (cur.status !== "ok") {
+    for (let k = 0; k < 3 && cur.status !== "ok"; k++) cur = solve(b, { cap: L.detect / 2, rnd });
+    if (cur.status !== "ok") return randomMove(b, first, rnd);
+  }
+  const moves = safeMoves(b, first, cur, L, rnd, L.want, deadline, false);
+  if (!moves.length) return randomMove(b, first, rnd);
+  if (!L.look) return moves[0];
+  // 2) ★★★: nhìn trước một lượt
+  const dl2 = t0 + (opt.ms || L.ms) * 2;
+  let best = moves[0], bs = -Infinity;
+  for (const m of moves) {
+    const nb = applyPlace(b, m.stones), sl = slack(nb, m.sol), n2 = needCount(nb, false);
+    if (!quickSafe(n2, sl) && !hasSafeMove(nb, false, m.sol, L, rnd, Math.min(dl2, Date.now() + 700))) return { ...m, win: true };
+    const v = -(Math.min(sl.lone, 3) * 2 + sl.room) + rnd() * .9;
+    if (v > bs) { bs = v; best = m; }
+    if (Date.now() > dl2) break;
+  }
+  return best;
+}
+/* RULES-AI-END */
+</script>
+
+<script>
+"use strict";
+/* ============================================================
+   NỐI MÀU / COLOR LINK (đấu 1v1; luật theo puzzlthink.com/en/color-link-duel, đọc 29/11/2026)
+   Hai người thay nhau đặt viên 14 màu (mỗi màu 2 viên) sao cho bàn luôn "nối được". Ai thấy bàn đối thủ để lại
+   không nối được nữa thì hô Không thể!: người bị hô phải vẽ đủ mọi đường (online 2 phút), vẽ được thì người bị hô thắng.
+   Đấu AI (3 mức sao, chọn bàn, không tính giờ) hoặc online 1v1 (1 phút mỗi lượt đặt, 2 phút chứng minh).
+   ============================================================ */
+const $ = (s, root = document) => root.querySelector(s);
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- MÀU QUÂN (A..N) ---------- */
+const SC = [null, "#e53935", "#fb8c00", "#fdd835", "#9ccc65", "#2e9d4f", "#26c6da", "#1e6fd9", "#283593", "#8e24aa", "#ec407a", "#f8a5c2", "#8d1b3d", "#8d6e63", "#546e7a"];
+const SK = c => (c === 3 || c === 4 || c === 6 || c === 11) ? "#2b2a33" : "#fff";   // màu chữ trên viên sáng
+const stoneHTML = (c, cls = "", style = "") => `<div class="st ${cls}" style="--sc:${SC[c]};--sk:${SK(c)};${style}"><span>${LETTER(c)}</span></div>`;
+
+/* ---------- ĐA NGÔN NGỮ (vi / en) ---------- */
+const I18N = {
+vi: {
+  title: "Nối màu", brand: "Nối màu",
+  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn cờ", b_undo: "Đi lại", cancel: "Quay lại",
+  b_call: "Không thể!", b_call_sure: "Chắc chắn?", b_place: "Đặt {0}/{1}", b_clear: "Bỏ các viên vừa chọn", b_pclear: "Xoá hết", b_giveup: "Bỏ cuộc",
+  r_intro: "Hai người thay nhau đặt các viên màu lên bàn, nhưng bàn phải luôn <b>nối được</b>. Khi nghĩ bàn đối thủ vừa để lại không nối được nữa, hãy hô <b>Không thể!</b>",
+  f1: "Hai viên cùng màu đứng sát nhau vẫn cần đường dài 6 ô.", f2: "Bàn nối được: các đường không cắt nhau.", f3: "Không nối được: viên B bị nhốt trong góc.",
+  r_h_rules: "Luật chơi",
+  r_stones: "Có <b>14 màu</b> (A tới N), mỗi màu <b>2 viên</b>, tổng 28 viên. Viên không thuộc về ai, hai người lấy chung.",
+  r_turn: "Người đi đầu đặt <b>1 viên</b>. Sau đó mỗi lượt đặt <b>2 viên khác màu</b> vào ô trống. Chỉ còn 1 màu chưa đặt hết thì đặt 1 viên.",
+  r_cond: "<b>Điều kiện nối được</b>: nối được mỗi cặp cùng màu bằng một đường đi qua các ô kề cạnh, đường dài <b>ít nhất 6 ô tính cả 2 viên</b>, không đi qua viên khác, và các đường không đi chung ô (không cắt nhau). Trong lúc chơi không ai vẽ đường, chỉ cần có một cách nối.",
+  r_lone: "Màu mới đặt 1 viên thì vẫn phải còn chỗ cho viên kia: kéo được một đường dài ít nhất 6 ô từ viên đó, viên kia coi như nằm ở ô cuối đường.",
+  r_walls: "Bàn có hình thì có các ô tường: không đặt viên và không vẽ đường qua đó.",
+  r_h_call: "Hô Không thể!",
+  r_call: "Tới lượt mình, thay vì đặt viên, bạn có thể hô <b>Không thể!</b> nếu nghĩ bàn hiện tại không nối được (từ lượt thứ hai của ván).",
+  r_proof: "Người bị hô phải <b>vẽ đủ mọi đường</b>. Vẽ được: người bị hô thắng. Bỏ cuộc hoặc hết giờ: người hô thắng. Mỗi trận chỉ 1 ván.",
+  r_whole: "Hô là xét cả bàn hiện tại, không chỉ 2 viên vừa đặt. Bàn bạn nhận đã hỏng thì nên hô ngay, đặt tiếp là thua.",
+  r_out: "Tới lượt mà hết viên (hoặc hết ô trống) thì chỉ còn cách hô Không thể!.",
+  r_h_opp: "Bàn và đối thủ",
+  r_boards: "Có <b>15 bàn</b>: bàn Cổ điển 7×7 và 14 bàn có hình, chia 4 mức ★ ★★ ★★★ ★★★★ theo độ khó.",
+  r_ai: "<b>AI</b> có 3 mức ★ ★★ ★★★. Bạn chọn bàn, đi trước hay đi sau. Chơi với AI không tính giờ và có nút <b>Đi lại</b>. Bị AI hô thì vẽ đường bằng cách kéo từ một viên qua các ô.",
+  r_online: "<b>Chơi online</b>: một người tạo phòng rồi gửi mã 5 ký tự hoặc link mời. Chủ phòng chọn bàn và lượt đi, chơi lại thì đổi lượt. Mỗi lượt đặt có <b>1 phút</b>, chứng minh có <b>2 phút</b>, hết giờ là thua.",
+  r_origin: "Lấy cảm hứng từ Color Link trong The Devil's Plan mùa 3 (Netflix)",
+  r_ok: "Đã hiểu",
+  q1: "Mỗi lượt đặt <b>2 viên khác màu</b> (người đi đầu: 1 viên).",
+  q2: "Mỗi cặp cùng màu phải nối được bằng đường <b>≥ 6 ô</b>, các đường không chung ô.",
+  q3: "Thấy bàn không nối được nữa thì bấm <b>Không thể!</b>",
+  q4: "Bị hô thì phải vẽ đủ các đường mới thắng.",
+  m_title: "Ván mới", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online",
+  m_net: "Phòng online", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng",
+  m_net_create: "Bàn và lượt đi bạn chọn ở dưới áp dụng cho cả hai người.",
+  m_net_join: "Nhập mã phòng bạn bè gửi, hoặc mở thẳng link mời của họ. Chủ phòng chọn bàn và lượt đi.",
+  tn_bot: "Chơi với AI không tính giờ.", tn_online: "Online: mỗi lượt đặt 1 phút, chứng minh 2 phút. Hết giờ là thua.",
+  m_board: "Bàn chơi", b_random: "Ngẫu nhiên", bn_random: "Rút ngẫu nhiên 1 trong 15 bàn mỗi ván.", bn_cells: "{0} · {1} ô",
+  m_first: "Lượt đi", f_first: "Đi trước", f_second: "Đi sau", f_random: "Ngẫu nhiên",
+  m_level: "Độ khó của AI", m_start: "Bắt đầu ván mới", m_forfeit: "Bỏ ván này, chơi ván mới",
+  lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
+  lvn_easy: "Đôi khi đặt ẩu làm hỏng bàn. Hợp để làm quen luật và tập hô Không thể.",
+  lvn_medium: "Không bao giờ tự làm hỏng bàn khi còn chỗ, hô Không thể rất chuẩn.",
+  lvn_hard: "Như ★★, thêm tính trước một lượt để dồn bạn vào thế hết chỗ đặt.",
+  role_first: "Đi trước", role_second: "Đi sau",
+  st_notstarted: "<b>Chưa bắt đầu</b> · Bấm <b>Ván mới</b> để chọn bàn và bắt đầu",
+  st_place1: "<b>Lượt bạn</b> · Đặt 1 viên", st_place2: "<b>Lượt bạn</b> · Đặt 2 viên khác màu",
+  st_out: "<b>Lượt bạn</b> · Hết viên để đặt, chỉ còn cách hô Không thể!",
+  st_bot: "<b>AI đang nghĩ…</b>", st_remote: "<b>Lượt đối thủ</b> · đang chờ đối thủ đặt…",
+  st_called_you: "<b>{0} hô Không thể!</b> · Hãy vẽ đủ mọi đường để thắng",
+  st_called_them: "<b>Bạn hô Không thể!</b> · {0} đang vẽ đường…",
+  st_ai_proving: "<b>Bạn hô Không thể!</b> · AI đang thử nối…",
+  st_over: "<b>Ván đã xong</b> · Bấm Ván mới để chơi tiếp",
+  st_timer: " · còn {0}",
+  hint_pick: "Chọn màu rồi bấm vào ô trống", hint_pick2: "Chọn thêm 1 màu khác", hint_ready: "Bấm Đặt để chốt lượt", hint_wait: "Chờ tới lượt bạn",
+  hint_nocolor: "Chọn một màu trước đã",
+  hint_proof: "Kéo từ một viên qua các ô tới viên cùng màu. Màu có 1 viên: kéo ít nhất 6 ô. Bấm lại vào viên để vẽ lại.",
+  hint_proof_watch: "Đối thủ đang vẽ đường", hint_proof_ai: "AI đang thử nối các cặp",
+  i_board: "Bàn", i_stones: "Đã đặt", i_lone: "Màu đang lẻ", i_mode: "Chế độ", i_mode_bot: "Đấu AI · {0}", i_mode_online: "Online", i_none: "không có",
+  you: "Bạn", ai: "AI",
+  go_you: "BẠN THẮNG!", go_bot: "AI THẮNG!", go_opp: "ĐỐI THỦ THẮNG!", go_aborted: "VÁN ĐÃ DỪNG",
+  gs_proved_me: "Bạn đã nối được mọi cặp: lời hô Không thể của {0} là sai.",
+  gs_proved_other: "{0} nối được mọi cặp: lời hô Không thể của bạn là sai.",
+  gs_broken_me: "Bàn không còn nối được: bạn hô đúng.",
+  gs_broken_other: "Bàn không còn nối được: {0} hô đúng.",
+  gs_failed_me: "Bạn bỏ cuộc, {0} thắng.", gs_failed_ai: "AI không nối được bàn này, bạn thắng.", gs_failed_other: "{0} bỏ cuộc, bạn thắng.",
+  gs_ptimeout_me: "Bạn hết 2 phút mà chưa nối xong.", gs_ptimeout_other: "{0} hết 2 phút mà chưa nối xong.",
+  gs_timeout_me: "Bạn hết 1 phút mà chưa đặt viên.", gs_timeout_other: "{0} hết 1 phút mà chưa đặt viên.",
+  gs_left: "Đối thủ đã rời phòng.", gs_aborted: "Ván online bị dừng giữa chừng.",
+  gs_demo_ok: " Thật ra bàn vẫn nối được: bấm Xem bàn cờ để xem một cách nối.", gs_demo_none: " Bàn đúng là không nối được nữa.",
+  go_rematch: "Chơi lại", go_rm_wait: "Đã mời chơi lại, đang chờ đối thủ đồng ý…", go_rm_them: "Đối thủ muốn chơi lại! Bấm Chơi lại để bắt đầu (hai bên đổi lượt).",
+  n_title_host: "Phòng của bạn", n_title_join: "Vào phòng", n_title_err: "Không kết nối được",
+  n_connecting: "Đang kết nối…", n_wait: "Gửi mã hoặc link này cho bạn bè. Đang chờ đối thủ vào phòng…",
+  n_joining: "Đang vào phòng {0}…", n_copy: "Chép link", n_copied: "Đã chép!", n_close: "Đóng",
+  n_err_code: "Mã phòng gồm 5 ký tự, bạn kiểm tra lại nhé.",
+  n_err_nopeer: "Không tìm thấy phòng {0}. Mã có thể sai, hoặc chủ phòng đã đóng phòng.",
+  n_err_full: "Phòng này đã đủ 2 người.",
+  n_err_version: "Hai máy đang chạy hai phiên bản game khác nhau. Tải lại trang (Ctrl+F5) ở cả hai máy rồi thử lại.",
+  n_err_timeout: "Chờ quá lâu mà không nối được tới chủ phòng. Mạng của một trong hai bên có thể đang chặn kết nối.",
+  n_err_desync: "Hai máy bị lệch trạng thái ván nên ván online đã dừng.",
+  n_err_net: "Lỗi kết nối ({0}). Thử lại sau ít phút.",
+  n_err_lib: "Không tải được thư viện kết nối PeerJS. Kiểm tra mạng rồi thử lại.",
+},
+en: {
+  title: "Color Link", brand: "Color Link",
+  b_rules: "Rules", b_new: "New game", b_view: "View board", b_undo: "Undo", cancel: "Back",
+  b_call: "Impossible!", b_call_sure: "Sure?", b_place: "Place {0}/{1}", b_clear: "Remove the stones you picked", b_pclear: "Clear all", b_giveup: "Give up",
+  r_intro: "Two players take turns placing colored stones, but the board must always stay <b>linkable</b>. When you think the board your opponent just left can no longer be linked, call <b>Impossible!</b>",
+  f1: "Even two same-colored stones side by side need a 6-cell line.", f2: "A linkable board: no lines cross.", f3: "Not linkable: stone B is boxed into the corner.",
+  r_h_rules: "Rules",
+  r_stones: "There are <b>14 colors</b> (A to N), <b>2 stones</b> each, 28 in all. Stones belong to nobody; both players draw from the same supply.",
+  r_turn: "The opener places <b>1 stone</b>. After that, each turn places <b>2 stones of different colors</b> on empty cells. If only one color is left in the supply, place 1.",
+  r_cond: "<b>Linkable</b> means every same-colored pair can be joined by a line through side-by-side cells, at least <b>6 cells long counting both stones</b>, never passing over another stone, with no two lines sharing a cell (no crossings). Nobody draws lines during play; some way of joining just has to exist.",
+  r_lone: "A color with one stone down must still have room for its partner: a line of at least 6 cells must fit from that stone, with the partner taken to sit on the last cell.",
+  r_walls: "Shaped boards have wall cells: no stones and no lines there.",
+  r_h_call: "Calling Impossible!",
+  r_call: "On your turn, instead of placing, you can call <b>Impossible!</b> if you think the board cannot be linked (from the second turn of the game on).",
+  r_proof: "The called player must <b>draw every line</b>. If they do, they win. If they give up or run out of time, the caller wins. A match is a single round.",
+  r_whole: "A call judges the whole board as it is, not just the last two stones. If the board you receive is already broken, call it: placing on it loses.",
+  r_out: "If your turn comes with no stones (or no empty cells) left, calling Impossible! is your only option.",
+  r_h_opp: "Boards and opponents",
+  r_boards: "There are <b>15 boards</b>: the Classic 7×7 and 14 shaped boards, rated ★ ★★ ★★★ ★★★★ by difficulty.",
+  r_ai: "The <b>AI</b> has 3 levels ★ ★★ ★★★. You pick the board and whether to go first or second. Games against the AI have no clock and you can <b>Undo</b>. When the AI calls on you, draw lines by dragging from a stone across the cells.",
+  r_online: "<b>Online</b>: one player creates a room and sends the 5-letter code or invite link. The host picks the board and who goes first; in a rematch the order swaps. Each placement has <b>1 minute</b> and a proof has <b>2 minutes</b>; run out of time and you lose.",
+  r_origin: "Inspired by Color Link on The Devil's Plan season 3 (Netflix)",
+  r_ok: "Got it",
+  q1: "Each turn place <b>2 stones of different colors</b> (the opener: 1).",
+  q2: "Every same-colored pair must be linkable by a line of <b>6+ cells</b>, lines never share cells.",
+  q3: "When the board can no longer be linked, press <b>Impossible!</b>",
+  q4: "If you are called, draw every line to win.",
+  m_title: "New Game", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online",
+  m_net: "Online room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code",
+  m_net_create: "The board and turn order you pick below apply to both players.",
+  m_net_join: "Enter the room code your friend sent you, or just open their invite link. The host picks the board and turn order.",
+  tn_bot: "Games against the AI have no clock.", tn_online: "Online: 1 minute per placement, 2 minutes to prove. Run out of time and you lose.",
+  m_board: "Board", b_random: "Random", bn_random: "Deals one of the 15 boards at random each game.", bn_cells: "{0} · {1} cells",
+  m_first: "Turn order", f_first: "Go first", f_second: "Go second", f_random: "Random",
+  m_level: "AI difficulty", m_start: "Start new game", m_forfeit: "Abandon this game, start new",
+  lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
+  lvn_easy: "Sometimes breaks the board by accident. Good for learning the rules.",
+  lvn_medium: "Never breaks the board while there is room, and its Impossible calls are spot on.",
+  lvn_hard: "Like ★★, plus it looks one turn ahead to squeeze you out of safe placements.",
+  role_first: "First", role_second: "Second",
+  st_notstarted: "<b>Not started</b> · Press <b>New game</b> to pick a board and start",
+  st_place1: "<b>Your turn</b> · Place 1 stone", st_place2: "<b>Your turn</b> · Place 2 stones of different colors",
+  st_out: "<b>Your turn</b> · No stones left to place: you can only call Impossible!",
+  st_bot: "<b>The AI is thinking…</b>", st_remote: "<b>Opponent's turn</b> · waiting for their placement…",
+  st_called_you: "<b>{0} called Impossible!</b> · Draw every line to win",
+  st_called_them: "<b>You called Impossible!</b> · {0} is drawing lines…",
+  st_ai_proving: "<b>You called Impossible!</b> · The AI is trying to link…",
+  st_over: "<b>Game over</b> · Press New game to play again",
+  st_timer: " · {0} left",
+  hint_pick: "Pick a color, then tap an empty cell", hint_pick2: "Pick one more, different color", hint_ready: "Press Place to finish your turn", hint_wait: "Wait for your turn",
+  hint_nocolor: "Pick a color first",
+  hint_proof: "Drag from a stone across the cells to its partner. A lone stone needs a line of 6+ cells. Tap a stone again to redraw.",
+  hint_proof_watch: "Your opponent is drawing lines", hint_proof_ai: "The AI is trying to link every pair",
+  i_board: "Board", i_stones: "Placed", i_lone: "Lone colors", i_mode: "Mode", i_mode_bot: "Vs AI · {0}", i_mode_online: "Online", i_none: "none",
+  you: "You", ai: "AI",
+  go_you: "YOU WIN!", go_bot: "AI WINS!", go_opp: "OPPONENT WINS!", go_aborted: "GAME STOPPED",
+  gs_proved_me: "You linked every pair: {0}'s Impossible call was wrong.",
+  gs_proved_other: "{0} linked every pair: your Impossible call was wrong.",
+  gs_broken_me: "The board could no longer be linked: your call was right.",
+  gs_broken_other: "The board could no longer be linked: {0}'s call was right.",
+  gs_failed_me: "You gave up, {0} wins.", gs_failed_ai: "The AI could not link this board, you win.", gs_failed_other: "{0} gave up, you win.",
+  gs_ptimeout_me: "Your 2 minutes ran out before you finished.", gs_ptimeout_other: "{0}'s 2 minutes ran out before they finished.",
+  gs_timeout_me: "Your minute ran out before you placed.", gs_timeout_other: "{0}'s minute ran out before they placed.",
+  gs_left: "Your opponent left the room.", gs_aborted: "The online game was stopped midway.",
+  gs_demo_ok: " The board could in fact be linked: press View board to see one way.", gs_demo_none: " The board truly could not be linked.",
+  go_rematch: "Rematch", go_rm_wait: "Rematch requested, waiting for your opponent…", go_rm_them: "Your opponent wants a rematch! Press Rematch to start (turn order swaps).",
+  n_title_host: "Your room", n_title_join: "Joining room", n_title_err: "Could not connect",
+  n_connecting: "Connecting…", n_wait: "Send this code or link to a friend. Waiting for an opponent to join…",
+  n_joining: "Joining room {0}…", n_copy: "Copy link", n_copied: "Copied!", n_close: "Close",
+  n_err_code: "Room codes have 5 characters, please check it again.",
+  n_err_nopeer: "Room {0} was not found. The code may be wrong, or the host has closed the room.",
+  n_err_full: "This room already has 2 players.",
+  n_err_version: "The two devices are running different versions of the game. Reload the page (Ctrl+F5) on both and try again.",
+  n_err_timeout: "Timed out connecting to the host. One of the networks may be blocking the connection.",
+  n_err_desync: "The two devices got out of sync, so the online game was stopped.",
+  n_err_net: "Connection error ({0}). Try again in a few minutes.",
+  n_err_lib: "Could not load the PeerJS connection library. Check your network and try again.",
+}
+};
+let LANG = "vi";
+try { const s = localStorage.getItem("lang"); LANG = (s === "vi" || s === "en") ? s : ((navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"); } catch (e) { LANG = (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"; }
+const tr = (key, ...a) => String((I18N[LANG][key] ?? I18N.vi[key] ?? key)).replace(/\{(\d)\}/g, (m, i) => a[i]);
+const bName = id => { const B = boardById(id); return LANG === "vi" ? B.vi : B.en; };
+const starsHTML = t => `<span class="stars t${t}">${"★".repeat(t)}</span>`;
+function applyI18n() {
+  document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
+  document.querySelectorAll("[data-i18n]").forEach(e => { e.innerHTML = tr(e.dataset.i18n); });
+  $("#btnClear").title = tr("b_clear");
+  buildBoardSeg(); buildFigs();
+}
+
+/* ---------- ÂM THANH (Web Audio) ---------- */
+let AC = null;
+try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+function tone(freq, start, dur, type = "sine", vol = .18) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq; o.connect(g); g.connect(AC.destination);
+  g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + .01); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.start(start); o.stop(start + dur + .02);
+}
+function sfx(name) {
+  if (!AC) return;
+  try {
+    if (AC.state !== "running") AC.resume().catch(() => {});
+    const t = AC.currentTime + .01;
+    if (name === "pick") tone(880, t, .05, "sine", .08);
+    else if (name === "place") { tone(520, t, .09, "triangle", .2); tone(780, t + .03, .08, "sine", .1); }
+    else if (name === "draw") tone(660 + Math.random() * 60, t, .04, "sine", .05);
+    else if (name === "link") { tone(784, t, .08, "triangle", .14); tone(1175, t + .06, .12, "sine", .1); }
+    else if (name === "call") { [0, .16, .32].forEach(d => { tone(880, t + d, .1, "square", .07); tone(660, t + d + .08, .08, "square", .06); }); }
+    else if (name === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .11, .3, "triangle", .2));
+    else if (name === "lose") [392, 330, 262, 196].forEach((f, i) => tone(f, t + i * .15, .35, "triangle", .18));
+    else if (name === "tick") tone(1100, t, .05, "square", .05);
+  } catch (e) {}
+}
+
+/* ---------- CHẾ ĐỘ, CÀI ĐẶT ---------- */
+const LEVELS = ["easy", "medium", "hard"], FIRSTS = ["first", "second", "random"];
+const TURN_MS = 60e3, PROOF_MS = 120e3;
+const PREFS_KEY = "colorlink.prefs";
+let PREFS = { vs: "bot", level: "easy", board: "classic", first: "first", net: "create", code: "" };
+try { const s = JSON.parse(localStorage.getItem(PREFS_KEY) || "null"); if (s && typeof s === "object") for (const k of ["vs", "level", "board", "first"]) if (s[k] !== undefined) PREFS[k] = s[k]; } catch (e) {}
+if (!LEVELS.includes(PREFS.level)) PREFS.level = "easy";
+if (!FIRSTS.includes(PREFS.first)) PREFS.first = "first";
+if (PREFS.board !== "random" && !BOARDS.some(B => B.id === PREFS.board)) PREFS.board = "classic";
+if (PREFS.vs !== "online") PREFS.vs = "bot";
+function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify({ vs: PREFS.vs, level: PREFS.level, board: PREFS.board, first: PREFS.first })); } catch (e) {} }
+const pickBoard = v => v === "random" ? BOARDS[Math.floor(Math.random() * BOARDS.length)].id : v;
+const resolveFirst = v => v === "random" ? (Math.random() < .5 ? 0 : 1) : v === "second" ? 1 : 0;   // ghế của mình (0 = đi trước)
+
+let MODE = clone(PREFS);
+let ME = 0;   // ghế của mình (0 đi trước)
+const isBot = s => MODE.vs === "bot" && s !== ME;
+const isRemote = s => MODE.vs === "online" && s !== ME;
+const isLocal = s => s === ME;
+
+/* ---------- TRẠNG THÁI ----------
+   G.phase: "idle" | "place" | "proof" | "over". G.proof = { declarer, prover, paths: mảng 15 }.
+   G.over = { winner (ghế) | null, why: "proved" | "broken" | "failed" | "ptimeout" | "timeout" | "left" | "aborted", demo? } */
+let G = { board: "classic", b: emptyBoard("classic"), placements: 0, turn: 0, phase: "idle", last: null, proof: null, over: null };
+let pending = [], selColor = 0, undoStack = [], overDismissed = false, gameId = 0, aiSol = null, popCells = new Set();
+const first = () => G.placements === 0;
+const canDeclare = () => G.phase === "place" && G.placements > 0;
+
+/* ---------- KHỞI TẠO VÁN ---------- */
+function newGame(blank, board, mySeat) {
+  gameId++; aiCancel(); timerStop();
+  G = { board: board || pickBoard(MODE.board), b: null, placements: 0, turn: 0, phase: blank ? "idle" : "place", last: null, proof: null, over: null };
+  G.b = emptyBoard(G.board);
+  ME = mySeat ?? 0;
+  pending = []; selColor = 0; undoStack = []; overDismissed = false; aiSol = null; popCells = new Set(); disarmCall();
+  buildBoard(); fit(); render();
+  if (!blank) { if (MODE.vs === "online") timerStart("place", 0); scheduleBot(); }
+}
+
+/* ---------- HÀNH ĐỘNG (mọi nước thật đều qua đây) ---------- */
+function doPlace(seat, stones) {
+  G.b = applyPlace(G.b, stones);
+  G.placements++; G.last = { seat, cells: stones.map(s => s[0]) };
+  G.turn = 1 - seat;
+  popCells = new Set(stones.map(s => s[0]));
+  if (seat === ME) { pending = []; selColor = 0; }
+  disarmCall(); sfx("place");
+  if (MODE.vs === "online") timerStart("place", G.turn);
+  render(); scheduleBot();
+}
+function humanPlace() {
+  if (G.phase !== "place" || !isLocal(G.turn) || !validPlace(G.b, pending, first())) return false;
+  if (MODE.vs === "bot") undoStack.push({ b: Array.from(G.b), placements: G.placements, turn: G.turn, last: G.last, aiSol });
+  const n = G.placements, stones = pending.map(s => s.slice());
+  doPlace(ME, stones);
+  if (MODE.vs === "online") netSend({ t: "pl", n, s: stones });
+  return true;
+}
+function doDeclare(seat) {
+  G.phase = "proof"; G.proof = { declarer: seat, prover: 1 - seat, paths: Array(COLORS + 1).fill(null) };
+  pending = []; selColor = 0; DRAW = null; disarmCall();
+  sfx("call");
+  if (MODE.vs === "online") timerStart("proof", G.proof.prover);
+  render();
+  if (isBot(G.proof.prover)) aiProve();
+}
+function humanDeclare() {
+  if (!canDeclare() || !isLocal(G.turn)) return;
+  const n = G.placements;
+  doDeclare(ME);
+  if (MODE.vs === "online") netSend({ t: "dc", n });
+}
+/* người chứng minh (mình) vẽ xong và đúng */
+function proofCheck() {
+  if (G.phase !== "proof" || !isLocal(G.proof.prover)) return;
+  if (checkPaths(G.b, G.proof.paths).ok) {
+    if (MODE.vs === "online") netSend({ t: "pv", p: G.proof.paths });
+    finish(G.proof.prover, "proved");
+  }
+}
+function humanGiveUp() {
+  if (G.phase !== "proof" || !isLocal(G.proof.prover)) return;
+  if (MODE.vs === "online") netSend({ t: "cd" });
+  finish(G.proof.declarer, "failed");
+}
+function finish(winner, why) {
+  if (G.phase === "over") return;
+  const wasProof = G.proof;
+  G.phase = "over"; G.over = { winner, why }; timerStop(); aiCancel(); DRAW = null;
+  if (why === "proved" && wasProof) G.over.paths = wasProof.paths;
+  render();
+  // người chứng minh bỏ cuộc / hết giờ: tìm thử một cách nối để người chơi xem bàn có thật sự hỏng không
+  if ((why === "failed" || why === "ptimeout") && !(isBot(wasProof && wasProof.prover))) {
+    const gid = gameId;
+    solveAsync(G.b, 1500000).then(r => {
+      if (gid !== gameId || !G.over) return;
+      G.over.demo = r.status === "ok" ? r.paths : null; G.over.demoKnown = r.status !== "unknown";
+      render();
+    });
+  }
+}
+function undo() {   // đấu AI: quay về trước lượt đặt gần nhất của người chơi (rút cả lượt AI vừa đáp)
+  if (MODE.vs !== "bot" || G.phase !== "place" || !undoStack.length) return;
+  const u = undoStack.pop();
+  gameId++; aiCancel();
+  G.b = Int8Array.from(u.b); G.placements = u.placements; G.turn = u.turn; G.last = u.last; aiSol = u.aiSol;
+  pending = []; selColor = 0; popCells = new Set(); disarmCall();
+  render(); scheduleBot();
+}
+
+/* ---------- AI (Web Worker; lỗi thì chạy thẳng trong trang) ---------- */
+let worker = null, botTimer = null, aiReq = 0;
+const aiWaits = new Map();
+function workerStart() {
+  try {
+    const src = $("#clRules").textContent + `
+self.onmessage = e => { const d = e.data; let res = null;
+  try {
+    if (d.type === "pick") res = aiPick(Int8Array.from(d.b), d.first, d.level, { hint: d.hint });
+    else res = solve(Int8Array.from(d.b), { cap: d.cap });
+  } catch (err) { res = { error: String(err) }; }
+  self.postMessage({ id: d.id, res }); };`;
+    worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    worker.onmessage = e => { const f = aiWaits.get(e.data.id); if (f) { aiWaits.delete(e.data.id); f(e.data.res); } };
+    worker.onerror = () => { worker = null; for (const f of aiWaits.values()) f(null); aiWaits.clear(); };
+  } catch (e) { worker = null; }
+}
+function runJob(job) {
+  return new Promise(ok => {
+    const id = ++aiReq;
+    if (worker) { aiWaits.set(id, ok); worker.postMessage({ id, ...job }); return; }
+    setTimeout(() => {
+      let res = null;
+      try { res = job.type === "pick" ? aiPick(Int8Array.from(job.b), job.first, job.level, { hint: job.hint }) : solve(Int8Array.from(job.b), { cap: job.cap }); } catch (e) { res = null; }
+      ok(res);
+    }, 30);
+  });
+}
+const solveAsync = (b, cap) => runJob({ type: "solve", b: Array.from(b), cap }).then(r => r && r.status ? r : { status: "unknown", paths: null });
+let botThinking = false;
+function aiCancel() { clearTimeout(botTimer); botThinking = false; }
+function scheduleBot() {
+  clearTimeout(botTimer); botThinking = false;
+  if (G.phase !== "place" || !isBot(G.turn)) return;
+  if (anyModal()) { botTimer = setTimeout(scheduleBot, 300); return; }
+  botThinking = true; renderStatus();
+  const gid = gameId, t0 = Date.now(), dl = 2000 + Math.random() * 1000;   // AI đi sau 2-3 giây kể từ lúc tới lượt (như các game 1v1 khác)
+  runJob({ type: "pick", b: Array.from(G.b), first: first(), level: MODE.level, hint: aiSol }).then(res => {
+    if (gid !== gameId) return;
+    botTimer = setTimeout(function go() {
+      if (gid !== gameId || G.phase !== "place" || !isBot(G.turn)) return;
+      if (anyModal()) { botTimer = setTimeout(go, 300); return; }
+      botThinking = false;
+      if (res && res.declare && canDeclare()) return doDeclare(G.turn);
+      let stones = res && res.stones;
+      if (!stones || !validPlace(G.b, stones, first())) {   // phòng hờ: đặt ngẫu nhiên hợp lệ
+        const n = needCount(G.b, first());
+        if (!n) return canDeclare() ? doDeclare(G.turn) : null;
+        const empt = [], cols = [];
+        for (let i = 0; i < NC; i++) if (G.b[i] === 0) empt.push(i);
+        for (let c = 1; c <= COLORS; c++) if (supplyOf(G.b, c) > 0) cols.push(c);
+        stones = Array.from({ length: n }, (_, k) => [empt[k], cols[k]]);
+      }
+      aiSol = res && res.sol && res.sol.paths ? res.sol.paths : null;
+      doPlace(G.turn, stones);
+    }, Math.max(0, dl - (Date.now() - t0)));
+  });
+}
+/* Mình hô AI: AI tìm cách nối (giới hạn lớn), tìm được thì vẽ từng đường cho người chơi xem */
+function aiProve() {
+  const gid = gameId, t0 = Date.now();
+  solveAsync(G.b, 2000000).then(r => {
+    if (gid !== gameId || G.phase !== "proof") return;
+    const wait = Math.max(0, 1600 - (Date.now() - t0));
+    botTimer = setTimeout(() => {
+      if (gid !== gameId || G.phase !== "proof") return;
+      if (r.status !== "ok") return finish(G.proof.declarer, r.status === "none" ? "broken" : "failed");
+      const cols = []; for (let c = 1; c <= COLORS; c++) if (r.paths[c]) cols.push(c);
+      let k = 0;
+      (function step() {
+        if (gid !== gameId || G.phase !== "proof") return;
+        if (k >= cols.length) return void (botTimer = setTimeout(() => { if (gid === gameId && G.phase === "proof") finish(G.proof.prover, "proved"); }, 500));
+        G.proof.paths[cols[k]] = r.paths[cols[k]]; k++;
+        sfx("link"); renderBoard(); renderTray();
+        botTimer = setTimeout(step, 380);
+      })();
+    }, wait);
+  });
+}
+function anyModal() { return [...document.querySelectorAll(".modal")].some(m => !m.hidden); }
+
+/* ---------- ĐỒNG HỒ (chỉ online): 1 phút mỗi lượt đặt, 2 phút chứng minh ---------- */
+let TMR = null, lastBeep = -1;
+function timerStart(kind, seat) { TMR = { kind, seat, end: performance.now() + (kind === "proof" ? PROOF_MS : TURN_MS), total: kind === "proof" ? PROOF_MS : TURN_MS }; lastBeep = -1; }
+function timerStop() { TMR = null; }
+const timerLeft = () => TMR ? TMR.end - performance.now() : 0;
+const fmtT = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+function onTimeout(seat, kind, fromNet) {
+  if (G.phase === "over") return;
+  if (kind === "place" && G.phase === "place" && G.turn === seat) finish(1 - seat, "timeout");
+  else if (kind === "proof" && G.phase === "proof" && G.proof.prover === seat) finish(G.proof.declarer, "ptimeout");
+  else return;
+  if (!fromNet && seat === ME) netSend({ t: "to", kind });
+}
+setInterval(() => {
+  if (!TMR || G.phase === "over" || MODE.vs !== "online") return;
+  renderTimer();
+  const left = timerLeft();
+  if (isLocal(TMR.seat)) {
+    const s = Math.ceil(left / 1000); if (s <= 5 && s > 0 && s !== lastBeep) { lastBeep = s; sfx("tick"); }
+    if (left <= 0) onTimeout(TMR.seat, TMR.kind, false);
+  } else if (left <= -6000) onTimeout(TMR.seat, TMR.kind, true);   // máy kia im quá hạn 6 giây: coi như hết giờ
+}, 100);
+
+/* ============================================================
+   CHƠI ONLINE (PeerJS), cùng khung Bagh Chal.
+   Tin: hello, start {board, guestSeat}, pl {n, s}, dc {n}, dr {p} (bản nháp đường), pv {p}, cd, to {kind}, who, rematch, bye, err.
+   ============================================================ */
+const NET_PROTO = 1;
+const PEER_SRC = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+const PEER_SRI = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
+const PEER_PREFIX = "colorlink-";
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_LEN = 5;
+const NET = { peer: null, conn: null, role: null, code: "", playing: false, hostSeat: 0, pick: "classic", rm: { me: false, them: false }, gen: 0, opp: null };
+const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
+const newCode = () => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
+const netOpen = () => !!(NET.conn && NET.conn.open);
+const netSend = d => { if (netOpen()) NET.conn.send(d); };
+const inviteLink = code => location.href.split("#")[0] + "#room=" + code;
+const cleanPaths = p => Array.isArray(p) && p.length <= COLORS + 1 ? Array.from({ length: COLORS + 1 }, (_, c) => Array.isArray(p[c]) && p[c].length <= NC && p[c].every(x => Number.isInteger(x) && x >= 0 && x < NC) ? p[c].slice() : null) : null;
+
+let peerLoading = null;
+function loadPeer() {
+  if (window.Peer) return Promise.resolve();
+  return peerLoading || (peerLoading = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = PEER_SRC; s.integrity = PEER_SRI; s.crossOrigin = "anonymous";
+    s.onload = () => (window.Peer ? ok() : fail());
+    s.onerror = () => { peerLoading = null; s.remove(); fail(); };
+    document.head.appendChild(s);
+  }));
+}
+function showNet(title, msg, opt = {}) {
+  $("#netTitle").textContent = title; $("#netMsg").textContent = msg;
+  $("#netCodeBox").hidden = !opt.code;
+  if (opt.code) { $("#netCode").textContent = opt.code; $("#netLink").value = inviteLink(opt.code); }
+  $("#netCancel").textContent = tr(opt.done ? "n_close" : "cancel");
+  $("#mNet").hidden = false;
+}
+function startOnline() {
+  netClose(true);
+  MODE = clone(modeDraft); $("#mMode").hidden = true; $("#mRules").hidden = true;
+  newGame(true);
+  if (MODE.net === "join") netJoin(MODE.code); else netHost();
+}
+async function netHost(tries = 0) {
+  const gen = ++NET.gen;
+  NET.role = "host"; NET.pick = MODE.board; NET.hostSeat = resolveFirst(MODE.first);
+  showNet(tr("n_title_host"), tr("n_connecting"));
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen !== NET.gen) return;
+  const code = newCode(), peer = new Peer(PEER_PREFIX + code);
+  NET.peer = peer; NET.code = code;
+  peer.on("open", () => { if (gen === NET.gen) showNet(tr("n_title_host"), tr("n_wait"), { code }); });
+  peer.on("connection", conn => {
+    if (gen !== NET.gen || NET.conn) { conn.on("open", () => { conn.send({ t: "err", code: "full" }); setTimeout(() => conn.close(), 500); }); return; }
+    NET.conn = conn; bindConn(conn, gen);
+  });
+  peer.on("disconnected", () => {
+    if (gen === NET.gen && !NET.playing && !peer.destroyed) setTimeout(() => { if (gen === NET.gen && !peer.destroyed) peer.reconnect(); }, 1500);
+  });
+  peer.on("error", e => {
+    if (gen !== NET.gen) return;
+    if (e.type === "unavailable-id" && tries < 3) { peer.destroy(); NET.peer = null; netHost(tries + 1); return; }
+    netError(e);
+  });
+}
+async function netJoin(code) {
+  const gen = ++NET.gen;
+  NET.role = "guest"; NET.code = code;
+  showNet(tr("n_title_join"), tr("n_joining", code));
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen !== NET.gen) return;
+  const peer = new Peer(); NET.peer = peer;
+  peer.on("open", () => {
+    if (gen !== NET.gen) return;
+    const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    NET.conn = conn; bindConn(conn, gen);
+    setTimeout(() => { if (gen === NET.gen && !NET.playing) netFail("n_err_timeout"); }, 25000);
+  });
+  peer.on("error", e => { if (gen === NET.gen) netError(e); });
+}
+function bindConn(conn, gen) {
+  conn.on("open", () => { if (gen === NET.gen && NET.role === "guest") conn.send({ t: "hello", v: NET_PROTO, ...meInfo() }); });
+  conn.on("data", d => { if (gen === NET.gen) onNetData(d); });
+  conn.on("close", () => { if (gen === NET.gen && NET.conn === conn) onNetLost(); });
+  conn.on("error", () => { if (gen === NET.gen && NET.conn === conn) onNetLost(); });
+}
+function beginOnlineGame() {
+  NET.playing = true; NET.rm = { me: false, them: false };
+  for (const id of ["#mNet", "#mMode", "#mRules"]) $(id).hidden = true;
+  if (window.TB && TB.hideStart) TB.hideStart();
+}
+function hostStartGame(seat) {
+  NET.hostSeat = seat;
+  const board = pickBoard(NET.pick);
+  netSend({ t: "start", v: NET_PROTO, board, guestSeat: 1 - seat, ...meInfo() });
+  beginOnlineGame(); newGame(false, board, seat);
+}
+function onNetData(d) {
+  if (!d || typeof d !== "object") return;
+  switch (d.t) {
+    case "hello":
+      if (NET.role !== "host" || NET.playing) return;
+      if (d.v !== NET_PROTO) { netSend({ t: "err", code: "version" }); const c = NET.conn; NET.conn = null; setTimeout(() => c.close(), 500); return; }
+      setOpp(d);
+      return hostStartGame(NET.hostSeat);
+    case "who": setOpp(d); renderVs(); return;
+    case "start":
+      if (NET.role !== "guest") return;
+      if (d.v !== NET_PROTO) return netFail("n_err_version");
+      setOpp(d);
+      beginOnlineGame(); newGame(false, BOARDS.some(B => B.id === d.board) ? d.board : "classic", d.guestSeat === 1 ? 1 : 0);
+      return;
+    case "pl":
+      if (G.phase !== "place" || !isRemote(G.turn) || d.n !== G.placements || !validPlace(G.b, d.s, first())) return netDesync();
+      return doPlace(G.turn, d.s.map(x => [x[0], x[1]]));
+    case "dc":
+      if (!canDeclare() || !isRemote(G.turn) || d.n !== G.placements) return netDesync();
+      return doDeclare(G.turn);
+    case "dr": {
+      if (G.phase !== "proof" || !isRemote(G.proof.prover)) return;
+      const p = cleanPaths(d.p); if (p) { G.proof.paths = p; renderBoard(); renderTray(); }
+      return;
+    }
+    case "pv": {
+      if (G.phase !== "proof" || !isRemote(G.proof.prover)) return;
+      const p = cleanPaths(d.p);
+      if (!p || !checkPaths(G.b, p).ok) return netDesync();
+      G.proof.paths = p; return finish(G.proof.prover, "proved");
+    }
+    case "cd":
+      if (G.phase !== "proof" || !isRemote(G.proof.prover)) return;
+      return finish(G.proof.declarer, "failed");
+    case "to":
+      if (TMR && isRemote(TMR.seat) && TMR.kind === d.kind) onTimeout(TMR.seat, d.kind, true);
+      return;
+    case "rematch":
+      if (G.phase !== "over" || NET.rm.them) return;
+      NET.rm.them = true;
+      if (NET.role === "host" && NET.rm.me) return hostStartGame(1 - NET.hostSeat);
+      overDismissed = false; render();
+      return;
+    case "bye": return onNetLost();
+    case "err": return netFail(d.code === "full" ? "n_err_full" : d.code === "version" ? "n_err_version" : "n_err_desync");
+  }
+}
+function requestRematch() {
+  if (NET.rm.me) return;
+  NET.rm.me = true; netSend({ t: "rematch" });
+  if (NET.role === "host" && NET.rm.them) return hostStartGame(1 - NET.hostSeat);   // đổi lượt mỗi ván
+  renderOver();
+}
+function netDesync() { netSend({ t: "err", code: "desync" }); netFail("n_err_desync"); }
+function netError(e) {
+  const type = (e && e.type) || "";
+  if (netOpen()) { console.warn("PeerJS:", type, e); return; }
+  if (type === "peer-unavailable") return netFail("n_err_nopeer", NET.code);
+  netFail("n_err_net", type || String(e));
+}
+function netFail(key, arg) {
+  const midGame = NET.playing && (G.phase === "place" || G.phase === "proof");
+  netClose(false);
+  if (midGame) { G.phase = "over"; G.over = { winner: null, why: "aborted" }; timerStop(); render(); }
+  showNet(tr("n_title_err"), tr(key, arg), { done: true });
+}
+function onNetLost() {
+  if (NET.role === "host" && !NET.playing) { NET.conn = null; NET.opp = null; return; }
+  netClose(false);
+  if (G.phase === "place" || G.phase === "proof") { G.phase = "over"; G.over = { winner: ME, why: "left" }; timerStop(); aiCancel(); }
+  render();
+}
+function netClose(bye) {
+  NET.gen++;
+  if (bye) try { netSend({ t: "bye" }); } catch (e) {}
+  const peer = NET.peer, conn = NET.conn;
+  NET.peer = NET.conn = null; NET.playing = false; NET.rm = { me: false, them: false }; NET.opp = null;
+  if (peer || conn) setTimeout(() => { try { if (conn) conn.close(); } catch (e) {} try { if (peer) peer.destroy(); } catch (e) {} }, bye ? 400 : 0);
+}
+function setOpp(d) { NET.opp = { name: TB.cleanName(d && d.name) || tr("m_vs"), av: TB.cleanAv(d && d.av) }; }
+const meInfo = () => { const m = TB.me(); return { name: m.name, av: m.av }; };
+
+/* ---------- BÀN ---------- */
+let DIM = 7;
+const cellXY = i => [i % GW, (i / GW) | 0];
+function buildBoard() {
+  DIM = boardDims(G.board).rows;
+  document.documentElement.style.setProperty("--n", DIM);
+  let h = "";
+  for (let i = 0; i < NC; i++) {
+    if (G.b[i] < 0) continue;
+    const [x, y] = cellXY(i);
+    h += `<div class="cell" data-i="${i}" style="left:${x / DIM * 100}%;top:${y / DIM * 100}%;width:${100 / DIM}%;height:${100 / DIM}%"></div>`;
+  }
+  $("#cells").innerHTML = h;
+  $("#lines").setAttribute("viewBox", `0 0 ${DIM} ${DIM}`);
+}
+const stonePos = i => { const [x, y] = cellXY(i); return `left:${(x + .1) / DIM * 100}%;top:${(y + .1) / DIM * 100}%;width:${80 / DIM}%;height:${80 / DIM}%`; };
+/* đường đang hiện trên bàn: lúc chứng minh là bản vẽ, hết ván là lời chứng minh hoặc một cách nối mẫu */
+function shownPaths() {
+  if (G.phase === "proof") return G.proof.paths;
+  if (G.phase === "over" && G.over) return G.over.paths || (overDismissed ? G.over.demo : null) || null;
+  return null;
+}
+function renderBoard() {
+  const myPlace = G.phase === "place" && isLocal(G.turn);
+  const need = myPlace ? needCount(G.b, first()) : 0;
+  const pset = new Map(pending.map(s => [s[0], s[1]]));
+  const P = shownPaths(), st = stonesOf(G.b);
+  // ô
+  const canPut = myPlace && selColor && pending.length < need;
+  const drawing = G.phase === "proof" && isLocal(G.proof.prover);
+  $("#board").style.setProperty("--selc", selColor ? SC[selColor] : "transparent");
+  $("#board").classList.toggle("drawing", drawing);
+  document.querySelectorAll("#cells .cell").forEach(e => {
+    const i = +e.dataset.i;
+    e.className = "cell" + (canPut && G.b[i] === 0 && !pset.has(i) ? " can" : "") + (drawing ? " draw" : "");
+  });
+  // đường
+  let svg = "";
+  if (P) for (let c = 1; c <= COLORS; c++) {
+    const p = P[c]; if (!p || p.length < 2) continue;
+    const okc = st[c].length && pathOkC(c, p, st[c]);
+    const pts = p.map(i => { const [x, y] = cellXY(i); return `${x + .5},${y + .5}`; }).join(" ");
+    svg += `<polyline points="${pts}" stroke="${SC[c]}" stroke-width="${okc ? .36 : .26}" opacity="${okc ? .92 : .6}" ${okc ? "" : 'stroke-dasharray=".05 .32"'}/>`;
+  }
+  $("#lines").innerHTML = svg;
+  // viên
+  const lastMine = G.last && G.last.seat === ME, lastSet = new Set(G.last && G.phase !== "idle" ? G.last.cells : []);
+  let h = "";
+  for (let i = 0; i < NC; i++) {
+    if (G.b[i] > 0) h += stoneHTML(G.b[i], (popCells.has(i) ? "new" : "") + (lastSet.has(i) && G.phase === "place" ? " last" + (lastMine ? "" : " theirs") : ""), stonePos(i));
+    else if (pset.has(i)) h += stoneHTML(pset.get(i), "pend new", stonePos(i));
+  }
+  // màu 1 viên đã kéo đủ 6 ô: viên kia hiện mờ ở cuối đường
+  if (P) for (let c = 1; c <= COLORS; c++) if (st[c].length === 1 && P[c] && P[c].length >= MIN_LEN && pathOkC(c, P[c], st[c])) h += stoneHTML(c, "ghost", stonePos(P[c][P[c].length - 1]));
+  $("#stones").innerHTML = h;
+  popCells = new Set();
+}
+const pathOkC = (c, p, st) => pathOk(G.b, c, st, p);
+function sideInfo(s) {
+  if (isBot(s)) return { name: "AI", av: "bot" };
+  if (isRemote(s)) return NET.opp || { name: tr("m_vs"), av: 0 };
+  return TB.me();
+}
+const nameOf = s => isLocal(s) ? tr("you") : isBot(s) ? tr("ai") : TB.esc((NET.opp && NET.opp.name) || tr("m_vs"));
+function renderVs() {
+  const live = G.phase === "place" || G.phase === "proof";
+  const who = s => G.phase === "proof" ? G.proof.prover === s : G.turn === s;
+  const sub = s => tr(s === 0 ? "role_first" : "role_second") + (isBot(s) ? " · " + tr("lv_" + MODE.level) : "");
+  const L = sideInfo(ME), R = sideInfo(1 - ME);
+  TB.vsBar("#vsBar", {
+    left: { name: L.name, av: L.av, me: true, sub: G.phase === "idle" ? "" : sub(ME), turn: live && who(ME) },
+    right: { name: R.name, av: R.av, sub: G.phase === "idle" ? "" : sub(1 - ME), turn: live && who(1 - ME) },
+  });
+}
+function renderStatus() {
+  const e = $("#status"); let h; e.className = "";
+  if (G.phase === "idle") h = tr("st_notstarted");
+  else if (G.phase === "over") h = tr("st_over");
+  else if (G.phase === "proof") {
+    e.classList.add("alarm");
+    if (isLocal(G.proof.prover)) h = tr("st_called_you", nameOf(G.proof.declarer));
+    else if (isBot(G.proof.prover)) h = tr("st_ai_proving");
+    else h = tr("st_called_them", nameOf(G.proof.prover));
+  }
+  else if (isBot(G.turn)) { h = tr("st_bot"); e.classList.add("think"); }
+  else if (isRemote(G.turn)) h = tr("st_remote");
+  else { const n = needCount(G.b, first()); h = !n ? tr("st_out") : tr(n === 1 ? "st_place1" : "st_place2"); }
+  if (TMR && MODE.vs === "online" && G.phase !== "over") h += `<span id="stT">${tr("st_timer", fmtT(timerLeft()))}</span>`;
+  e.innerHTML = h;
+}
+function renderTimer() {
+  const bar = $("#tbar"), on = !!TMR && MODE.vs === "online" && G.phase !== "over";
+  bar.hidden = !on; if (!on) return;
+  const f = Math.max(0, Math.min(1, timerLeft() / TMR.total));
+  const i = bar.firstElementChild; i.style.width = (f * 100) + "%";
+  const col = TB.timeColor ? TB.timeColor(f) : ""; if (col) i.style.background = col;
+  const t = $("#stT"); if (t) t.textContent = tr("st_timer", fmtT(timerLeft()));
+}
+function renderBChip() {
+  const B = boardById(G.board);
+  $("#bchip").innerHTML = boardSVG(G.board, { mini: true }) + `<span>${bName(G.board)}</span>` + starsHTML(B.tier);
+}
+function renderTray() {
+  const proof = G.phase === "proof";
+  $("#trayPlace").hidden = proof; $("#trayProof").hidden = !proof;
+  if (proof) {
+    const mine = isLocal(G.proof.prover), st = stonesOf(G.b), chk = checkPaths(G.b, G.proof.paths);
+    $("#proofHint").textContent = mine ? tr("hint_proof") : isBot(G.proof.prover) ? tr("hint_proof_ai") : tr("hint_proof_watch");
+    let h = "";
+    for (let c = 1; c <= COLORS; c++) if (st[c].length) h += `<span class="${chk.bad.includes(c) ? "" : "ok"}" data-c="${c}">${stoneHTML(c)}</span>`;
+    $("#proofList").innerHTML = h;
+    $("#proofActs").hidden = !mine;
+    return;
+  }
+  const myPlace = G.phase === "place" && isLocal(G.turn);
+  const n = myPlace ? needCount(G.b, first()) : 0;
+  const usedC = new Set(pending.map(s => s[1]));
+  let h = "";
+  for (let c = 1; c <= COLORS; c++) {
+    const sup = supplyOf(G.b, c);
+    const dis = !myPlace || !sup || (usedC.has(c)) || pending.length >= n;
+    h += `<button data-c="${c}" class="${c === selColor ? "on" : ""}${usedC.has(c) ? " used" : ""}" ${dis ? "disabled" : ""} aria-label="${LETTER(c)}">${stoneHTML(c)}<i>${sup}</i></button>`;
+  }
+  $("#palette").innerHTML = h;
+  $("#trayHint").textContent = G.phase === "idle" || G.phase === "over" ? "" : !myPlace ? tr("hint_wait")
+    : !n ? tr("st_out").replace(/<[^>]+>/g, "") : pending.length >= n ? tr("hint_ready") : pending.length ? tr("hint_pick2") : tr("hint_pick");
+  const bp = $("#btnPlace");
+  bp.textContent = tr("b_place", pending.length, Math.max(n, first() ? 1 : 2));
+  bp.disabled = !myPlace || !n || pending.length !== n;
+  $("#btnClear").disabled = !pending.length && !selColor;
+  $("#btnCall").disabled = !(myPlace && canDeclare());
+}
+function renderInfo() {
+  const st = stonesOf(G.b); let placed = 0; const lone = [];
+  for (let c = 1; c <= COLORS; c++) { placed += st[c].length; if (st[c].length === 1) lone.push(LETTER(c)); }
+  $("#infoList").innerHTML = `<dt>${tr("i_mode")}</dt><dd>${MODE.vs === "bot" ? tr("i_mode_bot", tr("lv_" + MODE.level)) : tr("i_mode_online")}</dd>`
+    + `<dt>${tr("i_board")}</dt><dd>${tr("bn_cells", bName(G.board), cellCount(G.board))}</dd>`
+    + `<dt>${tr("i_stones")}</dt><dd>${placed}/28</dd>`
+    + `<dt>${tr("i_lone")}</dt><dd>${lone.length ? lone.join(", ") : tr("i_none")}</dd>`;
+  const u = $("#btnUndo"); u.hidden = MODE.vs !== "bot"; u.disabled = !undoStack.length || G.phase !== "place";
+}
+function overText() {
+  const o = G.over, me = ME, w = o.winner;
+  if (o.why === "aborted") return tr("gs_aborted");
+  if (o.why === "left") return tr("gs_left");
+  const pr = G.proof || {}, other = s => nameOf(s);
+  switch (o.why) {
+    case "proved": return w === me ? tr("gs_proved_me", other(1 - me)) : tr("gs_proved_other", other(w));
+    case "broken": return w === me ? tr("gs_broken_me") : tr("gs_broken_other", other(w));
+    case "failed": {
+      const loser = 1 - w;
+      let s = loser === me ? tr("gs_failed_me", other(w)) : isBot(loser) ? tr("gs_failed_ai") : tr("gs_failed_other", other(loser));
+      if (!isBot(loser) && o.demoKnown !== undefined) s += o.demo ? tr("gs_demo_ok") : o.demoKnown ? tr("gs_demo_none") : "";
+      return s;
+    }
+    case "ptimeout": {
+      const loser = 1 - w; let s = loser === me ? tr("gs_ptimeout_me") : tr("gs_ptimeout_other", other(loser));
+      if (o.demoKnown !== undefined) s += o.demo ? tr("gs_demo_ok") : o.demoKnown ? tr("gs_demo_none") : "";
+      return s;
+    }
+    case "timeout": { const loser = 1 - w; return loser === me ? tr("gs_timeout_me") : tr("gs_timeout_other", other(loser)); }
+  }
+  return "";
+}
+function renderOver() {
+  const go = $("#gameover");
+  if (G.phase !== "over" || !G.over || overDismissed) { go.hidden = true; return; }
+  const me = ME, w = G.over.winner;
+  if (go.hidden) sfx(w === null ? "lose" : w === me ? "win" : "lose");
+  go.hidden = false;
+  $("#goTitle").textContent = w === null ? tr("go_aborted") : w === me ? tr("go_you") : MODE.vs === "bot" ? tr("go_bot") : tr("go_opp");
+  $("#goSub").innerHTML = overText();
+  const rematch = MODE.vs === "online" && netOpen();
+  $("#goNew").textContent = tr(rematch ? "go_rematch" : "b_new");
+  $("#goNew").disabled = rematch && NET.rm.me;
+  $("#goNet").textContent = !rematch ? "" : NET.rm.me ? tr("go_rm_wait") : NET.rm.them ? tr("go_rm_them") : "";
+}
+function render() { renderVs(); renderBChip(); renderStatus(); renderTimer(); renderBoard(); renderTray(); renderInfo(); renderOver(); }
+
+/* ---------- KÍCH THƯỚC ---------- */
+function fit() {
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight - ((document.getElementById("tb-header") || {}).offsetHeight || 0);
+  const portrait = vw < 860;
+  document.body.classList.toggle("portrait", portrait);
+  let S = portrait ? Math.min(vw - 16, Math.max(300, vh - 352)) : Math.min(vw - 24 - 300 - 20, vh - 248);
+  S = Math.floor(Math.max(280, Math.min(S, 620)));
+  document.documentElement.style.setProperty("--S", S + "px");
+  document.documentElement.style.setProperty("--cf", Math.max(10, Math.round(S * .96 / DIM * .4)) + "px");
+}
+
+/* ---------- ĐẶT VIÊN: chọn màu rồi bấm ô ---------- */
+$("#palette").addEventListener("click", e => {
+  const b = e.target.closest("button[data-c]"); if (!b || b.disabled) return;
+  const c = +b.dataset.c; selColor = selColor === c ? 0 : c; sfx("pick");
+  renderBoard(); renderTray();
+});
+$("#btnClear").addEventListener("click", () => { pending = []; selColor = 0; renderBoard(); renderTray(); });
+$("#btnPlace").addEventListener("click", humanPlace);
+let callArmed = 0;
+function disarmCall() { clearTimeout(callArmed); callArmed = 0; const b = $("#btnCall"); if (b) { b.classList.remove("armed"); b.textContent = tr("b_call"); } }
+$("#btnCall").addEventListener("click", () => {   // bấm 2 lần cho chắc (hô sai là thua)
+  if (!callArmed) { const b = $("#btnCall"); b.classList.add("armed"); b.textContent = tr("b_call_sure"); callArmed = setTimeout(disarmCall, 3000); return; }
+  disarmCall(); humanDeclare();
+});
+function onPlaceCell(i) {
+  if (G.phase !== "place" || !isLocal(G.turn)) return;
+  const k = pending.findIndex(s => s[0] === i);
+  if (k >= 0) { pending.splice(k, 1); renderBoard(); renderTray(); return; }   // bấm lại viên vừa chọn: bỏ
+  if (G.b[i] !== 0) return;
+  const n = needCount(G.b, first());
+  if (pending.length >= n) return;
+  if (!selColor) { const h = $("#trayHint"); h.textContent = tr("hint_nocolor"); return; }
+  pending.push([i, selColor]); selColor = 0; sfx("place");
+  popCells = new Set();
+  renderBoard(); renderTray();
+}
+
+/* ---------- VẼ ĐƯỜNG KHI CHỨNG MINH: kéo từ một viên qua các ô ---------- */
+let DRAW = null;   // { c, pid } màu đang kéo
+function cellAt(ev) {
+  const r = $("#bin").getBoundingClientRect();
+  const x = Math.floor((ev.clientX - r.left) / r.width * DIM), y = Math.floor((ev.clientY - r.top) / r.height * DIM);
+  if (x < 0 || y < 0 || x >= DIM || y >= DIM) return -1;
+  const i = y * GW + x;
+  return G.b[i] < 0 ? -1 : i;
+}
+const usedBy = (i, c) => { const P = G.proof.paths; for (let d = 1; d <= COLORS; d++) if (d !== c && P[d] && P[d].includes(i)) return d; return 0; };
+/* nối thêm ô i vào đường màu c (đi lùi thì rút lại) */
+function extendTo(c, i) {
+  const P = G.proof.paths, p = P[c]; if (!p) return false;
+  const st = stonesOf(G.b)[c], h = p[p.length - 1];
+  const k = p.indexOf(i);
+  if (k >= 0) { if (k < p.length - 1) { p.length = k + 1; return true; } return false; }   // quay lại ô cũ: cắt bớt
+  if (st.length === 2 && p.length > 1 && h !== p[0] && G.b[h] === c) return false;   // đã tới viên kia
+  if (!adj(h, i)) return false;
+  if (G.b[i] === 0) { if (usedBy(i, c)) return false; p.push(i); return true; }
+  if (st.length === 2 && G.b[i] === c && i !== p[0]) { if (p.length + 1 >= MIN_LEN) { p.push(i); sfx("link"); return true; } return false; }
+  return false;
+}
+/* kéo nhanh nhảy qua vài ô: đi từng ô về phía con trỏ */
+function stepToward(c, target) {
+  for (let guard = 0; guard < 30; guard++) {
+    const p = G.proof.paths[c], h = p[p.length - 1];
+    if (h === target) return;
+    if (p.includes(target)) { extendTo(c, target); return; }
+    if (adj(h, target)) { extendTo(c, target); return; }
+    const [hx, hy] = cellXY(h), [tx, ty] = cellXY(target);
+    const opts = [];
+    if (tx !== hx) opts.push(h + Math.sign(tx - hx));
+    if (ty !== hy) opts.push(h + Math.sign(ty - hy) * GW);
+    if (Math.abs(ty - hy) > Math.abs(tx - hx)) opts.reverse();
+    let moved = false;
+    for (const n of opts) if (n >= 0 && n < NC && G.b[n] >= 0 && extendTo(c, n)) { moved = true; break; }
+    if (!moved) return;
+  }
+}
+function proofChanged() { renderBoard(); renderTray(); }
+function strokeEnd() {
+  if (!DRAW) return;
+  DRAW = null;
+  if (MODE.vs === "online") netSend({ t: "dr", p: G.proof.paths });
+  proofCheck();
+}
+$("#board").addEventListener("pointerdown", e => {
+  const i = cellAt(e); if (i < 0) return;
+  if (G.phase === "place") { onPlaceCell(i); return; }
+  if (G.phase !== "proof" || !isLocal(G.proof.prover)) return;
+  const P = G.proof.paths, c0 = G.b[i];
+  let c = 0;
+  if (c0 > 0) { c = c0; P[c] = [i]; }   // bấm vào viên: vẽ lại đường màu đó từ viên này
+  else {   // bấm vào ô cuối của một đường đang dở, hoặc ô kề ô cuối: vẽ tiếp
+    for (let d = 1; d <= COLORS && !c; d++) { const p = P[d]; if (p && p.length && (p[p.length - 1] === i || (adj(p[p.length - 1], i) && G.b[i] === 0 && !usedBy(i, d)))) c = d; }
+    if (!c) return;
+    if (P[c][P[c].length - 1] !== i) extendTo(c, i);
+  }
+  DRAW = { c, pid: e.pointerId };
+  try { $("#board").setPointerCapture(e.pointerId); } catch (err) {}
+  e.preventDefault(); sfx("draw"); proofChanged();
+});
+$("#board").addEventListener("pointermove", e => {
+  if (!DRAW || e.pointerId !== DRAW.pid || G.phase !== "proof") return;
+  const i = cellAt(e); if (i < 0) return;
+  const p = G.proof.paths[DRAW.c]; if (!p || p[p.length - 1] === i) return;
+  const len = p.length;
+  stepToward(DRAW.c, i);
+  if (G.proof.paths[DRAW.c].length !== len) { if (G.proof.paths[DRAW.c].length > len) sfx("draw"); proofChanged(); }
+});
+for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) $("#board").addEventListener(ev, e => { if (DRAW && e.pointerId === DRAW.pid) strokeEnd(); });
+$("#btnPClear").addEventListener("click", () => {
+  if (G.phase !== "proof" || !isLocal(G.proof.prover)) return;
+  G.proof.paths = Array(COLORS + 1).fill(null); proofChanged();
+  if (MODE.vs === "online") netSend({ t: "dr", p: G.proof.paths });
+});
+$("#btnGiveUp").addEventListener("click", humanGiveUp);
+
+/* ---------- HÌNH BÀN THU NHỎ (bảng chọn bàn, chip tên bàn, Luật chơi) ---------- */
+function boardSVG(id, opt = {}) {
+  const B = boardById(id), n = B.rows.length, pad = n * .05;
+  let h = `<svg viewBox="${-pad} ${-pad} ${n + 2 * pad} ${n + 2 * pad}" aria-hidden="true"><rect x="${-pad}" y="${-pad}" width="${n + 2 * pad}" height="${n + 2 * pad}" rx="${n * .1}" fill="#3e3b8e"/>`;
+  B.rows.forEach((row, r) => { for (let c = 0; c < row.length; c++) if (row[c] === "#") h += `<rect x="${c + .04}" y="${r + .04}" width=".92" height=".92" fill="#fbf7ee"/>`; });
+  return h + (opt.extra || "") + "</svg>";
+}
+function buildBoardSeg() {
+  const seg = $("#segBoard");
+  const rnd = `<svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1" fill="#3e3b8e"/><text x="5" y="7.2" text-anchor="middle" font-size="6.5" font-weight="900" fill="#fbf7ee" font-family="Nunito, sans-serif">?</text></svg>`;
+  seg.innerHTML = `<button data-v="random">${rnd}<span class="bn">${tr("b_random")}</span><span class="stars t0" style="visibility:hidden">★</span></button>`
+    + [...BOARDS].sort((a, b) => a.tier - b.tier).map(B => `<button data-v="${B.id}">${boardSVG(B.id)}<span class="bn">${LANG === "vi" ? B.vi : B.en}</span>${starsHTML(B.tier)}</button>`).join("");
+  seg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { modeDraft.board = b.dataset.v; syncMode(); }));
+}
+/* 3 hình minh hoạ trong Luật chơi (bàn 5x5 tự dựng) */
+function buildFigs() {
+  const fig = (rows, stones, lines) => {
+    const n = 5;
+    let h = `<svg viewBox="-.25 -.25 5.5 5.5"><rect x="-.25" y="-.25" width="5.5" height="5.5" rx=".5" fill="#3e3b8e"/>`;
+    rows.forEach((row, r) => { for (let c = 0; c < n; c++) if (row[c] !== "#") h += `<rect x="${c + .03}" y="${r + .03}" width=".94" height=".94" fill="#fbf7ee"/>`; });
+    for (const [col, cells] of lines) h += `<polyline points="${cells.map(([x, y]) => `${x + .5},${y + .5}`).join(" ")}" fill="none" stroke="${SC[col]}" stroke-width=".34" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+    for (const [col, x, y] of stones) h += `<circle cx="${x + .5}" cy="${y + .5}" r=".38" fill="${SC[col]}"/><text x="${x + .5}" y="${y + .68}" text-anchor="middle" font-size=".5" font-weight="900" fill="${SK(col)}" font-family="Nunito, sans-serif">${LETTER(col)}</text>`;
+    return h + "</svg>";
+  };
+  const open = [".....", ".....", ".....", ".....", "....."];
+  // [màu, x, y]; mọi đường đều >= 6 ô, không chung ô
+  const f1 = fig(open, [[1, 1, 1], [1, 2, 1]], [[1, [[1, 1], [1, 2], [1, 3], [2, 3], [2, 2], [2, 1]]]]);
+  const f2b = fig(open, [[1, 0, 0], [1, 0, 2], [5, 4, 0], [5, 4, 4], [7, 0, 3], [7, 2, 4]],
+    [[1, [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [1, 2], [0, 2]]], [5, [[4, 0], [3, 0], [3, 1], [3, 2], [3, 3], [3, 4], [4, 4]]], [7, [[0, 3], [0, 4], [1, 4], [1, 3], [2, 3], [2, 4]]]]);
+  const f3 = fig(open, [[2, 0, 0], [1, 1, 0], [1, 1, 3], [7, 0, 1], [7, 3, 4], [5, 1, 1], [5, 4, 1]], []);
+  $("#rulesFigs").innerHTML = [[f1, "f1"], [f2b, "f2"], [f3, "f3"]].map(([s, k]) => `<div class="fig">${s}${tr(k)}</div>`).join("");
+}
+
+/* ---------- BẢNG CHỌN CHẾ ĐỘ ---------- */
+let modeDraft = null;
+const MODE_SEGS = [["#segVs", "vs"], ["#segNet", "net"], ["#segFirst", "first"], ["#segLevel", "level"], ["#segBoard", "board"]];
+function syncMode() {
+  for (const [id, key] of MODE_SEGS) document.querySelectorAll(id + " button").forEach(b => b.classList.toggle("on", b.dataset.v === modeDraft[key]));
+  const online = modeDraft.vs === "online", join = online && modeDraft.net === "join";
+  $("#timeNote").textContent = tr(online ? "tn_online" : "tn_bot");
+  $("#netOpts").classList.toggle("off", !online);
+  $("#segNet").querySelectorAll("button").forEach(b => { b.disabled = !online; });
+  $("#joinCode").disabled = !join; $("#joinCode").placeholder = tr("m_code_ph");
+  if (!$("#joinCode").value && modeDraft.code) $("#joinCode").value = modeDraft.code;
+  $("#netNote").textContent = tr(join ? "m_net_join" : "m_net_create");
+  for (const id of ["#boardOpts", "#firstOpts"]) { $(id).classList.toggle("off", join); $(id).querySelectorAll("button").forEach(b => { b.disabled = join; }); }
+  const B = modeDraft.board === "random" ? null : boardById(modeDraft.board);
+  $("#boardNote").textContent = B ? tr("bn_cells", LANG === "vi" ? B.vi : B.en, cellCount(B.id)) + " · " + "★".repeat(B.tier) : tr("bn_random");
+  $("#levelOpts").classList.toggle("off", online);
+  $("#segLevel").querySelectorAll("button").forEach(b => { b.disabled = online; });
+  $("#levelNote").textContent = tr("lvn_" + modeDraft.level);
+  $("#modeStart").textContent = online ? tr(join ? "m_join" : "m_create") : (G.phase === "place" || G.phase === "proof") ? tr("m_forfeit") : tr("m_start");
+  document.querySelectorAll("#mMode .off, #mMode .tb-off").forEach(e => e.classList.toggle("tb-off", e.classList.contains("off")));   // điện thoại: phần đang mờ thì ẩn hẳn
+}
+function openMode() {
+  modeDraft = clone(PREFS); modeDraft.net = MODE.net || "create"; modeDraft.code = "";
+  syncMode();
+  $("#mMode").hidden = false;
+}
+let returnToMode = false;
+function openRules() { $("#mRules").hidden = false; }
+
+/* ---------- NGÔN NGỮ ---------- */
+function setLang(l) {
+  LANG = l; try { localStorage.setItem("lang", l); } catch (e) {}
+  if (window.TB) TB.setLang(l);
+  applyI18n(); if (modeDraft && !$("#mMode").hidden) syncMode();
+  disarmCall(); render();
+}
+if (window.TB) TB.onLang(l => { if (l !== LANG) setLang(l); });
+
+/* ---------- SỰ KIỆN ---------- */
+for (const [id, key] of MODE_SEGS) {
+  if (key === "board") continue;   // nút bàn dựng lại theo ngôn ngữ, gắn trong buildBoardSeg
+  document.querySelectorAll(id + " button").forEach(b => b.addEventListener("click", () => {
+    modeDraft[key] = b.dataset.v; syncMode();
+    if (modeDraft.vs === "online" && modeDraft.net === "join" && (key === "net" || key === "vs")) $("#joinCode").focus();
+  }));
+}
+$("#joinCode").addEventListener("input", e => { const v = normCode(e.target.value); if (e.target.value !== v) e.target.value = v; });
+$("#joinCode").addEventListener("keydown", e => { if (e.key === "Enter") $("#modeStart").click(); });
+$("#netCancel").addEventListener("click", () => { netClose(true); $("#mNet").hidden = true; if (G.phase === "idle") openMode(); });
+$("#netCopy").addEventListener("click", () => {
+  const inp = $("#netLink"), btn = $("#netCopy");
+  const done = () => { btn.textContent = tr("n_copied"); setTimeout(() => { btn.textContent = tr("n_copy"); }, 1500); };
+  const legacy = () => { inp.select(); try { document.execCommand("copy"); done(); } catch (e) {} };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, legacy); else legacy();
+});
+window.addEventListener("pagehide", () => { if (netOpen()) try { NET.conn.send({ t: "bye" }); } catch (e) {} });
+$("#modeCancel").addEventListener("click", () => {
+  $("#mMode").hidden = true;
+  if (G.phase === "idle" && window.TB && TB.showStart) TB.showStart();
+});
+$("#modeStart").addEventListener("click", () => {
+  for (const k of ["vs", "level", "board", "first"]) if (!(modeDraft.vs === "online" && modeDraft.net === "join" && k !== "vs")) PREFS[k] = modeDraft[k];
+  savePrefs();
+  if (modeDraft.vs === "online") {
+    if (modeDraft.net === "join") {
+      modeDraft.code = normCode($("#joinCode").value);
+      if (modeDraft.code.length !== CODE_LEN) { $("#netNote").textContent = tr("n_err_code"); $("#joinCode").focus(); return; }
+    }
+    return startOnline();
+  }
+  netClose(true);
+  MODE = clone(modeDraft); $("#mMode").hidden = true;
+  newGame(false, null, resolveFirst(MODE.first));
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (!$("#mNet").hidden) $("#netCancel").click();
+  else if (!$("#mRules").hidden) $("#rulesOk").click();
+  else if (!$("#mMode").hidden) $("#modeCancel").click();
+  else if (pending.length || selColor) { pending = []; selColor = 0; renderBoard(); renderTray(); }
+});
+$("#btnNew").addEventListener("click", () => {
+  if (MODE.vs === "online" && netOpen() && G.phase === "over") { overDismissed = false; return renderOver(); }
+  openMode();
+});
+$("#btnUndo").addEventListener("click", undo);
+$("#goNew").addEventListener("click", () => { if (MODE.vs === "online" && netOpen()) return requestRematch(); openMode(); });
+$("#goView").addEventListener("click", () => { overDismissed = true; renderOver(); renderBoard(); });
+$("#btnRules").addEventListener("click", () => { returnToMode = false; openRules(); });
+$("#rulesOk").addEventListener("click", () => { $("#mRules").hidden = true; if (returnToMode) { returnToMode = false; openMode(); } });
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("mousedown", e => {
+  if (e.target !== m || m.id === "mNet" || (m.id === "mMode" && G.phase === "idle")) return;
+  if (m.id === "mRules") return $("#rulesOk").click();
+  m.hidden = true;
+}));
+window.addEventListener("resize", () => { fit(); });
+
+/* ---------- KHỞI ĐỘNG ---------- */
+(function init() {
+  workerStart();
+  applyI18n(); newGame(true, PREFS.board === "random" ? "classic" : PREFS.board);
+  if (window.TB && TB.onUser) TB.onUser(() => { if (netOpen()) netSend({ t: "who", ...meInfo() }); renderVs(); });
+  const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
+  if (room.length === CODE_LEN) {   // mở từ link mời: vào phòng luôn
+    try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
+    modeDraft = { ...clone(PREFS), vs: "online", net: "join", code: room };
+    startOnline();
+  } else if (window.TB && TB.mountStart) TB.mountStart({ onPlay: openMode, onRules: () => { returnToMode = false; openRules(); } });
+  else openRules();
+  if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mNet": "#netCancel", "#gameover": "#goView" });
+  window.game = {   // tiện debug ở console
+    get mode() { return MODE; }, get state() { return { G, ME, pending, selColor, undoStack, aiSol, TMR }; },
+    humanPlace, humanDeclare, humanGiveUp, undo, doPlace, doDeclare, render, newGame, solve, aiPick, checkPaths, needCount,
+    setPending(p) { pending = p; render(); },
+  };
+})();
+</script>
+</body>
+</html>

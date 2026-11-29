@@ -4,7 +4,8 @@
    - Online 2 người (PeerJS, nối thẳng hai trình duyệt): cùng giải một đề, ai đúng trước được 1 điểm, chạm đích trước thắng.
    Mỗi game gọi PK.start(GAME) với:
      id, peerPrefix, proto, kind: "number" (nhập số) | "self" (game tự báo giải xong qua ctx.solved()),
-     solo: { stages, gen(stage, rng, level), useLevel? }, online: { target, maxRounds, roundMs, levels?, wrong: "lock" | "out" | null, lockMs, gen(k, level, rng) },
+     solo: { stages, gen(stage, rng, level), useLevel? }, online: { target, maxRounds, roundMs, levels?, wrong: "lock" | "out" | null, lockMs, maxWrong?, gen(k, level, rng) },
+     maxWrong (với wrong "lock"): sai đủ số lần này trong một đề thì mất quyền trả lời đề đó; cả hai mất quyền thì bỏ đề.
      answer(puzzle) (kind number), mount(el, puzzle, ctx) -> view { destroy(), start?(), reveal?(), resize?() },
      solo.useLevel: người chơi một mình cũng chọn mức trong online.levels (ví dụ kích thước bàn), kỷ lục lưu riêng theo mức.
     solo.levels: (tuỳ chọn) danh sách mức khi chơi một mình, có thể nhiều hơn online.levels; mức không có trong online.levels bị khoá khi chọn online.
@@ -53,6 +54,7 @@
       k_ok: "Trả lời", k_del: "Xoá",
       f_wrong: "Chưa đúng, bị cộng 5 giây.", f_right: "Chính xác!", f_wait: "Chờ {0} giây rồi trả lời lại.",
       f_lock: "Sai rồi! Bị khoá {0} giây.", f_out: "Sai rồi! Bạn mất quyền trả lời đề này.",
+      f_lock_n: "Sai rồi! Bị khoá {0} giây, còn {1} lần trả lời.", f_out_n: "Sai {0} lần! Bạn hết quyền trả lời đề này.",
       f_sent: "Đã gửi đáp án, đang chờ kết quả...", f_solved: "Xong! Đang chờ kết quả...",
       o_wrong: "Đối thủ vừa trả lời sai.", o_out: "Đối thủ đã mất quyền trả lời đề này.", o_lock: "Đối thủ trả lời sai, bị khoá {0} giây.",
       r_me: "Bạn nhanh hơn!", r_opp: "Đối thủ nhanh hơn", r_none: "Không ai ăn điểm", r_time: "Hết giờ cho đề này.", r_out: "Cả hai đều trả lời sai.",
@@ -92,6 +94,7 @@
       k_ok: "Answer", k_del: "Delete",
       f_wrong: "Not quite, +5 seconds.", f_right: "Correct!", f_wait: "Wait {0} seconds before answering again.",
       f_lock: "Wrong! Locked for {0} seconds.", f_out: "Wrong! You can't answer this puzzle any more.",
+      f_lock_n: "Wrong! Locked for {0} seconds. Answers left: {1}.", f_out_n: "{0} wrong answers! You can't answer this puzzle any more.",
       f_sent: "Answer sent, waiting for the result...", f_solved: "Done! Waiting for the result...",
       o_wrong: "Your opponent just answered wrong.", o_out: "Your opponent can't answer this puzzle any more.", o_lock: "Your opponent answered wrong and is locked for {0} seconds.",
       r_me: "You were faster!", r_opp: "Your opponent was faster", r_none: "No point this time", r_time: "Time is up for this puzzle.", r_out: "Both players answered wrong.",
@@ -405,7 +408,7 @@
     m.textContent = text || ""; m.className = "pk-msg" + (cls ? " " + cls : "");
     if (G.kind !== "number") return;
     clearTimeout(msgT); m.getAnimations().forEach(a => a.cancel());
-    if (!text || cls === "good") return;   // báo đúng ("Bạn đã đếm đúng!", đã gửi đáp án) giữ nguyên tới màn sau, chỉ báo sai/chờ mới tự tắt (chủ game yêu cầu 29/11/2026)
+    if (!text || cls === "good" || / keep$/.test(" " + cls)) return;   // báo đúng ("Bạn đã đếm đúng!", đã gửi đáp án) giữ nguyên tới màn sau, chỉ báo sai/chờ mới tự tắt (chủ game yêu cầu 29/11/2026)
     msgT = setTimeout(() => {
       const a = m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out", fill: "forwards" });
       a.onfinish = () => { a.cancel(); m.textContent = ""; };
@@ -526,7 +529,7 @@
   }
   function startRound(k) {
     clearTimers();
-    Object.assign(ST, { k, out: false, oppNote: null, oppProg: 0, result: null, lockUntil: 0, input: "" });
+    Object.assign(ST, { k, out: false, oppNote: null, oppProg: 0, result: null, lockUntil: 0, input: "", wrongN: 0, oppWrongN: 0 });
     ST.puzzle = G.online.gen(k, ST.level, RNG.make(mix(ST.seed, k)));
     mountPuzzle(); setMsg("");
     ST.phase = "countdown"; ST.cdEnd = now() + COUNTDOWN * 1000;
@@ -551,9 +554,10 @@
   }
   function netWrong() {
     flash("bad"); sfx("bad");
-    const pol = G.online.wrong;
-    if (pol === "out") { ST.out = true; setMsg(tr("f_out"), "bad"); }
-    else { const lock = G.online.lockMs || 5000; ST.lockUntil = now() + lock; setMsg(tr("f_lock", fmtSec(lock)), "bad"); later(() => { if (ST.phase === "play") { setMsg(""); render(); } }, lock + 50); }
+    const pol = G.online.wrong, mx = outAfter();
+    ST.wrongN = (ST.wrongN || 0) + 1;
+    if (mx && ST.wrongN >= mx) { ST.out = true; setMsg(pol === "out" ? tr("f_out") : tr("f_out_n", mx), "bad keep"); }   // mất quyền: dòng báo giữ nguyên, không tự tắt
+    else { const lock = G.online.lockMs || 5000; ST.lockUntil = now() + lock; setMsg(mx ? tr("f_lock_n", fmtSec(lock), mx - ST.wrongN) : tr("f_lock", fmtSec(lock)), "bad"); later(() => { if (ST.phase === "play") { setMsg(""); render(); } }, lock + 50); }
     if (NET.role === "host") { netSend({ t: "ans", k: ST.k, ok: false }); hostWrong("host"); }
     else netSend({ t: "ans", k: ST.k, ok: false });
     render();
@@ -572,10 +576,13 @@
     netSend({ t: "res", k: H.k, win, why: "give" });
     applyResult(H.k, win, "give");
   }
+  // số lần sai thì mất quyền trả lời đề: "out" 1 lần, "lock" có maxWrong thì maxWrong lần, còn lại không bao giờ
+  function outAfter() { const O = G.online; return O.wrong === "out" ? 1 : O.wrong === "lock" && O.maxWrong > 0 ? O.maxWrong : 0; }
   function hostWrong(who) {
     const H = NET.H; if (!H || H.done) return;
-    H.wrong[who] = true;
-    if (G.online.wrong === "out" && H.wrong.host && H.wrong.guest && H.claims.host === undefined && H.claims.guest === undefined) hostResolve("out");
+    H.wrong[who] = (H.wrong[who] || 0) + 1;
+    const mx = outAfter();
+    if (mx && H.wrong.host >= mx && H.wrong.guest >= mx && H.claims.host === undefined && H.claims.guest === undefined) hostResolve("out");
   }
   function hostResolve(why) {
     const H = NET.H; if (!H || H.done) return;
@@ -632,7 +639,9 @@
         if (d.ok) {
           if (NET.role === "host" && Number.isFinite(d.ms) && d.ms >= 0) hostClaim("guest", d.ms);
         } else {
-          ST.oppNote = G.online.wrong === "out" ? tr("o_out") : G.online.wrong === "lock" ? tr("o_lock", fmtSec(G.online.lockMs)) : tr("o_wrong");
+          ST.oppWrongN = (ST.oppWrongN || 0) + 1;
+          const mx = outAfter();
+          ST.oppNote = mx && ST.oppWrongN >= mx ? tr("o_out") : G.online.wrong === "lock" ? tr("o_lock", fmtSec(G.online.lockMs)) : tr("o_wrong");
           if (NET.role === "host") hostWrong("guest");
           render();
         }

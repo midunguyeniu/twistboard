@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="vi" data-tb-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tháp Hà Nội · Twistboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Twistboard">
+<link rel="stylesheet" href="../../assets/platform.css">
+<link rel="stylesheet" href="../../assets/puzzle-kit.css">
+<script src="../../assets/platform.js"></script>
+<script src="../../assets/puzzle-kit.js"></script>
+<style>
+.th{width:100%;display:grid;place-items:center;padding:6px 0}
+.th-board{position:relative;width:min(100%,760px,calc((100vh - 250px) * 1.6));min-width:260px;aspect-ratio:16/10;user-select:none;-webkit-user-select:none;touch-action:none;
+  background:linear-gradient(#eef3fb,#dfe7f4);border-radius:14px;box-shadow:inset 0 0 0 1px var(--tb-border);overflow:hidden}
+.th-slot{position:absolute;top:0;bottom:0;border-radius:12px;transition:background-color .15s}
+.th-board:not(.off) .th-slot{cursor:pointer}
+.th-rod{position:absolute;border-radius:99px 99px 0 0;background:linear-gradient(90deg,#c7975d,#e9c28d 45%,#b07b3f);pointer-events:none}
+.th-rod.goal{background:linear-gradient(90deg,#3aa86a,#7fe0a6 45%,#2f9159)}
+.th-base{position:absolute;left:.8%;width:98.4%;border-radius:99px;background:linear-gradient(#e6bb83,#b98445);box-shadow:0 4px 8px rgba(60,40,10,.25);pointer-events:none}
+.th-disk{position:absolute;left:0;top:0;border-radius:99px;pointer-events:none;will-change:transform;
+  background-image:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,0) 52%,rgba(0,0,0,.13));box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12),0 2px 3px rgba(20,30,60,.22)}
+.th-disk.up{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12),0 10px 16px rgba(20,30,60,.3);z-index:3}
+.th-disk.drag{z-index:4}
+.th-board.won{box-shadow:inset 0 0 0 3px var(--tb-green)}
+.th-stars{color:#f5b400;letter-spacing:2px;font-size:1.1em;white-space:nowrap}
+.th-stars i{font-style:normal;color:#c9d0dc}
+.th-mv b{font-variant-numeric:tabular-nums}
+/* bàn nhỏ trong thẻ Luật chơi */
+.thr{width:100%;max-width:170px;height:auto;display:block}
+.thr-st{font-size:20px;line-height:1}
+@media (max-width:720px){.th-board{aspect-ratio:4/3;width:min(100%,calc((100vh - 290px) * 1.333));border-radius:12px}}
+/* 6 mức số đĩa: điện thoại xếp 2 hàng x 3 nút (1 hàng 6 nút thì chữ "4 đĩa" tràn ở khổ 360px) */
+@media (max-width:720px){.pk-modal #pkSegLevel{flex-wrap:wrap}.pk-modal #pkSegLevel button{flex:1 1 calc((100% - 16px) / 3)}
+  .pk-lvseg{max-width:270px;margin:0 auto}.pk-lvseg button{flex:1 1 calc((100% - 12px) / 3)}}
+</style>
+</head>
+<body>
+<div id="tb-header"></div>
+<script>TB.mountHeader({ page: "game", gameId: "tower-of-hanoi" });</script>
+<script>
+"use strict";
+/* RULES-START: luật + sinh đề, không đụng DOM (cắt ra chạy bằng Node được) */
+/* Thế cờ lưu dạng pos: pos[d-1] = cọc (0, 1, 2) của đĩa d, đĩa 1 nhỏ nhất. Trên mỗi cọc đĩa luôn xếp lớn dưới nhỏ trên,
+   nên mọi mảng pos đều là một thế hợp lệ. Đích luôn là cọc phải (TH_GOAL). */
+const TH_GOAL = 2;
+/* Số nước tối thiểu để dồn mọi đĩa về cọc goal: xét từ đĩa lớn nhất. Đĩa d đã nằm đúng cọc cần tới thì bỏ qua;
+   chưa đúng thì phải chuyển nó đúng 1 lần (tốn 2^(d-1) nước kể cả dọn các đĩa nhỏ hơn), và các đĩa nhỏ hơn phải dồn về cọc thứ ba. */
+function thMin(pos, goal = TH_GOAL) {
+  let t = goal, m = 0;
+  for (let d = pos.length; d >= 1; d--) {
+    const p = pos[d - 1];
+    if (p !== t) { m += 2 ** (d - 1); t = 3 - p - t; }
+  }
+  return m;
+}
+function thPegs(pos) {   // pos -> 3 mảng cỡ đĩa, từ dưới lên
+  const pegs = [[], [], []];
+  for (let d = pos.length; d >= 1; d--) pegs[pos[d - 1]].push(d);
+  return pegs;
+}
+function thSettled(pegs, n, goal = TH_GOAL) {   // số đĩa lớn nhất đã nằm đúng chỗ ở cọc đích (tính từ đáy)
+  const g = pegs[goal]; let k = 0;
+  while (k < g.length && g[k] === n - k) k++;
+  return k;
+}
+function thStars(moves, min) {   // 3 sao: đúng số nước tối thiểu; 2 sao: thừa ít (tối đa 25%, ít nhất 2 nước); còn lại 1 sao
+  if (moves <= min) return 3;
+  return moves <= min + Math.max(2, Math.ceil(min * 0.25)) ? 2 : 1;
+}
+/* Đề xáo: mỗi đĩa rơi ngẫu nhiên vào 1 cọc. Đĩa lớn nhất không nằm sẵn ở cọc đích (đỡ thành đề ít đĩa hơn),
+   số nước tối thiểu trong khoảng 50% - 85% của bản cổ điển (2^n - 1) để không quá dễ và không giống hệt bản cổ điển. */
+function thScramble(n, rng) {
+  const full = 2 ** n - 1, lo = Math.ceil(full * 0.5), hi = Math.floor(full * 0.85);
+  for (let t = 0; t < 400; t++) {
+    const pos = []; for (let i = 0; i < n; i++) pos.push(Math.floor(rng() * 3));
+    if (pos[n - 1] === TH_GOAL) continue;
+    const m = thMin(pos);
+    if (m >= lo && m <= hi) return pos;
+  }
+  const pos = []; for (let i = 0; i < n; i++) pos.push(i % 2);   // không bao giờ tới đây với n >= 3 (đã thử), để phòng
+  return pos;
+}
+function thMake(n, kind, rng, stage) {
+  const pos = kind === "c" ? new Array(n).fill(0) : thScramble(n, rng);
+  return { n, kind, pos, min: thMin(pos), stage: stage || 0 };
+}
+/* Độ khó = số đĩa, 4 tới 9, dùng chung cho chơi một mình và online; mỗi mức đúng 1 đề (chủ game chọn 29/11/2026).
+   Một mình: bản cổ điển (cả chồng ở cọc trái). Online: đề xáo, hai người cùng đề. */
+const TH_LEVELS = ["4", "5", "6", "7", "8", "9"];
+const thDisks = level => TH_LEVELS.includes(String(level)) ? +level : 4;
+function thSolo(stage, rng, level) { return thMake(thDisks(level), "c", rng, stage); }
+function thOnline(k, level, rng) { return thMake(thDisks(level), "s", rng, k); }
+/* RULES-END */
+
+/* ---------- VẼ + ĐIỀU KHIỂN ---------- */
+const TH_COLORS = ["#ff6b5b", "#ff9f43", "#ffd23f", "#4cd17c", "#33c3d6", "#4a8df0", "#8a6cf0", "#f06cb4", "#16a394"];
+const thColor = d => TH_COLORS[(d - 1) % TH_COLORS.length];
+let TV = null;           // bàn đang hiện (khung nhắc đọc số nước)
+let thRun = [];          // sao từng màn của lượt chơi một mình hiện tại
+const starsHtml = k => `<span class="th-stars">${"★".repeat(k)}<i>${"★".repeat(3 - k)}</i></span>`;
+
+function mountTH(el, pz, ctx) {
+  const n = pz.n, pegs = thPegs(pz.pos), hist = [];
+  if (ctx.mode === "solo" && pz.stage === 1) thRun = [];
+  el.innerHTML = `<div class="th"><div class="th-board off">
+    ${[0, 1, 2].map(p => `<div class="th-slot" data-p="${p}"></div>`).join("")}
+    ${[0, 1, 2].map(p => `<div class="th-rod${p === TH_GOAL ? " goal" : ""}"></div>`).join("")}
+    <div class="th-base"></div>
+    ${Array.from({ length: n }, (_, i) => `<div class="th-disk" data-d="${i + 1}" style="background-color:${thColor(i + 1)}"></div>`).join("")}
+  </div></div>`;
+  const board = el.querySelector(".th-board"), slots = [...board.querySelectorAll(".th-slot")], rods = [...board.querySelectorAll(".th-rod")];
+  const base = board.querySelector(".th-base");
+  const disk = [null, ...board.querySelectorAll(".th-disk")];   // disk[d]
+  const st = { moves: 0, won: false, stars: 0 };
+  TV = { pz, st };
+  let sel = -1, drag = null, hover = -1, L = null;
+
+  /* ----- kích thước ----- */
+  function layout() {
+    const W = board.clientWidth, H = board.clientHeight; if (!W || !H) return false;
+    const slot = W / 3, baseH = Math.max(10, Math.round(H * 0.055)), baseY = H - baseH - 4;
+    const dh = Math.min((baseY - 8) / (n + 2.3), W * (W < 520 ? 0.07 : 0.05), 34);
+    const pegH = dh * (n + 0.8), pegW = Math.max(8, Math.round(W * 0.016));
+    const minW = slot * 0.3, maxW = slot * 0.85;
+    L = { W, H, slot, baseY, dh, pegTop: baseY - pegH, liftY: baseY - pegH - dh * 1.45,
+      w: d => n === 1 ? maxW : minW + (maxW - minW) * (d - 1) / (n - 1) };
+    slots.forEach((s, p) => { s.style.left = slot * p + "px"; s.style.width = slot + "px"; });
+    rods.forEach((r, p) => Object.assign(r.style, { left: slot * (p + .5) - pegW / 2 + "px", top: L.pegTop + "px", width: pegW + "px", height: baseY - L.pegTop + 2 + "px" }));
+    Object.assign(base.style, { top: baseY + "px", height: baseH + "px" });
+    for (let d = 1; d <= n; d++) Object.assign(disk[d].style, { width: L.w(d) + "px", height: dh + "px" });
+    return true;
+  }
+  const where = d => pegs.findIndex(a => a.includes(d));
+  const restXY = d => { const p = where(d), i = pegs[p].indexOf(d); return [L.slot * (p + .5) - L.w(d) / 2, L.baseY - (i + 1) * L.dh]; };
+  const liftXY = (d, p) => [L.slot * (p + .5) - L.w(d) / 2, L.liftY];
+  const T = ([x, y]) => `translate(${x}px,${y}px)`;
+  function curXY(e) { const m = new DOMMatrixReadOnly(getComputedStyle(e).transform); return [m.m41, m.m42]; }
+  /* bay qua các điểm pts (tính từ chỗ đang đứng); ms = 0 thì đặt ngay */
+  function fly(d, pts, ms) {
+    const e = disk[d], from = ms ? curXY(e) : null;
+    e.getAnimations().forEach(a => a.cancel());
+    e.style.transform = T(pts[pts.length - 1]);
+    if (ms) e.animate([from, ...pts].map(p => ({ transform: T(p) })), { duration: ms, easing: "cubic-bezier(.3,.7,.4,1)" });
+  }
+  function snapAll() {
+    if (!layout()) return;
+    for (let d = 1; d <= n; d++) {
+      if (drag && drag.on && drag.d === d) continue;
+      fly(d, [sel >= 0 && top(sel) === d ? liftXY(d, sel) : restXY(d)], 0);
+    }
+  }
+  const top = p => pegs[p].length ? pegs[p][pegs[p].length - 1] : 0;
+  const legal = (a, b) => a !== b && pegs[a].length > 0 && (!pegs[b].length || top(b) > top(a));
+
+  /* ----- luật ----- */
+  function lift(p) {
+    sel = p; const d = top(p);
+    disk[d].classList.add("up"); fly(d, [liftXY(d, p)], 130);
+    paint();
+  }
+  function drop(ms = 130) {   // đặt đĩa đang nhấc về chỗ cũ
+    if (sel < 0) return;
+    const d = top(sel); sel = -1;
+    disk[d].classList.remove("up", "drag"); fly(d, [restXY(d)], ms);
+    paint();
+  }
+  function doMove(a, b, viaDrag) {
+    const d = top(a);
+    pegs[a].pop(); pegs[b].push(d); hist.push([a, b]);
+    st.moves++; sel = -1;
+    disk[d].classList.remove("up", "drag");
+    fly(d, viaDrag ? [restXY(d)] : [liftXY(d, b), restXY(d)], viaDrag ? 120 : 230);
+    ctx.sfx("step"); ctx.note("");
+    ctx.progress(thSettled(pegs, n));
+    if (pegs[TH_GOAL].length === n) {
+      st.won = true; st.stars = thStars(st.moves, pz.min);
+      if (ctx.mode === "solo") thRun[pz.stage - 1] = st.stars;
+      paint(); ctx.solved(); return;
+    }
+    paint();
+  }
+  function bad(d) {
+    ctx.sfx("bad"); ctx.note(ctx.tr("no_big"), "bad");
+    const [x, y] = curXY(disk[d]);
+    disk[d].animate([0, -7, 7, -4, 4, 0].map(o => ({ transform: T([x + o, y]) })), { duration: 260 });
+  }
+  /* bấm (hoặc phím 1-3) vào cọc p */
+  function tapPeg(p) {
+    if (!ctx.canPlay() || st.won) return;
+    if (sel < 0) { if (pegs[p].length) lift(p); return; }
+    if (p === sel) return drop();
+    if (legal(sel, p)) doMove(sel, p, false); else bad(top(sel));
+  }
+  function undo() {
+    if (!ctx.canPlay() || st.won) return;
+    if (sel >= 0) drop(0);
+    const h = hist.pop(); if (!h) return;
+    const [a, b] = h, d = top(b);
+    pegs[b].pop(); pegs[a].push(d); st.moves = Math.max(0, st.moves - 1);
+    fly(d, [liftXY(d, b), liftXY(d, a), restXY(d)], 260);
+    ctx.note(""); ctx.progress(thSettled(pegs, n)); paint();
+  }
+  function reset() {
+    if (!ctx.canPlay() || st.won || (!hist.length && sel < 0)) return;
+    if (sel >= 0) drop(0);
+    const p0 = thPegs(pz.pos); for (let p = 0; p < 3; p++) pegs[p] = p0[p];
+    hist.length = 0; st.moves = 0;
+    for (let d = 1; d <= n; d++) fly(d, [restXY(d)], 260);
+    ctx.note(""); ctx.progress(thSettled(pegs, n)); paint();
+  }
+  ctx.tools([{ id: "undo", label: "t_undo", on: undo }, { id: "reset", label: "t_reset", on: reset }]);
+
+  /* ----- chuột / cảm ứng: bấm cọc rồi bấm cọc khác, hoặc kéo thả ----- */
+  const pegAt = x => Math.max(0, Math.min(2, Math.floor(x / L.slot)));
+  const local = e => { const r = board.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  board.addEventListener("pointerdown", e => {
+    if (!L || !ctx.canPlay() || st.won || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const [x, y] = local(e), p = pegAt(x);
+    if (sel >= 0) { tapPeg(p); return; }   // đang nhấc sẵn một đĩa: bấm là đặt
+    if (!pegs[p].length) return;
+    lift(p);
+    drag = { id: e.pointerId, d: top(p), x0: x, y0: y, on: false };
+    try { board.setPointerCapture(e.pointerId); } catch (er) {}
+  });
+  board.addEventListener("pointermove", e => {
+    if (!L) return;
+    const [x, y] = local(e);
+    if (e.pointerType === "mouse") { const h = x >= 0 && x < L.W ? pegAt(x) : -1; if (h !== hover) { hover = h; paint(); } }
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.on && Math.hypot(x - drag.x0, y - drag.y0) < 7) return;
+    if (!drag.on) { drag.on = true; disk[drag.d].classList.add("drag"); }
+    const d = drag.d, e2 = disk[d];
+    e2.getAnimations().forEach(a => a.cancel());
+    e2.style.transform = T([x - L.w(d) / 2, y - L.dh / 2]);
+    const h = pegAt(x); if (h !== hover) { hover = h; paint(); }
+  });
+  function endDrag(e, cancel) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const was = drag; drag = null;
+    if (!was.on) return;   // chỉ là một cú bấm: giữ đĩa nhấc lên, chờ bấm cọc đích
+    const [x] = local(e), p = pegAt(x);
+    if (e.pointerType !== "mouse") hover = -1;
+    if (!cancel && p !== sel && legal(sel, p)) return doMove(sel, p, true);
+    if (!cancel && p !== sel) { bad(was.d); }
+    drop(160);   // thả sai chỗ hoặc thả lại cọc cũ: về chỗ cũ
+  }
+  board.addEventListener("pointerup", e => endDrag(e, false));
+  board.addEventListener("pointercancel", e => endDrag(e, true));
+  board.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !drag && hover !== -1) { hover = -1; paint(); } });
+
+  function paint() {
+    const live = ctx.canPlay() && !st.won;
+    board.classList.toggle("off", !live); board.classList.toggle("won", st.won); board.classList.toggle("lifting", sel >= 0);
+    slots.forEach((s, p) => {
+      s.classList.toggle("has", pegs[p].length > 0);
+      s.classList.toggle("hov", p === hover);
+      s.classList.toggle("ok", sel >= 0 && p !== sel && legal(sel, p));
+      s.classList.toggle("no", sel >= 0 && p !== sel && !legal(sel, p));
+    });
+    ctx.prompt();
+  }
+  const ro = new ResizeObserver(() => snapAll()); ro.observe(board);
+  snapAll(); paint();
+  return {
+    start() { paint(); },
+    reveal() { if (sel >= 0) drop(0); paint(); },
+    lang() { paint(); },
+    destroy() { ro.disconnect(); TV = null; },
+    key(e) {
+      if (!ctx.canPlay()) return;
+      if (/^[123]$/.test(e.key)) { e.preventDefault(); tapPeg(+e.key - 1); }
+      else if (e.key === "Escape") drop();
+      else if (e.key === "Backspace" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z")) { e.preventDefault(); undo(); }
+    },
+  };
+}
+
+/* ---------- THẺ LUẬT CHƠI ---------- */
+/* pegs: 3 mảng cỡ đĩa (1-3, từ dưới lên); lift: [đĩa, cọc] đĩa đang nhấc; arrow: [từ cọc, tới cọc]; x: dấu ✕ đỏ; stars: hiện 3 sao */
+function thFig({ pegs, lift, arrow, x, stars }) {
+  const cx = p => 26 + p * 49, W = [0, 18, 28, 38], C = ["", thColor(1), thColor(4), thColor(6)], dh = 9;
+  let s = `<rect x="4" y="80" width="142" height="7" rx="3.5" fill="#c99459"/>`;
+  for (let p = 0; p < 3; p++) s += `<rect x="${cx(p) - 2}" y="44" width="4" height="37" rx="2" fill="${p === 2 ? "#3aa86a" : "#c99459"}"/>`;
+  const disk = (d, x0, y) => `<rect x="${x0 - W[d] / 2}" y="${y}" width="${W[d]}" height="${dh}" rx="4.5" fill="${C[d]}" stroke="rgba(0,0,0,.15)"/>`;
+  pegs.forEach((a, p) => a.forEach((d, i) => { s += disk(d, cx(p), 80 - (i + 1) * dh); }));
+  if (arrow) { const [a, b] = arrow; s += `<path d="M${cx(a)} 30 Q ${(cx(a) + cx(b)) / 2} 6 ${cx(b) - 6} 22" fill="none" stroke="#4a6fd8" stroke-width="2" stroke-dasharray="3 3"/><path d="M${cx(b) - 10} 17 l5 6 3 -7" fill="none" stroke="#4a6fd8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  if (lift) s += disk(lift[0], cx(lift[1]), 26);
+  if (x) s += `<g transform="translate(${cx(lift[1]) + 20} 16)"><circle r="7.5" fill="#e8473e"/><path d="M-3 -3l6 6M3 -3l-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`;
+  return `<svg class="thr" viewBox="0 0 150 92" aria-hidden="true">${s}</svg>` + (stars ? `<span class="thr-st">${starsHtml(3)}</span>` : "");
+}
+const TH_CARDS = [
+  { h: "c1_h", p: "c1_p", fig: () => thFig({ pegs: [[3, 2], [], []], lift: [1, 1], arrow: [0, 1] }) },
+  { h: "c2_h", p: "c2_p", fig: () => thFig({ pegs: [[3], [1], []], lift: [2, 1], x: true }) },
+  { h: "c3_h", p: "c3_p", fig: () => thFig({ pegs: [[], [], [3, 2, 1]], stars: true }) },
+];
+
+/* chữ có sao: kết quả từng màn và cả lượt (tr của kit gọi hàm với các tham số của khoá gốc) */
+const lastStars = () => TV && TV.st.won ? TV.st.stars : 0;
+const doneMoves = () => TV ? TV.st.moves : 0, doneMin = () => TV && TV.pz ? TV.pz.min : 0;
+/* chữ nút + dòng mô tả từng mức (số đĩa): nút "4 đĩa", mô tả số nước tối thiểu một mình (cổ điển) và online (đề xáo) */
+function thLvText(lang) {
+  const o = {};
+  for (const l of TH_LEVELS) {
+    const n = +l, full = 2 ** n - 1, lo = Math.ceil(full * 0.5), hi = Math.floor(full * 0.85);
+    o["lv_" + l] = lang === "vi" ? n + " đĩa" : n + " disks";
+    o["lvn_" + l] = lang === "vi" ? `Một mình: tối thiểu ${full} nước. Online: đề xáo, tối thiểu ${lo} tới ${hi} nước.`
+      : `Solo: ${full} moves minimum. Online: scrambled, ${lo} to ${hi} moves minimum.`;
+  }
+  return o;
+}
+
+PK.start({
+  id: "tower-of-hanoi", peerPrefix: "towerofhanoi-", proto: 1, kind: "self",
+  ruleCards: TH_CARDS, ruleCardsBg: "#dfe7f4",
+  solo: { stages: 1, useLevel: true, gen: thSolo },
+  online: { target: 1, maxRounds: 1, roundMs: 0, levels: TH_LEVELS, defaultLevel: "5", wrong: null, gen: thOnline },
+  mount: mountTH,
+  prompt(pz, ctx) {
+    const st = TV ? TV.st : { moves: 0, won: false };
+    return `<span class="q">${ctx.tr(pz.kind === "c" ? "pq_c" : "pq_s", pz.n)}</span>` +
+      `<span class="th-mv">${ctx.tr("prompt", st.moves, pz.min)}</span>` +
+      (st.won ? `<br>${starsHtml(st.stars)}` : "") +
+      `<span class="hint">${ctx.tr("hint")}</span>`;
+  },
+  stageNote: pz => PK.tr(pz.kind === "c" ? "sn_c" : "sn_s", pz.n, pz.min),
+  progressText: (pz, k) => PK.tr("opp_prog", k || 0, pz.n),
+  rules: [["h_rules", ["r_rules"]], ["h_ctrl", ["r_ctrl"]], ["h_solo", ["r_solo"]], ["h_online", ["r_online"]]],
+  i18n: {
+    vi: {
+      brand: "Tháp Hà Nội", tagline: "Chuyển cả chồng đĩa sang cọc xanh, không bao giờ đặt đĩa lớn lên đĩa nhỏ.",
+      r_intro: "Bài toán Tháp Hà Nội: có 3 cọc và một chồng đĩa to nhỏ khác nhau. Hãy dồn hết đĩa về cọc xanh với ít nước nhất.",
+      c1_h: "Mỗi lần chuyển 1 đĩa", c1_p: "Nhấc đĩa trên cùng của một cọc rồi đặt sang cọc khác.",
+      c2_h: "Không đặt đĩa lớn lên đĩa nhỏ", c2_p: "Đĩa chỉ được đặt lên cọc trống hoặc lên một đĩa lớn hơn nó.",
+      c3_h: "Dồn hết về cọc xanh", c3_p: "Đi đúng số nước tối thiểu được 3 sao. Đi thừa càng nhiều càng ít sao.",
+      h_rules: "Luật", h_ctrl: "Cách chơi", h_solo: "Chơi một mình", h_online: "Chơi online",
+      r_rules: ["Mỗi nước chuyển đúng 1 đĩa: đĩa trên cùng của một cọc sang cọc khác.",
+        "Không bao giờ được đặt đĩa lớn lên trên đĩa nhỏ hơn.",
+        "Xong khi mọi đĩa nằm ở cọc xanh (cọc bên phải). Đề cổ điển bắt đầu với cả chồng ở cọc trái; đề xáo thì đĩa nằm rải rác trên cả 3 cọc."],
+      r_ctrl: ["Bấm một cọc để nhấc đĩa trên cùng, bấm cọc khác để đặt xuống. Bấm lại cọc cũ để đặt về chỗ cũ.",
+        "Hoặc kéo đĩa thả vào cọc. Bàn phím: phím 1, 2, 3 cho 3 cọc.",
+        "<b>Đi lại</b> lùi 1 nước, <b>Làm lại</b> đưa bàn về như lúc đầu. Số nước được trả lại nhưng đồng hồ vẫn chạy."],
+      r_solo: ["Chọn độ khó từ 4 tới 9 đĩa. Đề là bản cổ điển: cả chồng đĩa xếp ở cọc trái.",
+        "Xong đề được 1 tới 3 sao theo số nước so với tối thiểu. Kỷ lục thời gian lưu riêng từng độ khó, trên máy này."],
+      r_online: ["Chủ phòng chọn độ khó từ 4 tới 9 đĩa. Đề là đề xáo (đĩa nằm rải rác trên 3 cọc), hai người cùng một đề.",
+        "Ai dồn xong hết đĩa về cọc xanh trước thì thắng.",
+        "Thanh trên cùng cho biết đối thủ đã đưa được bao nhiêu đĩa lớn về đúng chỗ ở cọc đích."],
+      r_note: "Bài toán cổ điển của nhà toán học Pháp Édouard Lucas (1883)",
+      t_undo: "Đi lại", t_reset: "Làm lại", no_big: "Không được đặt đĩa lớn lên đĩa nhỏ hơn.",
+      pq_c: "Cổ điển · {0} đĩa", pq_s: "Đề xáo · {0} đĩa", prompt: "Số nước: <b>{0}</b> · Tối thiểu: <b>{1}</b>",
+      hint: "Bấm cọc để nhấc đĩa, bấm cọc khác để đặt. Kéo thả hoặc phím 1, 2, 3 cũng được.",
+      opp_prog: "Đối thủ đã xếp {0}/{1} đĩa ở cọc đích",
+      sn_c: "{0} đĩa xếp sẵn ở cọc trái. Tối thiểu {1} nước.", sn_s: "{0} đĩa nằm rải rác. Tối thiểu {1} nước.",
+      ...thLvText("vi"),
+      m_solo_note: "Dồn cả chồng đĩa từ cọc trái về cọc xanh. Đi càng sát số nước tối thiểu càng nhiều sao, đồng hồ tính kỷ lục.",
+      m_online_note: "Hai người cùng giải một đề xáo, ai dồn xong hết đĩa về cọc xanh trước thì thắng.",
+      s_done: "Xong!",
+      s_done_p: (n, t) => `Bạn giải xong trong <b>${t}</b> với <b>${doneMoves()}</b> nước (tối thiểu ${doneMin()}). ${starsHtml(lastStars())}`,
+      s_again: "Chơi lại",
+    },
+    en: {
+      brand: "Tower of Hanoi", tagline: "Move the whole stack to the green peg, never a bigger disk on a smaller one.",
+      r_intro: "The Tower of Hanoi: three pegs and a stack of disks of different sizes. Move every disk to the green peg in as few moves as you can.",
+      c1_h: "Move one disk at a time", c1_p: "Lift the top disk of a peg and put it on another peg.",
+      c2_h: "Never big on small", c2_p: "A disk can only go on an empty peg or on a bigger disk.",
+      c3_h: "Stack it all on the green peg", c3_p: "Finish in the fewest possible moves for 3 stars. The more extra moves, the fewer stars.",
+      h_rules: "Rules", h_ctrl: "Controls", h_solo: "Solo", h_online: "Play online",
+      r_rules: ["Each move takes exactly 1 disk: the top disk of one peg, onto another peg.",
+        "A bigger disk can never sit on top of a smaller one.",
+        "You're done when every disk is on the green peg (the right one). A classic puzzle starts with the whole stack on the left peg; a scrambled one has disks spread over all 3 pegs."],
+      r_ctrl: ["Tap a peg to lift its top disk, then tap another peg to drop it. Tap the same peg to put it back.",
+        "Or drag a disk onto a peg. Keyboard: keys 1, 2, 3 for the three pegs.",
+        "<b>Undo</b> takes back 1 move, <b>Restart</b> puts the board back as it was. The moves are given back, but the clock keeps running."],
+      r_solo: ["Pick a difficulty from 4 to 9 disks. You get the classic puzzle: the whole stack starts on the left peg.",
+        "Finishing earns 1 to 3 stars based on your moves compared with the minimum. Your best time is saved per difficulty, on this device."],
+      r_online: ["The host picks the difficulty from 4 to 9 disks. The puzzle is scrambled (disks spread over all 3 pegs), the same for both players.",
+        "The first to stack every disk on the green peg wins.",
+        "The top bar shows how many of the big disks your opponent already has in place on the goal peg."],
+      r_note: "A classic puzzle by French mathematician Édouard Lucas (1883)",
+      t_undo: "Undo", t_reset: "Restart", no_big: "A bigger disk can't go on a smaller one.",
+      pq_c: "Classic · {0} disks", pq_s: "Scrambled · {0} disks", prompt: "Moves: <b>{0}</b> · Minimum: <b>{1}</b>",
+      hint: "Tap a peg to lift a disk, tap another to drop it. Dragging or keys 1, 2, 3 work too.",
+      opp_prog: "Opponent: {0}/{1} disks in place",
+      sn_c: "{0} disks stacked on the left peg. Minimum {1} moves.", sn_s: "{0} disks spread around. Minimum {1} moves.",
+      ...thLvText("en"),
+      m_solo_note: "Move the whole stack from the left peg to the green one. The closer to the minimum moves, the more stars; the clock sets your record.",
+      m_online_note: "Both players solve the same scrambled puzzle, and the first to stack every disk on the green peg wins.",
+      s_done: "Solved!",
+      s_done_p: (n, t) => `You solved it in <b>${t}</b> with <b>${doneMoves()}</b> moves (minimum ${doneMin()}). ${starsHtml(lastStars())}`,
+      s_again: "Play again",
+    },
+  },
+});
+</script>
+</body>
+</html>
