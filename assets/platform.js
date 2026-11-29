@@ -353,6 +353,12 @@
     ic.href = "data:image/svg+xml," + encodeURIComponent(MARK.replace('class="tb-mark" ', 'xmlns="http://www.w3.org/2000/svg" '));
     document.head.appendChild(ic);
   })();
+  // icon "Thêm vào Màn hình chính" của iPhone (Safari đọc lúc bấm thêm) + tên dưới icon, cho mọi trang (trang chủ có sẵn trong HTML).
+  // Ảnh sinh bằng tools/build-touch-icon.js (chủ game yêu cầu 29/11/2026)
+  (function () {
+    if (!document.querySelector('link[rel="apple-touch-icon"]')) { const l = document.createElement("link"); l.rel = "apple-touch-icon"; l.href = ROOT + "assets/apple-touch-icon.png"; document.head.appendChild(l); }
+    if (!document.querySelector('meta[name="apple-mobile-web-app-title"]')) { const m = document.createElement("meta"); m.name = "apple-mobile-web-app-title"; m.content = "Twistboard"; document.head.appendChild(m); }
+  })();
 
   /* ---------- HEADER ---------- */
   /* Logo game ở màn bắt đầu (máy tính lẫn điện thoại) rộng đúng bằng ảnh thẻ game ở trang chủ (chủ game yêu cầu 29/11/2026: trước đây logo 150px nhỏ hơn thẻ ~227px).
