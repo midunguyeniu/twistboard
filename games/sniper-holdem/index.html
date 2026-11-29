@@ -35,6 +35,7 @@ button:active:not(:disabled){transform:scale(.94)}
 .btn.primary{background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent}
 .btn.primary:hover{background:var(--tb-primary-hover)}
 .btn.big{padding:11px 20px;font-size:15.5px;border-radius:12px}
+#bNext{background:var(--tb-orange);color:#fff;border-color:transparent} #bNext:hover{filter:brightness(1.05)}   /* nút Vòng tiếp / Ván tiếp nền cam (chủ game 29/11/2026) */
 
 #status{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);margin-bottom:12px;font-size:14px;min-height:46px}
 #statusText{flex:1;line-height:1.35}
@@ -119,7 +120,7 @@ body.portrait .fchip b{font-size:12px}
 .mk.first{left:-5px;background:var(--gold);color:#1d2330;border:1.5px solid #1d2330}
 .mk.first svg{width:9px;height:9px;margin-left:1px}
 .stag{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;font-weight:900;padding:1px 8px;border-radius:999px;background:#1d2330;color:#fff;letter-spacing:.02em}
-.stag.fold{background:#8a8f9c} .stag.ok{background:var(--win)} .stag.think{background:#4a6fd8;animation:blink 1.2s infinite}
+.stag.fold{background:#8a8f9c} .stag.ok{background:var(--win)} .stag.think{background:var(--tb-orange);animation:blink 1.2s infinite}
 .stag.aimed{background:var(--scope)}
 /* bài trên ghế: 2 lá riêng một hàng */
 .minis{display:flex;flex-direction:column;gap:4px;justify-content:center;align-items:center}
@@ -186,7 +187,7 @@ body:not(.portrait) .seat.l .cards{align-items:flex-end}
 .ctl .btn.raise{background:#2f6fd6;color:#fff;border-color:transparent}
 .ctl .btn:is(.fold,.call,.raise):hover{filter:brightness(1.08)}
 /* Màu hành động thống nhất giữa nút và nhãn ghế: Bỏ bài đỏ, Theo tím, Tố/Cược xanh dương (chủ game chọn 29/11/2026) */
-.stag.fold{background:#e0352b} .stag.call{background:#8a4fd1} .stag.raise{background:#2f6fd6}
+.stag.fold{background:#e0352b} .stag.lost{background:#e0352b} .stag.call{background:#8a4fd1} .stag.raise{background:#2f6fd6}
 /* Bỏ bài | Theo | Tố luôn chung một hàng, ba nút bằng nhau (cả điện thoại) */
 .ctl .btn.fold,.ctl .btn.call,.ctl .btn.raise{flex:1 1 0;min-width:0}
 @media (max-width:520px){.ctl .btn.fold,.ctl .btn.call,.ctl .btn.raise{padding:10px 6px;font-size:14px}}
@@ -591,7 +592,7 @@ const I18N = {
     n_err_started: "Phòng đang chơi dở, không vào thêm được.", n_err_version: "Hai bên đang dùng phiên bản game khác nhau. Tải lại trang (Ctrl+F5) rồi thử lại.",
     n_err_timeout: "Chủ phòng không phản hồi.", n_err_kicked: "Chủ phòng đã mời bạn ra khỏi phòng.", n_err_hostleft: "Chủ phòng đã rời đi. Trận dừng tại đây.",
     n_err_lost: "Mất kết nối với chủ phòng. Bấm Vào lại để lấy lại ghế.", n_err_code: "Nhập mã phòng 5 ký tự.",
-    t_fold: "Bỏ bài", t_check: "Theo", t_call: "Theo {0}", t_bet: "Cược thêm {0}", t_raise: "Tố {0}", t_think: "Đang nghĩ",
+    t_fold: "Bỏ bài", t_won: "Thắng {0}", t_lost: "Thua {0}", t_check: "Theo", t_call: "Theo {0}", t_bet: "Cược thêm {0}", t_raise: "Tố {0}", t_think: "Đang nghĩ",
     t_aim: "Đang ngắm", t_aimed: "Đã ngắm", t_out: "Bị loại", t_away: "AI Bot chơi thay", t_first: "Người đi đầu ván này",
     ph_bet1: "Vòng cược 1", ph_bet2: "Vòng cược 2", ph_snipe: "Bắn tỉa", ph_done: "Lật bài", ph_over: "Hết trận",
     st_idle: "Bấm Trận mới để chọn cách chơi.", st_hand: "Ván {0}", st_you_turn: "<b>Tới lượt bạn.</b>", st_you_call: "<b>Tới lượt bạn:</b> theo {0} chip, tố thêm hoặc bỏ bài.",
@@ -690,7 +691,7 @@ const I18N = {
     n_err_started: "That game is already in progress.", n_err_version: "You're on different versions of the game. Reload (Ctrl+F5) and try again.",
     n_err_timeout: "The host isn't responding.", n_err_kicked: "The host removed you from the room.", n_err_hostleft: "The host left. The game has ended.",
     n_err_lost: "Lost connection to the host. Press Rejoin to take your seat back.", n_err_code: "Enter the 5-character room code.",
-    t_fold: "Fold", t_check: "Check", t_call: "Call {0}", t_bet: "Bet {0}", t_raise: "Raise {0}", t_think: "Thinking",
+    t_fold: "Fold", t_won: "Won {0}", t_lost: "Lost {0}", t_check: "Check", t_call: "Call {0}", t_bet: "Bet {0}", t_raise: "Raise {0}", t_think: "Thinking",
     t_aim: "Aiming", t_aimed: "Ready", t_out: "Out", t_away: "AI Bot playing", t_first: "Acts first this hand",
     ph_bet1: "Betting round 1", ph_bet2: "Betting round 2", ph_snipe: "Sniping", ph_done: "Showdown", ph_over: "Game over",
     st_idle: "Press New game to choose a mode.", st_hand: "Hand {0}", st_you_turn: "<b>Your turn.</b>", st_you_call: "<b>Your turn:</b> call {0}, raise or fold.",
@@ -1334,7 +1335,8 @@ function scheduleBots() {
 function setDeadline() {
   const H = T.H;
   let key = "", seats = [];
-  if (MODE.kind === "online" && H && !T.over) {
+  // chơi với AI Bot: hết ván cũng đếm 5 giây rồi tự sang ván tiếp như online (chủ game yêu cầu 29/11/2026); đang xem máy chơi (watch) thì đã có job riêng
+  if ((MODE.kind === "online" || (MODE.kind === "bot" && H && H.phase === "done" && !HOST.watch)) && H && !T.over) {
     if (H.phase === "snipe") { seats = H.live.filter(s => inHand(H, s) && H.aim[s] === undefined && !botSeat(s)); if (seats.length) key = `p:${T.handNo}`; }
     else if (H.phase === "bet" && H.toAct >= 0 && !botSeat(H.toAct)) { key = `b:${T.handNo}:${H.street}:${H.toAct}:${H.raises}:${potTotal(H)}`; seats = [H.toAct]; }
     else if (H.phase === "done") key = `n:${T.handNo}`;
@@ -1718,7 +1720,10 @@ function fchipPos(i) {
   const cx = b.left + b.width / 2 - r0.left, cy = b.top + b.height / 2 - r0.top;
   if (seat.classList.contains("r") || seat.classList.contains("l")) return [cx, b.bottom - r0.top + 26];
   if (PORTRAIT && cy > tb.clientHeight * .2 && cy < tb.clientHeight * .8) return [cx, b.top - r0.top - 16];
-  return [b.right - r0.left + 19, cy];
+  // ghế trên / dưới: góc phải ô tên, lấn vào phía trong bàn (trước đây đặt bên phải ô tên, ghế dưới lọt ra ngoài mép bàn, chủ game báo 29/11/2026)
+  // chip nằm ngoài ô tên theo chiều ngang (không đè nhãn trạng thái ở giữa mép ô), ngang mép ô phía trong bàn; ghế lệch phải đặt bên trái ô (chủ game báo đè nhãn 29/11/2026)
+  const x = cx > tb.clientWidth / 2 + 12 ? b.left - r0.left - 16 : b.right - r0.left + 16;
+  return cy > tb.clientHeight / 2 ? [x, b.top - r0.top - 8] : [x, b.bottom - r0.top + 8];
 }
 function renderFChip() {
   const el = $("#fchip"), f = firstSeat();
@@ -1821,6 +1826,12 @@ function sounds() {
 function seatTag(i, s) {
   if (s.out) return `<span class="stag">${tr("t_out")}</span>`;
   if (!s.live) return "";
+  // hết ván: người thắng "Thắng N" nền xanh lá, những người còn lại đã bỏ chip vào pot "Thua N" nền đỏ (kể cả đã bỏ bài) (chủ game 29/11/2026)
+  if (V.phase === "done" && V.result && V.result.won && !V.seats.some((_, j) => pendShow(j))) {
+    const w = V.result.won[i] || 0;
+    if (w > 0) return `<span class="stag ok">${tr("t_won", fmt(w))}</span>`;
+    if (s.contrib > 0) return `<span class="stag lost">${tr("t_lost", fmt(s.contrib))}</span>`;
+  }
   const ph = V.phase;
   if (s.fold) return `<span class="stag fold">${tr("t_fold")}</span>`;
   if (ph === "done") return "";
@@ -1828,7 +1839,7 @@ function seatTag(i, s) {
   if (ph === "bet" && V.toAct === i && i !== ME) return `<span class="stag think">${tr("t_think")}</span>`;
   const L = s.last;
   if (ph === "bet" && L) {
-    if (L.a === "check") return `<span class="stag">${tr("t_check")}</span>`;
+    if (L.a === "check") return `<span class="stag call">${tr("t_check")}</span>`;   // check cũng là nút Theo (tím), tiếng Việt cùng chữ "Theo"
     if (L.a === "call") return `<span class="stag call">${tr("t_call", fmt(L.v))}</span>`;
     if (L.a === "bet") return `<span class="stag raise">${tr("t_bet", fmt(L.v))}</span>`;
     if (L.a === "raise") return `<span class="stag raise">${tr("t_raise", fmt(L.v))}</span>`;
@@ -2201,7 +2212,7 @@ function renderNextArea() {
   if (!el) return;
   let sig, html;
   if (V.over || TUT.on || !announced()) { sig = "none"; html = ""; }
-  else if (MODE && MODE.kind === "bot" && !V.seats[ME].out) { sig = "btn" + LANG; html = `<span class="note"></span><button class="btn primary big" id="bNext">${tr("sd_next")}</button>`; }
+  else if (MODE && MODE.kind === "bot" && !V.seats[ME].out) { sig = "btn" + LANG; html = `<span class="note" id="nextNote"></span><button class="btn primary big" id="bNext">${tr("sd_next")}</button>`; }
   else if (MODE && MODE.kind === "online" && isHost()) { sig = "hbtn" + LANG; html = `<span class="note" id="nextNote"></span><button class="btn primary big" id="bNext">${tr("sd_next")}</button>`; }
   else if (MODE && MODE.kind === "online") { sig = "g" + LANG; html = `<span class="note" id="nextNote"></span>`; }
   else { sig = "none"; html = ""; }

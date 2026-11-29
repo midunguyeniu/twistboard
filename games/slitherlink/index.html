@@ -27,6 +27,7 @@
 .sl-dot{fill:#3a3f4b}
 .sl-dot.bad{fill:#d6453d;r:.14px}
 .sl-sol line{stroke:var(--tb-green);stroke-opacity:.55;stroke-width:.11;stroke-linecap:round}
+.sl-svg.revealed .sl-ln.on{stroke-opacity:.15}   /* bỏ cuộc / hết đề: nét mình đã vẽ mờ còn 15% (chủ game 29/11/2026) */
 .sl-svg.won{box-shadow:0 0 0 5px #fff,0 0 0 8px var(--tb-green),0 12px 28px rgba(20,30,60,.2)}
 .sl-svg.won .sl-ln.on{stroke:var(--tb-green)}
 .sl-svg.won .sl-clue{fill-opacity:1;fill:#2c3e6e}
@@ -426,6 +427,7 @@ function mountSL(el, pz, ctx) {
           let h = "";
           for (let e = 0; e < T.E; e++) if (sol.st[e] === 1) { const l = lnEl[e]; h += `<line x1="${l.getAttribute("x1")}" y1="${l.getAttribute("y1")}" x2="${l.getAttribute("x2")}" y2="${l.getAttribute("y2")}"/>`; }
           svg.querySelector(".sl-sol").innerHTML = h;
+          svg.classList.add("revealed");   // nét của người chơi mờ còn 15% để lời giải nổi lên
         }
       }
       drawAll();

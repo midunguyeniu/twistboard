@@ -48,7 +48,7 @@
       n_err_desync: "Hai máy bị lệch dữ liệu nên ván đã dừng.", n_err_net: "Lỗi kết nối ({0}).", n_err_code: "Mã phòng gồm 5 ký tự.",
       c_stage: "Màn", c_time: "Thời gian", c_miss: "Sai", c_best: "Kỷ lục", c_best_v: "màn {0} · {1}", c_none: "chưa có",
       c_you: "Bạn", c_opp: "Đối thủ", c_round: "Đề", c_left: "Còn",
-      cv_stage: "Màn {0}/{1}", cv_start: "Bắt đầu", cv_hint: "Đề hiện ra và đồng hồ chạy khi bạn bấm Bắt đầu, hoặc tự chạy sau 5 giây.",
+      cv_stage: "Màn {0}/{1}", cv_start: "Bắt đầu", cv_hint: "Đề hiện ra và đồng hồ chạy khi bạn bấm Bắt đầu, hoặc tự chạy sau 3 giây.",
       cv_round: "Đề {0}", cv_wait: "Đang chờ đề đầu tiên...",
       k_ok: "Trả lời", k_del: "Xoá",
       f_wrong: "Chưa đúng, bị cộng 5 giây.", f_right: "Chính xác!", f_wait: "Chờ {0} giây rồi trả lời lại.",
@@ -87,7 +87,7 @@
       n_err_desync: "The two devices got out of sync, so the match stopped.", n_err_net: "Connection error ({0}).", n_err_code: "Room codes have 5 characters.",
       c_stage: "Stage", c_time: "Time", c_miss: "Wrong", c_best: "Best", c_best_v: "stage {0} · {1}", c_none: "none yet",
       c_you: "You", c_opp: "Opponent", c_round: "Puzzle", c_left: "Left",
-      cv_stage: "Stage {0}/{1}", cv_start: "Start", cv_hint: "The puzzle appears and the clock starts when you press Start, or by itself after 5 seconds.",
+      cv_stage: "Stage {0}/{1}", cv_start: "Start", cv_hint: "The puzzle appears and the clock starts when you press Start, or by itself after 3 seconds.",
       cv_round: "Puzzle {0}", cv_wait: "Waiting for the first puzzle...",
       k_ok: "Answer", k_del: "Delete",
       f_wrong: "Not quite, +5 seconds.", f_right: "Correct!", f_wait: "Wait {0} seconds before answering again.",
@@ -315,7 +315,7 @@
   }
   /* Màn chờ "Màn N/5 · Bắt đầu" (một mình): tự bắt đầu sau AUTO_GO_MS nếu người chơi chưa bấm (chủ game yêu cầu 29/11/2026). Nút ghi số giây còn lại.
      Đồng hồ chờ đứng yên khi đang mở popup (Luật chơi, Chơi mới...), màn bắt đầu game, màn User, hoặc tab bị ẩn, để đề không tự chạy lúc người chơi không nhìn. */
-  const AUTO_GO_MS = 5000;
+  const AUTO_GO_MS = 3000;   // chủ game đổi từ 5 giây xuống 3 giây 29/11/2026
   let autoT = 0;
   function autoGo() {
     clearInterval(autoT);

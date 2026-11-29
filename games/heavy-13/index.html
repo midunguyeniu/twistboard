@@ -47,7 +47,8 @@ button:active:not(:disabled){transform:scale(.95)}
 /* ---------- BÀN CHƠI: giấy trắng, viền có nét gạch toả ra như tranh khắc ---------- */
 #board{position:relative;width:100%;max-width:none;margin:0 auto;border-radius:18px;overflow:hidden;color:var(--ink);user-select:none;-webkit-user-select:none;
   background:var(--cream);border:1.5px solid #cfcac0;box-shadow:var(--tb-shadow)}
-#board::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+#board::before{content:none;   /* chủ game bỏ nét gạch toả ra, giữ nền trơn (29/11/2026) */
+  position:absolute;inset:0;pointer-events:none;z-index:0;
   background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(38,36,33,.2) 0 .35deg,transparent .35deg 1.6deg);
   -webkit-mask:radial-gradient(ellipse 75% 70% at 50% 42%,transparent 62%,#000 100%);mask:radial-gradient(ellipse 75% 70% at 50% 42%,transparent 62%,#000 100%)}
 #board > *{position:relative;z-index:1}
@@ -109,6 +110,7 @@ button:active:not(:disabled){transform:scale(.95)}
 .pl.done .tbk,#players.wait .tbk{z-index:2}
 .ph{display:flex;align-items:center;gap:5px;max-width:100%;min-width:0}
 .ph b{font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ph:has(.bot) b{position:relative;top:2px}   /* ghế máy: huy hiệu robot lòi xuống dưới avatar 4px nên cụm avatar trông thấp hơn, hạ tên 2px cho cân (chủ game báo 29/11/2026) */
 .av{--av:22px;width:var(--av);height:var(--av);flex:none;position:relative}
 .av .bot{position:absolute;right:-5px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:#1d2330;display:grid;place-items:center}
 .av .bot svg{width:9px;height:9px;color:#fff}
@@ -118,11 +120,15 @@ button:active:not(:disabled){transform:scale(.95)}
 .pp{display:flex;align-items:center;gap:5px;min-height:46px}
 .pp .rc{--cw:28px}
 .pp .chip,#mChips .chip{--cs:var(--chip)}
-.pp .wait{font-size:20px;color:#a9a397;font-weight:900;letter-spacing:2px}
+/* đang chọn: 3 chấm nhảy lần lượt chấm 1, 2, 3 rồi nghỉ (chủ game 29/11/2026) */
+.pp .wait{display:inline-flex;align-items:flex-end;gap:4px;height:22px;padding-bottom:5px;box-sizing:border-box}
+.pp .wait i{width:5px;height:5px;border-radius:50%;background:#a9a397;animation:dotHop 1.2s ease-in-out infinite}
+.pp .wait i:nth-child(2){animation-delay:.3s} .pp .wait i:nth-child(3){animation-delay:.6s}
+@keyframes dotHop{0%,25%,100%{transform:none}12.5%{transform:translateY(-6px)}}   /* mỗi chấm nhảy 0,3 s, chấm sau đợi chấm trước xong */
 .pn{font-family:var(--tb-font-brand);font-weight:800;font-size:17px;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink-2)}
 .pn.has{color:var(--pen)}
 .pn.pop{animation:bump .5s ease-out}
-.tbk{font-family:var(--serif);position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:9.5px;font-weight:900;padding:1px 7px;border-radius:999px;white-space:nowrap;letter-spacing:.03em}
+.tbk{font-family:var(--serif);position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;font-size:9.5px;font-weight:900;padding:1px 7px;border-radius:999px;white-space:nowrap;letter-spacing:.03em}
 .ptag{position:absolute;top:-9px;right:-4px;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:999px;background:#e0682b;color:#fff;white-space:nowrap}
 .ptag.ok{background:var(--ok)}
 .pl.flip .pp .chip{animation:flipin .4s ease-out var(--fd0,0ms) both}
@@ -135,7 +141,7 @@ button:active:not(:disabled){transform:scale(.95)}
 .cardnum.sm{font-size:8.5px}
 .rc.used{opacity:.18;filter:grayscale(1)}
 .rc.sel{transform:translateY(-7px)}
-.rc.sel::after{content:"";position:absolute;left:8%;right:8%;bottom:-7px;height:4px;border-radius:3px;background:var(--ink)}
+.rc.sel::after{content:"";position:absolute;left:8%;right:8%;bottom:-7px;height:4px;border-radius:3px;background:#6b3fb8}   /* vạch + vòng chọn màu tím như mặt sau (chủ game 29/11/2026) */
 .rc.ok::before{content:"✓";position:absolute;right:-6px;top:-7px;width:17px;height:17px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;border:1.5px solid #fff;font-family:var(--tb-font);z-index:1}
 
 /* chip: tròn màu, hình trắng ở giữa (đỏ ●, xanh lá ◆, xanh dương ▲, cầu vồng ★) cho người khó phân biệt màu */
@@ -143,7 +149,7 @@ button:active:not(:disabled){transform:scale(.95)}
 .chip svg{width:52%;height:52%;fill:#fff}
 .chip.k0{background:var(--c0)} .chip.k1{background:var(--c1)} .chip.k2{background:var(--c2)}
 .chip.k3{background:conic-gradient(from 200deg,var(--c0),#e8a12a,var(--c1),var(--c2),#7a4fc0,var(--c0))}
-.chip.back{background:radial-gradient(circle,#fff 0 1.1px,transparent 1.4px) 0 0/5px 5px,#1f1f1f}
+.chip.back{background:radial-gradient(circle,#fff 0 1.1px,transparent 1.4px) 0 0/5px 5px,#6b3fb8}   /* mặt sau tím cho bớt đen (chủ game 29/11/2026), cùng màu mặt sau lá đá (#cardB) */
 .chip.back svg{display:none}
 
 /* ---------- DÒNG NHẮC ---------- */
@@ -170,17 +176,18 @@ button:active:not(:disabled){transform:scale(.95)}
 .cslot .chip{transition:transform .12s}
 .cslot:hover:not(:disabled) .chip{transform:translateY(-2px)}
 .cslot small{font-weight:900;font-size:12px;color:var(--ink-2);min-width:8px}
-.cslot.sel .chip{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink);transform:translateY(-3px)}
+.cslot.sel .chip{box-shadow:0 0 0 3px #fff,0 0 0 6px #6b3fb8;transform:translateY(-3px)}
 .cslot:disabled{cursor:default}
 .cslot:disabled:hover .chip{transform:none}
 .cslot.none .chip{opacity:.25;filter:grayscale(.6)}
 .dots::after{content:"";animation:dots 1.4s infinite steps(4)}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-.pp .wait{animation:blink 1.4s infinite}
+
 #mCtl{display:flex;gap:10px;width:100%;max-width:460px}
-.hb{flex:1;min-width:0;padding:12px 14px;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;border:2px solid var(--ink);background:var(--cream-2);color:var(--ink);box-shadow:0 3px 0 rgba(43,33,24,.85);font-family:var(--tb-font-brand);letter-spacing:.02em}
-.hb.dark{background:var(--ink);color:#fff;flex:2}
-.hb:hover:not(:disabled){filter:brightness(1.06)}
+/* nút hành động theo chuẩn chung (chủ game 29/11/2026): nút chính nền cam, nút phụ viền cam nền trắng, như chân popup các game */
+.hb{flex:1;min-width:0;padding:12px 14px;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;border:2.5px solid var(--tb-orange);background:#fff;color:#e07a00;box-shadow:none;font-family:var(--tb-font-brand);letter-spacing:.02em}
+.hb.dark{background:var(--tb-orange);color:#fff;flex:2}
+.hb:hover:not(:disabled){filter:brightness(1.05)} .hb:not(.dark):hover:not(:disabled){background:#fff4e6}
 .hb:disabled{opacity:.35;cursor:not-allowed}
 .hb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--tb-font);font-size:11px;font-weight:800;opacity:.75;letter-spacing:0}
 #mine.idle #mCards .rc,#mine.idle #mChips{opacity:.45}
@@ -466,21 +473,21 @@ body.short .hb{padding:9px 12px}
         <text x="30" y="45" font-family="Cinzel,Georgia,serif" font-weight="900" font-size="18" fill="#bdb9b0" stroke="none" text-anchor="middle">?</text>
       </g>
     </symbol>
-    <pattern id="pDia" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M2.5.5 4.5 2.5 2.5 4.5.5 2.5z" fill="#1f1f1f"/></pattern>
-    <pattern id="pDot" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".75" fill="#1f1f1f"/></pattern>
-    <pattern id="pField" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M2.6.9h.8v4.2h-.8zM.9 2.6h4.2v.8H.9z" fill="#1f1f1f"/><circle cx="0" cy="0" r=".7" fill="#1f1f1f"/><circle cx="6" cy="0" r=".7" fill="#1f1f1f"/><circle cx="0" cy="6" r=".7" fill="#1f1f1f"/><circle cx="6" cy="6" r=".7" fill="#1f1f1f"/></pattern>
+    <pattern id="pDia" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M2.5.5 4.5 2.5 2.5 4.5.5 2.5z" fill="#6b3fb8"/></pattern>
+    <pattern id="pDot" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".75" fill="#6b3fb8"/></pattern>
+    <pattern id="pField" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M2.6.9h.8v4.2h-.8zM.9 2.6h4.2v.8H.9z" fill="#6b3fb8"/><circle cx="0" cy="0" r=".7" fill="#6b3fb8"/><circle cx="6" cy="0" r=".7" fill="#6b3fb8"/><circle cx="0" cy="6" r=".7" fill="#6b3fb8"/><circle cx="6" cy="6" r=".7" fill="#6b3fb8"/></pattern>
     <!-- mặt sau lá bài: viền răng cưa, dải chấm, nền hoa văn nhỏ, ngôi sao 8 cánh ở giữa -->
     <symbol id="cardB" viewBox="0 0 60 92">
-      <rect x="1" y="1" width="58" height="90" rx="5" fill="#fff" stroke="#1f1f1f" stroke-width="1.6"/>
+      <rect x="1" y="1" width="58" height="90" rx="5" fill="#fff" stroke="#6b3fb8" stroke-width="1.6"/>
       <rect x="3.5" y="3.5" width="53" height="85" rx="2.5" fill="url(#pDia)"/>
-      <rect x="8.5" y="8.5" width="43" height="75" fill="#fff" stroke="#1f1f1f" stroke-width="1.2"/>
-      <rect x="10.5" y="10.5" width="39" height="71" fill="url(#pDot)" stroke="#1f1f1f" stroke-width=".6"/>
-      <rect x="13.5" y="13.5" width="33" height="65" fill="#fff" stroke="#1f1f1f" stroke-width="1"/>
+      <rect x="8.5" y="8.5" width="43" height="75" fill="#fff" stroke="#6b3fb8" stroke-width="1.2"/>
+      <rect x="10.5" y="10.5" width="39" height="71" fill="url(#pDot)" stroke="#6b3fb8" stroke-width=".6"/>
+      <rect x="13.5" y="13.5" width="33" height="65" fill="#fff" stroke="#6b3fb8" stroke-width="1"/>
       <rect x="14.5" y="14.5" width="31" height="63" fill="url(#pField)"/>
       <g transform="translate(30 46)">
-        <rect x="-11" y="-11" width="22" height="22" fill="#1f1f1f"/><rect x="-11" y="-11" width="22" height="22" fill="#1f1f1f" transform="rotate(45)"/>
+        <rect x="-11" y="-11" width="22" height="22" fill="#6b3fb8"/><rect x="-11" y="-11" width="22" height="22" fill="#6b3fb8" transform="rotate(45)"/>
         <rect x="-8" y="-8" width="16" height="16" fill="#fff"/><rect x="-8" y="-8" width="16" height="16" fill="#fff" transform="rotate(45)"/>
-        <rect x="-5.5" y="-5.5" width="11" height="11" fill="#1f1f1f"/><rect x="-5.5" y="-5.5" width="11" height="11" fill="#1f1f1f" transform="rotate(45)"/>
+        <rect x="-5.5" y="-5.5" width="11" height="11" fill="#6b3fb8"/><rect x="-5.5" y="-5.5" width="11" height="11" fill="#6b3fb8" transform="rotate(45)"/>
         <rect x="-2.2" y="-2.2" width="4.4" height="4.4" fill="#fff" transform="rotate(45)"/>
       </g>
     </symbol>
@@ -559,7 +566,7 @@ const I18N = {
     s_cnt: "{0} viên", s_cnt1: "1 viên", s_none: "Trống",
     p_idle: "Bấm <b>Ván mới</b> để bắt đầu.", p_lobby: "Đang ở phòng chờ.",
     p_pick: "Chọn <b>1 lá đá</b> và <b>1 chip</b>, rồi úp xuống.", p_pick_card: "Chọn thêm <b>1 lá đá</b>.", p_pick_chip: "Chọn thêm <b>1 chip</b>: màu chip là cân sẽ đặt.",
-    p_pick_ready: "Úp <b>{0}</b> vào <b>cân {1}</b>?", p_pick_rb: "Úp <b>{0}</b> với chip <b>Cầu vồng</b>?", p_rb_sub: "Chip cầu vồng đặt trước mọi người, tới lượt mới chọn cân.",
+    p_pick_ready: "Úp <b>{0}</b> vào <b>cân {1}</b>?", p_pick_rb: "Úp <b>{0}</b> với chip <b>Cầu vồng</b>?", p_rb_sub: "Đặt trước mọi người, tới lượt mới chọn cân.",
     p_locked: "Đã úp. Chờ {0} người nữa", p_auto: "Vòng cuối của bộ: mỗi người chỉ còn 1 lá và 1 chip, game tự úp hộ.",
     p_turn: "Tới lượt bạn: <b>{0}</b> vào <b>cân {1}</b>", p_turn_rb: "Tới lượt bạn: chọn cân cho <b>{0}</b>", p_turn_rb_sub: "Bấm vào một cân ở trên.",
     p_wait: "Chờ <b>{0}</b> đặt đá", p_reveal: "Lật bài: chip trước, lá sau", p_done: "Hết vòng {0}", p_over: "Hết ván",
@@ -617,7 +624,7 @@ const I18N = {
     s_cnt: "{0} rocks", s_cnt1: "1 rock", s_none: "Empty",
     p_idle: "Press <b>New game</b> to start.", p_lobby: "In the lobby.",
     p_pick: "Pick <b>1 rock card</b> and <b>1 chip</b>, then play them face down.", p_pick_card: "Now pick <b>a rock card</b>.", p_pick_chip: "Now pick <b>a chip</b>: its color is the scale you'll load.",
-    p_pick_ready: "Play <b>{0}</b> onto <b>{1}</b>?", p_pick_rb: "Play <b>{0}</b> with the <b>Rainbow</b> chip?", p_rb_sub: "Rainbow chips place first, and you choose the scale on your turn.",
+    p_pick_ready: "Play <b>{0}</b> onto <b>{1}</b>?", p_pick_rb: "Play <b>{0}</b> with the <b>Rainbow</b> chip?", p_rb_sub: "Places first; choose the scale on your turn.",
     p_locked: "Played face down. Waiting for {0} more", p_auto: "Last round of the set: everyone has 1 card and 1 chip left, so they're played automatically.",
     p_turn: "Your turn: <b>{0}</b> onto <b>{1}</b>", p_turn_rb: "Your turn: choose a scale for <b>{0}</b>", p_turn_rb_sub: "Tap one of the scales above.",
     p_wait: "Waiting for <b>{0}</b> to place", p_reveal: "Reveal: chips first, then cards", p_done: "Round {0} over", p_over: "Game over",
@@ -1352,12 +1359,46 @@ function guestData(d) {
    SENT: số thứ tự góc nhìn lúc vừa gửi, để bấm đúp không gửi 2 lần */
 let SENT = -1;
 const sentOnce = () => { if (!V || SENT === V.seq) return false; SENT = V.seq; return true; };
+/* Bấm "Đánh bộ này": lá đá + chip đã chọn bay từ tay lên ô của mình (PICK_MS), bay xong mới gửi nước đi (chủ game yêu cầu 29/11/2026).
+   Trong lúc bay khoá chọn lại / bấm lại (PICK_FLY). Không đo được chỗ (ô bị ẩn...) thì gửi ngay như cũ. */
+var PICK_FLY = false;
+const PICK_MS = 480;
 function doPick() {
-  if (!V || V.phase !== "pick" || V.seats[ME].picked || SEL.c < 0 || SEL.k < 0) return;
-  if (!sentOnce()) return;
+  if (!V || V.phase !== "pick" || V.seats[ME].picked || SEL.c < 0 || SEL.k < 0 || PICK_FLY) return;
+  const c = SEL.c, k = SEL.k;
   sfx("lock");
-  if (isHost()) { if (pick(T, ME, SEL.c, SEL.k)) hostUpdate(); else SENT = -1; }
-  else netSend({ t: "pick", c: SEL.c, k: SEL.k, r: V.round });
+  const send = () => {
+    PICK_FLY = false;
+    if (!V || V.phase !== "pick" || V.seats[ME].picked || !sentOnce()) { $("#mCards")._sig = $("#mChips")._sig = $("#mCtl")._sig = null; render(); return; }
+    if (isHost()) { if (pick(T, ME, c, k)) hostUpdate(); else SENT = -1; }
+    else netSend({ t: "pick", c, k, r: V.round });
+  };
+  if (flyPick(c, k)) { PICK_FLY = true; $("#mCtl")._sig = null; renderMine(); setTimeout(send, PICK_MS); }
+  else send();
+}
+function flyPick(c, k) {
+  const pp = $(`.pl[data-s="${ME}"] .pp`), sc = $(`#mCards [data-c="${c}"]`), sk = $(`#mChips [data-k="${k}"] .chip`);
+  if (!pp || !sc || !sk || !pp.getClientRects().length || !sc.getClientRects().length) return false;
+  const keep = pp.innerHTML;                         // dựng tạm chip + lá trong ô để đo đúng chỗ đích, đo xong trả lại
+  pp.innerHTML = chipHTML(k) + cardHTML(c);
+  const dk = pp.querySelector(".chip").getBoundingClientRect(), dc = pp.querySelector(".rc").getBoundingClientRect();
+  pp.innerHTML = keep;
+  const go = (src, dst, delay) => {
+    const r = src.getBoundingClientRect(), cs = getComputedStyle(src), el = src.cloneNode(true);
+    el.classList.remove("sel");
+    for (const v of ["--cw", "--cs"]) { const x = cs.getPropertyValue(v); if (x) el.style.setProperty(v, x); }
+    el.style.cssText += `;position:fixed;left:0;top:0;margin:0;width:${r.width}px;height:${r.height}px;z-index:80;pointer-events:none;transform-origin:0 0`;
+    $("#fx").appendChild(el);
+    src.style.visibility = "hidden";
+    const sc2 = dst.width / r.width, xm = (r.left + dst.left) / 2, ym = Math.min(r.top, dst.top) - 40;
+    const a = el.animate([{ transform: `translate(${r.left}px,${r.top}px)` },
+      { transform: `translate(${xm}px,${ym}px) scale(${(1 + sc2) / 2})`, offset: .5 },
+      { transform: `translate(${dst.left}px,${dst.top}px) scale(${sc2})` }], { duration: PICK_MS - delay, delay, easing: "ease-in-out", fill: "both" });
+    a.onfinish = () => el.remove();
+    setTimeout(() => el.remove(), PICK_MS + 300);
+  };
+  go(sk, dk, 0); go(sc, dc, 40);
+  return true;
 }
 function doPlace(a) {
   if (!V || V.phase !== "place" || V.queue[0] !== ME) return;
@@ -1618,7 +1659,7 @@ function renderPlayers() {
     if (V.phase === "pick") {
       if (s.pick) pp = chipHTML(s.pick.k) + cardHTML(s.pick.c, "ok");
       else if (s.picked) pp = chipHTML(0, "back") + cardHTML("", "back ok");
-      else pp = `<span class="wait dots-w">···</span>`;
+      else pp = `<span class="wait dots-w"><i></i><i></i><i></i></span>`;
     } else if (s.pick) {
       pp = chipHTML(s.pick.k) + cardHTML(s.pick.c);
       const q = V.queue.indexOf(i);
@@ -1679,7 +1720,7 @@ function renderPrompt() {
 function renderMine() {
   const cards = $("#mCards"), chips = $("#mChips"), ctl = $("#mCtl");
   $("#mine").classList.toggle("idle", !V || V.phase === "idle");
-  $("#mine").classList.toggle("wait", !!(V && V.phase === "done" && !V.over));
+  $("#mine").classList.toggle("wait", !!(V && ((V.phase === "done" && !V.over) || (V.phase === "place" && V.queue[0] !== ME))));   // tối khi chờ vòng tiếp hoặc chờ người khác đặt đá
   $("#players").classList.toggle("wait", !!(V && V.phase === "done" && !V.over));
   const hand = V ? V.hand : 0, ch = V ? V.chips : [2, 2, 2, 1], me = V && V.seats[ME];
   const picking = !!(V && V.phase === "pick" && me && !me.picked);
@@ -1697,7 +1738,7 @@ function renderMine() {
   let h;
   if (!V) h = `<button class="hb dark" data-b="new">${tr("b_new")}</button>`;
   else if (V.over && V.phase === "done") h = `<button class="hb" data-b="view">${tr("b_view")}</button>` + (MODE && MODE.kind === "online" && !isHost() ? `<button class="hb dark" disabled>${tr("b_wait_host")}</button>` : `<button class="hb dark" data-b="again">${tr("b_again")}</button>`);
-  else if (V.phase === "pick") h = `<button class="hb dark" data-b="lock" ${picking && SEL.c >= 0 && SEL.k >= 0 ? "" : "disabled"}>${tr("b_lock")}</button>`;
+  else if (V.phase === "pick") h = `<button class="hb dark" data-b="lock" ${picking && SEL.c >= 0 && SEL.k >= 0 && !PICK_FLY ? "" : "disabled"}>${tr("b_lock")}</button>`;
   else if (V.phase === "place") {
     const mine = V.queue[0] === ME, p = me && me.pick, rb = p && p.k === RAINBOW;
     let passSub = "";
@@ -1908,16 +1949,19 @@ $("#overNew").onclick = () => {
   else openMode();
 };
 function selCard(c) {
+  if (PICK_FLY) return;
   if (!V || V.phase !== "pick" || V.seats[ME].picked || !(V.hand >> c & 1)) return;
   SEL.c = SEL.c === c ? -1 : c; sfx("card"); render();
 }
 // st: cân đã bấm khi chip màu đó hết và phải dùng chip cầu vồng thay (tới lượt đặt thì cân này được chọn sẵn)
 function selChip(k, st = -1) {
+  if (PICK_FLY) return;
   if (!V || V.phase !== "pick" || V.seats[ME].picked || V.chips[k] <= 0) return;
   SEL.k = SEL.k === k ? -1 : k; SEL.st = SEL.k === RAINBOW ? st : -1; sfx("tick"); render();
 }
 // bấm cân lúc chọn: chọn chip màu của cân; hết chip màu đó mà còn cầu vồng thì chọn cầu vồng
 function pickStand(st) {
+  if (PICK_FLY) return;
   if (!V || V.phase !== "pick" || V.seats[ME].picked) return;
   if (V.chips[st] > 0) { if (SEL.k !== st) selChip(st); return; }
   if (V.chips[RAINBOW] <= 0) return;
