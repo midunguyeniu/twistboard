@@ -193,7 +193,7 @@ body.tb-home,body.tb-home *{touch-action:pan-x pan-y}   /* trang chủ điện t
 
 /* ---------- MÀN HÌNH BẮT ĐẦU CỦA GAME (TB.mountStart, chủ game yêu cầu 28/11/2026) ----------
    Phủ kín vùng dưới thanh Twistboard (header z-index 40 nằm trên, popup z-index 50 nằm trên nữa). Nút cam = màu chữ "board", nút đỏ = màu chữ "Twist" của logo. */
-.tb-start{position:fixed;inset:0;z-index:39;background:var(--tb-bg,#f2f4f8);overflow-y:auto;display:flex;padding:88px 16px 32px;padding-bottom:calc(32px + 100dvh - 100svh)}   /* padding-bottom: canh giữa trong chiều cao màn nhỏ nhất (svh), không theo thanh địa chỉ điện thoại đang ẩn/hiện: trang chủ cuộn thì thanh ẩn, sang trang game thanh hiện lại, nội dung không được xê dịch giữa 2 trang (máy không hỗ trợ dvh/svh thì bỏ qua, giữ 32px) */   /* nền đặc ngay từ khung hình đầu (không fade cả màn: lúc nền còn trong suốt thì bàn chơi bên dưới lộ ra, chủ game báo lóe 29/11/2026) */
+.tb-start{position:fixed;inset:0;z-index:39;background:var(--tb-bg,#f2f4f8);overflow-y:auto;overscroll-behavior:none;display:flex;padding:88px 16px 32px;padding-bottom:calc(32px + 100dvh - 100svh)}   /* padding-bottom: canh giữa trong chiều cao màn nhỏ nhất (svh), không theo thanh địa chỉ điện thoại đang ẩn/hiện: trang chủ cuộn thì thanh ẩn, sang trang game thanh hiện lại, nội dung không được xê dịch giữa 2 trang (máy không hỗ trợ dvh/svh thì bỏ qua, giữ 32px) */   /* nền đặc ngay từ khung hình đầu (không fade cả màn: lúc nền còn trong suốt thì bàn chơi bên dưới lộ ra, chủ game báo lóe 29/11/2026) */
 .tb-start[hidden]{display:none}
 body.tb-starting{overflow:hidden}
 .tb-start-in{animation:tbStartIn .25s ease-out;margin:auto;width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -260,7 +260,7 @@ body.tb-starting{overflow:hidden}
 @media (max-width:720px){
   .modal:not([hidden]),.pk-modal:not([hidden]){position:fixed!important;inset:0!important;z-index:300!important;padding:0!important;background:var(--tb-bg)!important;display:block!important;backdrop-filter:none!important}
   .modal > .card,.pk-modal > .card{max-width:none!important;width:100%!important;height:100%!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
-    padding:0 16px!important;display:flex!important;flex-direction:column!important;overflow-y:auto!important;overscroll-behavior:contain;box-sizing:border-box;background:var(--tb-bg)!important}
+    padding:0 16px!important;display:flex!important;flex-direction:column!important;overflow-y:auto!important;overscroll-behavior:none;box-sizing:border-box;background:var(--tb-bg)!important}   /* none (không phải contain): iPhone kéo quá mép trên thì cả thanh trên popup bị kéo xuống lộ khoảng trống (chủ game báo 29/11/2026) */
   .modal > .card > *,.pk-modal > .card > *{flex-shrink:0!important}   /* thẻ là cột flex cao đúng màn: không cho phần con bị ép co khi nội dung dài (phần con có overflow:hidden sẽ bị bẹp) */
   .modal .tb-x,.pk-modal .tb-x{display:none!important}   /* điện thoại không có nút ×: luôn có nút Quay lại / Đã hiểu ở đáy (chủ game yêu cầu 29/11/2026) */
   .tb-sheet-top{display:flex;position:sticky;top:0;z-index:6;flex:none;align-items:center;gap:10px;text-align:left;margin:0 -16px 16px;padding:0 12px;height:56px;box-sizing:border-box;
@@ -348,7 +348,7 @@ html.tb-ulock body{overflow:hidden}
 
 /* điện thoại: bảng tối trượt từ phải, đẩy cả trang sang trái (màu theo ảnh mẫu của chủ game) */
 :root{--tb-upw:min(70vw,340px)}
-.tb-upanel{position:fixed;top:0;right:0;bottom:0;width:var(--tb-upw);z-index:400;box-sizing:border-box;padding:4px 18px 24px;overflow-y:auto;
+.tb-upanel{position:fixed;top:0;right:0;bottom:0;width:var(--tb-upw);z-index:400;box-sizing:border-box;padding:4px 18px 24px;overflow-y:auto;overscroll-behavior:none;
   background:#2b2329;color:#fff;display:flex;flex-direction:column;align-items:flex-end;transform:translateX(100%);font-family:var(--tb-font-brand)}
 .tb-upanel[hidden]{display:none}
 /* lớp tối phủ KÍN màn, nằm dưới bảng (z 399): trước đây chỉ phủ phần trang ló bên trái nên lúc bảng đang trượt vào có một mép tối cứng ở giữa màn, phần giữa vẫn sáng (chủ game báo 29/11/2026) */
@@ -371,7 +371,7 @@ html.tb-uanim body{overflow:hidden}
 /* popup của màn User: máy tính hộp giữa màn, điện thoại màn toàn trang */
 .tb-umod{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:14px;background:rgba(20,25,40,.5);animation:tbStartIn .18s ease-out}
 .tb-umod[hidden]{display:none}
-.tb-ucard{position:relative;width:100%;max-width:440px;max-height:calc(100vh - 28px);overflow-y:auto;box-sizing:border-box;background:var(--tb-surface);
+.tb-ucard{position:relative;width:100%;max-width:440px;max-height:calc(100vh - 28px);overflow-y:auto;overscroll-behavior:none;box-sizing:border-box;background:var(--tb-surface);
   border-radius:18px;box-shadow:var(--tb-shadow-lg);padding:20px 24px;display:flex;flex-direction:column;font-family:var(--tb-font);color:var(--tb-text)}
 .tb-ucard[data-kind="av"]{max-width:500px}
 .tb-uh{margin:0 0 16px;font:800 25px/1.15 var(--tb-font-brand);color:var(--tb-text)}
