@@ -347,13 +347,15 @@
   })();
 
   /* ---------- HEADER ---------- */
-  /* Logo game ở màn bắt đầu (máy tính) rộng đúng bằng ảnh thẻ game ở trang chủ (chủ game yêu cầu 29/11/2026: trước đây logo 150px nhỏ hơn thẻ ~227px).
+  /* Logo game ở màn bắt đầu (máy tính lẫn điện thoại) rộng đúng bằng ảnh thẻ game ở trang chủ (chủ game yêu cầu 29/11/2026: trước đây logo 150px nhỏ hơn thẻ ~227px).
      Tính theo đúng lưới trang chủ (.tb-main tối đa 1240px, lề 16px, 5/4/3 cột ở >1100/>900/>720px, khe 18px), ghi vào biến CSS --tb-slogo trên <html>. */
   function setStartLogo() {
-    const vw = innerWidth, cw = vw - scrollbarW();   // trang chủ luôn có thanh cuộn; trang game lúc màn bắt đầu khoá cuộn thì không, nên trừ bề rộng thanh cuộn đo riêng
-    if (vw <= 720) { document.documentElement.style.removeProperty("--tb-slogo"); return; }
-    const cols = vw > 1100 ? 5 : vw > 900 ? 4 : 3, inner = Math.min(1240, cw) - 32;
-    document.documentElement.style.setProperty("--tb-slogo", Math.round(((inner - (cols - 1) * 18) / cols - 2) * 10) / 10 + "px");   // -2: viền 1px hai bên thẻ
+    // bề ngang khung trang (documentElement.clientWidth, không dùng innerWidth: điện thoại lúc trang game đang dựng innerWidth có lúc ra 508px ở khổ 390px, logo to quá, đã gặp ở 4 game cờ).
+    // Trang chủ luôn có thanh cuộn (clientWidth đã trừ); trang game lúc màn bắt đầu khoá cuộn thì không có, nên tự trừ bề rộng thanh cuộn đo riêng.
+    const de = document.documentElement, sb = scrollbarW(), hasSb = innerWidth - de.clientWidth >= sb && sb > 0, cw = hasSb ? de.clientWidth : de.clientWidth - sb, vw = cw + sb;
+    // điện thoại (≤720px): lưới 2 cột, lề .tb-main 12px, khe 12px (chủ game yêu cầu logo bằng ảnh thẻ cả trên điện thoại, 29/11/2026)
+    const phone = vw <= 720, cols = phone ? 2 : vw > 1100 ? 5 : vw > 900 ? 4 : 3, gap = phone ? 12 : 18, inner = Math.min(1240, cw) - (phone ? 24 : 32);
+    document.documentElement.style.setProperty("--tb-slogo", Math.round(((inner - (cols - 1) * gap) / cols - 2) * 10) / 10 + "px");   // -2: viền 1px hai bên thẻ
   }
   let sbW = -1;
   function scrollbarW() {
@@ -361,6 +363,7 @@
     return Math.max(0, sbW);
   }
   addEventListener("resize", setStartLogo);
+  addEventListener("load", setStartLogo);
   let headerOpt = {};
   function mountHeader(opt = {}) {
     headerOpt = opt;

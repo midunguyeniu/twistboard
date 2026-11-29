@@ -192,11 +192,11 @@ body.tb-home .tb-search:focus-within{background:#fff}
 
 /* ---------- MÀN HÌNH BẮT ĐẦU CỦA GAME (TB.mountStart, chủ game yêu cầu 28/11/2026) ----------
    Phủ kín vùng dưới thanh Twistboard (header z-index 40 nằm trên, popup z-index 50 nằm trên nữa). Nút cam = màu chữ "board", nút đỏ = màu chữ "Twist" của logo. */
-.tb-start{position:fixed;inset:0;z-index:39;background:var(--tb-bg,#f2f4f8);overflow-y:auto;display:flex;padding:88px 16px 32px}   /* nền đặc ngay từ khung hình đầu (không fade cả màn: lúc nền còn trong suốt thì bàn chơi bên dưới lộ ra, chủ game báo lóe 29/11/2026) */
+.tb-start{position:fixed;inset:0;z-index:39;background:var(--tb-bg,#f2f4f8);overflow-y:auto;display:flex;padding:88px 16px 32px;padding-bottom:calc(32px + 100dvh - 100svh)}   /* padding-bottom: canh giữa trong chiều cao màn nhỏ nhất (svh), không theo thanh địa chỉ điện thoại đang ẩn/hiện: trang chủ cuộn thì thanh ẩn, sang trang game thanh hiện lại, nội dung không được xê dịch giữa 2 trang (máy không hỗ trợ dvh/svh thì bỏ qua, giữ 32px) */   /* nền đặc ngay từ khung hình đầu (không fade cả màn: lúc nền còn trong suốt thì bàn chơi bên dưới lộ ra, chủ game báo lóe 29/11/2026) */
 .tb-start[hidden]{display:none}
 body.tb-starting{overflow:hidden}
 .tb-start-in{animation:tbStartIn .25s ease-out;margin:auto;width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;text-align:center}
-.tb-start-logo{--sl:min(var(--tb-slogo,150px),max(150px,100vh - 460px));width:var(--sl);height:var(--sl);border-radius:16px;box-shadow:0 10px 30px rgba(20,30,60,.16);display:block}   /* bo góc 16px bằng các nút bên dưới (.tb-sbtn), chủ game yêu cầu 29/11/2026; máy tính: --tb-slogo = bề ngang ảnh thẻ game ở trang chủ (setStartLogo trong platform.js); màn thấp thì nhỏ lại cho vừa 4 nút không phải cuộn */
+.tb-start-logo{--sl:min(var(--tb-slogo,150px),max(150px,100vh - 460px));--sl:min(var(--tb-slogo,150px),max(150px,100svh - 460px));width:var(--sl);height:var(--sl);border-radius:16px;box-shadow:0 10px 30px rgba(20,30,60,.16);display:block}   /* bo góc 16px bằng các nút bên dưới (.tb-sbtn), chủ game yêu cầu 29/11/2026; máy tính: --tb-slogo = bề ngang ảnh thẻ game ở trang chủ (setStartLogo trong platform.js); màn thấp thì nhỏ lại cho vừa 4 nút không phải cuộn */
 .tb-start-name{margin:20px 0 26px;font-family:var(--tb-font-brand);font-weight:800;font-size:36px;line-height:1.1;color:var(--tb-text);letter-spacing:-.01em}
 /* tên game trên màn bắt đầu: phông Anton như tên game ở trang chủ (chủ game yêu cầu 29/11/2026; mọi trang game nạp Anton cùng Google Fonts). Màn User giữ Baloo 2 cho tên người chơi */
 .tb-start:not(.tb-user-screen) .tb-start-name{font-family:"Anton","Oswald","Arial Narrow",Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.3;margin:16px 0 22px}
@@ -219,7 +219,7 @@ body.tb-starting{overflow:hidden}
 .tb-zshade{position:absolute;left:0;right:0;top:var(--tb-zh,0px);border-top:1px solid var(--tb-border);pointer-events:none}   /* đường kẻ dưới thanh Twistboard (màn phủ nằm trên thanh nên che mất đường kẻ của thanh) */
 .tb-zfly{position:absolute;z-index:2;overflow:hidden;pointer-events:none}
 .tb-zfly img{display:block;width:100%;height:100%;object-fit:cover}
-@media (max-width:720px){.tb-start{padding-top:76px} .tb-start-logo{width:120px;height:120px} .tb-start-name{font-size:30px;margin:16px 0 22px}}
+@media (max-width:720px){.tb-start{padding-top:76px} .tb-start-logo{--sl:min(var(--tb-slogo,120px),max(120px,100vh - 445px));--sl:min(var(--tb-slogo,120px),max(120px,100svh - 445px))} .tb-start-name{font-size:30px;margin:16px 0 22px}}
 
 /* ---------- MÁY TÍNH: HỘP LUẬT CHƠI CUỘN THÌ ĐẦU VÀ CHÂN ĐỨNG YÊN (chủ game yêu cầu 29/11/2026) ----------
    Tiêu đề (logo + tên game, .tb-rtitle do platform gói) dính mép trên, nút × đứng yên đúng chỗ, chân hộp (ghi công + Đã hiểu) dính mép dưới;
