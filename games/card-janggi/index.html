@@ -58,14 +58,15 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .pc.k{width:calc(var(--cell) * .88);height:calc(var(--cell) * .88)}
 .pc.s{width:calc(var(--cell) * .7);height:calc(var(--cell) * .7)}
 .pc svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px rgba(60,35,5,.38))}
-.pc.movable svg{filter:drop-shadow(0 0 2px #ffb800) drop-shadow(0 0 7px rgba(255,190,0,1)) drop-shadow(0 3px 3px rgba(60,35,5,.38))}
-.pc.sel svg{filter:drop-shadow(0 0 2px #ffc928) drop-shadow(0 0 8px #ffc928) drop-shadow(0 3px 3px rgba(60,35,5,.38))}
+.pc.movable svg{filter:drop-shadow(0 0 2px #1fae4b) drop-shadow(0 0 7px rgba(31,174,75,.95)) drop-shadow(0 3px 3px rgba(60,35,5,.38))}   /* quầng xanh lá (vàng khó thấy trên bàn gỗ, chủ game đổi 29/11/2026) */
+.pc.sel svg{filter:drop-shadow(0 0 2px #1fae4b) drop-shadow(0 0 9px #1fae4b) drop-shadow(0 3px 3px rgba(60,35,5,.38))}
 .pc.sel{transform:translate(-50%,-56%)}
-.pc.last::after{content:"";position:absolute;inset:-6%;border-radius:50%;border:3px solid #1fae4b}
-.pc.last.theirs::after{border-color:#e5322b}
+.pc.last::after{content:"";position:absolute;inset:-12%;border-radius:50%;border:3px solid #1fae4b}
+.pc.last.theirs::after{border-color:#8b5cf6}   /* nước vừa đi của đối thủ: vòng tím (chủ game đổi từ đỏ 29/11/2026, đỏ trùng màu quân đỏ) */
 .pc.thr::before{content:"!";position:absolute;right:-6%;top:-6%;width:30%;height:30%;border-radius:50%;background:#e5322b;color:#fff;font-weight:900;font-size:calc(var(--cell) * .17);display:grid;place-items:center;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.pc.thr.k::before{animation:thr 1s ease-in-out infinite}
-@keyframes thr{50%{transform:scale(1.25)}}
+/* Vua bị chiếu: nhãn chữ "Check" trên đầu Vua thay cho dấu ! (chủ game yêu cầu 29/11/2026); quân nhỏ bị đe doạ vẫn dấu ! */
+.pc.thr.k::before{content:"Check";left:50%;right:auto;top:-20%;width:auto;height:auto;padding:2px 6px;border-radius:6px;font-size:max(10px,calc(var(--cell) * .16));line-height:1.1;letter-spacing:.02em;white-space:nowrap;transform:translateX(-50%);animation:thrk 1s ease-in-out infinite}
+@keyframes thrk{50%{transform:translateX(-50%) scale(1.15)}}
 .pc.gone{opacity:0;transform:translate(-50%,-50%) scale(.5);transition:opacity .45s,transform .45s}
 .pc.new{animation:pop .25s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}100%{transform:translate(-50%,-50%);opacity:1}}
@@ -97,7 +98,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #mid{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .panel{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;column-gap:9px;row-gap:4px;padding:6px 10px 8px;border-radius:12px;
   background:var(--panel);border:2px solid var(--line);box-shadow:var(--tb-shadow);transition:border-color .2s,box-shadow .2s}
-.panel.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,201,40,.35)}
+.panel.active{border-color:#1fae4b;box-shadow:0 0 0 3px rgba(31,174,75,.28)}   /* khung bên đang tới lượt viền xanh lá (chủ game đổi từ vàng 29/11/2026) */
 .picon{width:30px;height:30px;display:grid;place-items:center}
 .picon svg{width:100%;height:100%}
 .pinfo{display:flex;flex-direction:column;line-height:1.2;min-width:0}
@@ -201,10 +202,13 @@ body:not(.stacked):not(.portrait) #legend{display:none}
 body.portrait .brand{display:none}
 body.portrait .actions{width:100%} body.portrait #btnNew{margin-left:auto}
 body.portrait #status{font-size:13px;margin-bottom:8px;min-height:58px}
+body.portrait #status:not(.px){display:none}   /* điện thoại: bỏ thanh trạng thái (chủ game yêu cầu 29/11/2026); chỉ hiện khi phải đi hộ / bị đi hộ lúc hết giờ online (.px) vì không có chữ thì không biết phải làm gì */
 body.portrait #stage{flex-direction:column;align-items:center;gap:10px}
-body.portrait .side{width:calc(var(--cell) * 5.4)}
+body.portrait #mid{width:var(--pw)} body.portrait #boardWrap{align-self:center}
+body.portrait .side{width:var(--pw)}
+body.portrait .laymine{display:none}   /* điện thoại: khung người chơi của mình chỉ hiện khi đã xếp thẻ xong (chủ game yêu cầu 29/11/2026) */   /* khung thẻ giữ bề ngang cũ, chỉ bàn cờ nhỏ đi 25% */
 body.portrait .crow{justify-content:center}
-body.portrait .still{grid-column:1/-1;grid-row:3;justify-content:center}
+body.portrait .still{justify-content:flex-end;row-gap:2px}   /* điện thoại: "Còn úp: ..." lên góc trên phải, cùng hàng tên (chủ game yêu cầu 29/11/2026; trước nằm dưới hàng thẻ) */
 body.portrait .lrow{justify-content:center}
 @media (max-width:600px){.figs{--cw:58px;gap:6px}.fig{width:calc((100% - 12px) / 3);font-size:11px}.seg button{min-width:0}}
 </style>
@@ -895,8 +899,9 @@ const sqName = i => "abcde"[i % 5] + (((i / 5) | 0) + 1);
 /* ---------- HÌNH: quân bát giác, thẻ ---------- */
 const SIDE_COL = ["#c8322b", "#1d5fae"];
 function octPts(R) { const p = []; for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4; p.push((50 + R * Math.cos(a)).toFixed(2) + "," + (50 + R * Math.sin(a)).toFixed(2)); } return p.join(" "); }
-function pieceSVG(v) {
-  const s = own(v), col = SIDE_COL[s], gid = "iv" + s;
+let PIECE_N = 0;
+function pieceSVG(v) {   // mỗi hình một id gradient riêng: dùng chung id thì hình đầu tiên nằm trong phần bị ẩn (thanh trạng thái/khung người chơi ẩn trên điện thoại) làm mọi quân cùng bên mất nền trắng (chủ game báo 29/11/2026)
+  const s = own(v), col = SIDE_COL[s], gid = "iv" + s + "_" + (++PIECE_N);
   let h = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#ead9b4"/></linearGradient></defs>`
     + `<polygon points="${octPts(46)}" fill="url(#${gid})" stroke="${col}" stroke-width="4" stroke-linejoin="round"/>`;
   if (isKing(v)) h += `<polygon points="${octPts(37)}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" opacity=".7"/>`
@@ -1603,6 +1608,7 @@ function renderLay() {
   box.hidden = !show;
   if (show && wasHidden && document.body.classList.contains("portrait")) setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);   // điện thoại: khung xếp thẻ nằm dưới bàn
   $("#info").hidden = !!show && !document.body.classList.contains("portrait");
+  for (const k of [0, 1]) { const p = $("#panel-" + k); if (p) p.classList.toggle("laymine", !!show && k === ME()); }   // điện thoại: ẩn khung của mình khi đang xếp thẻ (CSS .laymine)
   if (!show) return;
   const { n, draft } = LAYD;
   $("#layTitle").textContent = tr(S.lays[LAYD.s] ? "l_title_re" : "l_title");
@@ -1688,7 +1694,8 @@ function fit() {
   const vw = document.documentElement.clientWidth, vh = window.innerHeight - ((document.getElementById("tb-header") || {}).offsetHeight || 0);
   const portrait = vw < 860, body = document.body;
   let cell, stacked = false;
-  if (portrait) cell = Math.min((vw - 16) / 5.4, 84);
+  let full = 0;   // điện thoại: bề ngang khung người chơi/thẻ (cỡ ô cũ × 5,4); bàn cờ nhỏ đi 25% (chủ game yêu cầu 29/11/2026), canh giữa
+  if (portrait) { full = Math.floor(Math.min((vw - 16) / 5.4, 84)); cell = full * .75; }
   else {
     const wide = (vw - 24 - 310 - 20) / 5.4, hh = (document.getElementById("tb-header") || {}).offsetHeight || 0;
     const top = Math.max(100, $("#stage").getBoundingClientRect().top + window.scrollY - hh);   // tên game + thanh trạng thái
@@ -1700,7 +1707,8 @@ function fit() {
   body.classList.toggle("portrait", portrait); body.classList.toggle("stacked", stacked);
   const st = document.documentElement.style;
   st.setProperty("--cell", cell + "px");
-  st.setProperty("--cw", (portrait ? Math.min(Math.floor((cell * 5.4 - 24 - 30) / 5), 60) : 46) + "px");
+  st.setProperty("--pw", (portrait ? full * 5.4 : cell * 5.4) + "px");
+  st.setProperty("--cw", (portrait ? Math.floor(Math.min((full * 5.4 - 24 - 30) / 5, 60) * .87) : 46) + "px");   // điện thoại: thẻ nhỏ đi 13% (chủ game yêu cầu 29/11/2026: 10% rồi thêm 3%)
   placePanels(); renderLay();
 }
 

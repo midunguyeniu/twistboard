@@ -189,6 +189,14 @@
       tags: ["card", "online", "ai"], aliases: ["sniper holdem", "sniper hold'em", "snipe holdem", "snipe hold'em", "poker ban tia", "ban tia", "sniper", "hold em", "holdem", "poker", "devils plan", "bai"],
     },
     {
+      id: "texas-holdem", tut: true, status: "live", path: "games/texas-holdem/", thumb: "assets/thumbs/texas-holdem.svg",
+      srcShort: { vi: "Theo luật Texas Hold'em chuẩn", en: "Based on standard Texas Hold'em" },
+      name: { vi: "Poker Truyền Thống", en: "Texas Hold'em" },
+      meta: { vi: "Đấu máy · Online 2-5 người", en: "Vs AI · Online 2-5 players" },
+      tagline: { vi: "Tay mạnh nhất ăn pot, blind tăng dần", en: "The best hand takes the pot, blinds keep rising" },
+      tags: ["card", "online", "ai"], aliases: ["poker truyen thong", "texas holdem", "holdem", "hold em", "poker"],
+    },
+    {
       id: "call-the-liar", status: "live", path: "games/call-the-liar/", thumb: "assets/thumbs/call-the-liar.svg",
       srcShort: { vi: "Lấy cảm hứng từ Liar's Bar", en: "Inspired by Liar's Bar" },
       name: { vi: "Bắt Nói Dối", en: "Call the Liar" },

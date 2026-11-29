@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+  <radialGradient id="felt" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#36b374"/><stop offset=".6" stop-color="#17794a"/><stop offset="1" stop-color="#0c4e2f"/></radialGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#04301b" flood-opacity=".45"/></filter>
+</defs>
+<rect width="400" height="400" fill="url(#felt)"/>
+<ellipse cx="200" cy="200" rx="172" ry="118" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3" stroke-dasharray="10 8"/>
+<!-- 2 lá riêng A♠ A♥ (nghiêng), 3 chồng chip: xanh dương, đỏ, vàng; nút D trắng ở góc -->
+<g filter="url(#sh)" font-family="Arial, Helvetica, sans-serif" font-weight="900" text-anchor="middle">
+  <g transform="translate(150 196) rotate(-9)"><rect x="-52" y="-74" width="104" height="148" rx="14" fill="#fff"/>
+    <text x="-30" y="-36" font-size="34" fill="#1d2330">A</text><text x="-30" y="-6" font-size="30" fill="#1d2330">♠</text>
+    <text x="0" y="28" font-size="60" fill="#1d2330">♠</text></g>
+  <g transform="translate(250 196) rotate(9)"><rect x="-52" y="-74" width="104" height="148" rx="14" fill="#fff"/>
+    <text x="-30" y="-36" font-size="34" fill="#d9362b">A</text><text x="-30" y="-6" font-size="30" fill="#d9362b">♥</text>
+    <text x="0" y="28" font-size="60" fill="#d9362b">♥</text></g>
+</g>
+<g filter="url(#sh)">
+  <g fill="#2f6fd6" stroke="#fff" stroke-width="3" stroke-dasharray="6 4"><circle cx="112" cy="318" r="20"/><circle cx="112" cy="302" r="20"/></g>
+  <g fill="#d9362b" stroke="#fff" stroke-width="3" stroke-dasharray="6 4"><circle cx="200" cy="322" r="20"/><circle cx="200" cy="306" r="20"/><circle cx="200" cy="290" r="20"/></g>
+  <g fill="#f2b632" stroke="#fff" stroke-width="3" stroke-dasharray="6 4"><circle cx="288" cy="318" r="20"/><circle cx="288" cy="302" r="20"/></g>
+  <circle cx="330" cy="92" r="30" fill="#fff" stroke="#c9ced9" stroke-width="3"/>
+  <text x="330" y="103" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="34" text-anchor="middle" fill="#1d2330">D</text>
+</g>
+</svg>
