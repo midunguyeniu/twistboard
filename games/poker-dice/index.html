@@ -96,7 +96,7 @@ body.portrait .fchip b{font-size:12px}
 .seat.turn .sbox{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,201,40,.45),0 3px 10px rgba(20,30,60,.22);animation:turnpulse 1.2s ease-in-out var(--tp,0s) infinite}
 @keyframes turnpulse{50%{border-color:rgba(255,201,40,.3);box-shadow:0 0 0 4px rgba(255,201,40,.06),0 3px 10px rgba(20,30,60,.22)}}
 .seat.me .sbox{background:#fffbea}
-.seat.fold .sbox,.seat.fold .cards{opacity:.5}
+.seat.fold .sbox,.seat.fold .cards{opacity:.9;filter:brightness(.58) saturate(.75)}   /* bỏ bài: phủ tối như 4 game poker kia (chủ game thống nhất 29/11/2026; trước mờ trong suốt .5 nên trông trắng) */
 .seat.out{opacity:.4;filter:grayscale(1)}
 .seat.win .sbox{border-color:var(--win);box-shadow:0 0 0 4px rgba(31,174,75,.4),0 0 18px 4px rgba(31,174,75,.5)}
 .av{--av:38px;position:relative;display:inline-flex;flex:none}
@@ -1900,7 +1900,7 @@ function renderMine() {
   if (myRe && TUT.on) { const st = TUT_STEPS[TUT.i]; if (st && st.mask != null) SELM.mask = st.mask; }
   if (me.live && ph !== "done") {
     setBlock(hand, `h:${V.handNo}:${JSON.stringify(me.dice)}:${JSON.stringify(me.up)}:${JSON.stringify(me.rc)}:${myRe ? SELM.mask : "-"}:${LANG}`, () => handHTML(me, ME, { pick: myRe, mask: SELM.mask, pfx: "m" }));
-    hand.style.opacity = me.fold ? ".45" : "";
+    hand.style.opacity = me.fold ? ".9" : ""; hand.style.filter = me.fold ? "brightness(.58) saturate(.75)" : "";
     hand.hidden = false;
   } else { hand.hidden = true; hand._sig = null; }
   // điều khiển

@@ -26,8 +26,12 @@
 .sl-x.on{stroke:#c0533f}
 .sl-dot{fill:#3a3f4b}
 .sl-dot.bad{fill:#d6453d;r:.14px}
-.sl-sol line{stroke:var(--tb-green);stroke-opacity:.55;stroke-width:.11;stroke-linecap:round}
-.sl-svg.revealed .sl-ln.on{stroke-opacity:.15}   /* bỏ cuộc / hết đề: nét mình đã vẽ mờ còn 15% (chủ game 29/11/2026) */
+.sl-sol line{stroke:var(--tb-green);stroke-width:.13;stroke-linecap:round}
+/* bỏ cuộc / hết đề: lời giải nét xanh lá đậm như lúc khép vòng đúng, nét người chơi giữ màu xanh dương mờ 15% nằm dưới lời giải, bỏ dấu ×, số về màu thường (chủ game yêu cầu 29/11/2026) */
+.sl-svg.revealed .sl-ln.on{stroke-opacity:.15}
+.sl-svg.revealed .sl-x.on{stroke:transparent}
+.sl-svg.revealed .sl-clue{fill-opacity:1;fill:#2c3e6e}
+.sl-svg.revealed .sl-dot.bad{fill:#3a3f4b;r:.075px}
 .sl-svg.won{box-shadow:0 0 0 5px #fff,0 0 0 8px var(--tb-green),0 12px 28px rgba(20,30,60,.2)}
 .sl-svg.won .sl-ln.on{stroke:var(--tb-green)}
 .sl-svg.won .sl-clue{fill-opacity:1;fill:#2c3e6e}
@@ -41,6 +45,8 @@
 .slr .sl-ln{stroke-width:.15} .slr .sl-x{stroke-width:.07} .slr .sl-dot{r:.09}
 .slr-cap{font-weight:800;font-size:12px;color:#5b6170;text-align:center;line-height:1.35}
 @media (max-width:780px){.sl-svg{width:min(100%,calc(100vh - 250px));box-shadow:0 0 0 3px #fff,0 0 0 4px var(--tb-border),0 8px 18px rgba(20,30,60,.18)}}
+/* hết lượt (khép vòng xong / bỏ cuộc, khung kết quả hiện): ẩn khung Đi lại / Xoá hết / Bỏ cuộc, máy tính lẫn điện thoại (chủ game yêu cầu 29/11/2026, như Mật mã) */
+.pk-side:has(#pkResult:not([hidden])) #pkToolsBox{display:none}
 </style>
 </head>
 <body>
@@ -419,7 +425,7 @@ function mountSL(el, pz, ctx) {
 
   return {
     start() { drawAll(); },
-    reveal() {   // hết đề: chưa giải xong thì hiện lời giải bằng nét xanh mờ
+    reveal() {   // hết đề: chưa giải xong thì hiện lời giải bằng nét xanh lá (như lúc khép vòng đúng)
       drag = null; setHover(-1);
       if (!SV.won) {
         const sol = slSolve(T, pz.clue, 3);
@@ -427,7 +433,7 @@ function mountSL(el, pz, ctx) {
           let h = "";
           for (let e = 0; e < T.E; e++) if (sol.st[e] === 1) { const l = lnEl[e]; h += `<line x1="${l.getAttribute("x1")}" y1="${l.getAttribute("y1")}" x2="${l.getAttribute("x2")}" y2="${l.getAttribute("y2")}"/>`; }
           svg.querySelector(".sl-sol").innerHTML = h;
-          svg.classList.add("revealed");   // nét của người chơi mờ còn 15% để lời giải nổi lên
+          svg.classList.add("revealed");   // nét người chơi mờ 15%, ẩn dấu ×, lời giải xanh lá đè lên
         }
       }
       drawAll();
@@ -519,9 +525,9 @@ PK.start({
       m_net_create: "Bạn tạo phòng rồi gửi mã (hoặc link) cho bạn bè. Chủ phòng chọn cỡ bàn.",
       m_net_join: "Nhập mã 5 ký tự bạn bè gửi. Cỡ bàn do chủ phòng chọn.",
       s_done: "Khép vòng!", s_done_p: "Bạn giải xong với thời gian <b>{1}</b>.", s_again: "Đề mới",
-      r_point_me: "Bạn khép vòng trước.", r_point_opp: "Đối thủ khép vòng trước. Nét xanh mờ là lời giải.",
-      r_gave_me: "Bạn đã bỏ cuộc. Nét xanh mờ là lời giải.", r_gave_opp: "Đối thủ đã bỏ cuộc. Nét xanh mờ là lời giải.",
-      s_gave_p: "Nét xanh mờ trên bàn là lời giải.", s_gave_again: "Đề mới",
+      r_point_me: "Bạn khép vòng trước.", r_point_opp: "Đối thủ khép vòng trước. Nét xanh trên bàn là lời giải.",
+      r_gave_me: "Bạn đã bỏ cuộc. Nét xanh trên bàn là lời giải.", r_gave_opp: "Đối thủ đã bỏ cuộc. Nét xanh trên bàn là lời giải.",
+      s_gave_p: "Nét xanh trên bàn là lời giải.", s_gave_again: "Đề mới",
     },
     en: {
       brand: "Slitherlink", tagline: "Join the dots into one closed loop that fits every number.",
@@ -554,9 +560,9 @@ PK.start({
       m_net_create: "Create a room, then send the code (or link) to a friend. The host picks the board size.",
       m_net_join: "Enter the 5-character code your friend sent. The host picks the board size.",
       s_done: "Loop closed!", s_done_p: "You solved it in <b>{1}</b>.", s_again: "New puzzle",
-      r_point_me: "You closed the loop first.", r_point_opp: "Your opponent closed the loop first. The faint green lines show the solution.",
-      r_gave_me: "You gave up. The faint green lines show the solution.", r_gave_opp: "Your opponent gave up. The faint green lines show the solution.",
-      s_gave_p: "The faint green lines on the board show the solution.", s_gave_again: "New puzzle",
+      r_point_me: "You closed the loop first.", r_point_opp: "Your opponent closed the loop first. The green lines show the solution.",
+      r_gave_me: "You gave up. The green lines show the solution.", r_gave_opp: "Your opponent gave up. The green lines show the solution.",
+      s_gave_p: "The green lines on the board show the solution.", s_gave_again: "New puzzle",
     },
   },
 });

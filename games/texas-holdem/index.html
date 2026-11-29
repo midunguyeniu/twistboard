@@ -147,7 +147,7 @@ body:not(.portrait) .seat.l .cards{align-items:flex-end}
 .cd.v10{--cv:#1d2330;--cb:linear-gradient(160deg,#fff,#fff4d6);border-color:#e8cf8a;letter-spacing:-.06em}
 .cd.v10 b{font-size:.86em}
 .cd.hid{background:repeating-linear-gradient(135deg,#fff 0 7px,#f2f5ff 7px 14px);border-color:#9aaee8}
-.cd .eye{position:absolute;top:calc(var(--w) * .08);left:50%;transform:translateX(-50%);width:calc(var(--w) * .26);height:calc(var(--w) * .26);color:#4a6fd8}
+.cd .eye{position:absolute;top:calc(var(--w) * .06);right:calc(var(--w) * .06);width:calc(var(--w) * .26);height:calc(var(--w) * .26);color:#4a6fd8}
 .cd.shown{box-shadow:0 0 0 2.5px var(--gold),0 2px 0 #c8cdd9,0 4px 10px rgba(20,30,60,.12)}
 .cd.back{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cdefs%3E%3Cpattern id='p' width='7' height='7' patternUnits='userSpaceOnUse'%3E%3Crect width='7' height='7' fill='%23d8731c'/%3E%3Cpath d='M3.5 0 7 3.5 3.5 7 0 3.5Z' fill='none' stroke='%23fff' stroke-width='.7'/%3E%3Ccircle cx='3.5' cy='3.5' r='1' fill='%23fff'/%3E%3Ccircle cx='0' cy='0' r='.8' fill='%23fff'/%3E%3Ccircle cx='7' cy='0' r='.8' fill='%23fff'/%3E%3Ccircle cx='0' cy='7' r='.8' fill='%23fff'/%3E%3Ccircle cx='7' cy='7' r='.8' fill='%23fff'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='8' y='8' width='84' height='124' rx='2.5' fill='%23d8731c'/%3E%3Crect x='11' y='11' width='78' height='118' fill='url(%23p)'/%3E%3Crect x='11' y='11' width='78' height='118' fill='none' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M50 40 80 70 50 100 20 70Z' fill='%23d8731c' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M50 46 74 70 50 94 26 70Z' fill='none' stroke='%23fff' stroke-width='.8'/%3E%3Cpath d='M50 49v-3M50 91v3M29 70h-3M71 70h3' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M50 70L50.00 57.50M50 70L52.87 63.07M50 70L58.84 61.16M50 70L56.93 67.13M50 70L62.50 70.00M50 70L56.93 72.87M50 70L58.84 78.84M50 70L52.87 76.93M50 70L50.00 82.50M50 70L47.13 76.93M50 70L41.16 78.84M50 70L43.07 72.87M50 70L37.50 70.00M50 70L43.07 67.13M50 70L41.16 61.16M50 70L47.13 63.07' stroke='%23fff' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='70' r='3.2' fill='%23d8731c' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E") center/100% 100% no-repeat;border-color:#cfd3dc;box-shadow:0 1px 0 #b9bec9,0 2px 6px rgba(20,30,60,.25)}   /* mặt sau: viền trắng, lưới màu, hình thoi ngôi sao giữa */
 .cd.back::before{display:none}
@@ -166,8 +166,8 @@ body:not(.portrait) .seat.l .cards{align-items:flex-end}
 #mine{display:flex;flex-direction:column;gap:12px}
 .mhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mhead .h3{margin:0}
-.mhead .sum{font-weight:800;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--field);border:1px solid var(--line);font-variant-numeric:tabular-nums}
-.mhead .sum b{font-weight:900;font-size:14.5px}
+.mhead .sum{font-variant-numeric:tabular-nums}   /* tay mạnh nhất hiện có, chữ thường cạnh tiêu đề (chủ game gửi mẫu 29/11/2026) */
+.mhead .sum b{font-weight:900;font-size:15px;color:var(--text)}
 .mhead .stack{margin-left:auto;font-weight:900;color:#13824a;font-variant-numeric:tabular-nums}
 .hand{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;min-height:60px}
 .hand .grp{display:flex;gap:6px;align-items:flex-end;padding-right:6px}
@@ -177,6 +177,8 @@ body:not(.portrait) .seat.l .cards{align-items:flex-end}
 .hand .slot .tg.up{color:var(--gold-ink)}
 .hand .grp.brd .cd{--w:44px}
 .hand .grp.brd .slotb{width:44px;height:61.6px;border-radius:7px;border:1.5px dashed var(--line);flex:none}
+.hand .grp.brd .slotb{border-color:transparent}   /* ô lá chung chưa lật: không vẽ viền (chủ game yêu cầu 29/11/2026), vẫn giữ chỗ để bố cục không nhảy */
+.hand .grp + .grp.brd:not(:has(.cd)){border-left-color:transparent}
 .hand .cd.used{box-shadow:0 0 0 2.5px var(--gold),0 2px 0 #c8cdd9,0 4px 10px rgba(20,30,60,.12)}
 .prompt{font-size:14px;line-height:1.45;margin:0}
 .prompt b{font-weight:900}
@@ -408,9 +410,30 @@ body.portrait .sinfo b.me{max-width:130px}
 .fchip b{color:#1d2330;text-shadow:none}
 .cd.red{--cv:#d9362b}
 .stag.allin{background:#c0561a}
+.fchip.sbc{background:#a9d1f7;border-color:#6aa4e8;box-shadow:0 0 0 1.5px #3d7fd0,0 2px 5px rgba(0,0,0,.35)}
+.fchip.sbc b{color:#1b3d66}
+.fchip.bbc{background:#f7c25a;border-color:#d99118;box-shadow:0 0 0 1.5px #b9760a,0 2px 5px rgba(0,0,0,.35)}
+.fchip.bbc b{color:#5a3a06}
+body.portrait .fchip b{font-size:10px}
+.fchip b{letter-spacing:-.02em}
 .sinfo .blt{font-style:normal;font-size:10px;font-weight:900;line-height:1;align-self:flex-start;padding:2px 5px;border-radius:6px;background:#1d2330;color:#fff;margin:1px 0 2px}
 .sinfo .blt.bb{background:#4a6fd8}
 .sinfo .blt.sb{background:#8a93a6}
+/* Kết quả ván gọn (chủ game 29/11/2026): mỗi người 1 ô (tên + chip thắng / 5 lá tay mạnh nhất / tên tay), điện thoại 2 ô 1 hàng, máy tính tự xếp nhiều ô 1 hàng */
+#showdown{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#showdown .srow{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who who" "cards cards" "tot won";gap:5px 6px;padding:7px 8px;align-items:center}
+#showdown .srow .who{grid-area:who;gap:6px} #showdown .srow .who .av{--av:22px} #showdown .srow .who b{font-size:12.5px}
+#showdown .srow .won{grid-area:won;min-width:0;font-size:14px;line-height:1.2;min-height:1.2em}
+#showdown .srow .who .av .bot{width:9px;height:9px;right:-2px;bottom:-1px;box-shadow:0 0 0 1.5px #fff}   /* chấm mức máy nhỏ theo avatar 22px, không đè mặt robot */
+#showdown .srow .who b{display:flex;min-width:0} #showdown .srow .who b .nm{min-width:0;overflow:hidden;text-overflow:ellipsis} #showdown .srow .who b .youtag{flex:none;margin-left:.28em}
+/* lá tạo thành tay to (--B), lá phụ nhỏ (--K) canh đáy; --nb = số lá to. 5 lá to (sảnh, thùng, cù lũ) hay hai đôi không vừa ô thì các lá chồng mép lên nhau (--ov âm) thay vì thu nhỏ cả hàng (chủ game báo sảnh trông nhỏ, 29/11/2026) */
+#showdown .srow .hcards{grid-area:cards;flex-wrap:nowrap;gap:0;align-items:flex-end;container-type:inline-size;
+  --B:min(32px, calc(100cqw * .235));--K:calc(var(--B) * .7);--ov:min(2px, calc((100cqw - var(--nb, 5) * var(--B) - (5 - var(--nb, 5)) * var(--K)) / 4))}
+#showdown .srow .hcards .cd{--w:var(--B);flex:none}
+#showdown .srow .hcards .cd.kick{--w:var(--K)}
+#showdown .srow .hcards .cd + .cd{margin-left:var(--ov)}
+#showdown .srow .tot{grid-area:tot;align-items:flex-start;text-align:left;min-width:0}
+#showdown .srow .tot b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.2}
 </style>
 </head>
 <body>
@@ -436,7 +459,9 @@ body.portrait .sinfo b.me{max-width:130px}
         </div>
         <div id="bets"></div>
         <div id="seats"></div>
-        <div id="fchip" class="fchip" hidden><b>D</b></div>
+        <div id="fchip" class="fchip" hidden title="" ><b>D</b></div>
+        <div id="sbchip" class="fchip sbc" hidden><b>SB</b></div>
+        <div id="bbchip" class="fchip bbc" hidden><b>BB</b></div>
         <div id="fx"></div>
       </div>
       <section class="card2" id="mine"></section>
@@ -604,7 +629,7 @@ const I18N = {
     st_idle: "Bấm Trận mới để chọn cách chơi.", st_hand: "Ván {0}", st_you_turn: "<b>Tới lượt bạn.</b>", st_you_call: "<b>Tới lượt bạn:</b> theo {0}, tố thêm hoặc bỏ bài.",
     st_wait: "{0} đang cân nhắc", st_fold_me: "Bạn đã bỏ bài, chờ ván kết thúc.", st_done: "Hết ván.", st_out: "Bạn đã bị loại (hạng {0}). Đang xem tiếp.",
     st_over: "<b>{0} vô địch!</b>", st_over_me: "<b>Bạn vô địch!</b>", st_lobby: "Đang ở phòng chờ.",
-    me_title: "Bài của bạn", me_hand: "Tay: <b>{0}</b>", tg_hole: "Lá riêng", tg_board: "Lá chung",
+    me_title: "Bài của bạn", me_hand: "<b>{0}</b>", tg_hole: "Lá riêng", tg_board: "Lá chung",
     me_wait: "Chờ {0}", me_folded: "Bạn đã bỏ bài ván này.", me_none: "Chưa có ván nào đang chơi.", me_out: "Bạn đã hết chip.", me_spec: "Chờ những người còn trong ván", me_allin: "Bạn đã all-in, chờ lật hết lá chung.",
     c_fold: "Bỏ bài", c_check: "Theo", c_call: "Theo {0}", c_raise: "Tố...", c_bet: "Cược...",
     c_raise_to: "Tố lên {0}", c_bet_to: "Cược {0}", c_min: "Tối thiểu", c_half: "½ pot", c_pot: "Cả pot", c_max: "Tối đa", c_allin: "All-in",
@@ -688,19 +713,19 @@ const I18N = {
     st_idle: "Press New game to choose a mode.", st_hand: "Hand {0}", st_you_turn: "<b>Your turn.</b>", st_you_call: "<b>Your turn:</b> call {0}, raise or fold.",
     st_wait: "{0} is thinking", st_fold_me: "You folded. Waiting for the hand to finish.", st_done: "Hand over.", st_out: "You're out (place {0}). Watching.",
     st_over: "<b>{0} wins the game!</b>", st_over_me: "<b>You win the game!</b>", st_lobby: "In the lobby.",
-    me_title: "Your cards", me_hand: "Hand: <b>{0}</b>", tg_hole: "Your cards", tg_board: "Board",
+    me_title: "Your cards", me_hand: "<b>{0}</b>", tg_hole: "Your cards", tg_board: "Board",
     me_wait: "Waiting for {0}", me_folded: "You folded this hand.", me_none: "No hand in progress.", me_out: "You're out of chips.", me_spec: "Waiting for the players still in", me_allin: "You're all-in. Waiting for the board to run out.",
     c_fold: "Fold", c_check: "Check", c_call: "Call {0}", c_raise: "Raise...", c_bet: "Bet...",
     c_raise_to: "Raise to {0}", c_bet_to: "Bet {0}", c_min: "Min", c_half: "½ pot", c_pot: "Pot", c_max: "Max", c_allin: "All-in",
     hn_0: "High card", hn_1: "One pair", hn_2: "Two pair", hn_3: "Three of a kind", hn_4: "Straight", hn_5: "Flush", hn_6: "Full house", hn_7: "Four of a kind", hn_8: "Straight flush",
     k_fmt: "{0} {1}",
     sd_title: "Hand {0} results", sd_meta: "pot {0}", sd_fold: "<b>{0}</b> takes {1} chips, everyone else folded.", sd_next: "Next hand", sd_next_in: "Next hand in {0}s", sd_wait_host: "Waiting for the host to deal",
-    why_best: "{0} has {1}, the best hand at the table, and takes the pot.", why_split: "{0} tie on the hand, so the pot is split.", why_side: "{0} wins the side pot against {1}.", why_fold: "{0} takes the pot because everyone folded.",
+    why_best: "{0} had {1}, the best hand at the table, and took the pot.", why_split: "{0} tie on the hand, so the pot is split.", why_side: "{0} won the side pot against {1}.", why_fold: "{0} took the pot because everyone else folded.",
     i_round: "Hand <b>{0}</b> · blinds <b>{1}/{2}</b>", i_next: "Next level: {0}/{1}", i_players: "{0} of {1} players left", i_chips: "Everyone starts with {0} chips",
     i_mode_bot: "Vs AI Bots · {0}", i_mode_online: "Online · room {0}", i_mode_tut: "Tutorial hand", i_timer: "Online timer: 30s per turn.",
-    l_hand: "Hand {0} · blinds {1}/{2}", l_sb: "{0} posts the small blind {1}", l_bb: "{0} posts the big blind {1}",
+    l_hand: "Hand {0} · blinds {1}/{2}", l_sb: "{0} posted the small blind {1}", l_bb: "{0} posted the big blind {1}",
     l_flop: "Flop: {0}", l_turn: "Turn: {0}", l_river: "River: {0}",
-    l_fold: "{0} folded", l_check: "{0} checked", l_call: "{0} called {1}", l_bet: "{0} bet {1}", l_raise: "{0} raised to {1}", l_allin: "{0} is all-in ({1})",
+    l_fold: "{0} folded", l_check: "{0} checked", l_call: "{0} called {1}", l_bet: "{0} bet {1}", l_raise: "{0} raised to {1}", l_allin: "{0} went all-in ({1})",
     l_win: "{0} won with {2}, took {1}", l_win_split: "{0} split the pot with {2}, took {1}", l_win_fold: "{0} took {1} (everyone else folded)",
     l_out: "{0} ran out of chips, place {1}", l_champ: "{0} won the game!", l_away: "{0} disconnected, an AI Bot took over", l_back: "{0} came back",
     o_win: "You won!", o_lose: "{0} wins", o_out: "You're out", o_out_sub: "You finished {0} of {1}. Watch the AI Bots finish or start a new game.",
@@ -752,7 +777,8 @@ let LANG = (() => { try { const s = localStorage.getItem("lang"); if (s === "vi"
 const tr = (k, ...a) => String(I18N[LANG][k] ?? I18N.vi[k] ?? k).replace(/\{(\d)\}/g, (m, i) => a[i] ?? "");
 const fmt = n => Number(n).toLocaleString(LANG === "vi" ? "vi-VN" : "en-US");
 // tên một tay: "Đôi A" (vi), "Pair of A"... (en) = tên loại + số chính
-const handLabel = sc => tr("k_fmt", tr("hn_" + scoreCat(sc)), rankTxt(scoreTop(sc)));
+// hai đôi, cù lũ ghi đủ 2 hạng theo thứ tự lá trong bảng kết quả: "Hai đôi A, J", "Cù lũ 2, J" (chủ game báo thiếu 29/11/2026)
+const handLabel = sc => { const c = scoreCat(sc), t = rankTxt(scoreTop(sc)); return tr("k_fmt", tr("hn_" + c), c === 2 || c === 6 ? t + ", " + rankTxt((sc >> 12) & 15) : t); };
 
 /* ---------- ÂM THANH (tổng hợp bằng Web Audio, file chip/pot/check dùng chung) ---------- */
 
@@ -871,6 +897,23 @@ function bestFive(cards) {
   return out;
 }
 const handScore = cards => scoreOf(cards);
+// Bảng kết quả (chủ game 29/11/2026): lá tạo thành tay đứng đầu và to hơn, lá phụ nhỏ hơn xếp giảm dần.
+// Đôi/sám/tứ quý/hai đôi: bộ trước (lớn trước); cù lũ: 3 lá rồi đôi; sảnh, thùng phá sảnh: từ nhỏ tới lớn (A-2-3-4-5 thì A đứng đầu); thùng: giảm dần.
+// Trả về { cards, big }: big = số lá đầu tạo thành tay.
+const BIG_N = [1, 2, 4, 3, 5, 5, 5, 4, 5];
+function handOrder(cards, key) {
+  const cat = scoreCat(key), cnt = {};
+  cards.forEach(c => { const r = rankOf(c); cnt[r] = (cnt[r] || 0) + 1; });
+  let out = cards.slice().sort((a, b) => (cnt[rankOf(b)] - cnt[rankOf(a)]) || (rankOf(b) - rankOf(a)) || (suitOf(a) - suitOf(b)));
+  if (cat === 4 || cat === 8) {
+    out.reverse();
+    const r = out.map(rankOf);
+    if (r[4] === 14 && r[0] === 2) out.unshift(out.pop());   // sảnh A-2-3-4-5
+  }
+  return { cards: out, big: BIG_N[cat] || 5 };
+}
+// lá thật sự tạo thành tay (viền vàng): đôi 2 thì chỉ 2 lá 2, không tô lá phụ (chủ game yêu cầu 29/11/2026)
+function coreCards(cards) { const b = bestFive(cards), o = handOrder(b, scoreOf(b)); return o.cards.slice(0, o.big); }
 
 /* ---------- BÀN CHƠI ----------
    T = { seats: [{name, av, kind, level, id, chips, out, place, away}], handNo, dealer, H, over, log }
@@ -963,6 +1006,7 @@ function startStreet(T, street) {
   if (street === 0) H.boardN = 0;
   else {
     for (const s of H.live) H.bet[s] = 0;
+    H.last = {};   // sang vòng cược mới: xoá nhãn Theo/Tố... của vòng trước (chủ game yêu cầu 29/11/2026; Bỏ bài, All-in vẫn hiện vì lấy từ folded/allin)
     const from = H.boardN;
     H.boardN = street === 1 ? 3 : street === 2 ? 4 : 5;
     logT(T, STREET_LOG[street], H.board.slice(from, H.boardN));
@@ -1659,7 +1703,7 @@ function dealFly() {
    Sang ván mới: chip trượt sang người đi đầu mới, rồi từng người đặt ante theo chiều kim đồng hồ từ người đó, rồi mới chia bài.
    Đầu ván: FCHIP_POP (ván đầu trận: chip bay từ tâm bàn ra người đi đầu, chủ game chọn 11/2026) hoặc FCHIP_MOVE (chuyển chip) → ante từng người cách nhau ANTE_GAP → xèng bay ANTE_FLY → chia bài. */
 const FCHIP_MOVE = 650, FCHIP_POP = 650, ANTE_GAP = 180, ANTE_FLY = 710;
-const FCHIP = { hand: -1, seat: -1, pos: null };
+
 // thời gian từ lúc vào ván tới lúc chia lá đầu tiên (chủ bàn dùng để tính giờ online khi chưa vẽ)
 const introMs = (nLive, moved) => (moved ? FCHIP_MOVE : FCHIP_POP) + (nLive - 1) * ANTE_GAP + ANTE_FLY + 60;
 const firstSeat = () => V ? (V.first != null ? V.first : V.sb) : -1;
@@ -1676,29 +1720,45 @@ function fchipPos(i) {
   const x = cx > tb.clientWidth / 2 + 12 ? b.left - r0.left - 16 : b.right - r0.left + 16;
   return cy > tb.clientHeight / 2 ? [x, b.top - r0.top - 8] : [x, b.bottom - r0.top + 8];
 }
+// Ba chip đặt cạnh ô tên: D (nút dealer), SB, BB. Chip cùng ghế xếp cạnh nhau (heads-up: D và SB cùng ghế).
+// Sang ván mới cả ba trượt cùng lúc, cùng thời lượng; ván đầu trận cả ba bay từ tâm bàn ra (FCHIP_POP).
+const FCH = { D: { hand: -1, seat: -1, pos: null }, SB: { hand: -1, seat: -1, pos: null }, BB: { hand: -1, seat: -1, pos: null } };
+const FCHIP = FCH.D;   // tương thích: renderTable dùng FCHIP.seat để biết người đi đầu có đổi không
+const CHIP_EL = { D: "fchip", SB: "sbchip", BB: "bbchip" };
+const CHIP_TXT = { D: "D", SB: "SB", BB: "BB" };
 function renderFChip() {
-  const el = $("#fchip"), f = firstSeat();
-  if (!V || f < 0 || !V.seats[f] || V.phase === "idle") { el.hidden = true; return; }
-  const p = fchipPos(f);
-  if (!p) return;
-  el.hidden = false; el.title = tr("t_first");
-  el.style.left = p[0] + "px"; el.style.top = p[1] + "px";
-  if (FCHIP.hand !== V.handNo) {
-    const from = FCHIP.pos, moved = FCHIP.hand >= 0 && FCHIP.seat >= 0 && FCHIP.seat !== f && from;
-    FCHIP.hand = V.handNo; FCHIP.seat = f;
-    if (moved) {
-      el.animate([{ transform: `translate(${from[0] - p[0]}px,${from[1] - p[1]}px)` }, { transform: `translate(${(from[0] - p[0]) * .1}px,${(from[1] - p[1]) * .1 - 10}px) scale(1.15)`, offset: .8 }, { transform: "none" }],
-        { duration: FCHIP_MOVE, easing: "cubic-bezier(.35,.1,.25,1)" });
-      sfx("slide");
-    } else {   // ván đầu trận: bay từ tâm bàn ra chỗ người đi đầu
-      const tb = $("#table"), dx = tb.clientWidth / 2 - p[0], dy = tb.clientHeight / 2 - p[1];
-      el.animate([{ transform: `translate(${dx}px,${dy}px) scale(.6)`, opacity: 0 }, { transform: `translate(${dx * .85}px,${dy * .85}px) scale(.9)`, opacity: 1, offset: .12 }, { transform: `translate(${dx * .1}px,${dy * .1 - 10}px) scale(1.15)`, offset: .8 }, { transform: "none" }],
-        { duration: FCHIP_POP, easing: "cubic-bezier(.35,.1,.25,1)" });
-      sfx("slide");
+  const want = { D: firstSeat(), SB: V ? V.sb : -1, BB: V ? V.bb : -1 }, ok = !!V && V.phase !== "idle";
+  const tb = $("#table"), placed = {};
+  let moved = false;
+  for (const key of ["D", "SB", "BB"]) {
+    const el = document.getElementById(CHIP_EL[key]), seat = ok ? want[key] : -1, st = FCH[key];
+    if (!ok || seat == null || seat < 0 || !V.seats[seat]) { el.hidden = true; st.seat = -1; st.hand = -1; st.pos = null; continue; }
+    const base = fchipPos(seat);
+    if (!base) { el.hidden = true; continue; }
+    const n = placed[seat] || 0; placed[seat] = n + 1;
+    const side = base[0] > tb.clientWidth / 2 ? 1 : -1;
+    const p = n ? [base[0] + side * 30 * n, base[1]] : base;
+    el.hidden = false; el.title = key === "D" ? tr("t_first") : tr(key === "SB" ? "t_sb" : "t_bb");
+    el.style.left = p[0] + "px"; el.style.top = p[1] + "px";
+    if (st.hand !== V.handNo) {
+      const from = st.pos, mv = st.hand >= 0 && st.seat >= 0 && st.seat !== seat && from;
+      st.hand = V.handNo; st.seat = seat;
+      if (mv) {
+        el.animate([{ transform: `translate(${from[0] - p[0]}px,${from[1] - p[1]}px)` }, { transform: `translate(${(from[0] - p[0]) * .1}px,${(from[1] - p[1]) * .1 - 10}px) scale(1.15)`, offset: .8 }, { transform: "none" }],
+          { duration: FCHIP_MOVE, easing: "cubic-bezier(.35,.1,.25,1)" });
+        moved = true;
+      } else if (!st.pos || st.seat !== seat || st.hand < 0) {
+        const dx = tb.clientWidth / 2 - p[0], dy = tb.clientHeight / 2 - p[1];
+        el.animate([{ transform: `translate(${dx}px,${dy}px) scale(.6)`, opacity: 0 }, { transform: `translate(${dx * .85}px,${dy * .85}px) scale(.9)`, opacity: 1, offset: .12 }, { transform: `translate(${dx * .1}px,${dy * .1 - 10}px) scale(1.15)`, offset: .8 }, { transform: "none" }],
+          { duration: FCHIP_POP, easing: "cubic-bezier(.35,.1,.25,1)" });
+        moved = moved || key === "D";
+      }
     }
+    st.pos = p;
   }
-  FCHIP.pos = p;
+  if (moved) sfx("slide");
 }
+
 
 const SEEN = new Set();
 // c: id lá (0..51) hoặc -1 (lá úp). o.hid: lá riêng của chính mình, o.used: lá tạo nên tay (viền vàng), o.bk: khoá lá chung
@@ -1778,7 +1838,7 @@ function seatTag(i, s) {
   if (s.fold) return `<span class="stag fold">${tr("t_fold")}</span>`;
   if (ph === "done") return "";
   if (s.allin) return `<span class="stag allin">${tr("t_allin")}</span>`;
-  if (ph === "bet" && V.toAct === i && i !== ME) return `<span class="stag think">${tr("t_think")}</span>`;
+  if (ph === "bet" && V.toAct === i && i !== ME && (s.kind === "bot" || s.away)) return `<span class="stag think">${tr("t_think")}</span>`;   // chỉ khi tới lượt máy (lượt người khác không ghi gì)
   const L = s.last;
   if (ph === "bet" && L) {
     if (L.a === "check") return `<span class="stag call">${tr("t_check")}</span>`;
@@ -1889,9 +1949,9 @@ function renderTable() {
       else if (R.fold === i) res = `<span class="sres">+${fmt(w)}</span>`;
     }
     const chips = outNow ? tr("t_out") : fmt(chipsShown(i));
-    const blindTag = s.blind && !outNow ? `<i class="blt ${s.blind.toLowerCase()}">${s.blind === "SB" ? tr("t_sb") : tr("t_bb")}</i>` : "";
+    const blindTag = "";
     const box = `<div class="sbox">${avHTML(s.kind === "bot" || s.away, seatLv(s), s.av)}<span class="sinfo"><b${i === ME ? ' class="me"' : ""}>${i === ME ? labelOf(i) : escH(s.name)}</b>${blindTag}<span>${chips}</span></span></div>`;
-    html += `<div class="${cls.join(" ")}" data-s="${i}" style="left:${x}%;top:${y}%">${box}${minis || res ? `<div class="cards">${minis}${res}</div>` : ""}</div>`;
+    html += `<div class="${cls.join(" ")}" data-s="${i}" style="left:${x}%;top:${y}%">${box}${outNow ? "" : seatTag(i, s)}${minis || res ? `<div class="cards">${minis}${res}</div>` : ""}</div>`;
     if (showBet(s)) betList.push({ i, s, x, y, dir });
   });
   seatsEl.style.setProperty("--tp", -Math.round(performance.now() % 1200) + "ms");
@@ -1951,7 +2011,7 @@ function renderBoard() {
   const el = $("#board");
   if (!V || V.phase === "idle") { if (el._sig !== "") { el._sig = ""; el.innerHTML = ""; } return; }
   const win = V.phase === "done" && announced() && V.result && V.result.showdown && V.result.winners.length === 1 ? (V.result.entries || []).find(e => e.s === V.result.winners[0]) : null;
-  const used = win ? win.best : [];
+  const used = win ? handOrder(win.best, win.key).cards.slice(0, BIG_N[scoreCat(win.key)] || 5) : [];
   const sig = `${V.handNo}:${V.board.join(",")}:${used.join(",")}`;
   if (el._sig === sig) return;
   el._sig = sig;
@@ -1961,8 +2021,7 @@ function renderBoard() {
 }
 function resetFx() {
   BETFX.hand = -1; BETFX.potShown = 0; BETFX.delay = []; BETFX.lead = 0;
-  FCHIP.hand = -1; FCHIP.seat = -1; FCHIP.pos = null;
-  { const fc = $("#fchip"); if (fc) { fc.hidden = true; fc.getAnimations().forEach(x => x.cancel()); } }
+  for (const k of ["D", "SB", "BB"]) { FCH[k].hand = -1; FCH[k].seat = -1; FCH[k].pos = null; const fc = document.getElementById(CHIP_EL[k]); if (fc) { fc.hidden = true; fc.getAnimations().forEach(x => x.cancel()); } }
   DEAL.hand = -1; DEAL.land = {}; DEAL.queue = []; DEAL.next = 0; DEAL.end = 0;
   const b = $("#board"); if (b) b._sig = null;
   const fx = $("#fx"); if (fx) fx.innerHTML = "";
@@ -1972,7 +2031,7 @@ const RAISE = { open: false, val: 0, sig: "" };
 // tay hiện tại của ghế i (7 lá có sẵn); null nếu chưa thấy lá riêng
 function seatScore(i) { const s = V.seats[i]; return s && s.live && s.cards.length && s.cards[0] >= 0 && V.board.length >= 3 ? handScore(s.cards.concat(V.board)) : null; }
 function handHTML(s, i) {
-  const k = seatScore(i), used = k != null ? bestFive(s.cards.concat(V.board)) : [];
+  const k = seatScore(i), used = k != null ? coreCards(s.cards.concat(V.board)) : [];
   const hole = s.cards.map((c, j) => `<span class="slot"${dealStyle(`${V.handNo}:${i}:b${j}`)}>${cardHTML(c, { hid: i === ME && V.phase !== "done" && c >= 0, used: used.includes(c), seen: c < 0 ? null : `h${V.handNo}:${i}:${j}:${c}`, dk: `${V.handNo}:${i}:b${j}` })}</span>`).join("");
   let brd = "";
   for (let j = 0; j < 5; j++) brd += j < V.board.length ? `<span class="slot">${cardHTML(V.board[j], { bk: `${V.handNo}:B:${j}`, used: used.includes(V.board[j]) })}</span>` : `<span class="slot"><span class="slotb"></span></span>`;
@@ -1985,8 +2044,9 @@ function renderMine() {
   const me = V.seats[ME], ph = V.phase;
   $("#mTitle").textContent = tr("me_title");
   $("#mStack").innerHTML = `<span class="chip" style="--cc:${SEAT_COLORS[ME % 5]};width:15px;height:15px;vertical-align:-2px"></span> ${fmt(chipsShown(ME))}`;
-  const sum = $("#mSum"), k = seatScore(ME);
-  if (k != null && ph !== "idle" && dealWait() <= 0) { sum.hidden = false; sum.innerHTML = tr("me_hand", escH(handLabel(k))); }
+  // tay mạnh nhất hiện có của mình, hiện suốt ván (chủ game yêu cầu 29/11/2026; trước lật flop tính trên 2 lá riêng: đôi hoặc lá cao)
+  const sum = $("#mSum"), k = seatScore(ME) ?? (me.live && me.cards.length === 2 && me.cards[0] >= 0 ? handScore(me.cards) : null);
+  if (k != null && dealWait() <= 0) { sum.hidden = false; sum.innerHTML = tr("me_hand", escH(handLabel(k))); }
   else { sum.hidden = true; if (k != null && dealWait() > 0) { clearTimeout(renderMine.t); renderMine.t = setTimeout(() => { if (V) renderMine(); }, dealWait() + 30); } }
   const hand = $("#mHand"), ctl = $("#mCtl");
   if (me.live && ph !== "done") {
@@ -2059,16 +2119,17 @@ function showdownHTML() {
     const e = r.entries.find(x => x.s === s), S = V.seats[s], won = r.won[s] || 0;
     const who = `<div class="who">${avHTML(S.kind === "bot", seatLv(S), S.av)}<span style="min-width:0"><b>${labelOf(s)}</b></span></div>`;
     if (!revealed(s)) {
-      h += `<div class="srow wait">${who}</div><div class="hcards">${cardHTML(-1)}${cardHTML(-1)}</div><div class="tot"><b>…</b></div><div class="won"></div></div>`;
+      h += `<div class="srow wait">${who}<div class="hcards" style="--nb:5">${cardHTML(-1).repeat(5)}</div><div class="tot"><b>…</b></div><div class="won"></div></div>`;
       continue;
     }
-    const cards = (ann ? e.best : e.hole).map(c => cardHTML(c, { used: ann && e.best.includes(c) && e.hole.includes(c) })).join("");
+    const ho = handOrder(e.best, e.key);   // lật bài là hiện luôn đủ 5 lá theo thứ tự tay (chủ game yêu cầu 29/11/2026), không hiện 2 lá riêng trước
+    const cards = ho.cards.map((c, j) => cardHTML(c, { used: ann && e.hole.includes(c), cls: j >= ho.big ? "kick" : "" })).join("");
     const fresh = SHOW.hand === V.handNo && SHOW.at[s] != null && now >= SHOW.at[s] && now - SHOW.at[s] < 350;
-    h += `<div class="srow${win.has(s) ? " win" : ""}${fresh ? " rin" : ""}">${who}</div>
-      <div class="hcards">${cards}</div><div class="tot"><b>${escH(handLabel(e.key))}</b></div>
+    h += `<div class="srow${win.has(s) ? " win" : ""}${fresh ? " rin" : ""}">${who}
+      <div class="hcards" style="--nb:${ho.big}">${cards}</div><div class="tot"><b>${escH(handLabel(e.key))}</b></div>
       <div class="won${won ? "" : " zero"}">${ann ? (won ? "+" + fmt(won) : "0") : ""}</div></div>`;
   }
-  h += `</div><p class="potline">${ann ? sdWhy(r) : "&nbsp;"}</p>`;
+  h += `</div><p class="potline"${ann ? "" : ` style="visibility:hidden"`}>${sdWhy(r) || "&nbsp;"}</p>`;   // vẽ sẵn, ẩn tới lúc công bố người thắng để khung không dịch
   return h + `<div id="nextArea" class="eqfoot"></div>`;
 }
 function sdWhy(r) {
@@ -2086,12 +2147,13 @@ function renderNextArea() {
   const el = $("#nextArea");
   if (!el) return;
   let sig, html;
-  if (V.over || TUT.on || !announced()) { sig = "none"; html = ""; }
+  if (V.over || TUT.on) { sig = "none"; html = ""; }
   else if (MODE && MODE.kind === "bot" && !V.seats[ME].out) { sig = "btn" + LANG; html = `<span class="note" id="nextNote"></span><button class="btn primary big" id="bNext">${tr("sd_next")}</button>`; }
   else if (MODE && MODE.kind === "online" && isHost()) { sig = "hbtn" + LANG; html = `<span class="note" id="nextNote"></span><button class="btn primary big" id="bNext">${tr("sd_next")}</button>`; }
   else if (MODE && MODE.kind === "online") { sig = "g" + LANG; html = `<span class="note" id="nextNote"></span>`; }
   else { sig = "none"; html = ""; }
   if (el._sig !== sig) { el._sig = sig; el.innerHTML = html; }
+  el.style.visibility = announced() ? "" : "hidden";   // chưa công bố người thắng: giữ chỗ nút Ván tiếp để khung không dịch (chủ game báo 29/11/2026)
   updateTimers();
 }
 
@@ -2373,7 +2435,7 @@ function applyLang() {
     [0, [cardOf(14, 0), cardOf(11, 1), cardOf(8, 2), cardOf(6, 3), cardOf(3, 0)]],
   ];
   $("#ruleRank").innerHTML = RANK_EX.map(([cat, ids], i) => {
-    const key = handScore(ids), used = bestFive(ids);
+    const key = handScore(ids), used = coreCards(ids);
     return `<li><span class="n">${i + 1}</span><b>${tr("hn_" + cat)}</b><span class="exl">${ids.map(c => cardHTML(c, { used: used.includes(c) })).join("")}<small>${escH(handLabel(key))}</small></span></li>`;
   }).join("");
   for (const el of [$("#mine"), $("#mHand"), $("#mCtl"), $("#log"), $("#tutBox"), $("#board")]) if (el) el._sig = null;
