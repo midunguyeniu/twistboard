@@ -213,7 +213,13 @@ body.portrait #panel-opp:not(.showmini) .mini i{height:12px}
 body.portrait #panel-me .eqline{gap:2px} body.portrait #panel-me .eqline i{width:15px;height:20px;font-size:12px;border-radius:4px}
 body.portrait #panel-me .eqline i.op{font-size:14px}
 body.portrait #panel-me .plabel{font-size:10px}
-body.portrait #keypad{position:sticky;bottom:0;z-index:15;background:var(--bg);padding:8px 0 10px;margin-top:-4px}
+/* điện thoại: đồng hồ xuống hàng dưới thành dải ngang như dải đèn của đối thủ (ở cùng hàng thì đè lên tên, chủ game báo 30/11/2026) */
+body.portrait .pinfo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.portrait #panel-me .clock{grid-column:1/-1;grid-row:2;text-align:center;border-radius:12px;padding:0 9px;height:24px;line-height:24px;font-size:17px}   /* cao, bo góc, nền đúng bằng dải đèn đối thủ */
+body.portrait #panel-me .clock.run:not(.low){background:linear-gradient(180deg,var(--house),var(--house2))}
+/* bàn phím số dính đáy: nền tràn hết 2 mép màn (#app lề 8px) + bóng mờ phía trên, không cắt bóng bàn chơi thành vạch cứng */
+body.portrait #board{box-shadow:0 3px 8px rgba(20,30,60,.2)}   /* bóng gọn trong khoảng 12px tới bàn phím, cuộn hết trang không bị nền bàn phím cắt ngang */
+body.portrait #keypad{position:sticky;bottom:0;z-index:15;background:var(--bg);width:calc(100% + 16px);margin:0 -8px;padding:8px 8px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 16px -10px rgba(20,30,60,.22)}
 body.portrait .key{height:46px;font-size:20px}
 body.portrait .key.wide{font-size:14px}
 /* màn máy tính thấp: phím thấp hơn để bàn vẫn hiện đủ 10 hàng */

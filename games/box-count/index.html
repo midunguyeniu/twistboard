@@ -56,6 +56,8 @@
 .bxr-g span.hole{background:#d6b994;border-color:#c09f7a}
 .bxr-g em{position:absolute;border:2.5px solid var(--bc);border-radius:6px;background:color-mix(in srgb,var(--bc) 16%,transparent);pointer-events:none}
 .bxr-g em.dash{border-style:dashed}
+/* trình duyệt cũ (Chrome < 111) không có color-mix: phủ lớp màu mờ thay cho nền pha màu (30/11/2026) */
+@supports not (background:color-mix(in srgb,red 10%,transparent)){.bx-hl::before,.bxr-g em::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--hc,#e74c3c);opacity:.14}.bxr-g em::before{background:var(--bc);opacity:.16}}
 .bxr-cap{font-weight:900;font-size:13px;color:#1d2330}
 .bxr-sp{width:22px}
 @media (max-width:560px){.bxr-sp{display:none}}

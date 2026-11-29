@@ -1041,6 +1041,8 @@ function legalActions(T, s) {
   return { fold: true, check: toCall === 0, call: Math.min(toCall, me.chips), toCall, raise, curBet: H.curBet, pot: potTotal(H), bet };
 }
 // a = {type: "fold"|"check"|"call"|"raise", to}; to = mức cược của vòng cược này (như poker)
+// hành động gần nhất của ván (để màn chơi giữ nhãn của người vừa đi ít nhất 1 giây, kể cả khi đã sang vòng mới)
+const noteAct = (H, s) => { H.lastAct = Object.assign({ s, n: (H.lastAct ? H.lastAct.n : 0) + 1 }, H.last[s]); };
 function act(T, s, a) {
   const H = T.H, L = legalActions(T, s);
   if (!L || !a) return false;
@@ -1068,6 +1070,7 @@ function act(T, s, a) {
     H.curBet = to;
     if (T.seats[s].chips === 0) logT(T, "l_allin", s, to);
   } else return false;
+  noteAct(H, s);
   H.acted[s] = true;
   H.acts[s].push({ n: H.street, a: a.type });   // nhật ký hành động
   emit(T, { t: "act", s, a: a.type });
@@ -1300,7 +1303,7 @@ function viewFor(me) {
     first: H ? H.dealer : -1, sb: H ? H.sb : -1, bb: H ? H.bb : -1, sbAmt: H ? H.sbAmt : blindsAt(1)[0], bbAmt: H ? H.bbAmt : blindsAt(1)[1],
     nextBlinds: nextBlindsAt(Math.max(1, T.handNo)),
     board: H ? boardNow(H) : [], seats, legal: H ? legalActions(T, me) : null,
-    result: done ? H.result : null, log: T.log.slice(-90), over: T.over,
+    result: done ? H.result : null, lastAct: H && H.lastAct || null, log: T.log.slice(-90), over: T.over,
     left: HOST.deadline ? Math.max(0, HOST.deadline - performance.now()) : 0, timerSeats: HOST.timerSeats.slice(), timerKind: HOST.dlKey.charAt(0),
   };
 }
@@ -1828,7 +1831,30 @@ function sounds() {
   prevSnd = cur;
 }
 
+/* Nhãn hành động (Check / Theo / Cược / Tố) của một hành động */
+function actTag(L) {
+  if (L.a === "check") return `<span class="stag call">${tr("t_check")}</span>`;
+  if (L.a === "call") return `<span class="stag call">${tr("t_call", fmt(L.v))}</span>`;
+  if (L.a === "bet") return `<span class="stag raise">${tr("t_bet", fmt(L.v))}</span>`;
+  if (L.a === "raise") return `<span class="stag raise">${tr("t_raise", fmt(L.v))}</span>`;
+  return "";
+}
+/* Người vừa hành động luôn thấy nhãn ít nhất TAG_MIN ms (chủ game báo 30/11/2026): người chốt vòng đi xong là luật sang vòng mới
+   (hoặc lật bài) ngay, nhãn của vòng cũ bị xoá nên chưa kịp hiện. V.lastAct = hành động gần nhất của ván; trong 1 giây đó nhãn này đè lên nhãn khác (trống, Đang nghĩ, Đã khoá...). */
+const TAG_MIN = 1000, TAGHOLD = {};   // TAGHOLD[ghế] = {key, hand, at, A}: hành động mới nhất của ghế đó, lúc mình thấy lần đầu
 function seatTag(i, s) {
+  const h = seatTagNow(i, s), A = V.lastAct, now = performance.now();
+  if (A && A.s === i) { const key = V.handNo + ":" + A.n; if (!TAGHOLD[i] || TAGHOLD[i].key !== key) TAGHOLD[i] = { key, hand: V.handNo, at: now, A }; }
+  const hd = TAGHOLD[i];
+  if (!hd || hd.hand !== V.handNo || s.out || !s.live) return h;
+  const left = TAG_MIN - (now - hd.at);
+  // nhãn mới được hiện ngay: Bỏ bài, All-in, kết quả hết ván; hành động mới của chính ghế này thì hd đã đổi theo
+  if (left <= 0 || /stag (fold|allin|all)\b/.test(h) || V.phase === "done" && h) return h;
+  const t = actTag(hd.A); if (!t) return h;
+  clearTimeout(hd.tm); hd.tm = setTimeout(() => { if (V) renderTable(); }, left + 20);
+  return t;
+}
+function seatTagNow(i, s) {
   if (s.out) return `<span class="stag">${tr("t_out")}</span>`;
   if (!s.live) return "";
   if (V.phase === "done" && V.result && V.result.won && !V.seats.some((_, j) => pendShow(j))) {
@@ -1843,10 +1869,7 @@ function seatTag(i, s) {
   if (ph === "bet" && V.toAct === i && i !== ME && (s.kind === "bot" || s.away)) return `<span class="stag think">${tr("t_think")}</span>`;   // chỉ khi tới lượt máy (lượt người khác không ghi gì)
   const L = s.last;
   if (ph === "bet" && L) {
-    if (L.a === "check") return `<span class="stag call">${tr("t_check")}</span>`;
-    if (L.a === "call") return `<span class="stag call">${tr("t_call", fmt(L.v))}</span>`;
-    if (L.a === "bet") return `<span class="stag raise">${tr("t_bet", fmt(L.v))}</span>`;
-    if (L.a === "raise") return `<span class="stag raise">${tr("t_raise", fmt(L.v))}</span>`;
+    { const t = actTag(L); if (t) return t; }
   }
   if (s.away) return `<span class="stag">${tr("t_away")}</span>`;
   return "";

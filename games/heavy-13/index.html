@@ -57,8 +57,8 @@ button:active:not(:disabled){transform:scale(.95)}
 
 /* ---------- 3 CÂN: thanh 1-13 trên cùng, cột đá xếp chồng, bệ đá màu, tượng lực sĩ quỳ đỡ ---------- */
 #stands{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 14px 0}
-.stand{--sc:var(--c0);--sd:color-mix(in srgb,var(--sc) 62%,#111);--sl:color-mix(in srgb,var(--sc) 30%,#fff);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:default;position:relative;border-radius:14px;padding:4px 2px 2px;transition:background-color .2s;min-width:0}
-.stand.s1{--sc:var(--c1)} .stand.s2{--sc:var(--c2)}
+.stand{--sc:var(--c0);--sd:#8f3934;--sl:#f5cbc8;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:default;position:relative;border-radius:14px;padding:4px 2px 2px;transition:background-color .2s;min-width:0}
+.stand.s1{--sc:var(--c1);--sd:#2e5c3b;--sl:#c5dccc} .stand.s2{--sc:var(--c2);--sd:#34407d;--sl:#c9ceec}   /* --sd = màu tượng 62% + #111, --sl = 30% + #fff, tính sẵn thay color-mix (Chrome < 111 như trình duyệt máy giả lập MuMu không hiểu, tượng thành đen; 30/11/2026). Đổi --c0..2 thì tính lại */
 /* xếp cột: mỗi tầng 3 chỗ, thứ tự giữa → trái → phải, đầy tầng thì lên tầng trên (chủ game chốt) */
 .stack{--rh:calc(var(--ps) * 64 / 60 * .93);position:relative;z-index:1;margin-bottom:-2px;width:calc(var(--ps) * 3 + 4px);height:calc(var(--tiers,1) * var(--rh) + var(--ps) * .07);min-height:calc(var(--rh) * 3 + var(--ps) * .07)}
 .stack .rock{position:absolute;margin:0;left:calc(var(--col) * (var(--ps) + 2px));bottom:calc(var(--tier) * var(--rh))}
