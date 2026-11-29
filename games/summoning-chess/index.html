@@ -112,7 +112,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .fly{position:fixed;z-index:80;pointer-events:none;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 
 /* side column */
-.side{width:312px;flex:none;height:calc(var(--cell)*8);display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.side{width:312px;flex:none;height:calc(var(--cell)*8 + 82px);display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 .side #panel-black{order:1} .side #mid{order:2} .side #panel-white{order:3}
 body.flip .side #panel-white{order:1} body.flip .side #panel-black{order:3}
 .panel{border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:84px 1fr;grid-template-rows:auto 1fr;column-gap:12px;row-gap:6px;
@@ -304,6 +304,18 @@ body.portrait #btnNew{margin-left:auto}
 body.portrait #log{max-height:170px}
 body.portrait .costs{display:flex;flex-wrap:wrap;justify-content:center}   /* 3 cột; dòng cuối (Tượng, Hậu) canh giữa */
 body.portrait .cbox{flex:0 0 calc((100% - 16px) / 3);min-width:0}
+/* điện thoại: tài nguyên dưới tên trong thanh 2 người, khối đối thủ ẩn, khối mình chỉ còn bảng Triệu hồi quân (chủ game yêu cầu 29/11/2026; vsFoot()) */
+.sum-title{display:none}
+body.portrait .panel.botside{display:none}
+body.portrait .panel .p-head,body.portrait .panel .counters{display:none}
+body.portrait .panel .sum-title{display:block;grid-column:1/-1;font-weight:800;font-size:15px}
+body.portrait #vsBar{height:auto;flex-wrap:wrap;row-gap:2px}
+body.portrait #vsBar .tb-vfoot{display:flex;min-height:26px}
+#vsBar .tb-vf{gap:12px;padding:0 6px}
+#vsBar .tb-vf.r{flex-direction:row;justify-content:flex-end}   /* bên phải giữ thứ tự thịt, đá, lúa như bên trái */
+#vsBar .vres{display:inline-flex;align-items:center;gap:3px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;transition:opacity .2s}
+#vsBar .vres img{width:20px;height:20px;object-fit:contain}
+#vsBar .vres.zero{opacity:.35}
 </style>
 </head>
 <body>
@@ -533,7 +545,7 @@ vi: {
   pn: "{0} {1}",
   n_K: "Vua", n_Q: "Hậu", n_R: "Xe", n_B: "Tượng", n_N: "Mã", n_P: "Tốt", n_white: "Trắng", n_black: "Đen",
   n_meat: "thịt", n_stone: "đá", n_rice: "gạo",
-  p_title: "Quân {0}", role_bot: "AI ({0})", role_you: "BẠN", bd_win: "THẮNG", bd_think: "SUY NGHĨ…", bd_turn: "ĐANG ĐI", bd_wait: "CHỜ",
+  p_summon: "Triệu hồi quân", p_title: "Quân {0}", role_bot: "AI ({0})", role_you: "BẠN", bd_win: "THẮNG", bd_think: "SUY NGHĨ…", bd_turn: "ĐANG ĐI", bd_wait: "CHỜ",
   ttl_poor: "Chưa đủ tài nguyên", ttl_nocell: "Không có ô trống quanh Vua", ttl_summon: "Triệu hồi {0}",
   st_notstarted: "<b>Chưa bắt đầu</b> · Bấm <b>Ván mới</b> để chọn chế độ và bắt đầu chơi",
   st_win: "<b>{0} thắng</b> — đã ăn {1}!", st_mate: "<b>{0} thắng</b> — chiếu hết {1}!", st_draw: "<b>Hoà</b> — không bên nào còn nước đi.",
@@ -599,7 +611,7 @@ en: {
   pn: "{1} {0}",
   n_K: "King", n_Q: "Queen", n_R: "Rook", n_B: "Bishop", n_N: "Knight", n_P: "Pawn", n_white: "White", n_black: "Black",
   n_meat: "meat", n_stone: "stone", n_rice: "rice",
-  p_title: "{0}", role_bot: "AI ({0})", role_you: "YOU", bd_win: "WINNER", bd_think: "THINKING…", bd_turn: "TO MOVE", bd_wait: "WAITING",
+  p_summon: "Summon pieces", p_title: "{0}", role_bot: "AI ({0})", role_you: "YOU", bd_win: "WINNER", bd_think: "THINKING…", bd_turn: "TO MOVE", bd_wait: "WAITING",
   ttl_poor: "Not enough resources", ttl_nocell: "No empty square around the King", ttl_summon: "Summon {0}",
   st_notstarted: "<b>Not started</b> · Press <b>New game</b> to choose a mode and start playing",
   st_win: "<b>{0} wins</b> — captured the {1}!", st_mate: "<b>{0} wins</b> — checkmated the {1}!", st_draw: "<b>Draw</b> — neither side has any moves left.",
@@ -1444,6 +1456,7 @@ function buildPanel(color) {
   p.innerHTML = `
     <div class="p-head"><span class="who">${tr("p_title", CNAME[color].toLowerCase()).toUpperCase()}<em class="role"></em></span><span class="badge"></span></div>
     <div class="counters">${RES.map(k => `<div class="counter" id="cnt-${color}-${k}" title="${RES_NAME[k]}">${ico(k)}<b>0</b></div>`).join("")}</div>
+    <div class="sum-title">${tr("p_summon")}</div>
     <div class="summon-list">${SUMMONABLE.map(t => `<button class="srow" data-t="${t}"><span class="ptile"><img src="${pieceSprite(t, color)}" style="--k:${PIECE_K[t]}" alt=""></span><span class="name">${PNAME[t]}</span><span class="cost"></span></button>`).join("")}</div>`;
   p.querySelectorAll(".srow").forEach(b => b.addEventListener("click", () => onSummonClick(color, b.dataset.t)));
 }
@@ -1469,6 +1482,7 @@ function renderPanels() {
       }).join("");
     });
   }
+  vsFoot();
 }
 function renderStatus() {
   $("#status .dot").className = "dot " + (over ? (over.winner || "draw") : turn) + (started && !over && !isLocal(turn) ? " think" : "");
@@ -1518,6 +1532,39 @@ function renderOver() {
   $("#goNew").disabled = rematch && NET.rm.me;
   $("#goNet").textContent = !rematch ? "" : NET.rm.me ? tr("go_rm_wait") : NET.rm.them ? tr("go_rm_them") : "";
 }
+/* Điện thoại: số tài nguyên của từng bên hiện ngay dưới tên trong thanh 2 người (#vsBar .tb-vfoot); khối đối thủ ẩn, khối của mình chỉ còn bảng "Triệu hồi quân"
+   (chủ game yêu cầu 29/11/2026). Chép số từ khối người chơi (vẫn dựng như cũ, máy tính vẫn dùng). Trái = mình, phải = đối thủ. */
+let vsFootH = -1, vsFootLatch = false;
+/* Hàng dưới tên còn trống (đầu ván): tên 2 bên canh giữa thanh (class tb-vf0); có thứ đầu tiên (quân ăn...) thì tên trượt lên 0,25 s rồi hàng mới hiện dần
+   (chủ game yêu cầu 29/11/2026; CSS trong platform.css). Thanh giữ nguyên chiều cao nên bàn cờ không nhảy. */
+function vsFootSet(vs, f, filled) {
+  const on = document.body.classList.contains("portrait") && !filled;
+  if (on !== vs.classList.contains("tb-vf0")) {
+    if (!on) void getComputedStyle(vs.querySelector(".tb-vp") || vs).transform;   // thanh vừa được vẽ lại trong cùng lượt: chốt vị trí cũ trước để trình duyệt chạy hiệu ứng
+    vs.classList.toggle("tb-vf0", on);
+  }
+  if (on) vs.style.setProperty("--vfy", (f.offsetHeight + 2) / 2 + "px");
+}
+function vsFoot() {
+  const vs = $("#vsBar"), bw = $("#boardWrap"); if (!vs || !bw) return;
+  let f = vs.querySelector(".tb-vfoot");
+  if (!f) { f = el("div", "tb-vfoot"); f.innerHTML = '<div class="tb-vf l"></div><div class="tb-vf r"></div>'; vs.appendChild(f); }
+  if (!document.body.classList.contains("portrait")) { if (vsFootH !== -1) { bw.style.removeProperty("--vsh"); vsFootH = -1; } vsFootSet(vs, f, true); return; }
+  let I = null; try { I = inv; } catch (e) {}   // lúc trang mới tải, fit() chạy trước khi có số tài nguyên
+  if (!I || !I.white) return;
+  const mine = MODE.human, sides = { l: mine, r: opp(mine) };
+  for (const k in sides) {
+    const slot = f.querySelector("." + k), color = sides[k];
+    const html = RES.map(r => { const n = inv[color][r]; return `<span class="vres${n ? "" : " zero"}" title="${RES_NAME[r]}">${ico(r)}<b>${n}</b></span>`; }).join("");
+    if (slot._h !== html) { slot.innerHTML = html; slot._h = html; }
+  }
+  const any = ["white", "black"].some(c => RES.some(r => I[c][r] > 0));
+  if (any) vsFootLatch = true; else if (!started || move <= 1) vsFootLatch = false;
+  const filled = vsFootLatch;
+  vsFootSet(vs, f, filled);
+  const h = vs.offsetHeight;
+  if (h && h !== vsFootH) { vsFootH = h; bw.style.setProperty("--vsh", h + "px"); }
+}
 function render() {
   renderVs();
   threat = { white: isThreatened("white"), black: isThreatened("black") };
@@ -1552,6 +1599,7 @@ function fit() {
   cell = Math.max(portrait ? 34 : 58, Math.min(cell, 96));
   let ps = Math.round(cell * 0.85 / 16); if (ps * 16 > cell * 0.95) ps--; ps = Math.max(ps, 1);
   document.documentElement.style.setProperty("--cell", cell + "px");
+  vsFoot();
   document.documentElement.style.setProperty("--ps", ps);
 }
 

@@ -440,4 +440,14 @@ html.tb-uanim body{overflow:hidden}
 .tb-vn small{font-size:calc(12.5px * var(--vk,1));font-weight:700;color:var(--tb-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb-vsx{flex:none;font:800 14px/1 var(--tb-font-brand);color:var(--tb-faint);letter-spacing:.04em}
 /* điện thoại: bớt khoảng đệm cho tên dài có chỗ (chủ game 29/11/2026); tên vẫn chưa vừa thì platform.js (vsFit) giảm --vk của bên đó để chữ nhỏ lại thay vì cắt "..." */
-@media (max-width:720px){.tb-vs{padding:4px 4px;gap:3px} .tb-vp{gap:5px;padding:3px 3px} .tb-vp .tb-av{--av:30px} .tb-vn b{gap:3px;font-size:calc(14px * var(--vk,1))} .tb-vn small{font-size:calc(11.5px * var(--vk,1))}}
+@media (max-width:720px){.tb-vs{padding:4px 10px;gap:3px} .tb-vsx{margin:0 5px} .tb-vp{gap:5px;padding:3px 3px} .tb-vp .tb-av{--av:30px} .tb-vn b{gap:3px;font-size:calc(14px * var(--vk,1))} .tb-vn small{font-size:calc(11.5px * var(--vk,1))}}
+
+/* hàng phụ dưới tên trong thanh 2 người (.tb-vfoot, game tự dựng 2 ô .tb-vf.l / .tb-vf.r): mặc định ẩn, game bật khi cần (4 game cờ trên điện thoại) */
+.tb-vfoot{display:none;flex:1 1 100%;min-width:0;gap:6px}
+.tb-vf{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;padding:0 4px}
+.tb-vf.r{flex-direction:row-reverse}
+/* hàng phụ còn trống (class .tb-vf0 do game gắn, --vfy = nửa chiều cao hàng phụ): tên 2 bên dịch xuống giữa thanh; bỏ class thì tên trượt lên 0,25 s rồi hàng phụ hiện dần */
+.tb-vs > .tb-vp,.tb-vs > .tb-vsx{transition:background .2s,transform .25s ease}
+.tb-vs.tb-vf0 > .tb-vp,.tb-vs.tb-vf0 > .tb-vsx{transform:translateY(var(--vfy,0px))}
+.tb-vs > .tb-vfoot{transition:opacity .2s ease .25s}
+.tb-vs.tb-vf0 > .tb-vfoot{opacity:0;transition:none}

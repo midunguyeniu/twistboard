@@ -113,7 +113,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .fly{position:fixed;z-index:80;pointer-events:none;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 
 /* side column */
-.side{width:312px;flex:none;height:calc(var(--cell)*8);display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.side{width:312px;flex:none;height:calc(var(--cell)*8 + 82px);display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 .side #panel-black{order:1} .side #mid{order:2} .side #panel-white{order:3}
 body.flip .side #panel-white{order:1} body.flip .side #panel-black{order:3}
 .panel{border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:84px 1fr;grid-template-rows:auto 1fr;column-gap:12px;row-gap:6px;
@@ -348,6 +348,16 @@ body.portrait .adv{font-size:13px}
 body.portrait .capsrow{min-height:22px}
 body.portrait .caps img{height:22px;margin-right:-8px}
 body.portrait .caps .grp{padding-right:8px}
+/* điện thoại: quân đã ăn + đồng hồ nằm dưới tên trong thanh 2 người, bỏ khối người chơi trên/dưới bàn (chủ game yêu cầu 29/11/2026; vsFoot()) */
+body.portrait .panel{display:none}
+body.portrait #vsBar{height:auto;flex-wrap:wrap;row-gap:2px}
+body.portrait #vsBar .tb-vfoot{display:flex;min-height:24px}
+#vsBar .tb-vf .caps{flex:0 1 auto}
+#vsBar .tb-vf.r .caps{justify-content:flex-end}
+#vsBar .tb-vf .clock{margin:0;font-size:15px;padding:3px 7px;min-width:0;border-radius:7px}
+#vsBar .tb-vf .badge{font-size:9.5px;padding:2px 7px}
+#vsBar .tb-vf .adv{margin:0;font-size:12px}
+#vsBar .tb-vf .caps:empty,#vsBar .tb-vf .adv:empty{display:none}
 </style>
 </head>
 <body>
@@ -942,6 +952,7 @@ function renderClocks() {
     e.classList.toggle("run", clock.run === color);
     e.classList.toggle("low", left < Math.min(TC.base * 0.1, 30e3));
   }
+  vsFoot();
 }
 // Mỗi 0,1 giây: cập nhật số trên đồng hồ và xét hết giờ. Giờ tính theo performance.now() nên tab chạy nền vẫn đúng.
 setInterval(() => {
@@ -1438,6 +1449,39 @@ function renderOver() {
   $("#goNew").disabled = rematch && NET.rm.me;
   $("#goNet").textContent = !rematch ? "" : NET.rm.me ? tr("go_rm_wait") : NET.rm.them ? tr("go_rm_them") : "";
 }
+/* Điện thoại: quân đã ăn, đồng hồ, nhãn "Bị chiếu" hiện ngay dưới tên trong thanh 2 người (#vsBar .tb-vfoot), khối người chơi ẩn (chủ game yêu cầu 29/11/2026).
+   Chép lại từ khối người chơi (vẫn dựng như cũ, máy tính vẫn dùng) nên mọi chỗ cập nhật quân ăn / đồng hồ giữ nguyên. Trái = mình, phải = đối thủ. */
+let vsFootH = -1;
+/* Hàng dưới tên còn trống (đầu ván): tên 2 bên canh giữa thanh (class tb-vf0); có thứ đầu tiên (quân ăn...) thì tên trượt lên 0,25 s rồi hàng mới hiện dần
+   (chủ game yêu cầu 29/11/2026; CSS trong platform.css). Thanh giữ nguyên chiều cao nên bàn cờ không nhảy. */
+function vsFootSet(vs, f, filled) {
+  const on = document.body.classList.contains("portrait") && !filled;
+  if (on !== vs.classList.contains("tb-vf0")) {
+    if (!on) void getComputedStyle(vs.querySelector(".tb-vp") || vs).transform;   // thanh vừa được vẽ lại trong cùng lượt: chốt vị trí cũ trước để trình duyệt chạy hiệu ứng
+    vs.classList.toggle("tb-vf0", on);
+  }
+  if (on) vs.style.setProperty("--vfy", (f.offsetHeight + 2) / 2 + "px");
+}
+function vsFoot() {
+  const vs = $("#vsBar"), bw = $("#boardWrap"); if (!vs || !bw) return;
+  let f = vs.querySelector(".tb-vfoot");
+  if (!f) { f = el("div", "tb-vfoot"); f.innerHTML = '<div class="tb-vf l"></div><div class="tb-vf r"></div>'; vs.appendChild(f); }
+  if (!document.body.classList.contains("portrait")) { if (vsFootH !== -1) { bw.style.removeProperty("--vsh"); vsFootH = -1; } vsFootSet(vs, f, true); return; }
+  const mine = MODE.human, sides = { l: mine, r: opp(mine) };
+  let filled = false;
+  for (const k in sides) {
+    const p = $("#panel-" + sides[k]), slot = f.querySelector("." + k); if (!p || !$(".caps", p)) continue;
+    const clk = $(".clock", p), bd = $(".badge", p);
+    const html = (clk && !clk.hidden ? `<span class="${clk.className}">${clk.textContent}</span>` : "")
+      + `<span class="caps">${$(".caps", p).innerHTML}</span><b class="adv">${$(".adv", p).textContent}</b>`
+      + (bd && bd.classList.contains("warnb") ? `<span class="badge warnb">${bd.textContent}</span>` : "");
+    if ((clk && !clk.hidden) || $(".caps", p).innerHTML || $(".adv", p).textContent || (bd && bd.classList.contains("warnb"))) filled = true;
+    if (slot._h !== html) { slot.innerHTML = html; slot._h = html; }
+  }
+  vsFootSet(vs, f, filled);
+  const h = vs.offsetHeight;
+  if (h && h !== vsFootH) { vsFootH = h; bw.style.setProperty("--vsh", h + "px"); }
+}
 function render() { renderVs();  renderBoard(); renderPanels(); renderClocks(); renderStatus(); renderMid(); renderPromo(); renderOver(); }
 
 /* ---------- KÍCH THƯỚC RESPONSIVE ---------- */
@@ -1464,6 +1508,7 @@ function fit() {
   else cell = Math.min(Math.floor((vw - 24 - 312 - 20 - 22 - 14) / 8), Math.floor((vh - 218 - 22 - 14) / 8));
   cell = Math.max(portrait ? 34 : 58, Math.min(cell, 96));
   document.documentElement.style.setProperty("--cell", cell + "px");
+  vsFoot();
 }
 
 /* ---------- MODAL: CHẾ ĐỘ ---------- */

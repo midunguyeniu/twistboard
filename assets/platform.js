@@ -978,7 +978,9 @@
     if (typeof host === "string") host = document.querySelector(host);
     if (!host || !o) return;
     host.classList.add("tb-vs");
+    const foot = host.querySelector(":scope > .tb-vfoot");   // hàng phụ dưới tên do game tự dựng (vd. quân đã ăn của 4 game cờ trên điện thoại): giữ lại khi vẽ lại
     host.innerHTML = vsSide(o.left || {}, "l") + `<span class="tb-vsx">VS</span>` + vsSide(o.right || {}, "r");
+    if (foot) host.appendChild(foot);
     vsFit(host);
   }
   /* Tên/dòng phụ trong thanh 2 người chơi không vừa nửa thanh thì thu nhỏ chữ bên đó (--vk, mỗi bước 4%, nhỏ nhất 70%) thay vì hiện "..."
