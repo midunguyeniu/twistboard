@@ -195,9 +195,12 @@ body.portrait .hand.dice{gap:7px}
 .prompt b{font-weight:900}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ctl .btn{flex:1 1 110px;padding:11px 12px;font-size:15px}
-.ctl .btn.fold{border-color:#e6b3b0;color:#b3241e}
-.ctl .btn.call{background:#13824a;color:#fff;border-color:transparent}
-.ctl .btn.raise{background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent}
+.ctl .btn.fold{background:#e0352b;color:#fff;border-color:transparent}
+.ctl .btn.call{background:#8a4fd1;color:#fff;border-color:transparent}
+.ctl .btn.raise{background:#2f6fd6;color:#fff;border-color:transparent}
+.ctl .btn:is(.fold,.call,.raise):hover{filter:brightness(1.08)}
+/* Màu hành động thống nhất giữa nút và nhãn ghế: Bỏ bài đỏ, Theo tím, Tố/Cược xanh dương (chủ game chọn 29/11/2026) */
+.stag.fold{background:#e0352b} .stag.call{background:#8a4fd1} .stag.raise{background:#2f6fd6}
 /* Bỏ bài | Theo | Tố luôn chung một hàng, ba nút bằng nhau (cả điện thoại) */
 .ctl .btn.fold,.ctl .btn.call,.ctl .btn.raise{flex:1 1 0;min-width:0}
 @media (max-width:520px){.ctl .btn.fold,.ctl .btn.call,.ctl .btn.raise{padding:10px 6px;font-size:14px}}
@@ -340,6 +343,11 @@ body.portrait .actions .btn{padding:7px 11px;font-size:13px}
 body.portrait #status{font-size:13px;min-height:52px}
 body.portrait #status{display:none}   /* điện thoại: ẩn thanh trạng thái cho gọn (chủ game yêu cầu 29/11/2026) */
 body.portrait #table > #timer{position:absolute;right:0;bottom:2px;z-index:6;box-shadow:var(--tb-shadow)}   /* đồng hồ lượt đi: góc phải dưới bàn, cạnh ghế của mình */
+/* điện thoại: bớt khoảng trống trên ghế trên cùng và dưới ghế của mình (chủ game yêu cầu 29/11/2026; còn ~8px mỗi bên). Bàn tính cao theo bề ngang nên kéo mép không làm bàn co.
+   Hàng nút trên nổi lên trên mép trống của bàn để vẫn bấm được; đồng hồ lượt đi dời lên để khung bài không che */
+body.portrait #table{margin-top:-16px;margin-bottom:-18px}
+body.portrait .top{position:relative;z-index:3}
+body.portrait #table > #timer{bottom:16px}
 body.portrait .sbox{padding:3px 9px 3px 3px;max-width:112px}
 body.portrait .av{--av:32px}
 body.portrait .sinfo b{max-width:66px;font-size:12px}
@@ -535,15 +543,15 @@ const I18N = {
     title: "Poker Xúc Xắc", brand: "Poker Xúc Xắc", tagline: "Đổ 5 xúc xắc ghép tay poker, viên giữ lại phải lật ngửa",
     b_tut: "Hướng dẫn", b_rules: "Luật chơi", b_new: "Trận mới", ok: "Đã hiểu", cancel: "Quay lại", next: "Tiếp",
     h_log: "Diễn biến", you: "Bạn",
-    m_title: "Chọn cách chơi", m_name: "Tên của bạn", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online", m_bots: "Số máy cùng bàn",
-    m_level: "Mức độ", m_bot_n: "Máy {0}", i_mode_mix: "Đấu máy · nhiều mức", i_bots: "Máy: {0}", n_lv_tip: "Bấm để đổi mức", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
-    lvn_easy: "Máy giữ xúc xắc theo cảm tính, đôi khi giữ nhầm, cược tuỳ hứng.", lvn_medium: "Máy tính xác suất từng cách giữ xúc xắc và cược theo sức tay.",
-    lvn_hard: "Máy tính kỹ hơn, đọc cả cách đối thủ tố để đoán viên úp, thỉnh thoảng tố bịp.",
+    m_title: "Chọn cách chơi", m_name: "Tên của bạn", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online", m_bots: "Số AI Bot cùng bàn",
+    m_level: "Mức độ", m_bot_n: "AI Bot {0}", i_mode_mix: "Đấu AI Bot · nhiều mức", i_bots: "AI Bot: {0}", n_lv_tip: "Bấm để đổi mức", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
+    lvn_easy: "AI Bot giữ xúc xắc theo cảm tính, đôi khi giữ nhầm, cược tuỳ hứng.", lvn_medium: "AI Bot tính xác suất từng cách giữ xúc xắc và cược theo sức tay.",
+    lvn_hard: "AI Bot tính kỹ hơn, đọc cả cách đối thủ tố để đoán viên úp, thỉnh thoảng tố bịp.",
     m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu ván mới", def_name: "Người chơi",
-    m_net_note: "Bàn tối đa 5 ghế, chủ phòng có thể cho máy ngồi ghế trống. Bạn bè mở link mời là vào phòng ngay.",
+    m_net_note: "Bàn tối đa 5 ghế, chủ phòng có thể cho AI Bot ngồi ghế trống. Bạn bè mở link mời là vào phòng ngay.",
     n_title_host: "Phòng của bạn", n_title_guest: "Phòng {0}", n_copy: "Sao chép", n_copied: "Đã chép", n_seats: "Người chơi",
-    n_addbot: "Thêm máy", n_leave: "Rời phòng", n_start: "Bắt đầu ({0} người)", n_host: "Chủ phòng", n_human: "Người chơi", n_bot: "Máy · {0}",
-    n_you: " (bạn)", n_empty: "Ghế trống", n_wait_host: "Gửi mã hoặc link cho bạn bè. Cần ít nhất 2 ghế (tính cả máy) để bắt đầu.",
+    n_addbot: "Thêm AI Bot", n_leave: "Rời phòng", n_start: "Bắt đầu ({0} người)", n_host: "Chủ phòng", n_human: "Người chơi", n_bot: "AI Bot · {0}",
+    n_you: " (bạn)", n_empty: "Ghế trống", n_wait_host: "Gửi mã hoặc link cho bạn bè. Cần ít nhất 2 ghế (tính cả AI Bot) để bắt đầu.",
     n_wait_guest: "Chờ chủ phòng bắt đầu...", n_connecting: "Đang tạo phòng...", n_joining: "Đang vào phòng {0}...", n_retry: "Vào lại",
     n_title_err: "Không kết nối được", n_err_lib: "Không tải được thư viện PeerJS. Kiểm tra mạng rồi thử lại.",
     n_err_nopeer: "Không tìm thấy phòng {0}. Kiểm tra lại mã.", n_err_net: "Lỗi mạng ({0}).", n_err_full: "Phòng đã đủ 5 người.",
@@ -551,7 +559,7 @@ const I18N = {
     n_err_timeout: "Chủ phòng không phản hồi.", n_err_kicked: "Chủ phòng đã mời bạn ra khỏi phòng.", n_err_hostleft: "Chủ phòng đã rời đi. Trận dừng tại đây.",
     n_err_lost: "Mất kết nối với chủ phòng. Bấm Vào lại để lấy lại ghế.", n_err_code: "Nhập mã phòng 5 ký tự.",
     t_fold: "Bỏ bài", t_check: "Theo", t_call: "Theo {0}", t_bet: "Cược thêm {0}", t_raise: "Tố {0}", t_think: "Đang nghĩ",
-    t_rolling: "Đang chọn", t_re: "Đổ lại {0}", t_keep: "Giữ cả 5", t_out: "Bị loại", t_away: "Máy chơi thay", t_first: "Người đi đầu ván này",
+    t_rolling: "Đang chọn", t_re: "Đổ lại {0}", t_keep: "Giữ cả 5", t_out: "Bị loại", t_away: "AI Bot chơi thay", t_first: "Người đi đầu ván này",
     ph_re1: "Đổ lại lần 1", ph_re2: "Đổ lại lần 2", ph_bet1: "Vòng cược 1", ph_bet2: "Vòng cược 2", ph_done: "Lật xúc xắc", ph_over: "Hết trận",
     st_idle: "Bấm Trận mới để chọn cách chơi.", st_hand: "Ván {0}", st_you_turn: "<b>Tới lượt bạn.</b>", st_you_call: "<b>Tới lượt bạn:</b> theo {0} chip, tố thêm hoặc bỏ bài.",
     st_wait: "{0} đang cân nhắc", st_re_me: "<b>Tới lượt bạn:</b> chọn viên muốn đổ lại. Viên giữ sẽ lật ngửa cho cả bàn thấy.", st_re_wait: "{0} đang chọn viên đổ lại",
@@ -573,13 +581,13 @@ const I18N = {
     cat_7: "Ngũ quý", cat_6: "Tứ quý", cat_5: "Cù lũ", cat_4: "Sảnh", cat_3: "Sám cô", cat_2: "Thú", cat_1: "Đôi", cat_0: "Mậu thầu",
     hn_7: "Ngũ quý {0}", hn_6: "Tứ quý {0}", hn_5: "Cù lũ {0}·{1}", hn_4b: "Sảnh lớn", hn_4s: "Sảnh nhỏ", hn_3: "Sám cô {0}", hn_2: "Thú {0}·{1}", hn_1: "Đôi {0}", hn_0: "Mậu thầu {0}",
     i_round: "Ván <b>{0}</b> · ante <b>{1}</b>", i_next: "Ante ván sau: {0}", i_cap: "Mỗi người bỏ tối đa {0} chip ván này", i_players: "Còn {0}/{1} người",
-    i_mode_bot: "Đấu máy · {0}", i_mode_online: "Online · phòng {0}", i_mode_tut: "Ván hướng dẫn", i_timer: "Giờ online: mỗi lượt đổ lại hoặc cược 30 giây.",
+    i_mode_bot: "Đấu AI Bot · {0}", i_mode_online: "Online · phòng {0}", i_mode_tut: "Ván hướng dẫn", i_timer: "Giờ online: mỗi lượt đổ lại hoặc cược 30 giây.",
     l_hand: "Ván {0} · ante {1}", l_ante: "Mọi người nộp ante {0}", l_roll: "Mọi người đổ 5 viên (úp)", l_allup: "Mọi xúc xắc đều đã ngửa, bỏ qua vòng cược 2",
     l_re: "{0} đổ lại {1} viên · ngửa {2}", l_keep: "{0} giữ cả 5 · ngửa {2}",
     l_fold: "{0} bỏ bài", l_check: "{0} theo", l_call: "{0} theo {1}", l_bet: "{0} cược thêm {1}", l_raise: "{0} tố lên {1}",
     l_win: "{0} thắng với {2}, nhận {1}", l_win_split: "{0} chia pot với {2}, nhận {1}", l_win_fold: "{0} ăn {1} (mọi người bỏ bài)",
-    l_out: "{0} hết chip, xếp hạng {1}", l_champ: "{0} vô địch!", l_away: "{0} mất kết nối, máy chơi thay", l_back: "{0} đã quay lại",
-    o_win: "Bạn vô địch!", o_lose: "{0} vô địch", o_out: "Bạn bị loại", o_out_sub: "Bạn xếp hạng {0}/{1}. Có thể xem máy đánh nốt hoặc chơi trận mới.",
+    l_out: "{0} hết chip, xếp hạng {1}", l_champ: "{0} vô địch!", l_away: "{0} mất kết nối, AI Bot chơi thay", l_back: "{0} đã quay lại",
+    o_win: "Bạn vô địch!", o_lose: "{0} vô địch", o_out: "Bạn bị loại", o_out_sub: "Bạn xếp hạng {0}/{1}. Có thể xem AI Bot đánh nốt hoặc chơi trận mới.",
     o_sub: "Xếp hạng chung cuộc", o_watch: "Xem tiếp", o_view: "Xem bàn", o_again: "Trận mới", o_wait: "Chờ chủ phòng mở trận mới.",
     w_title: "Lần đầu chơi Poker Xúc Xắc?", w_text: "Thầy Cú sẽ dẫn bạn chơi thử một ván mẫu, từng bước một. Mất khoảng 2 phút.", w_go: "Chơi thử có hướng dẫn", w_skip: "Để sau",
     r_intro: "Mỗi người đổ 5 xúc xắc rồi được đổ lại tối đa 2 lần để ghép thành tay poker mạnh nhất. Điểm khác poker thường: <b>viên nào bạn giữ lại thì phải lật ngửa</b> cho cả bàn thấy, còn viên vừa đổ lại thì nằm úp. Đối thủ đoán phần úp qua những gì bạn giữ và cách bạn cược.",
@@ -605,10 +613,10 @@ const I18N = {
     r_split: "Giống hệt nhau thì chia đều pot, chip lẻ về người ngồi gần người đi đầu nhất.",
     r_fold: "Mọi người khác bỏ bài thì người còn lại ăn pot, không cần lật.",
     r_h_end: "Hết trận", r_out: "Hết chip là bị loại. Người cuối cùng còn chip vô địch.",
-    r_time: "Chơi online: mỗi lượt đổ lại hoặc cược có 30 giây, hết giờ thì máy đi thay lượt đó. Đấu máy không tính giờ.",
-    r_away: "Ai rớt mạng thì máy chơi thay; mở lại link mời là lấy lại ghế.",
+    r_time: "Chơi online: mỗi lượt đổ lại hoặc cược có 30 giây, hết giờ thì AI Bot đi thay lượt đó. Đấu AI Bot không tính giờ.",
+    r_away: "Ai rớt mạng thì AI Bot chơi thay; mở lại link mời là lấy lại ghế.",
     r_inspired: "Xúc xắc và thứ tự tay theo Poker Dice cổ điển (bảng chuẩn trên Board Game Arena); phần ngửa/úp và cược là luật riêng của Twistboard.",
-    tut_step: "Hướng dẫn · {0}/{1}", tut_skip: "Thoát hướng dẫn", tut_play: "Chơi với máy", tut_rules: "Xem luật",
+    tut_step: "Hướng dẫn · {0}/{1}", tut_skip: "Thoát hướng dẫn", tut_play: "Chơi với AI Bot", tut_rules: "Xem luật",
     tut_welcome_h: "Chào bạn mới!", tut_welcome: "Tôi là Thầy Cú. Ta sẽ chơi thử một ván Poker Xúc Xắc với hai học trò của tôi là Hypatia và Euclid. Bạn ngồi ở ghế dưới cùng.",
     tut_dice_h: "Xúc xắc của bạn", tut_dice: "Mỗi người đổ 5 viên, mặt từ 9 tới A. Bạn ra K, K, Q, 9, J: đang có <b>Đôi K</b>. Lúc này cả 5 viên đều úp, chỉ mình bạn thấy.",
     tut_re1_h: "Đổ lại lần 1", tut_re1: "Giữ đôi K, đổ lại 3 viên còn lại. Viên giữ sẽ <b>lật ngửa</b> cho cả bàn thấy, viên đổ lại nằm úp. Tôi đã chọn sẵn 3 viên cần đổ.", tut_re1_do: "Bấm Đổ lại 3 viên",
@@ -627,15 +635,15 @@ const I18N = {
     title: "Poker Dice", brand: "Poker Dice", tagline: "Roll five dice into a poker hand; the dice you keep go face up",
     b_tut: "Tutorial", b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Back", next: "Next",
     h_log: "Game log", you: "You",
-    m_title: "Choose a mode", m_name: "Your name", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online", m_bots: "Bots at the table",
-    m_level: "Difficulty", m_bot_n: "Bot {0}", i_mode_mix: "Vs bots · mixed levels", i_bots: "Bots: {0}", n_lv_tip: "Click to change the level", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
-    lvn_easy: "Bots keep dice by feel, sometimes keep the wrong ones, and bet on a whim.", lvn_medium: "Bots work out the odds of every way to keep their dice and bet on hand strength.",
-    lvn_hard: "Bots calculate harder, read who has been raising to guess hidden dice, and bluff now and then.",
+    m_title: "Choose a mode", m_name: "Your name", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online", m_bots: "AI Bots at the table",
+    m_level: "Difficulty", m_bot_n: "AI Bot {0}", i_mode_mix: "Vs AI Bots · mixed levels", i_bots: "AI Bots: {0}", n_lv_tip: "Click to change the level", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
+    lvn_easy: "AI Bots keep dice by feel, sometimes keep the wrong ones, and bet on a whim.", lvn_medium: "AI Bots work out the odds of every way to keep their dice and bet on hand strength.",
+    lvn_hard: "AI Bots calculate harder, read who has been raising to guess hidden dice, and bluff now and then.",
     m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start new game", def_name: "Player",
-    m_net_note: "Up to 5 seats; the host can fill empty seats with bots. Friends join straight from the invite link.",
+    m_net_note: "Up to 5 seats; the host can fill empty seats with AI Bots. Friends join straight from the invite link.",
     n_title_host: "Your room", n_title_guest: "Room {0}", n_copy: "Copy", n_copied: "Copied", n_seats: "Players",
-    n_addbot: "Add bot", n_leave: "Leave", n_start: "Start ({0} players)", n_host: "Host", n_human: "Player", n_bot: "Bot · {0}",
-    n_you: " (you)", n_empty: "Empty seat", n_wait_host: "Share the code or link. You need at least 2 seats (bots count) to start.",
+    n_addbot: "Add AI Bot", n_leave: "Leave", n_start: "Start ({0} players)", n_host: "Host", n_human: "Player", n_bot: "AI Bot · {0}",
+    n_you: " (you)", n_empty: "Empty seat", n_wait_host: "Share the code or link. You need at least 2 seats (AI Bots count) to start.",
     n_wait_guest: "Waiting for the host to start...", n_connecting: "Creating the room...", n_joining: "Joining room {0}...", n_retry: "Rejoin",
     n_title_err: "Connection problem", n_err_lib: "Couldn't load PeerJS. Check your connection and try again.",
     n_err_nopeer: "Room {0} not found. Check the code.", n_err_net: "Network error ({0}).", n_err_full: "The room is full (5 seats).",
@@ -643,7 +651,7 @@ const I18N = {
     n_err_timeout: "The host isn't responding.", n_err_kicked: "The host removed you from the room.", n_err_hostleft: "The host left. The game has ended.",
     n_err_lost: "Lost connection to the host. Press Rejoin to take your seat back.", n_err_code: "Enter the 5-character room code.",
     t_fold: "Fold", t_check: "Check", t_call: "Call {0}", t_bet: "Bet {0}", t_raise: "Raise {0}", t_think: "Thinking",
-    t_rolling: "Choosing", t_re: "Rerolled {0}", t_keep: "Kept all 5", t_out: "Out", t_away: "Bot playing", t_first: "Acts first this hand",
+    t_rolling: "Choosing", t_re: "Rerolled {0}", t_keep: "Kept all 5", t_out: "Out", t_away: "AI Bot playing", t_first: "Acts first this hand",
     ph_re1: "Reroll 1", ph_re2: "Reroll 2", ph_bet1: "Betting round 1", ph_bet2: "Betting round 2", ph_done: "Showdown", ph_over: "Game over",
     st_idle: "Press New game to choose a mode.", st_hand: "Hand {0}", st_you_turn: "<b>Your turn.</b>", st_you_call: "<b>Your turn:</b> call {0}, raise or fold.",
     st_wait: "{0} is thinking", st_re_me: "<b>Your turn:</b> pick the dice to reroll. The ones you keep go face up for the table.", st_re_wait: "{0} is choosing dice to reroll",
@@ -665,13 +673,13 @@ const I18N = {
     cat_7: "Five of a kind", cat_6: "Four of a kind", cat_5: "Full house", cat_4: "Straight", cat_3: "Three of a kind", cat_2: "Two pair", cat_1: "One pair", cat_0: "No pair",
     hn_7: "Five {0}s", hn_6: "Four {0}s", hn_5: "Full house {0}·{1}", hn_4b: "High straight", hn_4s: "Low straight", hn_3: "Three {0}s", hn_2: "Two pair {0}·{1}", hn_1: "Pair of {0}s", hn_0: "{0} high",
     i_round: "Hand <b>{0}</b> · ante <b>{1}</b>", i_next: "Next ante: {0}", i_cap: "Max {0} chips in per player this hand", i_players: "{0} of {1} players left",
-    i_mode_bot: "Vs bots · {0}", i_mode_online: "Online · room {0}", i_mode_tut: "Tutorial hand", i_timer: "Online timers: 30s per reroll or betting turn.",
+    i_mode_bot: "Vs AI Bots · {0}", i_mode_online: "Online · room {0}", i_mode_tut: "Tutorial hand", i_timer: "Online timers: 30s per reroll or betting turn.",
     l_hand: "Hand {0} · ante {1}", l_ante: "Everyone paid the {0} ante", l_roll: "Everyone rolled 5 dice (hidden)", l_allup: "All dice are face up, so betting round 2 is skipped",
     l_re: "{0} rerolled {1} · face up {2}", l_keep: "{0} kept all 5 · face up {2}",
     l_fold: "{0} folded", l_check: "{0} checked", l_call: "{0} called {1}", l_bet: "{0} bet {1}", l_raise: "{0} raised to {1}",
     l_win: "{0} won with {2}, took {1}", l_win_split: "{0} split the pot with {2}, took {1}", l_win_fold: "{0} took {1} (everyone else folded)",
-    l_out: "{0} ran out of chips, place {1}", l_champ: "{0} won the game!", l_away: "{0} disconnected, a bot took over", l_back: "{0} came back",
-    o_win: "You won!", o_lose: "{0} wins", o_out: "You're out", o_out_sub: "You finished {0} of {1}. Watch the bots finish or start a new game.",
+    l_out: "{0} ran out of chips, place {1}", l_champ: "{0} won the game!", l_away: "{0} disconnected, an AI Bot took over", l_back: "{0} came back",
+    o_win: "You won!", o_lose: "{0} wins", o_out: "You're out", o_out_sub: "You finished {0} of {1}. Watch the AI Bots finish or start a new game.",
     o_sub: "Final standings", o_watch: "Keep watching", o_view: "View table", o_again: "New game", o_wait: "Waiting for the host to start a new game.",
     w_title: "New to Poker Dice?", w_text: "Professor Hoot will walk you through one sample hand, step by step. It takes about 2 minutes.", w_go: "Play the tutorial", w_skip: "Maybe later",
     r_intro: "Everyone rolls 5 dice and may reroll up to twice to build the best poker hand. The twist: <b>any die you keep is turned face up</b> for the whole table, while the dice you just rerolled stay hidden. Opponents read your hidden dice from what you keep and how you bet.",
@@ -697,10 +705,10 @@ const I18N = {
     r_split: "Identical hands split the pot; the odd chip goes to the winner closest to the first player.",
     r_fold: "If everyone else folds, the last player takes the pot without revealing.",
     r_h_end: "End of the game", r_out: "Run out of chips and you're out. The last player with chips wins.",
-    r_time: "Online: 30 seconds per reroll or betting turn; time out and a bot plays that turn. No clock against bots.",
-    r_away: "If someone disconnects, a bot plays their seat; reopening the invite link takes the seat back.",
+    r_time: "Online: 30 seconds per reroll or betting turn; time out and an AI Bot plays that turn. No clock against AI Bots.",
+    r_away: "If someone disconnects, an AI Bot plays their seat; reopening the invite link takes the seat back.",
     r_inspired: "Dice and hand ranking follow classic Poker Dice (the standard table on Board Game Arena); the face-up/hidden twist and the betting are Twistboard's own rules.",
-    tut_step: "Tutorial · {0}/{1}", tut_skip: "Exit tutorial", tut_play: "Play vs bots", tut_rules: "Read the rules",
+    tut_step: "Tutorial · {0}/{1}", tut_skip: "Exit tutorial", tut_play: "Play vs AI Bots", tut_rules: "Read the rules",
     tut_welcome_h: "Welcome!", tut_welcome: "I'm Professor Hoot. Let's play one hand of Poker Dice with two of my students, Hypatia and Euclid. You sit at the bottom.",
     tut_dice_h: "Your dice", tut_dice: "Everyone rolls 5 dice with faces from 9 to A. You rolled K, K, Q, 9, J: a <b>pair of Kings</b>. Right now all 5 are hidden; only you can see them.",
     tut_re1_h: "Reroll 1", tut_re1: "Keep the pair of Kings and reroll the other three. Kept dice go <b>face up</b> for the table; rerolled dice land hidden. I've already picked the three to reroll.", tut_re1_do: "Press Reroll 3",
@@ -1691,9 +1699,9 @@ function seatTag(i, s) {
   const L = s.last;
   if (ph === "bet" && L) {
     if (L.a === "check") return `<span class="stag">${tr("t_check")}</span>`;
-    if (L.a === "call") return `<span class="stag">${tr("t_call", fmt(L.v))}</span>`;
-    if (L.a === "bet") return `<span class="stag">${tr("t_bet", fmt(L.v))}</span>`;
-    if (L.a === "raise") return `<span class="stag">${tr("t_raise", fmt(L.v))}</span>`;
+    if (L.a === "call") return `<span class="stag call">${tr("t_call", fmt(L.v))}</span>`;
+    if (L.a === "bet") return `<span class="stag raise">${tr("t_bet", fmt(L.v))}</span>`;
+    if (L.a === "raise") return `<span class="stag raise">${tr("t_raise", fmt(L.v))}</span>`;
   }
   if (ph === "re" && L && L.a === "re") return `<span class="stag re">${L.n ? tr("t_re", L.n) : tr("t_keep")}</span>`;
   if (s.away) return `<span class="stag">${tr("t_away")}</span>`;
@@ -2350,7 +2358,7 @@ $("#netCopy").onclick = () => {
 $("#segBotLv").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.botLv = b.dataset.v; savePrefs(); showLobby(); } };
 $("#addBot").onclick = () => {
   if (NET.role !== "host" || NET.started || NET.lobby.length >= MAX_SEATS) return;
-  const used = new Set(NET.lobby.map(x => x.name)), name = shuffle(BOT_NAMES.filter(n => !used.has(n)), Math.random)[0] || "Bot";
+  const used = new Set(NET.lobby.map(x => x.name)), name = shuffle(BOT_NAMES.filter(n => !used.has(n)), Math.random)[0] || "AI Bot";
   NET.lobby.push({ id: "bot" + Math.random().toString(36).slice(2, 8), name, av: "bot", kind: "bot", level: PREFS.botLv, conn: null });
   lobbyUpdate();
 };

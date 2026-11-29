@@ -136,24 +136,24 @@ const I18N = {
     fmtn2: "2 người: mỗi bên 4 quân, 2 quân đặt sẵn, 2 quân tự đặt. Không có phá tường.",
     fmtn3: "3 người: mỗi người 2 quân tự đặt, mỗi người được phá tường 1 lần.",
     fmtn4: "4 người: mỗi người 2 quân tự đặt, không có phá tường.",
-    m_title: "Chọn cách chơi", m_name: "Tên của bạn", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online", m_bots: "Số người chơi (bạn + máy)",
-    m_bots_n: "{0} người", m_level: "Mức độ", m_bot_n: "Máy {0}", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★", n_lv_tip: "Bấm để đổi mức",
-    lvn_easy: "★ Máy đi khá tuỳ hứng, hay để hở đường.", lvn_medium: "★★ Máy biết chặn đường và tính trước nước đáp của đối thủ.",
-    lvn_hard: "★★★ Máy tính trước nhiều nước, giành đất rất chặt.",
+    m_title: "Chọn cách chơi", m_name: "Tên của bạn", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online", m_bots: "Số người chơi (bạn + AI Bot)",
+    m_bots_n: "{0} người", m_level: "Mức độ", m_bot_n: "AI Bot {0}", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★", n_lv_tip: "Bấm để đổi mức",
+    lvn_easy: "★ AI Bot đi khá tuỳ hứng, hay để hở đường.", lvn_medium: "★★ AI Bot biết chặn đường và tính trước nước đáp của đối thủ.",
+    lvn_hard: "★★★ AI Bot tính trước nhiều nước, giành đất rất chặt.",
     m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu ván mới", def_name: "Người chơi",
-    m_net_note: "Phòng 2 đến 4 ghế, chủ phòng có thể cho máy ngồi ghế trống. Bạn bè mở link mời là vào phòng ngay.",
+    m_net_note: "Phòng 2 đến 4 ghế, chủ phòng có thể cho AI Bot ngồi ghế trống. Bạn bè mở link mời là vào phòng ngay.",
     n_title_host: "Phòng của bạn", n_title_guest: "Phòng {0}", n_copy: "Sao chép", n_copied: "Đã chép", n_seats: "Người chơi",
-    n_addbot: "Thêm máy", n_leave: "Rời phòng", n_start: "Bắt đầu ({0} người)", n_host: "Chủ phòng", n_human: "Người chơi", n_bot: "Máy · {0}",
-    n_empty: "Ghế trống", n_wait_host: "Gửi mã hoặc link cho bạn bè. Cần ít nhất 2 ghế (tính cả máy) để bắt đầu.",
+    n_addbot: "Thêm AI Bot", n_leave: "Rời phòng", n_start: "Bắt đầu ({0} người)", n_host: "Chủ phòng", n_human: "Người chơi", n_bot: "AI Bot · {0}",
+    n_empty: "Ghế trống", n_wait_host: "Gửi mã hoặc link cho bạn bè. Cần ít nhất 2 ghế (tính cả AI Bot) để bắt đầu.",
     n_wait_guest: "Chờ chủ phòng bắt đầu...", n_connecting: "Đang tạo phòng...", n_joining: "Đang vào phòng {0}...", n_retry: "Vào lại",
     n_title_err: "Không kết nối được", n_err_lib: "Không tải được thư viện PeerJS. Kiểm tra mạng rồi thử lại.",
     n_err_nopeer: "Không tìm thấy phòng {0}. Kiểm tra lại mã.", n_err_net: "Lỗi mạng ({0}).", n_err_full: "Phòng đã đủ 4 người.",
     n_err_started: "Phòng đang chơi dở, không vào thêm được.", n_err_version: "Hai bên đang dùng phiên bản game khác nhau. Tải lại trang (Ctrl+F5) rồi thử lại.",
     n_err_timeout: "Chủ phòng không phản hồi.", n_err_kicked: "Chủ phòng đã mời bạn ra khỏi phòng.", n_err_hostleft: "Chủ phòng đã rời đi. Ván dừng tại đây.",
     n_err_lost: "Mất kết nối với chủ phòng. Bấm Vào lại để lấy lại ghế.", n_err_code: "Nhập mã phòng 5 ký tự.",
-    s_bot: "Máy {0}", s_human: "Người chơi", s_away: "Mất kết nối, máy chơi thay", s_cells: "ô đất", s_brk: "Còn 1 lần phá tường", s_brk_used: "Đã phá tường",
+    s_bot: "AI Bot {0}", s_human: "Người chơi", s_away: "Mất kết nối, AI Bot chơi thay", s_cells: "ô đất", s_brk: "Còn 1 lần phá tường", s_brk_used: "Đã phá tường",
     s_done: "Đã chốt hết quân",
-    i_bot: "Đấu máy", i_online: "Online · phòng {0}", i_time: "Mỗi lượt 90 giây, hết giờ máy đi hộ.",
+    i_bot: "Đấu AI Bot", i_online: "Online · phòng {0}", i_time: "Mỗi lượt 90 giây, hết giờ AI Bot đi hộ.",
     st_idle: "Bấm Ván mới để chọn cách chơi.", st_place: "<b>Tới lượt bạn:</b> bấm một ô trống để đặt quân (còn {0} quân).",
     st_pick: "<b>Tới lượt bạn:</b> chọn một quân để đi.", st_dest: "Bấm ô muốn tới (tối đa 2 bước), hoặc bấm lại quân để đứng yên.",
     st_dest_brk: " Muốn phá tường thì bấm vào bức tường đang nhấp nháy đỏ cạnh quân.",
@@ -161,8 +161,8 @@ const I18N = {
     st_wait_place: "{0} đang đặt quân...", st_wait: "{0} đang nghĩ...", st_over: "Hết ván.",
     c_stay: "Đứng yên", c_cancel: "Bỏ chọn",
     l_draw: "Bốc thăm thứ tự đi: {0}", l_place: "{0} đặt quân ở {1}", l_move: "{0}: {1} → {2}, tường {3}", l_stay: "{0}: đứng yên ở {1}, tường {2}",
-    l_brk: "{0} phá tường cạnh {1}", l_close: "{0} khép xong vùng {1} ô", l_done: "{0} đã chốt hết quân", l_auto: "{0} hết giờ, máy đi hộ",
-    l_away: "{0} mất kết nối, máy chơi thay", l_back: "{0} đã quay lại", l_over: "Hết ván",
+    l_brk: "{0} phá tường cạnh {1}", l_close: "{0} khép xong vùng {1} ô", l_done: "{0} đã chốt hết quân", l_auto: "{0} hết giờ, AI Bot đi hộ",
+    l_away: "{0} mất kết nối, AI Bot chơi thay", l_back: "{0} đã quay lại", l_over: "Hết ván",
     d0: "phía trên", d1: "bên phải", d2: "phía dưới", d3: "bên trái",
     o_win: "Bạn thắng!", o_won: "{0} thắng!", o_tie: "Hoà!", o_tie_with: "Bạn đồng hạng nhất", o_lose: "Bạn xếp hạng {0}",
     o_sub_score: "Ô đất của mỗi người", o_cells: "{0} ô", o_big: "vùng lớn nhất {0}", o_view: "Xem bàn cờ", o_again: "Chơi lại", o_newroom: "Trận mới",
@@ -189,8 +189,8 @@ const I18N = {
     r_tie: "Bằng điểm thì ai có vùng đơn lẻ lớn nhất thắng; vẫn bằng nữa thì hoà.",
     r_h_play: "Cách bấm và thời gian",
     r_ctl: "Bấm quân → bấm ô muốn tới (bấm lại quân nếu muốn đứng yên) → bấm một trong các cạnh tô màu quanh quân để dựng tường. Trước khi dựng tường vẫn đổi ý được.",
-    r_time: "Chơi online: mỗi lượt 90 giây, hết giờ máy đi hộ bạn. Đấu máy không tính giờ.",
-    r_away: "Ai rớt mạng thì máy chơi thay; mở lại link mời là lấy lại ghế.",
+    r_time: "Chơi online: mỗi lượt 90 giây, hết giờ AI Bot đi hộ bạn. Đấu AI Bot không tính giờ.",
+    r_away: "Ai rớt mạng thì AI Bot chơi thay; mở lại link mời là lấy lại ghế.",
     r_inspired: "Lấy cảm hứng từ Wall Go trong The Devil's Plan mùa 2 (Netflix), tập 10",
 
     // ---- chung (dùng cả bản I) ----
@@ -227,24 +227,24 @@ const I18N = {
     fmtn2: "2 players: 4 pieces each, 2 already on the board and 2 you place. No wall breaking.",
     fmtn3: "3 players: 2 pieces each, all placed by the players; everyone may break one wall.",
     fmtn4: "4 players: 2 pieces each, all placed by the players; no wall breaking.",
-    m_title: "Choose a mode", m_name: "Your name", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online", m_bots: "Players (you + bots)",
-    m_bots_n: "{0} players", m_level: "Difficulty", m_bot_n: "Bot {0}", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★", n_lv_tip: "Click to change the level",
+    m_title: "Choose a mode", m_name: "Your name", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online", m_bots: "Players (you + AI Bots)",
+    m_bots_n: "{0} players", m_level: "Difficulty", m_bot_n: "AI Bot {0}", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★", n_lv_tip: "Click to change the level",
     lvn_easy: "★ Plays on a whim and often leaves gaps.", lvn_medium: "★★ Blocks your paths and looks one reply ahead.",
     lvn_hard: "★★★ Looks several moves ahead and fights hard for every square.",
     m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start new game", def_name: "Player",
-    m_net_note: "Rooms hold 2 to 4 seats; the host can fill empty seats with bots. Friends join straight from the invite link.",
+    m_net_note: "Rooms hold 2 to 4 seats; the host can fill empty seats with AI Bots. Friends join straight from the invite link.",
     n_title_host: "Your room", n_title_guest: "Room {0}", n_copy: "Copy", n_copied: "Copied", n_seats: "Players",
-    n_addbot: "Add bot", n_leave: "Leave", n_start: "Start ({0} players)", n_host: "Host", n_human: "Player", n_bot: "Bot · {0}",
-    n_empty: "Empty seat", n_wait_host: "Share the code or link. You need at least 2 seats (bots count) to start.",
+    n_addbot: "Add AI Bot", n_leave: "Leave", n_start: "Start ({0} players)", n_host: "Host", n_human: "Player", n_bot: "AI Bot · {0}",
+    n_empty: "Empty seat", n_wait_host: "Share the code or link. You need at least 2 seats (AI Bots count) to start.",
     n_wait_guest: "Waiting for the host to start...", n_connecting: "Creating the room...", n_joining: "Joining room {0}...", n_retry: "Rejoin",
     n_title_err: "Connection problem", n_err_lib: "Couldn't load PeerJS. Check your connection and try again.",
     n_err_nopeer: "Room {0} not found. Check the code.", n_err_net: "Network error ({0}).", n_err_full: "The room is full (4 seats).",
     n_err_started: "That game is already in progress.", n_err_version: "You're on different versions of the game. Reload (Ctrl+F5) and try again.",
     n_err_timeout: "The host isn't responding.", n_err_kicked: "The host removed you from the room.", n_err_hostleft: "The host left. The game has ended.",
     n_err_lost: "Lost connection to the host. Press Rejoin to take your seat back.", n_err_code: "Enter the 5-character room code.",
-    s_bot: "Bot {0}", s_human: "Player", s_away: "Disconnected, a bot is playing", s_cells: "squares", s_brk: "1 wall break left", s_brk_used: "Wall break used",
+    s_bot: "AI Bot {0}", s_human: "Player", s_away: "Disconnected, an AI Bot is playing", s_cells: "squares", s_brk: "1 wall break left", s_brk_used: "Wall break used",
     s_done: "All pieces settled",
-    i_bot: "Vs bots", i_online: "Online · room {0}", i_time: "90 seconds per turn; when time runs out a bot moves for you.",
+    i_bot: "Vs AI Bots", i_online: "Online · room {0}", i_time: "90 seconds per turn; when time runs out an AI Bot moves for you.",
     st_idle: "Press New game to choose a mode.", st_place: "<b>Your turn:</b> click an empty square to place a piece ({0} left).",
     st_pick: "<b>Your turn:</b> pick one of your pieces.", st_dest: "Click where to go (up to 2 steps), or click the piece again to stay.",
     st_dest_brk: " To break a wall, click a red flashing wall next to the piece.",
@@ -252,8 +252,8 @@ const I18N = {
     st_wait_place: "{0} is placing a piece...", st_wait: "{0} is thinking...", st_over: "Game over.",
     c_stay: "Stay", c_cancel: "Cancel",
     l_draw: "Turn order drawn: {0}", l_place: "{0} placed a piece on {1}", l_move: "{0}: {1} → {2}, wall {3}", l_stay: "{0}: stayed on {1}, wall {2}",
-    l_brk: "{0} broke the wall next to {1}", l_close: "{0} sealed off {1} squares", l_done: "{0} has settled all pieces", l_auto: "{0} ran out of time, a bot moved",
-    l_away: "{0} disconnected, a bot took over", l_back: "{0} is back", l_over: "Game over",
+    l_brk: "{0} broke the wall next to {1}", l_close: "{0} sealed off {1} squares", l_done: "{0} has settled all pieces", l_auto: "{0} ran out of time, an AI Bot moved",
+    l_away: "{0} disconnected, an AI Bot took over", l_back: "{0} is back", l_over: "Game over",
     d0: "above", d1: "on the right", d2: "below", d3: "on the left",
     o_win: "You win!", o_won: "{0} wins!", o_tie: "It's a tie!", o_tie_with: "You share first place", o_lose: "You finished #{0}",
     o_sub_score: "Squares claimed", o_cells: "{0}", o_big: "largest area {0}", o_view: "View board", o_again: "Play again", o_newroom: "New game",
@@ -280,8 +280,8 @@ const I18N = {
     r_tie: "Tied on points? The player with the largest single area wins; still tied, it's a draw.",
     r_h_play: "Controls and time",
     r_ctl: "Click a piece → click where to go (click the piece again to stay) → click one of the tinted sides around the piece to build a wall. You can change your mind until the wall is built.",
-    r_time: "Online: 90 seconds per turn; when time runs out a bot moves for you. No clock against bots.",
-    r_away: "If someone disconnects, a bot plays their seat; reopening the invite link takes the seat back.",
+    r_time: "Online: 90 seconds per turn; when time runs out an AI Bot moves for you. No clock against AI Bots.",
+    r_away: "If someone disconnects, an AI Bot plays their seat; reopening the invite link takes the seat back.",
     r_inspired: "Inspired by Wall Go on The Devil's Plan season 2 (Netflix), ep.10",
 
     // ---- shared (also used by version I) ----
@@ -1246,7 +1246,7 @@ function renderPlayers(G) {
     if (G.phase === "move" && !G.over && !hasMove(G, p, L)) sub = tr([...Array(G.pp).keys()].every(k => L[p * G.pp + k]) ? "s_done" : "s_stuck");
     const brk = G.brk ? `<i title="${tr(G.brkLeft[p] ? "s_brk" : "s_brk_used")}">${HAMMER.replace('class="hm"', `class="hm${G.brkLeft[p] ? "" : " used"}"`)}</i>` : "";
     let bar = "";
-    if (active && V.dlAt) { const left = Math.max(0, V.dlAt - performance.now()); bar = `<i class="bar${left < 15000 ? " low" : ""}" style="width:100%;transform:scaleX(${(left / TURN_MS).toFixed(3)})"></i>`; }
+    if (active && V.dlAt) { const left = Math.max(0, V.dlAt - performance.now()); bar = `<i class="bar${left < 15000 ? " low" : ""}" style="width:100%;transform:scaleX(${(left / TURN_MS).toFixed(3)});background:${TB.timeColor(left / TURN_MS)}"></i>`; }
     return `<li class="p${p}${active ? " active" : ""}"><span class="tok"></span>${TB.avatar(s.av)}<span class="nm"><b>${escH(s.name)}${p === ME ? tr("n_you") : ""}${brk}</b><span>${colName(p)} · ${sub}</span></span>
       <span class="pts"><b>${sc[p]}</b><span>${tr("s_cells")}</span></span>${bar}</li>`;
   }).join("");
@@ -1284,7 +1284,7 @@ function updateTimer() {
   if (el.textContent !== t) { el.textContent = t; if (myTurn() && s <= 10 && s > 0) sfx("tick"); }
   el.classList.toggle("low", s <= 15);
   const bar = $("#plist .bar");
-  if (bar) { bar.style.transform = `scaleX(${(left / TURN_MS).toFixed(3)})`; bar.classList.toggle("low", s <= 15); }
+  if (bar) { bar.style.transform = `scaleX(${(left / TURN_MS).toFixed(3)})`; bar.classList.toggle("low", s <= 15); bar.style.background = TB.timeColor(left / TURN_MS); }   // màu đổi dần xanh lá -> đỏ (platform.js)
 }
 setInterval(updateTimer, 250);
 function logLine(e) {
@@ -1524,7 +1524,7 @@ $("#netCopy").onclick = () => {
 $("#segBotLv").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.botLv = b.dataset.v; savePrefs(); showLobby(); } };
 $("#addBot").onclick = () => {
   if (NET.role !== "host" || NET.started || NET.lobby.length >= MAX_SEATS) return;
-  const used = new Set(NET.lobby.map(x => x.name)), name = shuffle(BOT_NAMES.filter(n => !used.has(n)))[0] || "Bot";
+  const used = new Set(NET.lobby.map(x => x.name)), name = shuffle(BOT_NAMES.filter(n => !used.has(n)))[0] || "AI Bot";
   NET.lobby.push({ id: "bot" + Math.random().toString(36).slice(2, 8), name, av: "bot", kind: "bot", level: PREFS.botLv, conn: null });
   lobbyUpdate();
 };

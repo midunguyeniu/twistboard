@@ -189,6 +189,7 @@ body.tb-home .tb-search:focus-within{background:#fff}
    đặt cho mọi phần tử vì trong khung cuộn riêng (popup dài...) trình duyệt không xét tới html/body.
    Phần tử nào đã khai touch-action riêng (vd. none khi kéo thả) vẫn giữ của nó vì "*" có độ ưu tiên thấp nhất. */
 *{touch-action:manipulation}
+body.tb-home,body.tb-home *{touch-action:pan-x pan-y}   /* trang chủ điện thoại: chặn chụm 2 ngón phóng to (chủ game yêu cầu 29/11/2026); vẫn cuộn được. Cùng với maximum-scale trong viewport của index.html và chặn gesturestart (Safari) trong mountHome */
 
 /* ---------- MÀN HÌNH BẮT ĐẦU CỦA GAME (TB.mountStart, chủ game yêu cầu 28/11/2026) ----------
    Phủ kín vùng dưới thanh Twistboard (header z-index 40 nằm trên, popup z-index 50 nằm trên nữa). Nút cam = màu chữ "board", nút đỏ = màu chữ "Twist" của logo. */
@@ -410,7 +411,8 @@ html.tb-uanim body{overflow:hidden}
 .tb-ubtn:disabled{opacity:.45;cursor:default}
 @media (hover:hover){.tb-ubtn.line:hover{background:#fff4e6} .tb-ubtn.primary:not(:disabled):hover{filter:brightness(1.05)}}
 @media (max-width:720px){
-  .tb-umod{padding:0;background:var(--tb-bg);display:block;animation:tbUpIn .22s ease-out}
+  .tb-umod{padding:0;background:var(--tb-bg);display:block;animation:tbSheetUp .25s cubic-bezier(.25,.8,.35,1)}   /* trượt từ dưới lên 0,25 s; đóng thì .tb-uout trượt xuống 0,25 s (platform.js UPOP_MS), chủ game yêu cầu 29/11/2026 */
+  .tb-umod.tb-uout{animation:tbSheetDown .25s cubic-bezier(.55,0,.75,.2) forwards;pointer-events:none}
   .tb-ucard{max-width:none!important;max-height:none;height:100%;border-radius:0;box-shadow:none;background:var(--tb-bg);padding:0 16px}
   .tb-uh{position:sticky;top:0;z-index:2;flex:none;display:flex;align-items:center;height:56px;margin:0 -16px 16px;padding:0 12px;box-sizing:border-box;
     background:var(--tb-surface);box-shadow:0 1px 0 var(--tb-border);font-size:21px}
@@ -419,7 +421,8 @@ html.tb-uanim body{overflow:hidden}
   .tb-ufoot{position:sticky;bottom:0;margin:auto -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--tb-bg);flex:none}
   .tb-ubtn{flex:1;height:54px;font-size:18px;min-width:0;padding:0 10px}
 }
-@keyframes tbUpIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes tbSheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes tbSheetDown{from{transform:none}to{transform:translateY(100%)}}
 
 /* thanh 2 người chơi cho game 1v1 (TB.vsBar): trái là mình, phải là đối thủ; bên đang tới lượt có nền + viền cam */
 .tb-vs{display:flex;align-items:center;gap:8px;box-sizing:border-box;background:var(--tb-surface);border:1px solid var(--tb-border);border-radius:14px;padding:6px 8px;

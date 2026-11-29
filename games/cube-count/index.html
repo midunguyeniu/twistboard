@@ -298,10 +298,11 @@ PK.start({
   online: { target: 3, maxRounds: 7, roundMs: 150000, levels: ["easy", "normal", "hard"], defaultLevel: "hard", wrong: "lock", lockMs: 20000, gen: ccOnline },
   answer: pz => pz.total,
   mount: mountCC,
-  prompt: (pz, ctx) => `<span class="q">${ctx.tr("prompt_q")}</span>${ctx.tr("prompt")}<span class="hint">${ctx.tr("hint")}</span>`,
+  prompt: (pz, ctx) => ctx.tr("prompt"),   // 1 dòng duy nhất, bỏ dòng tiêu đề nhỏ và dòng gợi ý kéo xoay (chủ game yêu cầu 29/11/2026)
   rules: [["h_rules", ["r_rules"]], ["h_solo", ["r_solo"]], ["h_online", ["r_online"]]],
   i18n: {
     vi: {
+      f_right: "Bạn đã đếm đúng!",   // hiện ở đáy khung hình (dòng báo), thẻ kết quả chỉ còn "Xong màn N!" (chủ game yêu cầu 29/11/2026)
       brand: "Đếm khối lập phương", tagline: "Đếm hết khối lập phương trong khối hình đang xoay, kể cả khối bị che.",
       r_intro: "Một khối hình xếp từ các khối lập phương bằng nhau đang xoay trên màn hình. Hãy đếm xem có tất cả bao nhiêu khối, kể cả những khối nằm khuất phía sau và bên dưới.",
       c1_h: "Đếm khối đang xoay", c1_p: "Khối hình tự xoay. Đếm hết các khối, kể cả khối khuất phía sau và bên dưới.",
@@ -318,7 +319,7 @@ PK.start({
         "Trả lời sai bị khoá 20 giây, trong lúc đó đối thủ vẫn trả lời được.", "Mỗi đề có 2 phút 30 giây. Hết giờ mà không ai đúng thì không ai được điểm.",
         "Thứ tự đúng tính theo thời gian giải trên máy mỗi người, nên mạng chậm không bị thiệt."],
       r_note: "Lấy cảm hứng từ trò đếm khối lập phương trong The Devil's Plan (Netflix)",
-      prompt_q: "Đếm khối", prompt: "Có tất cả bao nhiêu khối lập phương?", hint: "Kéo ngang để xoay, kéo dọc để nghiêng. Thấy đỉnh cột thì bên dưới đầy khối.",
+      prompt: "Đếm xem có tất cả bao nhiêu khối lập phương",
       t_pause: "Dừng xoay", t_play: "Xoay tiếp", t_view: "Góc nhìn chuẩn",
       t_zin: "Phóng to", t_zout: "Thu nhỏ",
       lv_easy: "★", lv_normal: "★★", lv_hard: "★★★", lv_beyond: "★★★★",
@@ -326,6 +327,7 @@ PK.start({
       lvn_hard: "Khoảng 34 tới 350 khối.", lvn_beyond: "Khoảng 380 tới 740 khối. Chỉ có khi chơi một mình.",
     },
     en: {
+      f_right: "You are correct!",
       brand: "Cube Count", tagline: "Count every cube in the turning stack, hidden ones too.",
       r_intro: "A stack of identical cubes turns on the screen. Work out how many cubes it holds, including the ones hidden at the back and underneath.",
       c1_h: "Count the turning cubes", c1_p: "The figure keeps turning. Count every cube, even the ones hidden at the back and bottom.",
@@ -342,7 +344,7 @@ PK.start({
         "A wrong answer locks you out for 20 seconds while your opponent can still answer.", "Each puzzle has 2 minutes 30 seconds. If nobody gets it, nobody scores.",
         "Who answered first is decided by each player's own solving time, so a slow connection doesn't cost you."],
       r_note: "Inspired by the cube counting game on The Devil's Plan (Netflix)",
-      prompt_q: "Cube count", prompt: "How many cubes are there in total?", hint: "Drag sideways to turn, up or down to tilt. A visible top means the column is full below it.",
+      prompt: "Count how many cubes there are in total",
       t_pause: "Pause", t_play: "Spin", t_view: "Reset view",
       t_zin: "Zoom in", t_zout: "Zoom out",
       lv_easy: "★", lv_normal: "★★", lv_hard: "★★★", lv_beyond: "★★★★",

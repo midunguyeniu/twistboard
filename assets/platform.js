@@ -934,13 +934,22 @@
     const m = userPopEl();
     uPop = { kind, draft: kind === "name" ? USER.name : kind === "av" ? USER.av : null };
     paintUserPop();
+    clearTimeout(uPopT); m.classList.toggle("tb-uout", false);
     document.body.appendChild(m);
     m.hidden = false;
     if (kind === "name" && !isPhone()) { const inp = m.querySelector("#tb-uname"); inp.focus(); inp.select(); }
   }
+  /* điện thoại: popup trượt từ dưới lên khi mở, trượt xuống khi đóng, mỗi chiều UPOP_MS (CSS .tb-umod / .tb-uout, chủ game yêu cầu 29/11/2026); máy tính đóng ngay */
+  const UPOP_MS = 250;
+  let uPopT = 0;
   function closeUserPop() {
-    const m = document.getElementById("tb-umod"); if (m) m.hidden = true;
+    const m = document.getElementById("tb-umod");
     uPop = null;
+    if (!m || m.hidden) return;
+    clearTimeout(uPopT);
+    if (!isPhone()) { m.hidden = true; return; }
+    m.classList.toggle("tb-uout", true);
+    uPopT = setTimeout(() => { m.hidden = true; m.classList.toggle("tb-uout", false); }, UPOP_MS);
   }
   function userPopOk() {
     if (!uPop) return;
@@ -1642,14 +1651,34 @@
     } catch (e) { return false; }
   }
 
+  /* Màu thanh thời gian lượt đi: chuyển dần từ xanh lá (--tb-green, còn đủ giờ) qua vàng/cam về đỏ (#e5453b, hết giờ) theo phần thời gian
+     còn lại f (0..1) (chủ game yêu cầu 29/11/2026; trước đây xanh rồi nhảy thẳng sang đỏ lúc còn ít giây). Trộn trong không gian oklch. Trình duyệt không hỗ trợ color-mix thì trả "" (game giữ màu cũ theo class .low).
+     Dùng: bar.style.background = TB.timeColor(left / total). Đang dùng ở Cờ Ca-rô Mù, Sliding Tic Tac Toe, Wall Go / Wall Go II. */
+  const TIME_MIX = !!(window.CSS && CSS.supports && CSS.supports("color", "color-mix(in oklch, red 50%, blue)"));
+  const timeColor = f => {   // 3 mốc: xanh lá (đủ giờ) -> vàng --tb-yellow (còn nửa) -> đỏ (hết giờ); trộn thẳng xanh với đỏ thì giữa chừng ra màu nâu xỉn
+    if (!TIME_MIX) return "";
+    f = Math.max(0, Math.min(1, f));
+    return f >= .5 ? `color-mix(in oklch, var(--tb-green) ${Math.round((f - .5) * 200)}%, var(--tb-yellow))` : `color-mix(in oklch, var(--tb-yellow) ${Math.round(f * 200)}%, #e5453b)`;
+  };
+
+  /* Trang chủ không cho phóng to/thu nhỏ trên điện thoại (chủ game yêu cầu 29/11/2026). Chrome Android: maximum-scale=1 trong viewport của index.html
+     + touch-action pan-x pan-y (platform.css). Safari iPhone bỏ qua cả hai (vì trợ năng) nên chặn thêm cử chỉ chụm: gesturestart/gesturechange
+     (chỉ Safari có) và touchmove nhiều ngón. Chỉ trang chủ; trong game vẫn chụm phóng to được như trước. */
+  function noPinch() {
+    const stop = e => { if (e.cancelable) e.preventDefault(); };
+    for (const t of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(t, stop, { passive: false });
+    document.addEventListener("touchmove", e => { if (e.touches && e.touches.length > 1) stop(e); }, { passive: false });
+  }
+
   document.documentElement.lang = LANG;
   window.TB = {
+    timeColor,
     closeX, paintCredits, subParen, getName, setName, getAvatar, setAvatar, avatar, cleanName, cleanAv, esc, vsBar, vsFit, NAME_MAX,
     me: () => ({ name: USER.name, av: USER.av }), onUser: cb => userListeners.push(cb), openUser, closeUser, userOpen,
     preloadSfx, playSfx, mountStart, showStart, hideStart, startOpen,
     get lang() { return LANG; }, setLang, onLang: cb => listeners.push(cb), t, GAMES, ROOT,
     mountHeader,
-    mountHome() { document.body.classList.add("tb-home"); renderHome(document.getElementById("tb-main")); footer(); },
+    mountHome() { document.body.classList.add("tb-home"); noPinch(); renderHome(document.getElementById("tb-main")); footer(); },
     mountSoon(id) { renderSoon(document.getElementById("tb-main"), id); footer(); },
   };
 })();

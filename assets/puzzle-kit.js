@@ -48,10 +48,10 @@
       n_err_desync: "Hai máy bị lệch dữ liệu nên ván đã dừng.", n_err_net: "Lỗi kết nối ({0}).", n_err_code: "Mã phòng gồm 5 ký tự.",
       c_stage: "Màn", c_time: "Thời gian", c_miss: "Sai", c_best: "Kỷ lục", c_best_v: "màn {0} · {1}", c_none: "chưa có",
       c_you: "Bạn", c_opp: "Đối thủ", c_round: "Đề", c_left: "Còn",
-      cv_stage: "Màn {0}/{1}", cv_start: "Bắt đầu", cv_hint: "Đề hiện ra và đồng hồ chạy khi bạn bấm Bắt đầu.",
+      cv_stage: "Màn {0}/{1}", cv_start: "Bắt đầu", cv_hint: "Đề hiện ra và đồng hồ chạy khi bạn bấm Bắt đầu, hoặc tự chạy sau 5 giây.",
       cv_round: "Đề {0}", cv_wait: "Đang chờ đề đầu tiên...",
       k_ok: "Trả lời", k_del: "Xoá",
-      f_wrong: "Chưa đúng, bị cộng 5 giây.", f_wait: "Chờ {0} giây rồi trả lời lại.",
+      f_wrong: "Chưa đúng, bị cộng 5 giây.", f_right: "Chính xác!", f_wait: "Chờ {0} giây rồi trả lời lại.",
       f_lock: "Sai rồi! Bị khoá {0} giây.", f_out: "Sai rồi! Bạn mất quyền trả lời đề này.",
       f_sent: "Đã gửi đáp án, đang chờ kết quả...", f_solved: "Xong! Đang chờ kết quả...",
       o_wrong: "Đối thủ vừa trả lời sai.", o_out: "Đối thủ đã mất quyền trả lời đề này.", o_lock: "Đối thủ trả lời sai, bị khoá {0} giây.",
@@ -87,10 +87,10 @@
       n_err_desync: "The two devices got out of sync, so the match stopped.", n_err_net: "Connection error ({0}).", n_err_code: "Room codes have 5 characters.",
       c_stage: "Stage", c_time: "Time", c_miss: "Wrong", c_best: "Best", c_best_v: "stage {0} · {1}", c_none: "none yet",
       c_you: "You", c_opp: "Opponent", c_round: "Puzzle", c_left: "Left",
-      cv_stage: "Stage {0}/{1}", cv_start: "Start", cv_hint: "The puzzle appears and the clock starts when you press Start.",
+      cv_stage: "Stage {0}/{1}", cv_start: "Start", cv_hint: "The puzzle appears and the clock starts when you press Start, or by itself after 5 seconds.",
       cv_round: "Puzzle {0}", cv_wait: "Waiting for the first puzzle...",
       k_ok: "Answer", k_del: "Delete",
-      f_wrong: "Not quite, +5 seconds.", f_wait: "Wait {0} seconds before answering again.",
+      f_wrong: "Not quite, +5 seconds.", f_right: "Correct!", f_wait: "Wait {0} seconds before answering again.",
       f_lock: "Wrong! Locked for {0} seconds.", f_out: "Wrong! You can't answer this puzzle any more.",
       f_sent: "Answer sent, waiting for the result...", f_solved: "Done! Waiting for the result...",
       o_wrong: "Your opponent just answered wrong.", o_out: "Your opponent can't answer this puzzle any more.", o_lock: "Your opponent answered wrong and is locked for {0} seconds.",
@@ -196,13 +196,12 @@
     <div class="pk-acts"><button class="btn" id="pkRulesBtn"></button><button class="btn primary" id="pkNewBtn"></button></div></header>
   <div class="pk-bar" id="pkBar"></div>
   <main class="pk-main">
-    <section class="pk-stage" id="pkStage"><div class="pk-play" id="pkPlay"></div><div class="pk-cover" id="pkCover" hidden></div></section>
+    <section class="pk-stage" id="pkStage"><div class="pk-play" id="pkPlay"></div>${G.kind === "number" ? '<div class="pk-msg" id="pkMsg"></div>' : ""}<div class="pk-cover" id="pkCover" hidden></div></section>
     <aside class="pk-side">
       <div class="pk-box pk-prompt" id="pkPrompt"></div>
       <div class="pk-box" id="pkAns"${G.kind === "number" ? "" : " hidden"}>
         <div class="pk-disp" id="pkDisp"></div>
         <div class="pk-keys" id="pkKeys">${keys.map(k => `<button type="button" data-k="${k}"${k === "ok" ? ' class="ok"' : ""}>${k === "del" ? "⌫" : k === "ok" ? "" : k}</button>`).join("")}</div>
-        <div class="pk-msg" id="pkMsg"></div>
       </div>
       <div class="pk-box pk-tools-box" id="pkToolsBox" hidden><div class="pk-tools" id="pkTools"></div><div class="pk-msg" id="pkMsg2"></div></div>
       <div class="pk-box pk-result" id="pkResult" hidden></div>
@@ -243,7 +242,7 @@
     if (window.TB && TB.paintCredits) TB.paintCredits();
     $("#pkRulesBtn").textContent = tr("b_rules"); $("#pkNewBtn").textContent = tr("b_new");
     document.querySelectorAll("[data-k]").forEach(el => { if (el.tagName !== "BUTTON" || !el.closest("#pkKeys")) el.textContent = tr(el.dataset.k); });
-    $('#pkKeys [data-k="ok"]').textContent = tr("k_ok");
+    { const ok = $('#pkKeys [data-k="ok"]'); ok.innerHTML = `<span class="pk-okl">${tr("k_ok")}</span><span class="pk-oks">OK</span>`; ok.setAttribute("aria-label", tr("k_ok")); }   // điện thoại ghi "OK" cả 2 ngôn ngữ (chủ game yêu cầu 29/11/2026)
     $('#pkKeys [data-k="del"]').setAttribute("aria-label", tr("k_del"));
     $("#pkRulesTitle").textContent = tr("brand");
     $("#pkRulesBody").innerHTML = `<p>${tr("r_intro")}</p>` + ruleCardsHtml() + G.rules.map(([h, list]) =>
@@ -314,7 +313,28 @@
     mountPuzzle();
     ST.phase = "ready"; render();
   }
+  /* Màn chờ "Màn N/5 · Bắt đầu" (một mình): tự bắt đầu sau AUTO_GO_MS nếu người chơi chưa bấm (chủ game yêu cầu 29/11/2026). Nút ghi số giây còn lại.
+     Đồng hồ chờ đứng yên khi đang mở popup (Luật chơi, Chơi mới...), màn bắt đầu game, màn User, hoặc tab bị ẩn, để đề không tự chạy lúc người chơi không nhìn. */
+  const AUTO_GO_MS = 5000;
+  let autoT = 0;
+  function autoGo() {
+    clearInterval(autoT);
+    let left = AUTO_GO_MS, last = now();
+    const paused = () => document.hidden || !!document.querySelector(".pk-modal:not([hidden]), .tb-umod:not([hidden])") || (window.TB && ((TB.startOpen && TB.startOpen()) || (TB.userOpen && TB.userOpen())));
+    const tick = () => {
+      const go = $("#pkGo"), t = now();
+      if (!go || ST.mode !== "solo" || ST.phase !== "ready") { clearInterval(autoT); return; }
+      if (!paused()) left -= t - last;
+      last = t;
+      if (left <= 0) { clearInterval(autoT); beginPlay(); return; }
+      go.textContent = `${tr("cv_start")} (${Math.ceil(left / 1000)})`;
+    };
+    tick();
+    autoT = setInterval(tick, 100);
+  }
   function beginPlay() {
+    clearInterval(autoT);
+    if (ST.phase === "play") return;
     ST.phase = "play"; ST.startAt = now();
     if (ST.view.start) ST.view.start();
     sfx("go"); render();
@@ -333,6 +353,7 @@
     ST.newBest = saveBest(ST.stage, ST.total);
     ST.phase = ST.stage >= nStages() ? "done" : "result";
     flash("good"); sfx(ST.phase === "done" ? "win" : "ok");
+    if (G.kind === "number") setMsg(tr("f_right"), "good");   // game trả lời bằng số: báo đúng ở cùng chỗ dòng báo sai (đáy khung hình), chủ game yêu cầu 29/11/2026
     if (ST.view.reveal) ST.view.reveal();
     render();
   }
@@ -372,7 +393,24 @@
     d.className = "pk-disp"; void d.offsetWidth; d.className = "pk-disp " + cls;
     if (cls === "bad") later(() => { if (d.classList.contains("bad")) { ST.input = ""; d.className = "pk-disp"; renderInput(); } }, 700);
   }
-  function setMsg(text, cls) { const m = $(G.kind === "number" ? "#pkMsg" : "#pkMsg2"); m.textContent = text || ""; m.className = "pk-msg" + (cls ? " " + cls : ""); }
+  /* Dòng báo nằm trong khung hình (game trả lời bằng số): tự mờ dần rồi tắt sau MSG_MS (chủ game yêu cầu 29/11/2026). Dòng báo dưới khung công cụ của game khác giữ nguyên. */
+  /* icon thay chữ Sai / Kỷ lục trên thanh trạng thái ở điện thoại (máy tính vẫn ghi chữ; CSS .pk-ic / .pk-tlbl), chủ game yêu cầu 29/11/2026 */
+  // icon có màu (chủ game chọn 29/11/2026): Sai = tròn đỏ dấu ✕ trắng, Kỷ lục = cúp vàng
+  const IC_MISS = `<svg class="pk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e8473e"/><path d="M8.3 8.3l7.4 7.4M15.7 8.3l-7.4 7.4" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>`;
+  const IC_BEST = `<svg class="pk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 5.5H3.2v1.8a4.2 4.2 0 0 0 4.2 4.2M17.4 5.5h3.4v1.8a4.2 4.2 0 0 1-4.2 4.2" fill="none" stroke="#e0a100" stroke-width="2"/><path d="M6.3 2.8h11.4v6.4a5.7 5.7 0 0 1-11.4 0z" fill="#ffc928" stroke="#e0a100" stroke-width="1.2"/><path d="M10.4 14.3h3.2v3.6h-3.2z" fill="#e0a100"/><rect x="7.2" y="17.6" width="9.6" height="3.8" rx="1.2" fill="#a66f00"/><path d="M9.2 4.6v4.2" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  const MSG_MS = 3000;
+  let msgT = 0;
+  function setMsg(text, cls) {
+    const m = $(G.kind === "number" ? "#pkMsg" : "#pkMsg2");
+    m.textContent = text || ""; m.className = "pk-msg" + (cls ? " " + cls : "");
+    if (G.kind !== "number") return;
+    clearTimeout(msgT); m.getAnimations().forEach(a => a.cancel());
+    if (!text || cls === "good") return;   // báo đúng ("Bạn đã đếm đúng!", đã gửi đáp án) giữ nguyên tới màn sau, chỉ báo sai/chờ mới tự tắt (chủ game yêu cầu 29/11/2026)
+    msgT = setTimeout(() => {
+      const a = m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out", fill: "forwards" });
+      a.onfinish = () => { a.cancel(); m.textContent = ""; };
+    }, MSG_MS);
+  }
 
   /* ============================================================
      ONLINE (PeerJS, cùng kiểu các game cờ của Twistboard)
@@ -666,13 +704,13 @@
     const bar = $("#pkBar");
     if (ST.mode === "solo") {
       const b = loadBest();
-      const lvChip = G.solo.useLevel ? `<span class="pk-chip">${tr("m_level")} <b>${tr("lv_" + ST.level)}</b></span>` : "";
-      const head = nStages() > 1 ? lvChip + `<span class="pk-chip">${tr("c_stage")} <b>${ST.stage}</b><small>/ ${nStages()}</small></span>`
+      // nhiều màn: gộp độ khó vào cùng ô Màn ("Màn 1 / 5 ★") cho đỡ tốn chỗ, chủ game yêu cầu 29/11/2026
+      const head = nStages() > 1 ? `<span class="pk-chip"><span class="pk-tlbl">${tr("c_stage")}</span> <b>${ST.stage}</b><small>/ ${nStages()}</small>${G.solo.useLevel ? ` <b class="pk-lv">${tr("lv_" + ST.level)}</b>` : ""}</span>`
         : G.solo.useLevel ? `<span class="pk-chip">${tr("m_level")} <b>${tr("lv_" + ST.level)}</b></span>` : "";
       bar.innerHTML = `${head}
-        <span class="pk-chip">${tr("c_time")} <b id="pkClock">${fmtTime(curTime())}</b></span>
-        ${G.kind === "number" || G.showMiss ? `<span class="pk-chip${ST.miss ? " warn" : ""}">${tr("c_miss")} <b>${ST.miss}</b></span>` : ""}
-        <span class="pk-chip">${tr("c_best")} <b style="font-size:14px">${b ? (nStages() > 1 ? tr("c_best_v", b.stage, fmtTime(b.ms)) : fmtTime(b.ms)) : tr("c_none")}</b></span>`;
+        <span class="pk-chip"><span class="pk-tlbl">${tr("c_time")}</span> <b id="pkClock">${fmtTime(curTime())}</b></span>
+        ${G.kind === "number" || G.showMiss ? `<span class="pk-chip${ST.miss ? " warn" : ""}" title="${tr("c_miss")}"><span class="pk-tlbl">${tr("c_miss")}</span>${IC_MISS} <b>${ST.miss}</b></span>` : ""}
+        <span class="pk-chip" title="${tr("c_best")}"><span class="pk-tlbl">${tr("c_best")}</span>${IC_BEST} <b style="font-size:14px">${b ? (nStages() > 1 ? tr("c_best_v", b.stage, fmtTime(b.ms)) : fmtTime(b.ms)) : tr("c_none")}</b></span>`;
     } else if (ST.mode === "online") {
       const O = G.online, left = O.roundMs && ST.phase === "play" ? O.roundMs - (now() - ST.startAt) : null;
       const prog = G.progressText && ST.k && (ST.phase === "play" || ST.phase === "sent") ? G.progressText(ST.puzzle, ST.oppProg) : "";
@@ -712,7 +750,7 @@
     if (html && cv.dataset.html !== html) {
       cv.innerHTML = html; cv.dataset.html = html;
       const idle = $("#pkIdleNew"); if (idle) idle.addEventListener("click", openMode);
-      const go = $("#pkGo"); if (go) { go.addEventListener("click", beginPlay); setTimeout(() => go.focus(), 30); }
+      const go = $("#pkGo"); if (go) { go.addEventListener("click", beginPlay); setTimeout(() => go.focus(), 30); autoGo(); }
       const rm = $("#pkRematch"); if (rm) rm.addEventListener("click", requestRematch);
       cv.querySelectorAll(".pk-lvseg button").forEach(b => b.addEventListener("click", () => pickNextLevel(b.dataset.v)));
       const mn = $("#pkMenu"); if (mn) mn.addEventListener("click", openMode);

@@ -1011,8 +1011,10 @@ function renderClocks() {
     const sec = Math.ceil(left / 1000);
     t.textContent = sec + "s";
     t.classList.toggle("low", active && sec <= 3);
-    bar.style.transform = `scaleX(${Math.max(0, Math.min(1, left / (TIME * 1000)))})`;
+    const f = Math.max(0, Math.min(1, left / (TIME * 1000)));
+    bar.style.transform = `scaleX(${f})`;
     bar.classList.toggle("low", active && sec <= 3);
+    bar.style.background = TB.timeColor(f);   // xanh lá -> vàng -> đỏ dần theo thời gian còn lại (platform.js)
   }
 }
 function renderPanels() {

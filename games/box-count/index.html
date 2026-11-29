@@ -22,6 +22,7 @@
 #pkSegLevel button.on[data-v="hard"]{background:#e5453b;border-color:#e5453b;color:#fff}
 .bx{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
 .bx-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+@media (max-width:780px){.bx-top{margin-top:7px}}   /* điện thoại: khung chỉ lề 8px nên nhãn Đích sát mép trên (9px) hơn khoảng cách xuống lưới (16px); đẩy xuống 7px cho 2 khoảng bằng nhau (chủ game báo 29/11/2026) */
 .bx-target{display:inline-flex;align-items:center;gap:8px;background:#1d2330;color:#fff;border-radius:99px;padding:6px 22px;font-family:var(--tb-font-brand);font-size:30px;font-weight:800;line-height:1.2;
   box-shadow:0 6px 14px rgba(20,30,60,.22);font-variant-numeric:tabular-nums}
 .bx-target small{font-size:18px;opacity:.75;font-family:var(--tb-font);font-weight:800}
@@ -56,6 +57,10 @@
 .bxr-cap{font-weight:900;font-size:13px;color:#1d2330}
 .bxr-sp{width:22px}
 @media (max-width:560px){.bxr-sp{display:none}}
+/* dòng báo (sai/đúng) của puzzle-kit nằm trong khung hình: lưới số sát đáy khung nên chừa dải đáy riêng cho dòng báo, không đè lên lưới (29/11/2026) */
+#pkStage:has(> #pkMsg){padding-bottom:42px}   /* dải vừa đủ cho dòng báo (cao ~30px), chủ game yêu cầu thu gọn 29/11/2026 */
+#pkStage > .pk-msg{bottom:6px!important;padding:4px 12px}
+#pkPrompt{display:none!important}   /* bỏ hẳn ô câu hỏi ("Có bao nhiêu hình chữ nhật có tổng bằng N?" + gợi ý ô trắng = 0): đích đã ghi trên khung hình, luật ô trắng có trong Luật chơi (chủ game yêu cầu 29/11/2026) */
 </style>
 </head>
 <body>
@@ -425,7 +430,7 @@ PK.start({
   online: { target: 3, maxRounds: 7, roundMs: 180000, levels: ["easy", "normal", "hard"], defaultLevel: "easy", wrong: "out", gen: bxOnline },
   answer: pz => pz.answer,
   mount: mountBX,
-  prompt: (pz, ctx) => `<span class="q">${ctx.tr("prompt_q", bxTargetText(pz))}</span>${ctx.tr("prompt", bxTargetText(pz))}<span class="hint">${ctx.tr("hint")}</span>`,
+  prompt: (pz, ctx) => `${ctx.tr("prompt", bxTargetText(pz))}<span class="hint">${ctx.tr("hint")}</span>`,   // bỏ dòng tiêu đề nhỏ "Đích = N" (chủ game yêu cầu 29/11/2026; số đích đã có trong câu hỏi và trên khung hình)
   stageNote: pz => PK.tr("sn_" + (pz.level || "easy")),
   rules: [["h_rules", ["r_rules"]], ["h_solo", ["r_solo"]], ["h_online", ["r_online"]]],
   i18n: {
@@ -449,7 +454,7 @@ PK.start({
         "Trả lời sai là mất quyền trả lời đề đó. Cả hai cùng sai thì không ai được điểm.", "Mỗi đề có 3 phút.",
         "Thứ tự đúng tính theo thời gian giải trên máy mỗi người, nên mạng chậm không bị thiệt."],
       r_note: "Lấy cảm hứng từ trò đếm hình chữ nhật trong The Devil's Plan (Netflix)",
-      prompt_q: "Đích = {0}", prompt: "Có bao nhiêu hình chữ nhật có tổng bằng <b>{0}</b>?",
+      prompt: "Có bao nhiêu hình chữ nhật có tổng bằng <b>{0}</b>?",
       hint: "Ô trắng tính là 0. Hình không được đi ra chỗ không có ô.",
       t_label: "Đích", hl: "Hình {0}/{1}", hl_none: "Không có hình nào: đáp án là 0.",
       sn_easy: "Lưới nhỏ, đếm cẩn thận là ra.", sn_normal: "Lưới vừa, bàn khuyết hình, nhiều ô trắng và ô mồi.", sn_hard: "Lưới lớn, có cả số âm.",
@@ -475,7 +480,7 @@ PK.start({
         "A wrong answer loses you the right to answer that puzzle. If both answer wrong, nobody scores.", "Each puzzle has 3 minutes.",
         "Who answered first is decided by each player's own solving time, so a slow connection doesn't cost you."],
       r_note: "Inspired by the rectangle counting game on The Devil's Plan (Netflix)",
-      prompt_q: "Target = {0}", prompt: "How many rectangles add up to <b>{0}</b>?",
+      prompt: "How many rectangles add up to <b>{0}</b>?",
       hint: "Empty cells count as 0. A box can't cover a spot with no cell.",
       t_label: "Target", hl: "Box {0}/{1}", hl_none: "No box at all: the answer is 0.",
       sn_easy: "A small grid: count carefully and you will get it.", sn_normal: "A medium grid with odd shapes, many empty cells and decoys.", sn_hard: "A big grid with negatives too.",

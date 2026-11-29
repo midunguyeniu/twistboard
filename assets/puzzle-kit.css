@@ -22,6 +22,7 @@
 .pk-chip.me{border-color:#a6dcb8} .pk-chip.me b{color:var(--tb-green)}
 .pk-chip.opp{border-color:#f1b5b0} .pk-chip.opp b{color:var(--tb-red)}
 .pk-chip.warn b{color:var(--tb-red)}
+.pk-ic{display:none;flex:none;width:17px;height:17px;align-self:center}   /* icon Sai / Kỷ lục: chỉ hiện trên điện thoại (thay chữ) */
 .pk-chip small{font-size:12px;color:var(--tb-faint);font-weight:700}
 .pk-chip .tb-av{--av:24px;align-self:center}
 .pk-nm{max-width:9em;overflow:hidden;text-overflow:ellipsis}
@@ -74,10 +75,15 @@
 .pk-keys button:hover{background:var(--tb-hover)}
 .pk-keys button.ok{background:var(--tb-primary);border-color:transparent;color:var(--tb-primary-ink);font-size:16px}
 .pk-keys button.ok:hover{background:var(--tb-primary-hover)}
+.pk-oks{display:none}
 .pk-keys button:disabled{opacity:.35;cursor:not-allowed}
 .pk-msg{min-height:1.5em;font-size:14px;font-weight:700;color:var(--tb-muted);line-height:1.45;margin-top:10px}
 .pk-msg:empty{display:none}
 .pk-msg.bad{color:var(--tb-red)} .pk-msg.good{color:var(--tb-green)}
+/* game trả lời bằng số (Đếm khối, Đếm hình chữ nhật): dòng báo (sai, +5 giây, chờ...) nằm ở đáy khung hình, ngay trên bàn phím số, không nằm dưới bàn phím nữa (chủ game yêu cầu 29/11/2026) */
+#pkStage > .pk-msg{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;margin:0;z-index:4;
+  text-align:center;background:rgba(255,255,255,.94);border:1px solid var(--tb-border);border-radius:10px;padding:6px 12px;box-shadow:var(--tb-shadow);pointer-events:none}
+/* dòng báo nằm đè trong khung hình (cách đáy 26px máy tính, 18px điện thoại), không chừa dải riêng cho đỡ tốn chỗ (chủ game chọn 29/11/2026). Game nào hình sát đáy (Đếm hình chữ nhật) tự chừa dải trong CSS của game */
 .pk-tools{display:flex;gap:8px;flex-wrap:wrap}
 .pk-tools .btn{flex:1}
 .pk-tools .btn.wide{flex-basis:100%}
@@ -148,13 +154,23 @@
   .pk-chip .tb-av{--av:20px}
   .pk-main{grid-template-columns:1fr;gap:10px}
   .pk-stage{min-height:300px;padding:8px;border-radius:14px}
+  #pkStage > .pk-msg{bottom:18px}
+  .pk-tlbl{display:none}   /* điện thoại: ô Màn và ô đồng hồ chỉ còn số, bỏ chữ Màn/Thời gian cho thanh trạng thái gọn 1 dòng (chủ game yêu cầu 29/11/2026) */
+  .pk-ic{display:inline-block}
+  .pk-chip{height:30px;box-sizing:border-box;align-items:center}   /* mọi ô cùng cao 30px, nội dung canh giữa dọc (ô có icon trước đây cao hơn ô chữ, chủ game báo 29/11/2026) */
+  .pk-chip b{line-height:1.2}
+  .pk-chip > b,.pk-chip > small{position:relative;top:2px}   /* hạ chữ 2px cho ngang tâm icon và tâm ô (đo hình học thì 1px là ngay giữa, nhưng nhìn thật vẫn thấy chữ cao, chủ game báo 2 lần 29/11/2026: lấy theo mắt nhìn) */
+  .pk-chip:has(> .pk-ic){align-items:center}   /* ô có icon: chữ canh giữa theo chiều dọc với icon (canh theo đường chân chữ làm chữ lệch lên trên, chủ game báo 29/11/2026) */
+  .pk-chip:has(> .pk-ic) b{line-height:1.2}
   .pk-side{gap:8px}
   .pk-box{padding:10px}
   .pk-prompt{font-size:14px}
   .pk-disp{height:46px;font-size:28px;margin-bottom:8px}
   .pk-keys{grid-template-columns:repeat(6,1fr);gap:6px}
+  .pk-keys [data-k="del"]{order:1} .pk-keys [data-k="ok"]{order:2}   /* hàng dưới: 7 8 9 0 ⌫ OK (số 0 đứng trước nút xoá, chủ game yêu cầu 29/11/2026); máy tính 3 cột vẫn kiểu bàn phím điện thoại ⌫ 0 OK */
   .pk-keys button{height:44px;font-size:19px}
-  .pk-keys button.ok{font-size:14px}
+  .pk-keys button.ok{font-size:16px}
+  .pk-okl{display:none} .pk-oks{display:inline!important}   /* điện thoại: nút Trả lời/Answer ghi "OK" (chữ dài bị xuống 2 dòng), chủ game yêu cầu 29/11/2026 */
   .pk-cover .big{font-size:84px}
   .pk-cover h2{font-size:28px}
 }
