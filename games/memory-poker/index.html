@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poker Trí Nhớ · Twistboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/platform.css">
 <script src="../../assets/platform.js"></script>
 <style>
@@ -87,8 +87,8 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .panel{padding:10px 12px;border-radius:12px;background:var(--panel);border:2px solid var(--line);box-shadow:var(--tb-shadow);transition:border-color .2s,box-shadow .2s}
 .panel.win{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,201,40,.35)}
 .ph{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px}
-.av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff}
-#pn0 .av{background:var(--me)} #pn1 .av{background:var(--opp)}
+.av{width:34px;height:34px;display:grid;place-items:center}
+.av .tb-av{--av:34px}
 .pinfo{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .pinfo b{font-size:15px}
 .pinfo span{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -174,7 +174,8 @@ body.portrait #panels.solo{grid-template-columns:1fr}
 body.portrait #tableWrap{order:2}
 body.portrait #info{order:3;width:100%}
 body.portrait .panel{padding:7px 9px}
-body.portrait .av{width:26px;height:26px;font-size:11px;border-radius:8px}
+body.portrait .av{width:26px;height:26px}
+body.portrait .av .tb-av{--av:26px}
 body.portrait .pinfo b{font-size:13.5px}
 body.portrait .pinfo span{font-size:10px;letter-spacing:.04em}
 body.portrait .pips i{width:12px;height:12px}
@@ -633,7 +634,10 @@ let MODE = clone(PREFS);
 const ME = () => (MODE.vs === "online" && NET.role === "guest" ? 1 : 0);
 const OPP = () => 1 - ME();
 const solo = () => MODE.vs === "practice";
-const oppName = () => tr(MODE.vs === "bot" ? "ai" : "opp");
+const oppName = () => MODE.vs === "bot" ? tr("ai") : (NET.opp && NET.opp.name) || tr("opp");
+// tên + avatar nhận từ đối thủ online (TB.cleanName / TB.cleanAv, không tin thô)
+const whoOf = d => ({ name: TB.cleanName(d && d.name) || tr("opp"), av: TB.cleanAv(d && d.av) });
+const oppAv = () => MODE.vs === "bot" ? "bot" : NET.opp ? NET.opp.av : 0;
 
 /* ---------- TRẠNG THÁI ----------
    G = { seed, d (lượt chia), wins[2], phase: "intro" | "memo" | "pick" | "reveal", left (ms còn lại của pha), grid, comm,
@@ -754,7 +758,7 @@ const PEER_SRC = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
 const PEER_SRI = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
 const PEER_PREFIX = "memorypoker-";
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_LEN = 5;
-const NET = { peer: null, conn: null, role: null, code: "", playing: false, rm: { me: false, them: false }, gen: 0, seen: 0 };
+const NET = { peer: null, conn: null, role: null, code: "", playing: false, rm: { me: false, them: false }, gen: 0, seen: 0, opp: null };   // opp: tên + avatar đối thủ online {name, av}
 const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
 const newCode = () => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
 const netOpen = () => !!(NET.conn && NET.conn.open);
@@ -823,7 +827,7 @@ async function netJoin(code) {
   peer.on("error", e => { if (gen === NET.gen) netError(e); });
 }
 function bindConn(conn, gen) {
-  conn.on("open", () => { if (gen === NET.gen && NET.role === "guest") conn.send({ t: "hello", v: NET_PROTO }); });
+  conn.on("open", () => { if (gen === NET.gen && NET.role === "guest") conn.send({ t: "hello", v: NET_PROTO, name: TB.getName(), av: TB.getAvatar() }); });
   conn.on("data", d => { if (gen === NET.gen) { NET.seen = performance.now(); onNetData(d); } });
   conn.on("close", () => { if (gen === NET.gen && NET.conn === conn) onNetLost(); });
   conn.on("error", () => { if (gen === NET.gen && NET.conn === conn) onNetLost(); });
@@ -841,7 +845,7 @@ function beginOnlineMatch(seed) {
 }
 function hostStartMatch() {
   const seed = Math.floor(Math.random() * 4294967296);
-  netSend({ t: "start", v: NET_PROTO, seed });
+  netSend({ t: "start", v: NET_PROTO, seed, name: TB.getName(), av: TB.getAvatar() });
   beginOnlineMatch(seed);
 }
 function onNetData(d) {
@@ -850,10 +854,12 @@ function onNetData(d) {
     case "hello":
       if (NET.role !== "host" || NET.playing) return;
       if (d.v !== NET_PROTO) { netSend({ t: "err", code: "version" }); const c = NET.conn; NET.conn = null; setTimeout(() => c.close(), 500); return; }
+      NET.opp = whoOf(d);
       return hostStartMatch();
     case "start":
       if (NET.role !== "guest") return;
       if (d.v !== NET_PROTO) return netFail("n_err_version");
+      NET.opp = whoOf(d);
       return beginOnlineMatch(+d.seed);
     case "pick":
       if (NET.role !== "guest" || !G || d.d !== G.d) return;
@@ -874,6 +880,7 @@ function onNetData(d) {
       overDismissed = false; render();
       return;
     case "ping": return;
+    case "who": NET.opp = whoOf(d); render(); return;   // đối thủ đổi tên/avatar
     case "bye": return onNetLost();
     case "err": return netFail(d.code === "full" ? "n_err_full" : d.code === "version" ? "n_err_version" : "n_err_desync");
   }
@@ -913,7 +920,7 @@ function netClose(bye) {
   NET.gen++;
   if (bye) try { netSend({ t: "bye" }); } catch (e) {}
   const peer = NET.peer, conn = NET.conn;
-  NET.peer = NET.conn = null; NET.playing = false; NET.rm = { me: false, them: false };
+  NET.peer = NET.conn = null; NET.playing = false; NET.rm = { me: false, them: false }; NET.opp = null;
   if (peer || conn) setTimeout(() => { try { if (conn) conn.close(); } catch (e) {} try { if (peer) peer.destroy(); } catch (e) {} }, bye ? 400 : 0);
 }
 
@@ -984,8 +991,8 @@ function renderPanels() {
   $("#panels").classList.toggle("solo", solo());
   $("#pn1").hidden = solo();
   for (const [el, seat, isMe] of [[$("#pn0"), me, true], [$("#pn1"), op, false]]) {
-    el.querySelector(".av").textContent = tr(isMe ? "av_you" : MODE.vs === "bot" ? "av_ai" : "av_opp");
-    el.querySelector(".pinfo b").textContent = isMe ? tr("you") : oppName();
+    el.querySelector(".av").innerHTML = TB.avatar(isMe ? TB.getAvatar() : oppAv());
+    el.querySelector(".pinfo b").textContent = isMe ? TB.getName() : oppName();
     el.querySelector(".pinfo span").textContent = isMe ? (solo() ? tr("role_practice") : tr("role_you")) : MODE.vs === "bot" ? tr("role_bot", tr("lv_" + MODE.level)) : tr("role_opp");
     el.querySelector(".pips").innerHTML = solo() ? "" : Array.from({ length: TARGET }, (_, k) => `<i class="${G && G.wins[seat] > k ? "on" : ""}"></i>`).join("");
     const P = G ? G.picks[seat] : [];
@@ -1194,6 +1201,7 @@ window.addEventListener("resize", fit);
 /* ---------- KHỞI ĐỘNG ---------- */
 (function init() {
   applyI18n(); buildTable(); render(); fit();
+  if (window.TB && TB.onUser) TB.onUser(() => { netSend({ t: "who", name: TB.getName(), av: TB.getAvatar() }); render(); });   // đổi tên/avatar: báo đối thủ
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
   if (room.length === CODE_LEN) {   // mở từ link mời: vào phòng luôn

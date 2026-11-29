@@ -134,8 +134,9 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .h3 span{color:var(--muted);letter-spacing:0;text-transform:none;font-weight:700}
 .note{color:var(--muted);font-size:12.5px}
 .plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
-.plist li{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--field);border:2px solid transparent;transition:border-color .2s,box-shadow .2s;overflow:hidden}
+.plist li{position:relative;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--field);border:2px solid transparent;transition:border-color .2s,box-shadow .2s;overflow:hidden}
 .plist li.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,201,40,.3);background:#fff}
+.plist .tb-av{--av:30px;flex:none}
 .plist .tok{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 42%),var(--pc);border:3px solid var(--pd)}
 .plist .nm{min-width:0;line-height:1.2}
 .plist .nm b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -179,7 +180,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .card .lseats{padding:0}
 .lseats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .lseats li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:var(--field);border:1px solid var(--line)}
-.lseats li .av{flex:none;width:28px;height:28px;border-radius:50%;background:#b9bfcc;display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px}
+.lseats li .tb-av{--av:30px;flex:none}
 .lseats li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lseats li small{color:var(--muted);font-weight:800;font-size:12px}
 .lseats li button{border:none;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
@@ -217,3 +218,5 @@ body.portrait .side{width:100%;max-width:560px}
 /* ---------- WALL GO II: quân vuông ---------- */
 .pc.sq i{border-radius:24%}
 #grid.ghost-sq .tile.place:hover::after{border-radius:22%}
+
+#goList .tb-av{--av:30px;flex:none}

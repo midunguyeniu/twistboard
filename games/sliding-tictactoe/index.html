@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cờ ca-rô trượt · Twistboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/platform.css">
 <script src="../../assets/platform.js"></script>
 <style>
@@ -90,7 +90,12 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #panel-0 .picon{background:var(--x-soft)} #panel-1 .picon{background:var(--o-soft)}
 .pinfo{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .pinfo b{font-size:15px}
-.pinfo span{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pwho{display:flex;align-items:center;gap:8px;min-width:0}
+.pav{flex:none;display:inline-flex}
+.pav .tb-av{--av:30px}
+.ptx{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.ptx b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptx span{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ptime{font-family:var(--tb-font-brand);font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--muted)}
 .panel.active .ptime{color:var(--text)}
 .ptime.low{color:#d9362b!important;animation:blink .5s infinite}
@@ -141,7 +146,6 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #segLevel button.on[data-v="hard"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
 #segLevel button.on[data-v="expert"]{background:#e5453b;border-color:#e5453b;color:#fff}
 #segLevel button.on[data-v="master"]{background:#9b59e0;border-color:#9b59e0;color:#fff}
-@media (max-width:600px){#segLevel{flex-wrap:nowrap}#segLevel button{flex:1 1 0!important;min-width:0;padding:10px 0;font-size:min(16px,3.7vw)}}   /* điện thoại: 5 mức sao một hàng */
 #segSide button,#segSize button{display:flex;align-items:center;justify-content:center;gap:8px}
 #segSide button svg{width:18px;height:18px;flex:none}
 .off{opacity:.28;filter:grayscale(1)}
@@ -209,8 +213,8 @@ body.portrait .ptime{font-size:22px}
       </div>
     </div>
     <aside class="side">
-      <section class="panel" id="panel-0"><span class="picon"></span><div class="pinfo"><b></b><span></span></div><div class="ptime"></div><div class="pbar"><i></i></div><div class="phand"></div></section>
-      <section class="panel" id="panel-1"><span class="picon"></span><div class="pinfo"><b></b><span></span></div><div class="ptime"></div><div class="pbar"><i></i></div><div class="phand"></div></section>
+      <section class="panel" id="panel-0"><span class="picon"></span><div class="pinfo"><div class="pwho"><span class="pav"></span><div class="ptx"><b></b><span></span></div></div></div><div class="ptime"></div><div class="pbar"><i></i></div><div class="phand"></div></section>
+      <section class="panel" id="panel-1"><span class="picon"></span><div class="pinfo"><div class="pwho"><span class="pav"></span><div class="ptx"><b></b><span></span></div></div></div><div class="ptime"></div><div class="pbar"><i></i></div><div class="phand"></div></section>
       <section id="info"><dl id="infoList"></dl></section>
     </aside>
   </main>
@@ -467,7 +471,7 @@ vi: {
   lvn_expert: "Phần lớn nước đi đã tính tới cuối ván, khó bắt bài.",
   lvn_master: "Đã tính hết mọi thế cờ, không bao giờ thua. Cầm hoà được đã là rất giỏi.",
   n_0: "X", n_1: "O",
-  role_you: "BẠN", role_bot: "AI · {0}", role_opp: "ĐỐI THỦ",
+  role_you: "BẠN", role_bot: "AI · {0}", role_opp: "ĐỐI THỦ", pl_opp: "Đối thủ",
   hand_left: "Còn {0} quân để đặt", hand_full: "Đã đủ quân · kéo quân",
   st_notstarted: "<b>Chưa bắt đầu</b> · Bấm <b>Ván mới</b> để chọn chế độ và bắt đầu chơi",
   st_place: "<b>Lượt của bạn</b> · Đặt quân vào một ô trống (còn {0} quân)",
@@ -529,7 +533,7 @@ en: {
   lvn_expert: "Most of its moves are calculated to the end of the game. Hard to trick.",
   lvn_master: "Has solved every position and never loses. A draw is already a great result.",
   n_0: "X", n_1: "O",
-  role_you: "YOU", role_bot: "AI · {0}", role_opp: "OPPONENT",
+  role_you: "YOU", role_bot: "AI · {0}", role_opp: "OPPONENT", pl_opp: "Opponent",
   hand_left: "{0} left to place", hand_full: "All placed · slide",
   st_notstarted: "<b>Not started</b> · Press <b>New game</b> to choose a mode and start playing",
   st_place: "<b>Your turn</b> · Place a piece on an empty square ({0} left)",
@@ -763,13 +767,17 @@ const PEER_SRC = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
 const PEER_SRI = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
 const PEER_PREFIX = "slidingttt-";
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_LEN = 5;
-const NET = { peer: null, conn: null, role: null, code: "", playing: false, hostSide: "x", rm: { me: false, them: false }, gen: 0 };
+const NET = { peer: null, conn: null, role: null, code: "", playing: false, hostSide: "x", rm: { me: false, them: false }, gen: 0, opp: null };
 const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
 const newCode = () => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
 const netOpen = () => !!(NET.conn && NET.conn.open);
 const netSend = d => { if (netOpen()) NET.conn.send(d); };
 const stateHash = () => MODE.size + "|" + moves.map(m => m.f + ">" + m.t).join(",") + "|" + turn + "|" + (over ? over.winner : "-");
 const inviteLink = code => location.href.split("#")[0] + "#room=" + code;
+/* tên + avatar: của mình lấy từ TB (đổi ở màn User), đối thủ online lấy từ tin hello/start/who đã lọc bằng TB.cleanName / TB.cleanAv */
+const meInfo = () => ({ name: TB.getName(), av: TB.getAvatar() });
+const oppFrom = d => ({ name: TB.cleanName(d.name || "") || tr("pl_opp"), av: TB.cleanAv(d.av) });
+const playerOf = s => isBot(s) ? { name: "AI", av: "bot" } : isRemote(s) ? (NET.opp || { name: tr("pl_opp"), av: 0 }) : meInfo();
 
 let peerLoading = null;
 function loadPeer() {
@@ -833,7 +841,7 @@ async function netJoin(code) {
   peer.on("error", e => { if (gen === NET.gen) netError(e); });
 }
 function bindConn(conn, gen) {
-  conn.on("open", () => { if (gen === NET.gen && NET.role === "guest") conn.send({ t: "hello", v: NET_PROTO }); });
+  conn.on("open", () => { if (gen === NET.gen && NET.role === "guest") conn.send({ t: "hello", v: NET_PROTO, ...meInfo() }); });
   conn.on("data", d => { if (gen === NET.gen) onNetData(d); });
   conn.on("close", () => { if (gen === NET.gen && NET.conn === conn) onNetLost(); });
   conn.on("error", () => { if (gen === NET.gen && NET.conn === conn) onNetLost(); });
@@ -844,7 +852,7 @@ function beginOnlineGame() {
 }
 function hostStartGame(side) {
   NET.hostSide = side;
-  netSend({ t: "start", v: NET_PROTO, side: side === "x" ? "o" : "x", size: MODE.size });
+  netSend({ t: "start", v: NET_PROTO, side: side === "x" ? "o" : "x", size: MODE.size, ...meInfo() });
   MODE.human = side; beginOnlineGame(); newGame(false);
 }
 function onNetData(d) {
@@ -853,10 +861,12 @@ function onNetData(d) {
     case "hello":
       if (NET.role !== "host" || NET.playing) return;
       if (d.v !== NET_PROTO) { netSend({ t: "err", code: "version" }); const c = NET.conn; NET.conn = null; setTimeout(() => c.close(), 500); return; }
+      NET.opp = oppFrom(d);
       return hostStartGame(NET.hostSide);
     case "start":
       if (NET.role !== "guest") return;
       if (d.v !== NET_PROTO) return netFail("n_err_version");
+      NET.opp = oppFrom(d);
       MODE.human = d.side === "o" ? "o" : "x";
       MODE.size = SIZES.includes(d.size) ? d.size : "3";
       beginOnlineGame(); newGame(false);
@@ -879,6 +889,7 @@ function onNetData(d) {
       if (NET.role === "host" && NET.rm.me) return hostStartGame(NET.hostSide === "x" ? "o" : "x");
       overDismissed = false; render();
       return;
+    case "who": NET.opp = oppFrom(d); return render();
     case "bye": return onNetLost();
     case "err": return netFail(d.code === "full" ? "n_err_full" : d.code === "version" ? "n_err_version" : "n_err_desync");
   }
@@ -912,7 +923,7 @@ function netClose(bye) {
   NET.gen++;
   if (bye) try { netSend({ t: "bye" }); } catch (e) {}
   const peer = NET.peer, conn = NET.conn;
-  NET.peer = NET.conn = null; NET.playing = false; NET.rm = { me: false, them: false };
+  NET.peer = NET.conn = null; NET.playing = false; NET.rm = { me: false, them: false }; NET.opp = null;
   if (peer || conn) setTimeout(() => { try { if (conn) conn.close(); } catch (e) {} try { if (peer) peer.destroy(); } catch (e) {} }, bye ? 400 : 0);
 }
 
@@ -1008,8 +1019,10 @@ function renderPanels() {
   for (const s of [0, 1]) {
     const p = $("#panel-" + s);
     p.querySelector(".picon").innerHTML = ICON(s);
-    p.querySelector(".pinfo b").textContent = tr("n_" + s);
-    p.querySelector(".pinfo span").textContent = started ? roleOf(s) : "";
+    const pl = playerOf(s);
+    p.querySelector(".pav").innerHTML = TB.avatar(pl.av);
+    p.querySelector(".ptx b").textContent = pl.name;
+    p.querySelector(".ptx span").textContent = started ? roleOf(s) : "";
     const n = countOf(s);
     p.querySelector(".phand").innerHTML = Array.from({ length: R.p }, (_, j) => `<i class="${j < n ? "used" : ""}">${ICON(s)}</i>`).join("") +
       `<span>${n < R.p ? tr("hand_left", R.p - n) : tr("hand_full")}</span>`;
@@ -1221,6 +1234,7 @@ window.addEventListener("resize", fit);
 /* ---------- KHỞI ĐỘNG ---------- */
 (function init() {
   applyI18n(); buildDemo(); newGame(true);
+  if (window.TB && TB.onUser) TB.onUser(() => { if (netOpen()) netSend({ t: "who", ...meInfo() }); render(); });   // đổi tên/avatar giữa chừng thì gửi lại cho đối thủ
   const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
   if (room.length === CODE_LEN) {   // mở từ link mời: vào phòng luôn
     try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}

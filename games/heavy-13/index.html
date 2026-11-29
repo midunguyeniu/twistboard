@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heavy 13 · Twistboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Cinzel:wght@700;900&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700;800&family=Cinzel:wght@700;900&family=Nunito:wght@400;600;700;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/platform.css">
 <script src="../../assets/platform.js"></script>
 <style>
@@ -105,7 +105,7 @@ button:active:not(:disabled){transform:scale(.95)}
 .pl.done{opacity:.6}
 .ph{display:flex;align-items:center;gap:5px;max-width:100%;min-width:0}
 .ph b{font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.av{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:900;font-size:11.5px;font-family:var(--tb-font-brand);position:relative}
+.av{--av:22px;width:var(--av);height:var(--av);flex:none;position:relative}
 .av .bot{position:absolute;right:-5px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:#1d2330;display:grid;place-items:center}
 .av .bot svg{width:9px;height:9px;color:#fff}
 .av .bot.lv-easy{background:#e8b000} .av .bot.lv-medium{background:#3d8bff} .av .bot.lv-hard{background:#d9362b}
@@ -223,7 +223,7 @@ button:active:not(:disabled){transform:scale(.95)}
 #mLobby .card{max-width:520px}
 .lseats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .lseats li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:var(--field);border:1px solid var(--line);min-height:44px}
-.lseats li .av{width:30px;height:30px;font-size:14px}
+.lseats li .av{--av:30px}
 .lseats li .av .bot{width:15px;height:15px}
 .lseats li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lseats li small{color:var(--muted);font-weight:800;font-size:12px}
@@ -248,7 +248,7 @@ button:active:not(:disabled){transform:scale(.95)}
 .over-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .over-list li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--field);font-weight:800}
 .over-list li .plc{font-family:var(--tb-font-brand);font-size:20px;width:26px;color:var(--gold-ink)}
-.over-list li .av{width:28px;height:28px;font-size:13px}
+.over-list li .av{--av:28px}
 .over-list li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .over-list li b{color:var(--pen);font-family:var(--tb-font-brand);font-size:19px}
 .over-list li.me{background:#fffbea;border:1.5px solid var(--gold)}
@@ -285,7 +285,7 @@ body.portrait #players.wrap{grid-template-columns:repeat(3,minmax(0,1fr));row-ga
 body.portrait .pp .rc{--cw:23px}
 body.portrait .pp{min-height:38px;gap:3px}
 body.portrait .ph b{font-size:11.5px}
-body.portrait .av{width:18px;height:18px;font-size:10px}
+body.portrait .av{--av:18px}
 body.portrait #mine{padding:2px 8px 14px}
 body.portrait #mCards{gap:5px}
 body.portrait #mChips{gap:12px;padding:7px 14px}
@@ -357,8 +357,6 @@ body.short .hb{padding:9px 12px}
 <div class="modal" id="mMode" hidden>
   <div class="card">
     <h2 data-i18n="m_title"></h2>
-    <h3 data-i18n="m_name"></h3>
-    <input class="field" id="myName" maxlength="12" autocomplete="off" spellcheck="false">
     <h3 data-i18n="m_vs"></h3>
     <div class="seg" id="segVs"><button data-v="bot" data-i18n="m_bot"></button><button data-v="online" data-i18n="m_online"></button></div>
     <div id="botOpts">
@@ -722,7 +720,7 @@ const standSum = a => a.reduce((x, y) => x + y, 0);
 function newGame(opt) {
   const n = opt.seats.length, rng = opt.rng || Math.random;
   const G = {
-    seats: opt.seats.map(s => ({ name: s.name, kind: s.kind || "bot", level: s.level || "easy", id: s.id || null, away: false })),
+    seats: opt.seats.map(s => ({ name: s.name, av: s.av, kind: s.kind || "bot", level: s.level || "easy", id: s.id || null, away: false })),
     n, rounds: opt.rounds === 14 ? 14 : 7, round: 0,
     stands: [[], [], []], pen: Array(n).fill(0), penAt: Array(n).fill(0), seq: 0,
     tb: opt.tb != null ? opt.tb : Math.floor(rng() * n),
@@ -991,9 +989,8 @@ function botPlace(G, s, rng = Math.random) {
    TRẠNG THÁI CHUNG
    ============================================================ */
 const PREFS_KEY = "heavy13.prefs";
-const PREFS = { name: "", bots: 3, level: "easy", levels: null, vs: "bot", net: "create", botLv: "easy", len: 14, id: "" };   // mặc định 14 vòng (chủ game chọn 29/11/2026)
+const PREFS = { bots: 3, level: "easy", levels: null, vs: "bot", net: "create", botLv: "easy", len: 14, id: "" };   // mặc định 14 vòng (chủ game chọn 29/11/2026)
 try { Object.assign(PREFS, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) {}
-if (window.TB && TB.getName) { const n = TB.getName(); if (n != null) PREFS.name = n; else if (PREFS.name) TB.setName(PREFS.name); }   // tên dùng chung mọi game (tb.name); chưa có thì lấy tên cũ của game này
 if (!PREFS.id) PREFS.id = Math.random().toString(36).slice(2, 12);
 const LEVELS = ["easy", "medium", "hard"];
 if (!Array.isArray(PREFS.levels)) PREFS.levels = [];
@@ -1006,8 +1003,10 @@ const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(P
 savePrefs();
 const BOT_NAMES = ["Euclid", "Hypatia", "Gauss", "Euler", "Noether", "Riemann", "Fermat", "Turing", "Lovelace", "Pascal", "Thế Vinh", "Leibniz", "Galois", "Germain", "Newton", "Kepler", "Curie", "Tesla", "Galileo", "Hilbert", "Cantor", "Boole", "Laplace", "Hopper", "Agnesi", "Khayyam", "Liu Hui", "Seki", "Bhaskara", "Bảo Châu", "Erdős", "Conway", "Nash", "Abel"];   // tên máy tối đa 8 chữ cái (chủ game yêu cầu 29/11/2026)
 const SEAT_COLORS = ["#ef7a2e", "#4a6fd8", "#2ea65a", "#d6457a", "#8e5bd8", "#1f9aa5"];
-const cleanName = s => String(s || "").replace(/[<>&"'`]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);   // tên tối đa 12 ký tự
-const myName = () => cleanName(PREFS.name) || tr("def_name");
+// tên + avatar của mình lấy từ TB (dùng chung mọi game, chủ game yêu cầu 29/11/2026); tên/avatar nhận từ đối thủ qua TB.cleanName / TB.cleanAv
+const myName = () => (window.TB && TB.getName && TB.getName()) || tr("def_name");
+const myAv = () => (window.TB && TB.getAvatar) ? TB.getAvatar() : 0;
+const recvAv = v => { const a = TB.cleanAv(v); return a === "bot" ? 0 : a; };
 
 let MODE = null;   // {kind: "bot" | "online"}
 let T = null;      // ván: chỉ có ở máy giữ luật (đấu máy, chủ phòng online)
@@ -1023,7 +1022,7 @@ function viewFor(me) {
   return {
     me, mode: MODE.kind, code: NET.code, seq: HOST.seq, round: T.round, rounds: T.rounds, tb: T.tb,
     stands: T.stands.map(a => a.slice()), pen: T.pen.slice(), penAt: T.penAt.slice(),
-    seats: T.seats.map((p, i) => ({ name: p.name, kind: p.kind, level: p.level, away: !!p.away, picked: !!(R && R.pick[i]), pick: R && R.pick[i] && (i === me || R.phase !== "pick") ? R.pick[i] : null })),
+    seats: T.seats.map((p, i) => ({ name: p.name, av: p.av, kind: p.kind, level: p.level, away: !!p.away, picked: !!(R && R.pick[i]), pick: R && R.pick[i] && (i === me || R.phase !== "pick") ? R.pick[i] : null })),
     phase: R ? R.phase : "idle", queue: R ? R.queue.slice() : [], passed: R ? R.passed.slice() : [], placed: R ? R.placed.slice() : [], auto: !!(R && R.auto),
     hand: T.hand[me], chips: T.chips[me].slice(), canPass: canPass(T, me),
     over: T.over, log: T.log.slice(-120),
@@ -1129,7 +1128,7 @@ function startBotGame() {
   MODE = { kind: "bot" };
   const lv = PREFS.levels.slice(0, PREFS.bots);
   const names = shuffle(BOT_NAMES.slice(), Math.random).slice(0, PREFS.bots);
-  T = newGame({ seats: [{ name: myName(), kind: "human", level: "medium" }].concat(names.map((n, i) => ({ name: n, kind: "bot", level: lv[i] }))), rounds: PREFS.len });
+  T = newGame({ seats: [{ name: myName(), av: myAv(), kind: "human", level: "medium" }].concat(names.map((n, i) => ({ name: n, av: "bot", kind: "bot", level: lv[i] }))), rounds: PREFS.len });
   ME = 0;
   startRound(T);
   hostUpdate();
@@ -1189,7 +1188,7 @@ async function startHost() {
   MODE = { kind: "online" };
   const gen = ++NET.gen;
   NET.role = "host"; NET.started = false;
-  NET.lobby = [{ id: PREFS.id, name: myName(), kind: "human", conn: null }];
+  NET.lobby = [{ id: PREFS.id, name: myName(), av: myAv(), kind: "human", conn: null }];
   showLobby();
   try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
   if (gen === NET.gen) hostOpenPeer(gen, 0);
@@ -1218,17 +1217,17 @@ function hostData(conn, d) {
   if (d.t === "ping") return;
   if (d.t === "hello") {
     if (d.v !== NET_PROTO) { sendTo(conn, { t: "err", code: "version" }); setTimeout(() => conn.close(), 400); return; }
-    const id = String(d.id || "").slice(0, 24), name = cleanName(d.name) || tr("def_name");
+    const id = String(d.id || "").slice(0, 24), name = TB.cleanName(d.name) || tr("def_name"), av = recvAv(d.av);
     const i = NET.lobby.findIndex((x, k) => k > 0 && x.kind === "human" && x.id === id);
-    if (i > 0) {   // người cũ quay lại
+    if (i > 0) {   // người cũ quay lại, hoặc đổi tên/avatar giữa chừng
       NET.lobby[i].conn = conn; NET.lobby[i].seen = performance.now();
-      if (!NET.started) { NET.lobby[i].name = name; lobbyUpdate(); }
-      else if (T) { if (T.seats[i].away) { T.seats[i].away = false; logT(T, "l_back", i); } hostUpdate(); }
+      if (!NET.started) { NET.lobby[i].name = name; NET.lobby[i].av = av; lobbyUpdate(); }
+      else if (T) { T.seats[i].name = name; T.seats[i].av = av; if (T.seats[i].away) { T.seats[i].away = false; logT(T, "l_back", i); } hostUpdate(); }
       return;
     }
     if (NET.started) { sendTo(conn, { t: "err", code: "started" }); setTimeout(() => conn.close(), 400); return; }
     if (NET.lobby.length >= MAX_SEATS) { sendTo(conn, { t: "err", code: "full" }); setTimeout(() => conn.close(), 400); return; }
-    NET.lobby.push({ id, name, kind: "human", conn, seen: performance.now() });
+    NET.lobby.push({ id, name, av, kind: "human", conn, seen: performance.now() });
     lobbyUpdate();
     return;
   }
@@ -1247,11 +1246,20 @@ function hostLost(conn) {
   if (!NET.started) { NET.lobby.splice(i, 1); lobbyUpdate(); }
   else if (T && !T.seats[i].away) { T.seats[i].away = true; logT(T, "l_away", i); hostUpdate(); }
 }
+// đổi tên/avatar ở màn User giữa chừng: cập nhật ghế của mình rồi gửi cho chủ phòng (khách) hoặc vẽ lại (chủ phòng, đấu máy)
+function syncMe() {
+  if (NET.role === "host" && NET.lobby[0]) { NET.lobby[0].name = myName(); NET.lobby[0].av = myAv(); }
+  if (T && T.seats[0]) { T.seats[0].name = myName(); T.seats[0].av = myAv(); }   // ghế 0 là người của máy này
+  if (NET.role === "host" && !NET.started) lobbyUpdate();
+  else if (T) hostUpdate();
+  else if (NET.role === "guest") netSend({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() });
+  render();
+}
 function lobbyUpdate() {
   showLobby();
   NET.lobby.forEach((x, i) => { if (i > 0) sendTo(x.conn, { t: "lobby", code: NET.code, seats: lobbySeats(), you: i, len: PREFS.len }); });
 }
-const lobbySeats = () => NET.lobby.map(x => ({ name: x.name, kind: x.kind, level: x.level || null }));
+const lobbySeats = () => NET.lobby.map(x => ({ name: x.name, av: x.av, kind: x.kind, level: x.level || null }));
 function showLobby() {
   if (NET.role === "host") renderLobby({ code: NET.code, seats: lobbySeats(), you: 0, host: true, len: PREFS.len });
   else if (NET.lobbyView) renderLobby({ ...NET.lobbyView, host: false });
@@ -1261,7 +1269,7 @@ function hostStart() {
   if (NET.role !== "host" || NET.started || NET.lobby.length < MIN_SEATS) return;
   NET.started = true;
   $("#mLobby").hidden = true;
-  T = newGame({ seats: NET.lobby.map(x => ({ name: x.name, kind: x.kind, level: x.kind === "bot" ? x.level || "easy" : "medium", id: x.id })), rounds: PREFS.len });
+  T = newGame({ seats: NET.lobby.map(x => ({ name: x.name, av: x.av, kind: x.kind, level: x.kind === "bot" ? x.level || "easy" : "medium", id: x.id })), rounds: PREFS.len });
   ME = 0;
   startRound(T);
   hostUpdate();
@@ -1305,7 +1313,7 @@ async function startGuest(code) {
     if (gen !== NET.gen) return;
     const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
     NET.conn = conn;
-    conn.on("open", () => { if (gen === NET.gen) conn.send({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName() }); });
+    conn.on("open", () => { if (gen === NET.gen) conn.send({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() }); });
     conn.on("data", d => { if (gen === NET.gen) guestData(d); });
     conn.on("close", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
     conn.on("error", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
@@ -1368,10 +1376,10 @@ const cardHTML = (c, cls = "", attr = "") => `<span class="rc ${cls}"${attr}>${/
 const slotOf = i => `--col:${[1, 0, 2][i % 3]};--tier:${Math.floor(i / 3)};`;   // khúc thứ i: giữa, trái, phải rồi lên tầng
 const rockHTML = (c, cls = "", st = "", i = null) => `<span class="rock ${cls}" style="--w:${c};${i == null ? "" : slotOf(i)}${st}">${colSVG(c)}</span>`;
 const stackSet = (el, rocks, fn) => { el.style.setProperty("--tiers", Math.ceil(rocks.length / 3) || 1); el.innerHTML = rocks.map(fn).join(""); };
-const avHTML = (i, name, bot, lv) => `<span class="av" style="background:${SEAT_COLORS[i % SEAT_COLORS.length]}">${escH((name || "?").trim().charAt(0).toUpperCase())}${bot ? `<span class="bot${lv ? " lv-" + lv : ""}">${BOT_ICON}</span>` : ""}</span>`;
+const avHTML = (av, bot, lv) => `<span class="av">${TB.avatar(bot ? "bot" : av)}${bot ? `<span class="bot${lv ? " lv-" + lv : ""}">${BOT_ICON}</span>` : ""}</span>`;   // avatar tự vẽ (bot = robot), huy hiệu góc dưới = mức sao của máy
 const seatLv = s => s.kind === "bot" ? s.level : s.away ? "medium" : null;
 const nameOf = s => s === ME ? tr("you") : V && V.seats[s] ? V.seats[s].name : "?";
-const labelOf = s => s === ME && V && V.seats[s] && cleanName(PREFS.name) ? `${escH(V.seats[s].name)}<span class="youtag">${tr("n_you")}</span>` : escH(nameOf(s));
+const labelOf = s => s === ME && V && V.seats[s] ? `${escH(V.seats[s].name)}<span class="youtag">${tr("n_you")}</span>` : escH(nameOf(s));
 const standName = st => tr("st" + st);
 // tên cân tô đúng màu cân (dùng trong dòng nhắc, diễn biến)
 const standTag = st => `<span style="color:var(--c${st})">${standName(st)}</span>`;
@@ -1594,7 +1602,7 @@ function renderPlayers() {
     if (!V.placed.length && !V.passed.some(Boolean)) sfx("reveal");
   }
   const since = performance.now() - FX.revealAt, flip = V.phase !== "pick" && since < 1400;
-  const sig = JSON.stringify([V.round, V.phase, V.seats.map(s => [s.name, s.away, s.picked, s.pick]), V.queue, V.passed, V.placed.length, V.seats.map((x, i) => penOf(i)), V.tb, LANG, flip, PORTRAIT]);
+  const sig = JSON.stringify([V.round, V.phase, V.seats.map(s => [s.name, s.av, s.away, s.picked, s.pick]), V.queue, V.passed, V.placed.length, V.seats.map((x, i) => penOf(i)), V.tb, LANG, flip, PORTRAIT]);
   if (box._sig === sig) return;
   box._sig = sig;
   const done = new Set(V.placed.map(e => e.s));
@@ -1615,7 +1623,7 @@ function renderPlayers() {
     const cls = ["pl", i === ME ? "me" : "", V.phase === "place" && V.queue[0] === i ? "cur" : "", V.phase === "place" && done.has(i) ? "done" : "", flip ? "flip" : ""].join(" ");
     const k = V.seats.slice(0, i).length;
     return `<div class="${cls}" data-s="${i}" style="--fd0:${-since + k * 60}ms;--fd1:${-since + 450 + k * 60}ms">${ord}${tag}
-      <div class="ph">${avHTML(i, s.name, s.kind === "bot", seatLv(s))}<b>${labelOf(i)}</b></div>
+      <div class="ph">${avHTML(s.av, s.kind === "bot", seatLv(s))}<b>${labelOf(i)}</b></div>
       <div class="pp">${pp}</div>
       <div class="pn${penOf(i) ? " has" : ""}">${penOf(i) ? "−" + penOf(i) : "0"}</div>
       ${V.tb === i ? `<span class="tbk">${tr("tbk")}</span>` : ""}</div>`;
@@ -1719,7 +1727,7 @@ function renderInfo() {
   const order = V.seats.map((s, i) => i).sort((a, b) => penOf(a) - penOf(b) || V.penAt[a] - V.penAt[b] || a - b);
   const html = `<h3 class="h3">${tr("title")}<span>${mode}</span></h3><p>${tr("i_round", Math.max(1, V.round), V.rounds)}${V.rounds === 14 ? ` · <span class="note">${tr("i_set", V.round > 7 ? 2 : 1)}</span>` : ""}</p>`
     + (bots.length ? `<p class="note">${tr("i_bots", bots.join(", "))}</p>` : "") + (V.mode === "online" ? `<p class="note">${tr("i_timer")}</p>` : "")
-    + `<h3 class="h3" style="margin-top:10px">${tr("i_stdg")}</h3><ol class="stdg">${order.map((s, k) => `<li class="${s === ME ? "me" : ""}"><span class="pl2">${k + 1}</span>${avHTML(s, V.seats[s].name, V.seats[s].kind === "bot", seatLv(V.seats[s]))}<span class="nm">${labelOf(s)}</span><b>${penOf(s) ? "−" + penOf(s) : "0"}</b></li>`).join("")}</ol>`;
+    + `<h3 class="h3" style="margin-top:10px">${tr("i_stdg")}</h3><ol class="stdg">${order.map((s, k) => `<li class="${s === ME ? "me" : ""}"><span class="pl2">${k + 1}</span>${avHTML(V.seats[s].av, V.seats[s].kind === "bot", seatLv(V.seats[s]))}<span class="nm">${labelOf(s)}</span><b>${penOf(s) ? "−" + penOf(s) : "0"}</b></li>`).join("")}</ol>`;
   if (el._h !== html) { el._h = html; el.innerHTML = html; }
 }
 function logLine(e) {
@@ -1753,7 +1761,7 @@ function renderOver(force) {
   $("#overTitle").textContent = win ? tr("o_win") : tr("o_lose", O.order.filter(s => O.place[s] === 1).map(nameOf).join(", "));
   const guest = MODE && MODE.kind === "online" && !isHost();
   $("#overSub").textContent = tr("o_sub") + (guest ? " " + tr("o_wait") : "");
-  $("#overList").innerHTML = O.order.map(s => `<li class="${s === ME ? "me" : ""}"><span class="plc">${O.place[s]}</span>${avHTML(s, V.seats[s].name, V.seats[s].kind === "bot", seatLv(V.seats[s]))}<span class="nm">${labelOf(s)}</span><b>${O.pen[s] ? "−" + O.pen[s] : "0"}</b></li>`).join("");
+  $("#overList").innerHTML = O.order.map(s => `<li class="${s === ME ? "me" : ""}"><span class="plc">${O.place[s]}</span>${avHTML(V.seats[s].av, V.seats[s].kind === "bot", seatLv(V.seats[s]))}<span class="nm">${labelOf(s)}</span><b>${O.pen[s] ? "−" + O.pen[s] : "0"}</b></li>`).join("");
   $("#overNew").hidden = guest;
   const show = () => { if (V && V.over) $("#mOver").hidden = false; };
   if (first) { setTimeout(show, 1600); sfx(win ? "win" : "lose", 1600); } else show();
@@ -1779,9 +1787,8 @@ function syncModeUI() {
   { const ms = $("#modeStart"), mk = PREFS.vs === "online" ? (PREFS.net === "join" ? "m_join" : "m_create") : "m_start"; ms.dataset.i18n = mk; ms.textContent = tr(mk); }
 }
 const hasStart = () => !!(window.TB && TB.mountStart);   // có màn hình bắt đầu của platform (chủ game yêu cầu 28/11/2026)
-function openMode() { $("#myName").value = cleanName(PREFS.name); syncModeUI(); $("#mMode").hidden = false; }
+function openMode() { syncModeUI(); $("#mMode").hidden = false; }
 function modeStart() {
-  PREFS.name = cleanName($("#myName").value); savePrefs(); if (window.TB && TB.setName) TB.setName(PREFS.name);
   if (PREFS.vs === "bot") { $("#mMode").hidden = true; startBotGame(); return; }
   if (PREFS.net === "create") { $("#mMode").hidden = true; startHost(); return; }
   const code = normCode($("#joinCode").value);
@@ -1795,7 +1802,7 @@ function renderLobby(L) {
   $("#netCopy").disabled = !L.code;
   if (L.code) { $("#netCode").textContent = L.code; $("#netLink").value = inviteLink(L.code); }
   const seats = L.seats || [];
-  let h = seats.map((s, i) => `<li>${avHTML(i, s.name, s.kind === "bot", s.kind === "bot" ? s.level || "easy" : null)}<b>${escH(s.name)}${i === L.you ? tr("n_you") : ""}</b>
+  let h = seats.map((s, i) => `<li>${avHTML(s.av, s.kind === "bot", s.kind === "bot" ? s.level || "easy" : null)}<b>${escH(s.name)}${i === L.you ? tr("n_you") : ""}</b>
     ${s.kind === "bot" && L.host ? `<button class="lv" data-lv="${i}" title="${tr("n_lv_tip")}">${tr("n_bot", tr("lv_" + (s.level || "easy")))}</button>` : `<small>${i === 0 ? tr("n_host") : s.kind === "bot" ? tr("n_bot", tr("lv_" + (s.level || "easy"))) : tr("n_human")}</small>`}${L.host && i > 0 ? `<button data-rm="${i}" aria-label="x">×</button>` : ""}</li>`).join("");
   for (let i = seats.length; i < MAX_SEATS; i++) h += `<li class="empty">${tr("n_empty")}</li>`;
   $("#lobbySeats").innerHTML = h;
@@ -1816,7 +1823,7 @@ function ruleFigs() {
 function applyLang() {
   document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
   $$("[data-i18n]").forEach(e => { e.innerHTML = tr(e.dataset.i18n); });
-  $("#joinCode").placeholder = tr("m_code_ph"); $("#myName").placeholder = tr("def_name");
+  $("#joinCode").placeholder = tr("m_code_ph");
   ruleFigs();
   for (const el of [$("#players"), $("#mCards"), $("#mChips"), $("#mCtl"), $("#log"), $("#info")]) { el._sig = null; el._h = null; }
   $("#pMain")._h = $("#pSub")._h = null;
@@ -1852,7 +1859,6 @@ $("#botLevels").onclick = e => { const b = e.target.closest("button[data-i]"); i
 $("#segNet").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.net = b.dataset.v; syncModeUI(); if (PREFS.net === "join") $("#joinCode").focus(); } };
 $("#joinCode").oninput = e => { e.target.value = normCode(e.target.value); };
 $("#joinCode").onkeydown = e => { if (e.key === "Enter") modeStart(); };
-$("#myName").onkeydown = e => { if (e.key === "Enter") modeStart(); };
 $("#modeStart").onclick = modeStart;
 $("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!PLAYED) { if (hasStart()) TB.showStart(); else $("#mRules").hidden = false; } };   // chưa chơi: về màn hình bắt đầu
 $("#netCopy").onclick = () => {
@@ -1864,7 +1870,7 @@ $("#segBotLv").onclick = e => { const b = e.target.closest("button"); if (b) { P
 $("#addBot").onclick = () => {
   if (NET.role !== "host" || NET.started || NET.lobby.length >= MAX_SEATS) return;
   const used = new Set(NET.lobby.map(x => x.name)), name = shuffle(BOT_NAMES.filter(n => !used.has(n)), Math.random)[0] || "Bot";
-  NET.lobby.push({ id: "bot" + Math.random().toString(36).slice(2, 8), name, kind: "bot", level: PREFS.botLv, conn: null });
+  NET.lobby.push({ id: "bot" + Math.random().toString(36).slice(2, 8), name, av: "bot", kind: "bot", level: PREFS.botLv, conn: null });
   lobbyUpdate();
 };
 $("#lobbySeats").onclick = e => {
@@ -1958,10 +1964,10 @@ window.game = { get T() { return T; }, get V() { return V; }, get MODE() { retur
   fit();
   applyLang();
   const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
+  if (window.TB && TB.onUser) TB.onUser(syncMe);
   if (room.length === CODE_LEN) {
     PLAYED = true;
-    if (PREFS.name) startGuest(room);
-    else { PREFS.vs = "online"; PREFS.net = "join"; openMode(); $("#joinCode").value = room; $("#myName").focus(); }
+    startGuest(room);
   } else if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: () => { $("#mRules").hidden = false; } });   // màn hình bắt đầu
   else $("#mRules").hidden = false;   // không có platform: Luật chơi trước, "Đã hiểu" → bảng chọn cách chơi
   render();

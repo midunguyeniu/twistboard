@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nhớ cờ thế giới · Twistboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/platform.css">
 <script src="../../assets/platform.js"></script>
 <script src="data.js"></script>
@@ -199,6 +199,9 @@ button:active:not(:disabled){transform:scale(.96)}
 .netlink input{flex:1;min-width:0;background:var(--field);color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px}
 #mLobby .card{max-width:520px}
 .card .lseats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lseats li .tb-av{--av:28px}
+.plist li .tb-av{--av:26px}
+.rtab td .tb-av{--av:22px;margin-right:6px;vertical-align:middle}
 .lseats li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:var(--field);border:1px solid var(--line);min-height:44px}
 .lseats li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lseats li small{color:var(--muted);font-weight:800;font-size:12px}
@@ -318,8 +321,6 @@ body.portrait .prog{margin-top:26px}
       <p class="note" id="lvNote"></p>
     </div>
     <div id="netBox">
-      <h3 data-i18n="m_name"></h3>
-      <input class="field" id="myName" maxlength="12" autocomplete="off" spellcheck="false">
       <h3 data-i18n="m_net"></h3>
       <div class="netrow">
         <div class="seg" id="segNet"><button data-v="create" data-i18n="m_create"></button><button data-v="join" data-i18n="m_join"></button></div>
@@ -652,7 +653,7 @@ function plan(nP, hist, rdOf) {
 const PREFS_KEY = "flagsworld.prefs", BEST_KEY = "flagsworld.best", DAILY_KEY = "flagsworld.daily";
 const PREFS = { name: "", mode: "solo", level: "normal", net: "create", id: "" };
 try { Object.assign(PREFS, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) {}
-if (window.TB && TB.getName) { const n = TB.getName(); if (n != null) PREFS.name = n; else if (PREFS.name) TB.setName(PREFS.name); }   // tên dùng chung mọi game (tb.name); chưa có thì lấy tên cũ của game này
+   // tên dùng chung mọi game (tb.name); chưa có thì lấy tên cũ của game này
 if (!PREFS.id) PREFS.id = Math.random().toString(36).slice(2, 12);
 if (!LEVEL_IDS.includes(PREFS.level)) PREFS.level = "normal";
 if (!["solo", "daily", "online"].includes(PREFS.mode)) PREFS.mode = "solo";
@@ -661,8 +662,10 @@ savePrefs();
 const loadJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (e) { return d; } };
 const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const SEAT_COLORS = ["#ef7a2e", "#4a6fd8", "#2ea65a", "#d6457a", "#8e5bd8", "#1f9aa5"];
-const cleanName = s => String(s || "").replace(/[<>&"'`]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);   // tên tối đa 12 ký tự
-const myName = () => cleanName(PREFS.name) || tr("def_name");
+const cleanName = s => TB.cleanName(s);   // tên dùng chung (TB), tối đa TB.NAME_MAX ký tự
+const myName = () => cleanName(TB.getName()) || tr("def_name");
+const myAv = () => TB.getAvatar();
+const helloMsg = () => ({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() });
 const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const dateTxt = s => { const [y, m, d] = s.split("-"); return LANG === "vi" ? `${+d}/${+m}/${y}` : new Date(+y, +m - 1, +d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 const dailyRes = () => { const D = loadJSON(DAILY_KEY, {}); return D.date === todayStr() ? D.res || {} : {}; };
@@ -710,7 +713,7 @@ function newLocalGame(mode, level) {
   leaveAll();
   PLAYED = true;
   const date = todayStr();
-  G = { mode, level, date, seed: mode === "daily" ? dailySeed(date, level) : (Math.random() * 4294967296) >>> 0, players: [{ name: myName() }], me: 0, hist: [], k: 0, phase: "intro", picks: [], t0: 0, ms: 0,
+  G = { mode, level, date, seed: mode === "daily" ? dailySeed(date, level) : (Math.random() * 4294967296) >>> 0, players: [{ name: myName(), av: myAv() }], me: 0, hist: [], k: 0, phase: "intro", picks: [], t0: 0, ms: 0,
     practice: mode === "daily" && !!dailyRes()[level] };
   G.rd = roundOf(0);
   preload(G.rd.shown.concat(G.rd.grid));
@@ -899,7 +902,7 @@ async function startHost() {
   PLAYED = true;
   const gen = ++NET.gen;
   NET.role = "host"; NET.started = false;
-  NET.lobby = [{ id: PREFS.id, name: myName(), conn: null }];
+  NET.lobby = [{ id: PREFS.id, name: myName(), av: myAv(), conn: null }];
   showLobby();
   try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
   if (gen === NET.gen) hostOpenPeer(gen, 0);
@@ -929,11 +932,16 @@ function hostData(conn, d) {
   if (d.t === "ping") return;
   if (d.t === "hello") {
     if (d.v !== NET_PROTO) { sendTo(conn, { t: "err", code: "version" }); setTimeout(() => conn.close(), 400); return; }
-    const id = String(d.id || "").slice(0, 24), name = cleanName(d.name) || tr("def_name");
+    const id = String(d.id || "").slice(0, 24), name = cleanName(d.name) || tr("def_name"), av = TB.cleanAv(d.av);
     const i = NET.lobby.findIndex((x, k) => k > 0 && x.id === id);
+    if (i > 0 && NET.lobby[i].conn === conn) {   // cùng kết nối: chỉ đổi tên/avatar
+      NET.lobby[i].name = name; NET.lobby[i].av = av;
+      if (!NET.started) lobbyUpdate();
+      return;
+    }
     if (i > 0) {   // người cũ quay lại (cùng id)
       NET.lobby[i].conn = conn; NET.lobby[i].seen = performance.now();
-      if (!NET.started) { NET.lobby[i].name = name; lobbyUpdate(); }
+      if (!NET.started) { NET.lobby[i].name = name; NET.lobby[i].av = av; lobbyUpdate(); }
       else if (G) {
         NET.left = NET.left.filter(s => s !== i);
         if (HOST.phase === "round" && !HOST.ans[i] && !HOST.skip.includes(i)) HOST.skip.push(i);
@@ -944,7 +952,7 @@ function hostData(conn, d) {
     }
     if (NET.started) { sendTo(conn, { t: "err", code: "started" }); setTimeout(() => conn.close(), 400); return; }
     if (NET.lobby.length >= MAX_SEATS) { sendTo(conn, { t: "err", code: "full" }); setTimeout(() => conn.close(), 400); return; }
-    NET.lobby.push({ id, name, conn, seen: performance.now() });
+    NET.lobby.push({ id, name, av, conn, seen: performance.now() });
     lobbyUpdate();
     return;
   }
@@ -967,7 +975,7 @@ function lobbyUpdate() {
   showLobby();
   NET.lobby.forEach((x, i) => { if (i > 0) sendTo(x.conn, { t: "lobby", code: NET.code, seats: lobbySeats(), you: i, level: PREFS.level }); });
 }
-const lobbySeats = () => NET.lobby.map(x => ({ name: x.name }));
+const lobbySeats = () => NET.lobby.map(x => ({ name: x.name, av: x.av }));
 function showLobby() {
   if (NET.role === "host") renderLobby({ code: NET.code, seats: lobbySeats(), you: 0, host: true, level: PREFS.level });
   else if (NET.lobbyView) renderLobby({ ...NET.lobbyView, host: false });
@@ -977,7 +985,7 @@ function hostStart() {
   if (NET.role !== "host" || NET.started || NET.lobby.length < MIN_SEATS) return;
   NET.started = true; NET.left = []; NET.done = [];
   $("#mLobby").hidden = true;
-  G = { mode: "online", level: PREFS.level, seed: (Math.random() * 4294967296) >>> 0, players: NET.lobby.map(x => ({ name: x.name })), me: 0, hist: [], k: -1, phase: "wait", picks: [], t0: 0, ms: 0 };
+  G = { mode: "online", level: PREFS.level, seed: (Math.random() * 4294967296) >>> 0, players: NET.lobby.map(x => ({ name: x.name, av: x.av })), me: 0, hist: [], k: -1, phase: "wait", picks: [], t0: 0, ms: 0 };
   NET.lobby.forEach((x, i) => { if (i > 0) sendTo(x.conn, startMsg(i)); });
   hostRound(plan(G.players.length, G.hist, rdOf));
 }
@@ -1059,7 +1067,7 @@ async function startGuest(code) {
     if (gen !== NET.gen) return;
     const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
     NET.conn = conn;
-    conn.on("open", () => { if (gen === NET.gen) conn.send({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName() }); });
+    conn.on("open", () => { if (gen === NET.gen) conn.send(helloMsg()); });
     conn.on("data", d => { if (gen === NET.gen) guestData(d); });
     conn.on("close", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
     conn.on("error", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
@@ -1082,7 +1090,7 @@ function guestData(d) {
     showLobby(); render();
   } else if (d.t === "start") {
     $("#mLobby").hidden = true; $("#mNet").hidden = true;
-    G = { mode: "online", level: LEVEL_IDS.includes(d.level) ? d.level : "normal", seed: d.seed >>> 0, players: d.players || [], me: d.you, hist: d.hist || [], k: -1, phase: "wait", picks: [], t0: 0, ms: 0, rejoin: !!d.hist };
+    G = { mode: "online", level: LEVEL_IDS.includes(d.level) ? d.level : "normal", seed: d.seed >>> 0, players: (d.players || []).map(p => ({ name: cleanName(p.name) || tr("def_name"), av: TB.cleanAv(p.av) })), me: d.you, hist: d.hist || [], k: -1, phase: "wait", picks: [], t0: 0, ms: 0, rejoin: !!d.hist };
     NET.done = []; NET.left = [];
     if (d.hist && d.phase === "res" && d.hist.length) { G.k = d.hist[d.hist.length - 1].k; G.rd = roundOf(G.k); G.phase = "result"; G.t0 = performance.now(); }
     else if (d.hist && d.phase === "fin") G.phase = "final";
@@ -1115,9 +1123,10 @@ function showFinal() {
 /* ============================================================
    VẼ
    ============================================================ */
-const avHTML = (i, name) => `<span class="av" style="background:${SEAT_COLORS[i % SEAT_COLORS.length]}">${escH((name || "?").trim().charAt(0).toUpperCase())}</span>`;
+const avHTML = av => TB.avatar(TB.cleanAv(av));
 const nameOf = s => s === G.me ? tr("you") : G.players[s] ? G.players[s].name : "?";
-const labelOf = s => s === G.me && cleanName(PREFS.name) ? `${escH(G.players[s].name)}<span class="youtag">${tr("n_you")}</span>` : escH(nameOf(s));
+const avS = s => avHTML(G.players[s] ? G.players[s].av : 0);
+const labelOf = s => s === G.me ? `${escH(G.players[s].name)}<span class="youtag">${tr("n_you")}</span>` : escH(nameOf(s));
 let screenKey = "";
 function setScreen(key, html) {
   if (key === screenKey) return false;
@@ -1234,7 +1243,7 @@ function resultTable(h) {
   const rows = h.who.map(s => { const a = h.ans[s]; return { s, sc: a ? scoreOf(rd, a.p) : 0, ms: a ? a.ms : PICK_MS + 1, none: !a }; })
     .sort((x, y) => y.sc - x.sc || x.ms - y.ms);
   return `<table class="rtab"><tr><th></th><th class="r">${tr("r_tab_round")}</th><th class="r"></th><th class="r">${h.k < ROUNDS ? tr("r_tab_total") : ""}</th></tr>${rows.map(r =>
-    `<tr class="${r.s === G.me ? "me" : ""}"><td class="nm">${labelOf(r.s)}</td><td class="n">${r.sc}</td><td class="t">${r.none ? tr("r_not") : secTxt(r.ms)}</td><td class="n">${h.k < ROUNDS ? S.tot[r.s] : ""}</td></tr>`).join("")}</table>`;
+    `<tr class="${r.s === G.me ? "me" : ""}"><td class="nm">${avS(r.s)}${labelOf(r.s)}</td><td class="n">${r.sc}</td><td class="t">${r.none ? tr("r_not") : secTxt(r.ms)}</td><td class="n">${h.k < ROUNDS ? S.tot[r.s] : ""}</td></tr>`).join("")}</table>`;
 }
 function paintNextIn() {
   const el = $("#nextIn");
@@ -1260,7 +1269,7 @@ function renderFinal(key) {
   const S = standings(G.players.length, G.hist, rdOf), winners = S.order.filter(s => S.place[s] === 1);
   const title = winners.length > 1 ? tr("fin_share", winners.map(s => escH(nameOf(s))).join(", ")) : S.place[G.me] === 1 ? tr("fin_win") : tr("fin_won", escH(nameOf(winners[0])));
   const host = NET.role === "host";
-  const rows = S.order.map(s => `<tr class="${s === G.me ? "me" : ""}"><td class="place">${S.place[s]}</td><td class="nm">${labelOf(s)}${NET.left.includes(s) ? ` <small class="note">(${tr("s_left")})</small>` : ""}</td><td class="n">${S.tot[s]}</td><td class="t">${secTxt(S.tm[s])}</td></tr>`).join("");
+  const rows = S.order.map(s => `<tr class="${s === G.me ? "me" : ""}"><td class="place">${S.place[s]}</td><td class="nm">${avS(s)}${labelOf(s)}${NET.left.includes(s) ? ` <small class="note">(${tr("s_left")})</small>` : ""}</td><td class="n">${S.tot[s]}</td><td class="t">${secTxt(S.tm[s])}</td></tr>`).join("");
   setScreen(key + ":" + NET.left.join(","), `<div class="fin"><h2>${title}</h2>
     <table class="rtab"><tr><th></th><th></th><th class="r">${tr("r_tab_total")}</th><th class="r"></th></tr>${rows}</table>
     ${G.hist.filter(h => h.k >= ROUNDS).map(h => `<p class="rec">${tr("x_tie", h.k - ROUNDS + 1)}: ${h.who.map(s => { const a = h.ans[s]; return `<b>${escH(G.players[s].name)}</b> ${a ? scoreOf(roundOf(h.k), a.p) : 0}/${L().pick} · ${a ? secTxt(a.ms) : tr("r_not")}`; }).join(" – ")}</p>`).join("")}
@@ -1278,7 +1287,7 @@ function renderSide() {
     let st = "";
     if (NET.left.includes(s)) st = `<span class="st">${tr("s_left")}</span>`;
     else if (inRound && G.who && G.k >= 0) st = !G.who.includes(s) ? `<span class="st">${tr("s_watch")}</span>` : NET.done.includes(s) ? `<span class="st ok">✓ ${tr("s_done")}</span>` : `<span class="st">${tr("s_picking")}</span>`;
-    return `<li class="${s === G.me ? "me" : ""}${NET.left.includes(s) ? " left" : ""}">${avHTML(s, G.players[s].name)}<span class="nm">${labelOf(s)}</span>${st}<b>${S.tot[s]}</b></li>`;
+    return `<li class="${s === G.me ? "me" : ""}${NET.left.includes(s) ? " left" : ""}">${avS(s)}<span class="nm">${labelOf(s)}</span>${st}<b>${S.tot[s]}</b></li>`;
   }).join("");
   $("#sideInfo").textContent = tr("lv_" + G.level);
   if (G.phase === "sent") renderSent();
@@ -1331,9 +1340,8 @@ function syncModeUI() {
   // nút chính ghi "Tạo phòng" / "Vào phòng" khi chơi online, như các game khác (QC 29/11/2026); đổi data-i18n để đổi ngôn ngữ vẫn đúng chữ
   { const ms = $("#modeStart"), mk = PREFS.mode === "online" ? (PREFS.net === "join" ? "m_join" : "m_create") : "m_start"; ms.dataset.i18n = mk; ms.textContent = tr(mk); }
 }
-function openMode() { $("#myName").value = cleanName(PREFS.name); syncModeUI(); $("#mMode").hidden = false; }
+function openMode() { syncModeUI(); $("#mMode").hidden = false; }
 function modeStart() {
-  PREFS.name = cleanName($("#myName").value); savePrefs(); if (window.TB && TB.setName) TB.setName(PREFS.name);
   if (PREFS.mode !== "online") { $("#mMode").hidden = true; newLocalGame(PREFS.mode, PREFS.level); return; }
   if (PREFS.net === "create") { $("#mMode").hidden = true; startHost(); return; }
   const code = normCode($("#joinCode").value);
@@ -1347,7 +1355,7 @@ function renderLobby(Lb) {
   $("#netCopy").disabled = !Lb.code;
   if (Lb.code) { $("#netCode").textContent = Lb.code; $("#netLink").value = inviteLink(Lb.code); }
   const seats = Lb.seats || [];
-  let h = seats.map((s, i) => `<li>${avHTML(i, s.name)}<b>${escH(s.name)}${i === Lb.you ? tr("n_you") : ""}</b><small>${i === 0 ? tr("n_host") : tr("n_human")}</small>${Lb.host && i > 0 ? `<button data-rm="${i}" aria-label="x">×</button>` : ""}</li>`).join("");
+  let h = seats.map((s, i) => `<li>${avHTML(s.av)}<b>${escH(s.name)}${i === Lb.you ? tr("n_you") : ""}</b><small>${i === 0 ? tr("n_host") : tr("n_human")}</small>${Lb.host && i > 0 ? `<button data-rm="${i}" aria-label="x">×</button>` : ""}</li>`).join("");
   for (let i = seats.length; i < MAX_SEATS; i++) h += `<li class="empty">${tr("n_empty")}</li>`;
   $("#lobbySeats").innerHTML = h;
   const lv = LEVEL_IDS.includes(Lb.level) ? Lb.level : "normal";
@@ -1374,7 +1382,7 @@ function ruleSteps() {
 function applyLang() {
   document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
   $$("[data-i18n]").forEach(e => { e.innerHTML = tr(e.dataset.i18n); });
-  $("#joinCode").placeholder = tr("m_code_ph"); $("#myName").placeholder = tr("def_name");
+  $("#joinCode").placeholder = tr("m_code_ph");
   ruleSteps();
   screenKey = "";
   if (!$("#mMode").hidden) syncModeUI();
@@ -1388,6 +1396,12 @@ function setLang(l) {
   if (window.TB) TB.setLang(l);
 }
 if (window.TB) TB.onLang(l => setLang(l));
+// đổi tên/avatar giữa chừng: phòng chờ (chủ phòng) hoặc gửi lại cho chủ phòng (khách), ván đang chơi thì dùng tên mới ở ván sau
+if (window.TB && TB.onUser) TB.onUser(() => {
+  if (NET.role === "host" && NET.lobby[0]) { NET.lobby[0].name = myName(); NET.lobby[0].av = myAv(); if (!NET.started) lobbyUpdate(); }
+  else if (NET.role === "guest" && NET.conn) netSend(helloMsg());
+  if (G && isOnline()) render();
+});
 function copyResult() {
   const T = localTotals(), txt = tr("share", dateTxt(G.date), tr("lv_" + G.level), T.sc, T.max, secTxt(T.ms)) + "\n" + location.href.split("#")[0];
   const done = () => { const b = $("#btnCopy"); if (b) { b.textContent = tr("fin_copied"); setTimeout(() => { if ($("#btnCopy")) $("#btnCopy").textContent = tr("fin_copy"); }, 1500); } };
@@ -1406,7 +1420,6 @@ $("#lvCards").ondblclick = e => { if (e.target.closest("[data-v]")) modeStart();
 $("#segNet").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.net = b.dataset.v; syncModeUI(); if (PREFS.net === "join") $("#joinCode").focus(); } };
 $("#joinCode").oninput = e => { e.target.value = normCode(e.target.value); };
 $("#joinCode").onkeydown = e => { if (e.key === "Enter") modeStart(); };
-$("#myName").onkeydown = e => { if (e.key === "Enter") modeStart(); };
 $("#modeStart").onclick = modeStart;
 $("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!PLAYED) { if (hasStart()) TB.showStart(); else $("#mRules").hidden = false; } };
 $("#netCopy").onclick = () => {
@@ -1468,8 +1481,7 @@ window.game = { get G() { return G; }, NET, HOST, genRound, standings, plan, sco
   const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
   if (room.length === CODE_LEN) {
     PLAYED = true;
-    if (PREFS.name) startGuest(room);
-    else { PREFS.mode = "online"; PREFS.net = "join"; openMode(); $("#joinCode").value = room; $("#myName").focus(); }
+    startGuest(room);
   } else if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: () => { $("#mRules").hidden = false; } });   // màn hình bắt đầu chung
   else $("#mRules").hidden = false;   // không có platform: Luật chơi trước, "Đã hiểu" → bảng chọn cách chơi
   render();

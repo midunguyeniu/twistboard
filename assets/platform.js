@@ -55,6 +55,9 @@
   const I18N = {
     vi: {
       home_title: "Twistboard · Game cờ biến thể", search_ph: "Nhập tên game...", search_btn: "Tìm", close: "Đóng", credit: "Game được làm bởi Gary Duc Nguyen", src_dp: "Lấy cảm hứng từ The Devil's Plan", st_play: "Chơi game", st_tut: "Hướng dẫn", st_rules: "Luật chơi", st_exit: "Thoát",
+      u_btn: "Tài khoản", u_name: "Đổi tên", u_av: "Đổi avatar", u_set: "Cài đặt", u_back: "Quay lại", u_save: "Lưu", u_done: "Xong", you: "bạn",
+      u_name_lbl: "Tên của bạn", u_name_hint: "Tối đa {0} ký tự, hiện cho người chơi khác khi chơi online", u_rand: "Tên ngẫu nhiên",
+      s_btn: "Tiếng nút", s_btn_d: "Tiếng khi bấm và rê chuột lên nút", s_game: "Tiếng trong game", s_game_d: "Tiếng đi quân, lật bài, chip...", s_vol: "Âm lượng",
       all_games: "Tất cả game", games_n: "{0} game", empty: "Không tìm thấy game nào khớp với “{0}”.", empty_cat: "Chưa có game nào trong mục này.",
       play: "Chơi ngay", home: "Trang chủ", soon: "Sắp ra mắt", soon_dev: "Game đang được phát triển",
       soon_desc_todo: "Mô tả luật chơi sẽ được cập nhật sớm.", back_home: "Về trang chủ", try_other: "Trong lúc chờ, thử {0}",
@@ -63,6 +66,9 @@
     },
     en: {
       home_title: "Twistboard · Board games with a twist", search_ph: "Search games...", search_btn: "Search", close: "Close", credit: "Game made by Gary Duc Nguyen", src_dp: "Inspired by The Devil's Plan game", st_play: "Play game", st_tut: "Tutorials", st_rules: "Rules", st_exit: "Exit",
+      u_btn: "Account", u_name: "Change name", u_av: "Change avatar", u_set: "Settings", u_back: "Back", u_save: "Save", u_done: "Done", you: "you",
+      u_name_lbl: "Your name", u_name_hint: "Up to {0} characters, shown to other players online", u_rand: "Random name",
+      s_btn: "Button sounds", s_btn_d: "Sounds when you click or hover over buttons", s_game: "Game sounds", s_game_d: "Moves, cards, chips...", s_vol: "Volume",
       all_games: "All games", games_n: "{0} games", empty: "No games match “{0}”.", empty_cat: "No games in this category yet.",
       play: "Play now", home: "Home", soon: "Coming soon", soon_dev: "This game is in development",
       soon_desc_todo: "The rules will be announced soon.", back_home: "Back to home", try_other: "Meanwhile, try {0}",
@@ -341,15 +347,30 @@
   })();
 
   /* ---------- HEADER ---------- */
+  /* Logo game ở màn bắt đầu (máy tính) rộng đúng bằng ảnh thẻ game ở trang chủ (chủ game yêu cầu 29/11/2026: trước đây logo 150px nhỏ hơn thẻ ~227px).
+     Tính theo đúng lưới trang chủ (.tb-main tối đa 1240px, lề 16px, 5/4/3 cột ở >1100/>900/>720px, khe 18px), ghi vào biến CSS --tb-slogo trên <html>. */
+  function setStartLogo() {
+    const vw = innerWidth, cw = vw - scrollbarW();   // trang chủ luôn có thanh cuộn; trang game lúc màn bắt đầu khoá cuộn thì không, nên trừ bề rộng thanh cuộn đo riêng
+    if (vw <= 720) { document.documentElement.style.removeProperty("--tb-slogo"); return; }
+    const cols = vw > 1100 ? 5 : vw > 900 ? 4 : 3, inner = Math.min(1240, cw) - 32;
+    document.documentElement.style.setProperty("--tb-slogo", Math.round(((inner - (cols - 1) * 18) / cols - 2) * 10) / 10 + "px");   // -2: viền 1px hai bên thẻ
+  }
+  let sbW = -1;
+  function scrollbarW() {
+    if (sbW < 0 && document.body) { const d = document.createElement("div"); d.style.cssText = "position:absolute;top:-99px;width:60px;height:60px;overflow:scroll"; document.body.appendChild(d); sbW = d.offsetWidth - d.clientWidth; d.remove(); }
+    return Math.max(0, sbW);
+  }
+  addEventListener("resize", setStartLogo);
   let headerOpt = {};
   function mountHeader(opt = {}) {
     headerOpt = opt;
+    setStartLogo();
     const host = document.getElementById("tb-header"); if (!host) return;
     if (opt.page === "game") document.body.classList.add("tb-game");
     host.outerHTML = `<header class="tb-header" id="tb-header"><div class="tb-header-in">
       <a class="tb-logo" href="${link("")}" aria-label="Twistboard">${MARK}${wordmark()}</a>
       <form class="tb-search" role="search"><input type="search" name="q" autocomplete="off" spellcheck="false"><button type="submit">${ICON.search}</button></form>
-      <div class="tb-right"><div class="tb-lang">${["vi", "en"].map(l => `<button type="button" data-lang="${l}">${FLAG[l]}<span>${l.toUpperCase()}</span></button>`).join("")}</div></div>
+      <div class="tb-right"><div class="tb-lang">${["vi", "en"].map(l => `<button type="button" data-lang="${l}">${FLAG[l]}<span>${l.toUpperCase()}</span></button>`).join("")}</div>${userBtnHTML()}</div>
     </div></header>`;
     const form = document.querySelector(".tb-search"), input = form.querySelector("input");
     if (opt.page === "home") {
@@ -361,7 +382,8 @@
     }
     document.querySelectorAll(".tb-lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
     paintHeader();
-    if (opt.page === "game" && !/room=/.test(location.hash)) earlyStart();
+    if (opt.page === "game") { const z = zoomGet("in"); zoomSet(null); if (!/room=/.test(location.hash)) earlyStart(z); }
+    if (opt.page === "home") zoomEarly();
   }
   function paintHeader() {
     const input = document.querySelector(".tb-search input"); if (!input) return;
@@ -373,12 +395,151 @@
   /* nút chọn bên "Đen (đi trước)": phần trong ngoặc thành dòng phụ. Máy tính: cùng hàng, không ngắt giữa ngoặc;
      điện thoại: xuống hàng dưới, chữ nhỏ, không đậm, bỏ dấu ngoặc (chủ game yêu cầu 29/11/2026). CSS .tb-sub trong platform.css */
   function subParen(h) { return String(h).replace(/\s*\(([^)]*)\)/g, (m, x) => ` <span class="tb-sub"><span class="tb-p">(</span>${x}<span class="tb-p">)</span></span>`); }
-  /* tên người chơi dùng chung mọi game (chủ game yêu cầu 29/11/2026): khoá localStorage "tb.name".
-     Game đọc lúc nạp PREFS (TB.getName() trả null nếu chưa từng đặt) và ghi lúc bấm bắt đầu; gõ vào ô #myName cũng ghi ngay. */
-  const NAME_KEY = "tb.name";
-  function getName() { try { const v = localStorage.getItem(NAME_KEY); return v == null ? null : v; } catch (e) { return null; } }
-  function setName(n) { try { localStorage.setItem(NAME_KEY, String(n == null ? "" : n).trim().slice(0, 12)); } catch (e) {} }
-  document.addEventListener("input", e => { if (e.target && e.target.id === "myName") setName(e.target.value); }, true);
+  /* ---------- NGƯỜI CHƠI: tên, avatar, cài đặt âm thanh (chủ game yêu cầu 29/11/2026) ----------
+     Tên dùng chung mọi game: khoá localStorage "tb.name", tối đa NAME_MAX ký tự. Lần đầu vào site tự gán tên ngẫu nhiên (tính từ + con vật,
+     tiếng Anh) và 1 avatar ngẫu nhiên ("tb.avatar" = số thứ tự trong AVATARS). Người chơi đổi ở màn User (nút avatar trên thanh đầu trang).
+     Game lấy bằng TB.getName() / TB.getAvatar() (luôn có giá trị), vẽ avatar bằng TB.avatar(id) (id "bot" = robot của máy),
+     nghe đổi bằng TB.onUser(cb). Tên/avatar nhận từ đối thủ online phải qua TB.cleanName / TB.cleanAv rồi mới dùng (TB.esc khi chèn HTML). */
+  const NAME_KEY = "tb.name", AV_KEY = "tb.avatar", SET_KEY = "tb.settings", NAME_MAX = 10;
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const NAME_ADJ = ["Lucky", "Brave", "Sly", "Swift", "Happy", "Calm", "Bold", "Wild", "Cool", "Witty", "Jolly", "Sunny", "Fuzzy", "Quick", "Merry", "Zippy", "Royal", "Noble", "Silly", "Tiny", "Super", "Magic"];
+  const NAME_ANI = ["Fox", "Owl", "Panda", "Tiger", "Koala", "Otter", "Lynx", "Wolf", "Bear", "Hawk", "Cat", "Duck", "Frog", "Seal", "Moose", "Raven", "Gecko", "Bunny", "Puma", "Yak", "Lion", "Mole"];
+  function randomName() {
+    const pick = a => a[Math.random() * a.length | 0];
+    let n; do n = pick(NAME_ADJ) + pick(NAME_ANI); while (n.length > NAME_MAX);
+    if (n.length <= NAME_MAX - 2) n += 10 + (Math.random() * 90 | 0);   // tên ngắn thì thêm 2 số cho đỡ trùng: SlyOwl27
+    return n;
+  }
+  const cleanName = s => String(s == null ? "" : s).replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
+
+  /* Bộ avatar tự vẽ (SVG 64×64, khung tròn do CSS .tb-av cắt): 8 người + 8 con vật, và robot cho máy. */
+  const avPerson = (bg, skin, hair, shirt, style, extra = "") => {
+    const back = { long: `<path d="M18.5 31c0-12 6-18.5 13.5-18.5S45.5 19 45.5 31v19h-27z" fill="${hair}"/>`,
+      puff: `<circle cx="32" cy="20" r="15" fill="${hair}"/>` }[style] || "";
+    const front = {
+      short: `<path d="M20.4 29c-1.2-9.6 4.6-15.6 11.6-15.6S44.8 19.4 43.6 29c-1.4-4.2-3.8-6.6-6.8-7.4-3.4 2-9.2 2.6-13.4 1.6-1.4 1.6-2.4 3.6-3 5.8z" fill="${hair}"/>`,
+      long: `<path d="M20.5 30c-.6-9.6 5-15.5 11.5-15.5S44.1 20.4 43.5 30c-2.6-5.4-7.6-8-13.6-8-3.6.8-6.8 3.4-9.4 8z" fill="${hair}"/>`,
+      bun: `<circle cx="32" cy="12.5" r="5.6" fill="${hair}"/><path d="M20.5 29c-.8-9 4.6-14.6 11.5-14.6S44.3 20 43.5 29c-2-4.6-6.4-7.4-11.5-7.4S22.5 24.4 20.5 29z" fill="${hair}"/>`,
+      curly: `<g fill="${hair}"><circle cx="22" cy="23" r="5"/><circle cx="26" cy="17.5" r="5.2"/><circle cx="32.5" cy="15.5" r="5.4"/><circle cx="39" cy="17.5" r="5.2"/><circle cx="42.5" cy="23" r="5"/></g>`,
+      puff: `<path d="M20.6 28c.4-6 5-10.4 11.4-10.4S43 22 43.4 28c-3-3.4-7-5-11.4-5s-8.4 1.6-11.4 5z" fill="${hair}"/>`,
+      cap: `<path d="M20.5 28c-.6-8.4 4.6-14 11.5-14s12.1 5.6 11.5 14z" fill="${hair}"/><path d="M19.4 24.5c1-7.6 6-11.8 12.6-11.8s11.6 4.2 12.6 11.8z" fill="#e8473e"/><path d="M30 23.6h20.5c1.4 0 1.4 2.6 0 2.6H30z" fill="#c4352d"/>`,
+    }[style];
+    return `<rect width="64" height="64" fill="${bg}"/>${back}<path d="M8 66c1-12.4 10-19.4 24-19.4S55 53.6 56 66z" fill="${shirt}"/>
+      <path d="M27 38h10v9.5H27z" fill="${skin}"/><path d="M27 40.5h10v3c-3 1.6-7 1.6-10 0z" fill="#000" opacity=".13"/>
+      <circle cx="20.6" cy="30.5" r="2.6" fill="${skin}"/><circle cx="43.4" cy="30.5" r="2.6" fill="${skin}"/>
+      <ellipse cx="32" cy="29.5" rx="11.5" ry="13" fill="${skin}"/>${front}
+      <circle cx="27.4" cy="30.6" r="1.6" fill="#2b2b33"/><circle cx="36.6" cy="30.6" r="1.6" fill="#2b2b33"/>
+      <path d="M28.6 35.6q3.4 2.6 6.8 0" stroke="#2b2b33" stroke-width="1.5" fill="none" stroke-linecap="round"/>${extra}`;
+  };
+  const AV_EYES = (y, r = 2.4) => `<circle cx="25" cy="${y}" r="${r}" fill="#2b2b33"/><circle cx="39" cy="${y}" r="${r}" fill="#2b2b33"/><circle cx="25.8" cy="${y - .8}" r="${r * .35}" fill="#fff"/><circle cx="39.8" cy="${y - .8}" r="${r * .35}" fill="#fff"/>`;
+  const AVATARS = [
+    avPerson("#dfe3ea", "#f1c7a5", "#5a3a22", "#3bb6b0", "short"),
+    avPerson("#ffd9c2", "#e9b48e", "#2b1d14", "#ef5a7a", "long"),
+    avPerson("#cfe6ff", "#8d5a3b", "#1c1c1c", "#ffb020", "curly"),
+    avPerson("#e3dcff", "#f6d3b8", "#e0a93c", "#7a5cff", "bun"),
+    avPerson("#d4f2dc", "#c68a5f", "#3a2618", "#2e8bdc", "cap"),
+    avPerson("#fff0b8", "#f3cdb0", "#c4482b", "#2fae6a", "long"),
+    avPerson("#ffe0ea", "#5e3a26", "#17110e", "#ff8a3d", "puff"),
+    avPerson("#dff4f7", "#f3cfb0", "#a3a9b2", "#5b6b8a", "short",
+      `<g fill="none" stroke="#2b2b33" stroke-width="1.4"><circle cx="27.4" cy="30.6" r="3.6"/><circle cx="36.6" cy="30.6" r="3.6"/><path d="M31 30.6h2"/></g>`),
+    // mèo
+    `<rect width="64" height="64" fill="#ffe7c7"/><path d="M13 27 17 7l12 11zM51 27 47 7 35 18z" fill="#f39a3c"/><path d="M16.5 22 18.5 12l6 6zM47.5 22l-2-10-6 6z" fill="#ffc9a0"/>
+      <ellipse cx="32" cy="35" rx="20" ry="17" fill="#f39a3c"/><path d="M29 19.5h6l-1 6h-4zM22 21l4 1-1 4zM42 21l-4 1 1 4z" fill="#d97a22"/>
+      <ellipse cx="32" cy="42" rx="9" ry="6" fill="#fff3e6"/>${AV_EYES(33)}<path d="M30 38.4h4l-2 2.4z" fill="#e0607e"/>
+      <g stroke="#7a4a20" stroke-width="1" stroke-linecap="round"><path d="M20 41h-9M20 44l-8 2M44 41h9M44 44l8 2"/></g>`,
+    // chó
+    `<rect width="64" height="64" fill="#d9ecff"/><ellipse cx="15" cy="34" rx="6.5" ry="13" transform="rotate(14 15 34)" fill="#8a5a36"/><ellipse cx="49" cy="34" rx="6.5" ry="13" transform="rotate(-14 49 34)" fill="#8a5a36"/>
+      <ellipse cx="32" cy="35" rx="16.5" ry="17.5" fill="#d9a066"/><ellipse cx="39" cy="29" rx="5.5" ry="6" fill="#b9814c"/>
+      <ellipse cx="32" cy="43" rx="9.5" ry="7.5" fill="#f6e1c4"/>${AV_EYES(31)}<ellipse cx="32" cy="39" rx="3.6" ry="2.6" fill="#2b2b33"/>
+      <path d="M32 41.6v2.4M28.6 44q3.4 2.6 6.8 0" stroke="#2b2b33" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M30.4 45.6h3.2v3a1.6 1.6 0 0 1-3.2 0z" fill="#ef5a7a"/>`,
+    // cáo
+    `<rect width="64" height="64" fill="#e2f4dc"/><path d="M12 8l14 14-12 8zM52 8 38 22l12 8z" fill="#f07b2c"/><path d="M15 14l7 8-6 4zM49 14l-7 8 6 4z" fill="#4a2e22"/>
+      <path d="M11 24q21-10 42 0-2 16-21 30Q13 40 11 24z" fill="#f07b2c"/><path d="M14 33q9 2 18 15 9-13 18-15-4 12-18 20-14-8-18-20z" fill="#fff"/>
+      ${AV_EYES(32)}<circle cx="32" cy="48.5" r="2.4" fill="#2b2b33"/>`,
+    // gấu trúc
+    `<rect width="64" height="64" fill="#cfeedd"/><circle cx="16" cy="19" r="7.5" fill="#26262e"/><circle cx="48" cy="19" r="7.5" fill="#26262e"/>
+      <ellipse cx="32" cy="36" rx="19.5" ry="17.5" fill="#fff"/><ellipse cx="24" cy="34" rx="5.2" ry="6.8" transform="rotate(-28 24 34)" fill="#26262e"/><ellipse cx="40" cy="34" rx="5.2" ry="6.8" transform="rotate(28 40 34)" fill="#26262e"/>
+      <circle cx="24.6" cy="33.4" r="1.9" fill="#fff"/><circle cx="39.4" cy="33.4" r="1.9" fill="#fff"/><ellipse cx="32" cy="42" rx="3.2" ry="2.2" fill="#26262e"/>
+      <path d="M28.8 45.2q3.2 2.4 6.4 0" stroke="#26262e" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
+    // gấu nâu
+    `<rect width="64" height="64" fill="#fde3d0"/><circle cx="16" cy="20" r="7.5" fill="#8b5a3c"/><circle cx="48" cy="20" r="7.5" fill="#8b5a3c"/><circle cx="16" cy="20" r="3.6" fill="#c48a64"/><circle cx="48" cy="20" r="3.6" fill="#c48a64"/>
+      <circle cx="32" cy="36" r="18.5" fill="#8b5a3c"/><ellipse cx="32" cy="43" rx="8.5" ry="6.5" fill="#d9a982"/>${AV_EYES(33)}
+      <ellipse cx="32" cy="40" rx="3.2" ry="2.3" fill="#2b2b33"/><path d="M29 44.6q3 2.2 6 0" stroke="#2b2b33" stroke-width="1.3" fill="none" stroke-linecap="round"/>`,
+    // thỏ
+    `<rect width="64" height="64" fill="#e3e9ff"/><ellipse cx="24" cy="15" rx="5.5" ry="14" transform="rotate(-8 24 15)" fill="#fff"/><ellipse cx="40" cy="15" rx="5.5" ry="14" transform="rotate(8 40 15)" fill="#fff"/>
+      <ellipse cx="24" cy="16" rx="2.6" ry="10" transform="rotate(-8 24 16)" fill="#ffc4d2"/><ellipse cx="40" cy="16" rx="2.6" ry="10" transform="rotate(8 40 16)" fill="#ffc4d2"/>
+      <ellipse cx="32" cy="40" rx="16.5" ry="14.5" fill="#fff"/><circle cx="21.5" cy="44" r="3.2" fill="#ffc4d2"/><circle cx="42.5" cy="44" r="3.2" fill="#ffc4d2"/>${AV_EYES(38)}
+      <path d="M30.2 42.6h3.6L32 44.6z" fill="#ef5a7a"/><path d="M32 44.6v1.6M29 46.4q1.5 1.4 3-.2 1.5 1.6 3 .2" stroke="#2b2b33" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
+    // cú
+    `<rect width="64" height="64" fill="#fff1c9"/><path d="M14 18l9 6-7 6zM50 18l-9 6 7 6z" fill="#6e5238"/><ellipse cx="32" cy="40" rx="20" ry="21" fill="#8a6a4a"/>
+      <ellipse cx="32" cy="50" rx="11" ry="10" fill="#e9d2a8"/><circle cx="24" cy="34" r="8" fill="#fff"/><circle cx="40" cy="34" r="8" fill="#fff"/>
+      <circle cx="24.6" cy="34.6" r="3.8" fill="#2b2b33"/><circle cx="39.4" cy="34.6" r="3.8" fill="#2b2b33"/><circle cx="25.6" cy="33.4" r="1.2" fill="#fff"/><circle cx="40.4" cy="33.4" r="1.2" fill="#fff"/>
+      <path d="M29.6 40.6h4.8L32 45z" fill="#f5a524"/>`,
+    // ếch
+    `<rect width="64" height="64" fill="#ffe4ec"/><circle cx="21" cy="23" r="8.5" fill="#5cbf5c"/><circle cx="43" cy="23" r="8.5" fill="#5cbf5c"/>
+      <ellipse cx="32" cy="39" rx="22" ry="16" fill="#5cbf5c"/><circle cx="21" cy="23" r="5" fill="#fff"/><circle cx="43" cy="23" r="5" fill="#fff"/>
+      <circle cx="21.6" cy="23.6" r="2.6" fill="#2b2b33"/><circle cx="42.4" cy="23.6" r="2.6" fill="#2b2b33"/><circle cx="17.5" cy="41" r="3.2" fill="#ff9fb4" opacity=".8"/><circle cx="46.5" cy="41" r="3.2" fill="#ff9fb4" opacity=".8"/>
+      <path d="M22 41q10 8 20 0" stroke="#2c6e2c" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="29" cy="34" r="1" fill="#2c6e2c"/><circle cx="35" cy="34" r="1" fill="#2c6e2c"/>`,
+  ];
+  const AV_BOT = `<rect width="64" height="64" fill="#e3e7ee"/><path d="M32 7v9" stroke="#7c8799" stroke-width="2.4"/><circle cx="32" cy="7" r="3.4" fill="#ff9418"/>
+    <rect x="9" y="26" width="6" height="12" rx="2.5" fill="#7c8799"/><rect x="49" y="26" width="6" height="12" rx="2.5" fill="#7c8799"/>
+    <path d="M10 66c1-9 9-14 22-14s21 5 22 14z" fill="#7c8799"/><rect x="14" y="15" width="36" height="32" rx="9" fill="#a9b4c6"/>
+    <rect x="19" y="21" width="26" height="18" rx="5.5" fill="#2c3446"/><circle cx="26" cy="29.5" r="3.2" fill="#5ee0ff"/><circle cx="38" cy="29.5" r="3.2" fill="#5ee0ff"/>
+    <rect x="27" y="34.6" width="10" height="2" rx="1" fill="#5ee0ff"/><rect x="24" y="42" width="16" height="2.2" rx="1.1" fill="#7c8799"/>`;
+  const cleanAv = v => { if (v === "bot") return "bot"; const n = parseInt(v, 10); return n >= 0 && n < AVATARS.length ? n : 0; };
+  /* TB.avatar(id, cls): <span class="tb-av ..."> chứa hình; cỡ do CSS của chỗ dùng đặt (mặc định 1em... xem .tb-av trong platform.css) */
+  const avatar = (id, cls = "") => `<span class="tb-av${cls ? " " + cls : ""}" aria-hidden="true"><svg viewBox="0 0 64 64">${cleanAv(id) === "bot" ? AV_BOT : AVATARS[cleanAv(id)]}</svg></span>`;
+
+  let USER = { name: "", av: 0 };
+  {
+    let n = cleanName(lsGet(NAME_KEY));
+    if (!n) n = randomName();
+    lsSet(NAME_KEY, n);
+    const a = parseInt(lsGet(AV_KEY), 10), ok = a >= 0 && a < AVATARS.length;
+    USER = { name: n, av: ok ? a : Math.random() * AVATARS.length | 0 };
+    if (!ok) lsSet(AV_KEY, String(USER.av));
+  }
+  const userListeners = [];
+  function fireUser() { paintUserUI(); for (const cb of userListeners) try { cb({ ...USER }); } catch (e) { console.error(e); } }
+  function getName() { return USER.name; }
+  function setName(n) { n = cleanName(n); if (!n || n === USER.name) return; USER.name = n; lsSet(NAME_KEY, n); fireUser(); }
+  function getAvatar() { return USER.av; }
+  function setAvatar(a) { a = cleanAv(a); if (a === "bot" || a === USER.av) return; USER.av = a; lsSet(AV_KEY, String(a)); fireUser(); }
+  window.addEventListener("storage", e => {   // đổi ở tab khác thì tab này cập nhật theo
+    if (e.key === NAME_KEY || e.key === AV_KEY) { const n = cleanName(lsGet(NAME_KEY)), a = cleanAv(lsGet(AV_KEY)); if (n) USER.name = n; if (a !== "bot") USER.av = a; fireUser(); }
+  });
+
+  /* Cài đặt âm thanh: btn = tiếng nút (click, rê chuột, bấm thẻ game), game = mọi tiếng trong game, vol = âm lượng chung 0-100 (áp cho cả hai). */
+  let SET = { btn: true, game: true, vol: 100 };
+  try { const s = JSON.parse(lsGet(SET_KEY) || "null"); if (s) SET = { btn: s.btn !== false, game: s.game !== false, vol: typeof s.vol === "number" && s.vol >= 0 ? Math.min(100, s.vol) : 100 }; } catch (e) {}
+  const gameGain = () => SET.game ? SET.vol / 100 : 0;
+  /* Tiếng trong game: mọi game tự tạo AudioContext và nối tiếng vào ac.destination. Ở đây (platform.js nạp trước script game) chặn connect/disconnect
+     để nút nào nối thẳng vào loa thì đi qua một nút âm lượng chung của context đó (TB tự quản), nên tắt tiếng / chỉnh âm lượng áp cho mọi game
+     mà không phải sửa từng game. Context tiếng nút của platform (uiAC) không qua đây, có cài đặt riêng. Thẻ <audio> (dự phòng của game cờ) cũng theo. */
+  const AUDIO_MASTERS = new Set(), masterOf = new WeakMap();
+  if (window.AudioNode && window.AudioDestinationNode) {
+    const oc = AudioNode.prototype.connect, od = AudioNode.prototype.disconnect;
+    const route = dst => {
+      if (!(dst instanceof AudioDestinationNode) || dst.context === uiAC) return dst;
+      let g = masterOf.get(dst.context);
+      if (!g) { g = dst.context.createGain(); g.gain.value = gameGain(); oc.call(g, dst); masterOf.set(dst.context, g); AUDIO_MASTERS.add(g); }
+      return g;
+    };
+    AudioNode.prototype.connect = function (dst, ...a) { return oc.call(this, route(dst), ...a); };
+    AudioNode.prototype.disconnect = function (...a) { if (a.length && a[0] instanceof AudioNode) a[0] = route(a[0]); return od.apply(this, a); };
+  }
+  if (window.HTMLMediaElement) {
+    const op = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      try { if (this.__tbVol == null) this.__tbVol = this.volume; this.volume = Math.min(1, this.__tbVol * gameGain()); } catch (e) {}
+      return op.apply(this, arguments);
+    };
+  }
+  function setSettings(p) {
+    SET = { ...SET, ...p }; lsSet(SET_KEY, JSON.stringify(SET));
+    for (const g of AUDIO_MASTERS) try { g.gain.value = gameGain(); } catch (e) {}
+  }
   function paintCredits() {
     document.querySelectorAll(".tb-credit").forEach(e => { e.textContent = t("credit"); });
     /* điện thoại: dòng ghi nguồn dài thay bằng bản ngắn 1 dòng (.tb-src-m, chủ game yêu cầu 29/11/2026). Mặc định "Inspired by The Devil's Plan game";
@@ -443,7 +604,7 @@
     document.documentElement.lang = l;
     paintHeader(); paintCredits();
     { const st = document.getElementById("tb-start"); if (st) paintStart(); }
-    paintSheetTops();
+    paintSheetTops(); paintUserUI(); paintUserPop();
     for (const cb of listeners) try { cb(l); } catch (e) { console.error(e); }
   }
 
@@ -551,8 +712,8 @@
      Chơi game và Hướng dẫn tắt màn này rồi gọi hàm của game; Luật chơi giữ màn này phía dưới (z-index 39, dưới popup 50), nên đóng hộp luật là về lại đây.
      TB.showStart() hiện lại (vd. bấm Huỷ ở bảng chọn chế độ khi chưa chơi ván nào), TB.hideStart(), TB.startOpen(). */
   let startOpt = null;
-  function startHTML() {
-    const g = GAMES.find(x => x.id === headerOpt.gameId) || {}, o = startOpt || { onTutorial: !!g.tut, onRules: true };   // chưa có lệnh của game: vẽ sẵn theo GAMES (tut) để lúc game gọi mountStart không đổi gì
+  function startHTML(gid = headerOpt.gameId) {
+    const g = GAMES.find(x => x.id === gid) || {}, o = gid === headerOpt.gameId && startOpt || { onTutorial: !!g.tut, onRules: true };   // chưa có lệnh của game: vẽ sẵn theo GAMES (tut) để lúc game gọi mountStart không đổi gì
     const name = g.name ? (g.name[LANG] || g.name.en) : document.title;
     return `<div class="tb-start-in">
       ${g.thumb ? `<img class="tb-start-logo" src="${ROOT + g.thumb}" alt="" draggable="false">` : ""}
@@ -577,6 +738,7 @@
     el.addEventListener("click", e => {
       const b = e.target.closest("[data-st]"); if (!b) return;
       const a = b.dataset.st, o = startOpt;
+      if (a === "exit" && cameFromHome()) { e.preventDefault(); history.back(); return; }   // về đúng trang chủ cũ (giữ vị trí cuộn, danh mục) để màn thu về đúng thẻ
       if (!o) { if (a !== "exit") e.preventDefault(); return; }
       if (a === "play") { hideStart(); o.onPlay && o.onPlay(); }
       else if (a === "tut") { hideStart(); o.onTutorial && o.onTutorial(); }
@@ -586,8 +748,9 @@
   }
   let startDrawn = "";   // HTML đang vẽ: game gọi mountStart với đúng nội dung đã vẽ sẵn thì không vẽ lại (vẽ lại làm logo/nút hiện dần lần nữa)
   function paintStart() { const h = startHTML(); if (h !== startDrawn) { startEl().innerHTML = h; startDrawn = h; } }
-  function earlyStart() {
+  function earlyStart(z) {
     paintStart();
+    if (z && z.dir === "in" && z.id === headerOpt.gameId) startEl().classList.add("tb-noanim");   // vào từ hiệu ứng thẻ nở ở trang chủ: màn đã hiện đủ ở trang trước, không hiện dần lần nữa
     showStart();
     window.addEventListener("load", () => setTimeout(() => { if (!startOpt) hideStart(); }, 2000));
   }
@@ -601,12 +764,225 @@
     document.querySelectorAll(".modal, .pk-modal").forEach(x => { x.hidden = true; });
     const h = document.getElementById("tb-header"); if (h) el.style.paddingTop = h.offsetHeight + 24 + "px";
     el.hidden = false; document.body.classList.add("tb-starting");
+    if (headerOpt.page === "game" && liveGame(headerOpt.gameId)) zoomSet({ id: headerOpt.gameId, dir: "out" });   // rời trang lúc màn này đang mở thì trang chủ chạy hiệu ứng thu về thẻ
   }
   function hideStart() {
     const el = document.getElementById("tb-start"); if (!el) return;
     el.hidden = true; document.body.classList.remove("tb-starting");
+    if (headerOpt.page === "game") zoomSet(null);
   }
   const startOpen = () => { const el = document.getElementById("tb-start"); return !!(el && !el.hidden); };
+
+  /* ---------- MÀN USER (nút avatar bên phải nút đổi ngôn ngữ, chủ game yêu cầu 29/11/2026) ----------
+     Máy tính: màn phủ dưới thanh Twistboard giống màn bắt đầu game (avatar, tên, Đổi tên / Đổi avatar / Cài đặt viền cam, Quay lại nền đỏ);
+     bấm lại avatar cũng đóng. Điện thoại (≤ 720px): bảng nền tối rộng ~70% trượt vào từ phải, đẩy cả trang sang trái;
+     bấm "< Quay lại" hoặc chạm phần trang còn ló bên trái thì trượt về. Mỗi nút mở popup riêng (#tb-umod), Quay lại ở popup thì về màn User. */
+  const isPhone = () => window.matchMedia("(max-width:720px)").matches;
+  const UPANEL_MS = 300;
+  const userBtnHTML = () => `<button type="button" class="tb-user" data-tb-user aria-label="${esc(t("u_btn"))}" title="${esc(USER.name)}">${avatar(USER.av)}</button>`;
+  const U_ITEMS = [["name", "u_name"], ["av", "u_av"], ["set", "u_set"]];
+  let userView = null;   // "screen" | "panel" | null
+  function userScreenEl() {
+    let el = document.getElementById("tb-user");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "tb-user"; el.className = "tb-start tb-user-screen"; el.hidden = true;
+      el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+      el.innerHTML = `<div class="tb-start-in"><span class="tb-ubig"></span><h1 class="tb-start-name"></h1><div class="tb-start-btns">
+        ${U_ITEMS.map(([k]) => `<button type="button" class="tb-sbtn line" data-u="${k}"></button>`).join("")}
+        <button type="button" class="tb-sbtn exit" data-u="close"></button></div></div>`;
+    }
+    document.body.appendChild(el);   // luôn ở cuối body: nằm trên màn bắt đầu game (cùng z-index)
+    return el;
+  }
+  function userPanelEl() {
+    let el = document.getElementById("tb-upanel");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "tb-upanel"; el.className = "tb-upanel"; el.hidden = true;
+      el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+      el.innerHTML = `<button type="button" class="tb-up-back" data-u="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
+        <div class="tb-up-me"><span class="tb-up-av"></span><b></b></div>
+        ${U_ITEMS.map(([k]) => `<button type="button" class="tb-up-item" data-u="${k}"></button>`).join("")}`;
+      const scrim = document.createElement("div");
+      scrim.className = "tb-uscrim"; scrim.id = "tb-uscrim"; scrim.hidden = true;
+      scrim.addEventListener("click", closeUser);
+      document.body.append(el, scrim);
+    }
+    return el;
+  }
+  function paintUserUI() {
+    document.querySelectorAll("[data-tb-user]").forEach(b => { b.innerHTML = avatar(USER.av); b.title = USER.name; b.setAttribute("aria-label", t("u_btn")); });
+    const s = document.getElementById("tb-user");
+    if (s) {
+      s.querySelector(".tb-ubig").innerHTML = avatar(USER.av);
+      s.querySelector(".tb-start-name").textContent = USER.name;
+      s.querySelectorAll("[data-u]").forEach(b => { b.textContent = t(b.dataset.u === "close" ? "u_back" : U_ITEMS.find(x => x[0] === b.dataset.u)[1]); });
+    }
+    const p = document.getElementById("tb-upanel");
+    if (p) {
+      p.querySelector(".tb-up-av").innerHTML = avatar(USER.av);
+      p.querySelector(".tb-up-me b").textContent = USER.name;
+      p.querySelector(".tb-up-back span").textContent = t("u_back");
+      p.querySelectorAll(".tb-up-item").forEach(b => { b.textContent = t(U_ITEMS.find(x => x[0] === b.dataset.u)[1]); });
+    }
+  }
+  let upTimer = 0;
+  function openUser() {
+    if (userView) return;
+    clearTimeout(upTimer);
+    const root = document.documentElement;
+    if (isPhone()) {
+      const p = userPanelEl(); paintUserUI();
+      p.hidden = false; document.getElementById("tb-uscrim").hidden = false;
+      root.classList.add("tb-uanim");
+      void p.offsetWidth;   // vẽ vị trí ban đầu (ngoài mép phải) trước khi trượt vào
+      root.classList.add("tb-upush");
+      userView = "panel";
+    } else {
+      const s = userScreenEl(); paintUserUI();
+      const h = document.getElementById("tb-header"); if (h) s.style.paddingTop = h.offsetHeight + 24 + "px";
+      s.hidden = false; root.classList.add("tb-ulock");
+      userView = "screen";
+    }
+  }
+  function closeUser() {
+    if (!userView) return;
+    closeUserPop();
+    const root = document.documentElement;
+    if (userView === "panel") {
+      root.classList.remove("tb-upush");
+      upTimer = setTimeout(() => {
+        root.classList.remove("tb-uanim");
+        const p = document.getElementById("tb-upanel"), sc = document.getElementById("tb-uscrim");
+        if (p) p.hidden = true; if (sc) sc.hidden = true;
+      }, UPANEL_MS);
+    } else {
+      const s = document.getElementById("tb-user"); if (s) s.hidden = true;
+      root.classList.remove("tb-ulock");
+    }
+    userView = null;
+  }
+  const userOpen = () => !!userView;
+
+  /* popup Đổi tên / Đổi avatar / Cài đặt. Máy tính: hộp giữa màn; điện thoại: màn toàn trang, tiêu đề là thanh trên cùng, nút dính đáy (giống popup game). */
+  const DICE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8.5" cy="8.5" r="1.5"/><circle cx="15.5" cy="8.5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8.5" cy="15.5" r="1.5"/><circle cx="15.5" cy="15.5" r="1.5"/></g></svg>`;
+  let uPop = null;   // { kind, draft }
+  function userPopEl() {
+    let m = document.getElementById("tb-umod");
+    if (m) return m;
+    m = document.createElement("div");
+    m.id = "tb-umod"; m.className = "tb-umod"; m.hidden = true;
+    m.innerHTML = `<div class="tb-ucard" role="dialog" aria-modal="true"><h2 class="tb-uh"></h2><div class="tb-ubody"></div><div class="tb-ufoot"></div></div>`;
+    document.body.appendChild(m);
+    m.addEventListener("mousedown", e => { if (e.target === m) closeUserPop(); });   // máy tính: bấm ra ngoài hộp thì đóng
+    m.addEventListener("keydown", e => {
+      e.stopPropagation();   // phím gõ trong popup không lọt xuống game (vd. phím tắt của bàn cờ)
+      if (e.key === "Enter" && e.target.id === "tb-uname") { e.preventDefault(); userPopOk(); }
+    });
+    m.addEventListener("input", e => {
+      if (e.target.id === "tb-uname") { uPop.draft = e.target.value; paintNameHint(); }
+      else if (e.target.dataset.s === "vol") { setSettings({ vol: +e.target.value }); m.querySelector(".tb-uvol").textContent = SET.vol + "%"; }
+    });
+    m.addEventListener("change", e => { if (e.target.dataset.s === "vol" && SET.btn) playUi("click", .91); });   // thả thanh kéo: nghe thử âm lượng
+    m.addEventListener("click", e => {
+      const b = e.target.closest("[data-m], [data-av], button[data-s]"); if (!b) return;   // chỉ công tắc là button; thanh kéo âm lượng (input data-s="vol") xử lý ở sự kiện input, trước đây bấm vào nó bị coi là bật/tắt nên âm lượng thành false = tắt hết tiếng (chủ game báo 29/11/2026)
+      if (b.dataset.av != null) { uPop.draft = +b.dataset.av; m.querySelectorAll("[data-av]").forEach(x => { const on = +x.dataset.av === uPop.draft; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); return; }
+      if (b.dataset.s) { const k = b.dataset.s; setSettings({ [k]: !SET[k] }); b.setAttribute("aria-checked", SET[k]); return; }
+      const a = b.dataset.m;
+      if (a === "back") closeUserPop();
+      else if (a === "ok") userPopOk();
+      else if (a === "rand") { const inp = m.querySelector("#tb-uname"); inp.value = uPop.draft = randomName(); paintNameHint(); }
+    });
+    return m;
+  }
+  function paintNameHint() {
+    const m = document.getElementById("tb-umod"), inp = m && m.querySelector("#tb-uname"); if (!inp) return;
+    const n = cleanName(inp.value);
+    m.querySelector(".tb-ucount").textContent = `${[...inp.value].length}/${NAME_MAX}`;
+    const ok = m.querySelector('[data-m="ok"]'); if (ok) ok.disabled = !n;
+  }
+  function paintUserPop() {
+    const m = document.getElementById("tb-umod"); if (!m || !uPop) return;
+    const k = uPop.kind, card = m.querySelector(".tb-ucard"), body = m.querySelector(".tb-ubody");
+    card.dataset.kind = k;
+    m.querySelector(".tb-uh").textContent = t({ name: "u_name", av: "u_av", set: "u_set" }[k]);
+    if (k === "name") {
+      body.innerHTML = `<label class="tb-ulbl" for="tb-uname">${t("u_name_lbl")}</label>
+        <div class="tb-urow"><input id="tb-uname" class="tb-uinput" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false">
+        <button type="button" class="tb-udice" data-m="rand" title="${esc(t("u_rand"))}" aria-label="${esc(t("u_rand"))}">${DICE}</button></div>
+        <div class="tb-uhint"><span>${t("u_name_hint", NAME_MAX)}</span><span class="tb-ucount"></span></div>`;
+      body.querySelector("#tb-uname").value = uPop.draft;
+    } else if (k === "av") {
+      body.innerHTML = `<div class="tb-ugrid">${AVATARS.map((_, i) => `<button type="button" class="tb-uavb${i === uPop.draft ? " on" : ""}" data-av="${i}" aria-pressed="${i === uPop.draft}">${avatar(i)}</button>`).join("")}</div>`;
+    } else {
+      const sw = k => `<button type="button" class="tb-sw" role="switch" data-s="${k}" aria-checked="${SET[k]}"><i></i></button>`;
+      body.innerHTML = `<div class="tb-uset"><div><b>${t("s_btn")}</b><small>${t("s_btn_d")}</small></div>${sw("btn")}</div>
+        <div class="tb-uset"><div><b>${t("s_game")}</b><small>${t("s_game_d")}</small></div>${sw("game")}</div>
+        <div class="tb-uset col"><div class="tb-uvolh"><b>${t("s_vol")}</b><span class="tb-uvol">${SET.vol}%</span></div>
+        <input type="range" class="tb-urange" data-s="vol" min="0" max="100" step="5" value="${SET.vol}" aria-label="${esc(t("s_vol"))}"></div>`;
+    }
+    m.querySelector(".tb-ufoot").innerHTML = k === "set"
+      ? `<button type="button" class="tb-ubtn primary" data-m="back">${t("u_done")}</button>`
+      : `<button type="button" class="tb-ubtn line" data-m="back">${t("u_back")}</button><button type="button" class="tb-ubtn primary" data-m="ok">${t("u_save")}</button>`;
+    paintNameHint();
+  }
+  function openUserPop(kind) {
+    const m = userPopEl();
+    uPop = { kind, draft: kind === "name" ? USER.name : kind === "av" ? USER.av : null };
+    paintUserPop();
+    document.body.appendChild(m);
+    m.hidden = false;
+    if (kind === "name" && !isPhone()) { const inp = m.querySelector("#tb-uname"); inp.focus(); inp.select(); }
+  }
+  function closeUserPop() {
+    const m = document.getElementById("tb-umod"); if (m) m.hidden = true;
+    uPop = null;
+  }
+  function userPopOk() {
+    if (!uPop) return;
+    if (uPop.kind === "name") { const n = cleanName(uPop.draft); if (!n) return; setName(n); }
+    else if (uPop.kind === "av") setAvatar(uPop.draft);
+    closeUserPop();
+  }
+  document.addEventListener("click", e => {
+    const t0 = e.target; if (!t0 || !t0.closest) return;
+    if (t0.closest("[data-tb-user]")) { userView ? closeUser() : openUser(); return; }
+    const u = t0.closest("#tb-user [data-u], #tb-upanel [data-u]");
+    if (u) { if (u.dataset.u === "close") closeUser(); else openUserPop(u.dataset.u); }
+  });
+  window.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !userView) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (uPop) closeUserPop(); else closeUser();
+  }, true);
+  // đổi khổ màn qua lại mốc 720px lúc đang mở (xoay máy tính bảng...): đóng cho khỏi lệch kiểu hiển thị
+  window.addEventListener("resize", () => { if (userView && (userView === "panel") !== isPhone()) closeUser(); });
+
+  /* Thanh 2 người chơi cho game đấu 1v1: TB.vsBar(host, { left: {name, av, sub, me, turn}, right: {...} }).
+     left là mình, right là đối thủ (máy: av "bot", name "AI"). sub là HTML do game tự dựng (màu quân, mức sao...), name tự được escape. */
+  const vsSide = (p, side) => `<div class="tb-vp ${side}${p.turn ? " turn" : ""}">${avatar(p.av)}<div class="tb-vn"><b><span>${esc(cleanName(p.name) || "?")}</span>${p.me ? `<i>(${t("you")})</i>` : ""}</b>${p.sub ? `<small>${p.sub}</small>` : ""}</div></div>`;
+  function vsBar(host, o) {
+    if (typeof host === "string") host = document.querySelector(host);
+    if (!host || !o) return;
+    host.classList.add("tb-vs");
+    host.innerHTML = vsSide(o.left || {}, "l") + `<span class="tb-vsx">VS</span>` + vsSide(o.right || {}, "r");
+    vsFit(host);
+  }
+  /* Tên/dòng phụ trong thanh 2 người chơi không vừa nửa thanh thì thu nhỏ chữ bên đó (--vk, mỗi bước 4%, nhỏ nhất 70%) thay vì hiện "..."
+     (chủ game yêu cầu 29/11/2026). Hai bên vẫn chia đôi. Chỉ tên dài bất thường (vd. toàn chữ W) mới còn "..." ở mức nhỏ nhất. */
+  const vsOver = vp => [...vp.querySelectorAll(".tb-vn b span, .tb-vn small")].some(e => e.scrollWidth > e.clientWidth + .5);
+  function vsFit(host) {
+    for (const vp of host.querySelectorAll(".tb-vp")) {
+      vp.style.removeProperty("--vk");
+      if (!vp.getClientRects().length) continue;
+      for (let k = .96; k >= .7 && vsOver(vp); k -= .04) vp.style.setProperty("--vk", k.toFixed(2));
+    }
+  }
+  let vsRz = 0;
+  const vsFitAll = () => document.querySelectorAll(".tb-vs").forEach(vsFit);
+  addEventListener("resize", () => { if (!vsRz) vsRz = requestAnimationFrame(() => { vsRz = 0; vsFitAll(); }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(vsFitAll);   // phông tải xong thì bề ngang chữ đổi, đo lại
 
   /* Điện thoại (≤ 720px): mọi popup thành màn toàn trang (CSS trong platform.css). Ở đây chỉ chèn thanh trên cùng .tb-sheet-top
      (logo game, tên game, nút đổi ngôn ngữ) vào đầu mỗi thẻ popup; game dựng/vẽ lại popup muộn thì MutationObserver chèn lại. Máy tính thanh này ẩn. */
@@ -614,7 +990,7 @@
     const g = GAMES.find(x => x.id === headerOpt.gameId) || {};
     const name = g.name ? (g.name[LANG] || g.name.en) : "";
     return `${g.thumb ? `<img src="${ROOT + g.thumb}" alt="" draggable="false">` : ""}<b>${name}</b>
-      <div class="tb-lang">${["vi", "en"].map(l => `<button type="button" data-lang="${l}" class="${l === LANG ? "on" : ""}">${FLAG[l]}<span>${l.toUpperCase()}</span></button>`).join("")}</div>`;
+      <div class="tb-lang">${["vi", "en"].map(l => `<button type="button" data-lang="${l}" class="${l === LANG ? "on" : ""}">${FLAG[l]}<span>${l.toUpperCase()}</span></button>`).join("")}</div>${userBtnHTML()}`;
   }
   function mountSheetTops() {
     if (!headerOpt || headerOpt.page !== "game") return;
@@ -633,7 +1009,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     mountSheetTops();
     let q = 0;
-    new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; mountSheetTops(); }); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; mountSheetTops(); watchCards(); }); }).observe(document.body, { childList: true, subtree: true });
   });
 
   /* Phần trong popup hiện ra / ẩn đi có hiệu ứng (chủ game yêu cầu 29/11/2026), vd. bấm "Chơi online" thì khung phòng online hiện ra:
@@ -648,7 +1024,7 @@
   let POPVIS = new WeakMap();
   const popLeaving = new WeakMap();   // phần tử thật đang có bản sao chạy hiệu ứng ẩn -> { ghost, anims }
   const ownShown = el => getComputedStyle(el).display !== "none";
-  const popCards = () => [...document.querySelectorAll(".modal:not([hidden]) > .card, .pk-modal:not([hidden]) > .card")];
+  const popCards = () => [...document.querySelectorAll(".modal:not([hidden]):not([data-tb-ghost]) > .card, .pk-modal:not([hidden]):not([data-tb-ghost]) > .card")];
   function slideBox(el) {
     const cs = getComputedStyle(el);
     return { height: cs.height, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginTop: cs.marginTop, marginBottom: cs.marginBottom };
@@ -658,10 +1034,18 @@
     const box = slideBox(el), ov = el.style.overflow;
     el.style.overflow = "hidden";
     const a1 = el.animate([{ ...slideZero, opacity: 0 }, { ...box, opacity: 0 }], { duration: SLIDE_MS, easing: "ease-out" });
+    slideTrack(a1, el);
     a1.onfinish = () => {
       el.style.overflow = ov;
       el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SLIDE_MS, easing: "ease-out" });
     };
+  }
+  /* hiệu ứng trượt đang chạy (để cardResize không chồng hiệu ứng co giãn lên khi chiều cao popup đang đổi dần theo phần tử trượt) */
+  const SLIDING = new Set();
+  function slideTrack(a, el) {
+    const r = [a, el]; SLIDING.add(r);
+    const done = () => { SLIDING.delete(r); if (!SLIDING.size) requestAnimationFrame(hRecord); };   // hết hiệu ứng: ghi lại chiều cao thật (innerGrow)
+    a.addEventListener("finish", done); a.addEventListener("cancel", done);
   }
   const OLD_ATTRS = ["class", "hidden", "disabled"];
   function slideOut(el, disp, olds) {
@@ -681,12 +1065,12 @@
     const drop = () => { ghost.remove(); if (popLeaving.get(el) === rec) popLeaving.delete(el); };
     rec.drop = drop;
     const a1 = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SLIDE_MS, easing: "ease-in", fill: "forwards" });
-    rec.anims.push(a1);
+    rec.anims.push(a1); slideTrack(a1, ghost);
     a1.onfinish = () => {
       if (!ghost.isConnected) return;
       ghost.style.overflow = "hidden";
       const a2 = ghost.animate([{ ...box, opacity: 0 }, { ...slideZero, opacity: 0 }], { duration: SLIDE_MS, easing: "ease-in", fill: "forwards" });
-      rec.anims.push(a2);
+      rec.anims.push(a2); slideTrack(a2, ghost);
       a2.onfinish = drop;
     };
   }
@@ -722,18 +1106,131 @@
       else if (b.classList.contains("tb-short")) { b.classList.remove("tb-short"); delete b.dataset.short; }
     }
   }
+  /* Nhóm 4 nút trong popup tự xuống dòng thành 3+1 (vd. Màu bàn cờ của game cờ ở khổ ~450-590px) thì xếp lại 2+2 (chủ game yêu cầu 29/11/2026,
+     mọi game kể cả game làm sau). Nhóm vừa 4 nút một hàng thì giữ nguyên. Đánh dấu bằng thuộc tính data-tb-2x2 (CSS trong platform.css);
+     dùng data-* chứ không dùng class vì MutationObserver popup theo dõi class, đổi class ở đây sẽ tự kích lại chính nó. */
+  function fix4Rows() {
+    for (const card of popCards()) {
+      for (const g of card.querySelectorAll("*")) {
+        if (g.closest("[data-tb-ghost], .tb-sheet-top, .foot")) continue;
+        const kids = [...g.children].filter(k => k.getClientRects().length);
+        const was = g.hasAttribute("data-tb-2x2");
+        if (kids.length !== 4 || !kids.every(k => k.matches("button, [role=button], a.btn"))) { if (was) g.removeAttribute("data-tb-2x2"); continue; }
+        if (!getComputedStyle(g).flexWrap.startsWith("wrap")) continue;
+        if (was) g.removeAttribute("data-tb-2x2");
+        const t = kids.map(k => Math.round(k.getBoundingClientRect().top));
+        if (t[0] === t[1] && t[1] === t[2] && t[3] > t[2]) g.setAttribute("data-tb-2x2", "");   // 3+1
+      }
+    }
+  }
+  /* Máy tính: popup đổi chiều cao vì nội dung đổi (vd. Bắt Nói Dối chọn Cơ bản/Quỷ thì dòng mô tả 1 dòng <-> 3 dòng) thì co giãn mượt
+     từ cỡ cũ sang cỡ mới (CARD_MS) thay vì nhảy cục (chủ game yêu cầu 29/11/2026, mọi game, game mới không phải làm gì).
+     ResizeObserver chạy sau khi tính bố cục, trước khi vẽ, nên khung hình đầu đã là cỡ cũ, không lóe cỡ mới.
+     Bỏ qua: điện thoại (popup toàn màn, cao cố định), popup vừa mở (cỡ cũ = 0), lúc đổi cỡ cửa sổ, lúc phần tử bên trong đang trượt
+     hiện/ẩn (SLIDING: chiều cao đã đổi dần theo hiệu ứng đó). Đang co giãn mà nội dung đổi tiếp thì nối tiếp từ cỡ đang hiện. */
+  const CARD_MS = 220;
+  const CARD_H = new WeakMap(), CARD_ANIM = new WeakMap();
+  let winResizeT = 0;
+  addEventListener("resize", () => { winResizeT = performance.now(); });
+  const cardRO = typeof ResizeObserver === "function" ? new ResizeObserver(ents => {
+    for (const { target: card } of ents) {
+      const run = CARD_ANIM.get(card);
+      if (run) { run.dirty = true; continue; }   // đổi cỡ do chính hiệu ứng: chờ hết rồi kiểm lại
+      const h = card.offsetHeight, old = CARD_H.get(card);
+      CARD_H.set(card, h);
+      if (!old || !h || Math.abs(h - old) < 2) continue;
+      if (innerWidth <= 720 || performance.now() - winResizeT < 400) continue;
+      if (!card.parentElement || card.parentElement.hidden) continue;
+      if ([...SLIDING].some(([, el]) => card.contains(el))) continue;
+      cardGrow(card, old, h);
+    }
+  }) : null;
+  function cardGrow(card, from, to) {
+    const ov = card.style.overflow;
+    card.style.overflow = "hidden";
+    const a = card.animate([{ height: from + "px" }, { height: to + "px" }], { duration: CARD_MS, easing: "cubic-bezier(.2,.7,.3,1)" });
+    const rec = { a, dirty: false };
+    CARD_ANIM.set(card, rec);
+    const end = () => {
+      if (CARD_ANIM.get(card) !== rec) return;
+      CARD_ANIM.delete(card); card.style.overflow = ov;
+      const h = card.offsetHeight; CARD_H.set(card, h);
+      if (rec.dirty && Math.abs(h - to) >= 2 && innerWidth > 720) cardGrow(card, to, h);   // nội dung đổi tiếp trong lúc co giãn
+    };
+    a.onfinish = end; a.oncancel = end;
+  }
+  /* Nội dung trong popup đổi chiều cao (đoạn chữ 1 dòng -> 3 dòng, danh sách vẽ lại ít/nhiều hàng...) thì chính phần đó trượt chiều cao
+     từ cỡ cũ sang cỡ mới (CARD_MS), các phần bên dưới dịch xuống/lên mượt theo thay vì nhảy (chủ game yêu cầu 29/11/2026, mọi game,
+     cả điện thoại). Cách làm: nhớ chiều cao mọi phần tử trong popup (HC); sau mỗi đợt thay đổi DOM so lại, chạy hiệu ứng ở phần tử
+     trong cùng có chiều cao đổi. Bỏ qua phần tử vừa hiện/ẩn (popScan đã trượt) và phần tử đang/chứa phần tử đang trượt.
+     Đang trượt mà đổi tiếp thì nối từ cỡ đang hiện. Đổi cỡ cửa sổ / phông tải xong thì chỉ ghi lại, không chạy. */
+  const HC = new WeakMap(), HRUN = new Map(), HOVF = new WeakMap();
+  let hcStale = true;
+  addEventListener("resize", () => { hcStale = true; });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hcStale = true; });
+  const hMeasurable = el => {
+    if (el.closest(".tb-sheet-top, [data-tb-ghost]")) return false;
+    const d = getComputedStyle(el).display;
+    return d !== "none" && d !== "contents" && d !== "inline";
+  };
+  function hRecord() {
+    if (SLIDING.size) return;
+    for (const card of popCards()) for (const el of card.querySelectorAll("*")) if (hMeasurable(el)) HC.set(el, el.offsetHeight);
+  }
+  function growEl(el, a, b) {
+    if (!HOVF.has(el)) HOVF.set(el, el.style.overflow);
+    el.style.overflow = "hidden";
+    const an = el.animate([{ height: a + "px" }, { height: b + "px" }], { duration: CARD_MS, easing: "cubic-bezier(.2,.7,.3,1)" });
+    HRUN.set(el, an); slideTrack(an, el);
+    const end = () => {
+      if (HRUN.get(el) === an) HRUN.delete(el);
+      if (!HRUN.has(el) && HOVF.has(el)) { el.style.overflow = HOVF.get(el); HOVF.delete(el); }
+    };
+    an.onfinish = end; an.oncancel = end;
+  }
+  function innerGrow(card, recordOnly) {
+    const from = new Map();
+    for (const [el, an] of [...HRUN]) if (card.contains(el)) { from.set(el, el.offsetHeight); HRUN.delete(el); an.cancel(); }
+    const all = [...card.querySelectorAll("*")];
+    const els = all.filter(hMeasurable), now = new Map(els.map(e => [e, e.offsetHeight]));
+    if (!recordOnly && !hcStale) {
+      const toggled = all.filter(el => POPVIS.has(el) && ((POPVIS.get(el) !== "") !== (getComputedStyle(el).display !== "none")));
+      const busy = [...SLIDING].map(([, el]) => el).filter(el => card.contains(el) && !HRUN.has(el));
+      const changed = els.filter(e => {
+        const o = from.has(e) ? from.get(e) : HC.get(e), n = now.get(e);
+        return o > 0 && n > 0 && Math.abs(o - n) >= 2 && !popLeaving.has(e);
+      });
+      const touches = (e, list) => list.some(t => t === e || e.contains(t) || t.contains(e));
+      for (const e of changed) {
+        if (changed.some(x => x !== e && e.contains(x))) continue;   // chỉ phần tử trong cùng
+        if (touches(e, toggled) || touches(e, busy)) continue;
+        growEl(e, from.has(e) ? from.get(e) : HC.get(e), now.get(e));
+      }
+    }
+    for (const [e, h] of now) HC.set(e, h);
+  }
+  function watchCards() {
+    if (!cardRO) return;
+    for (const c of document.querySelectorAll(".modal > .card, .pk-modal > .card")) if (!CARD_H.has(c)) { CARD_H.set(c, 0); cardRO.observe(c); }
+  }
   document.addEventListener("DOMContentLoaded", () => {
     shortLabels();
+    watchCards();
     let q = 0, openSet = new Set(), olds = new Map();
     const run = () => {
       q = 0;
-      const open = new Set(popCards());
+      const open = new Set(popCards()), prevOpen = openSet;
       for (const c of open) if (!openSet.has(c)) { for (const el of c.querySelectorAll("*")) { const d = getComputedStyle(el).display; POPVIS.set(el, d === "none" ? "" : d); } }   // popup vừa mở: chỉ ghi trạng thái
       openSet = open;
       shortLabels();
+      fix4Rows();
+      for (const c of open) innerGrow(c, !prevOpen.has(c));   // trước popScan (cần POPVIS cũ để biết phần tử nào vừa hiện/ẩn)
+      hcStale = false;
       const o = olds; olds = new Map();
       popScan(true, o);
     };
+    let rq = 0;
+    addEventListener("resize", () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; fix4Rows(); }); });
     const inPop = n => { const e = n.nodeType === 1 ? n : n.parentElement; return !!(e && e.closest && e.closest(".modal, .pk-modal") && !e.closest("[data-tb-ghost]")); };
     new MutationObserver(ms => {
       let hit = false;
@@ -753,7 +1250,8 @@
   /* Tiếng click + hiệu ứng nhún cho mọi nút trên mọi trang (chủ game yêu cầu 29/11/2026).
      - Tiếng: file click chủ game gửi (tools/sfx/click.wav, đã cắt khoảng lặng đầu, còn 16 ms), nhúng base64 giữa CLICK-WAV-START/END
        (node tools/build-sfx.js ghi lại, không sửa tay). Phát ngay lúc nhấn (pointerdown), bấm bằng phím thì lúc click.
-       Không phát ở game đã có tiếng nút riêng (game đặt TB.ownButtonSfx = true: 4 game cờ vua/cờ tướng có tiếng "tap") và ở nút
+       Mọi game dùng chung tiếng này (4 game cờ trước đây có tiếng "tap" riêng, đã bỏ 29/11/2026 cho đồng nhất; TB.ownButtonSfx còn giữ nhưng không game nào đặt).
+       Không phát ở game đặt TB.ownButtonSfx = true và ở nút
        mà game đã phát tiếng riêng khi bấm (BTN_NOSND: chip màu Heavy 13 có tiếng "tick").
      - Nhún: phóng to rồi thu về (thuộc tính CSS scale nên không phá transform sẵn có của nút), FLICK_MS; hết hiệu ứng mới chạy việc của nút:
        chặn cú click thật ở pha capture trên window (chạy trước mọi listener của game), rồi gọi lại el.click() (click giả, isTrusted = false,
@@ -781,14 +1279,15 @@
     }
   }
   function playUi(k, vol) {
-    if (!uiAC || !uiBuf[k]) return;
+    if (!uiAC || !uiBuf[k] || !SET.btn || !SET.vol) return;   // tắt tiếng nút / âm lượng 0 trong Cài đặt
+    vol *= SET.vol / 100;
     try {
       if (uiAC.state !== "running") uiAC.resume().catch(() => {});
       const src = uiAC.createBufferSource(), g = uiAC.createGain();
       g.gain.value = vol; src.buffer = uiBuf[k]; src.connect(g); g.connect(uiAC.destination); src.start();
     } catch (e) {}
   }
-  const playClick = el => el && el.matches('#tb-start [data-st="play"]') ? playUi("play", .4) : playUi("click", .7);   // nút Chơi game: chủ game giảm còn một nửa (29/11/2026)
+  const playClick = el => el && el.matches('#tb-start [data-st="play"]') ? playUi("play", .4) : playUi("click", .91);   // nút Chơi game: chủ game giảm còn một nửa (29/11/2026); tiếng click .7 -> .91 (chủ game tăng 30%, 29/11/2026)
   const btnOf = t => { const el = t && t.closest ? t.closest(BTN_SEL) : null; return el && !el.disabled && !el.closest(BTN_NOFX) ? el : null; };
   const PLATFORM_UI = "#tb-start, #tb-header, .tb-sheet-top";   // nút của platform luôn kêu tiếng chung, kể cả ở game tự có tiếng nút (game đó bỏ qua vùng này)
   const wantSnd = el => !!el.closest(PLATFORM_UI) || !(window.TB && TB.ownButtonSfx) && !el.closest(BTN_NOSND);
@@ -817,8 +1316,129 @@
   }, true);
   document.addEventListener("pointerleave", () => { hoverEl = null; });
 
-  /* Thẻ game ở trang chủ (chủ game yêu cầu 29/11/2026): bấm thì phát tiếng gameclick, thẻ thu nhỏ một chút (GCARD_MS) rồi mới chuyển trang.
-     Ctrl/Cmd/Shift/Alt + bấm (mở tab mới) thì để trình duyệt tự xử lý. Quay lại bằng nút Back (trang lấy từ bfcache) thì trả thẻ về cỡ cũ. */
+  /* Thẻ game nở thành màn bắt đầu (chủ game yêu cầu 29/11/2026, cả máy tính lẫn điện thoại). Chiều vào: sau cú nhún GCARD_MS, trang chủ phủ
+     một bản sao màn bắt đầu của game (#tb-zoom, cùng HTML/CSS với màn thật) rồi chạy ZOOM_MS: khung lớn từ ô thẻ ra kín màn (clip-path),
+     nền luôn là màu nền chung --tb-bg, ảnh thẻ (cắt 4:3) bay + co thành logo vuông, tên + nút hiện dần ở cuối; xong mới chuyển trang. Trang game thấy cờ
+     "in" trong sessionStorage thì vẽ màn bắt đầu không hiện dần, nên chỗ nối hai trang không thấy. Chiều về: trang game giữ cờ "out" trong lúc
+     màn bắt đầu đang mở; rời trang lúc đó (Thoát, Back, logo Twistboard) thì trang chủ (lấy lại từ bfcache hoặc tải mới) phủ màn đó rồi chạy ngược, thu về
+     đúng thẻ. Thoát dùng history.back() khi trang trước là trang chủ, để giữ vị trí cuộn và danh mục.
+     Chỉ game "live" (game sắp ra mắt không có màn bắt đầu). */
+  const ZOOM_MS = 400, ZOOM_KEY = "tb.zoom", ZOOM_EASE = "cubic-bezier(.3,.75,.25,1)";
+  const LOGO_SH = "0 10px 30px rgba(20,30,60,.16)", NO_SH = "0 0 0 rgba(20,30,60,0)";
+  function zoomSet(v) { try { v ? sessionStorage.setItem(ZOOM_KEY, JSON.stringify(Object.assign({ t: Date.now() }, v))) : sessionStorage.removeItem(ZOOM_KEY); } catch (e) {} }
+  /* cờ "in": trang chủ ghi ngay trước khi chuyển trang, chỉ có hiệu lực 15 giây. Cờ "out": trang game ghi lúc hiện màn bắt đầu, xoá lúc tắt màn
+     (không ghi lúc pagehide: Back về trang lấy từ bfcache thì pageshow của trang chủ chạy trước pagehide của trang game, đã thử) */
+  function zoomGet(dir) { try { const v = JSON.parse(sessionStorage.getItem(ZOOM_KEY) || "null"); return v && v.dir === dir && (dir === "out" || Date.now() - v.t < 15000) ? v : null; } catch (e) { return null; } }
+  /* không xét prefers-reduced-motion: Windows tắt "Animation effects" (nhiều máy tắt cho nhanh) là Chrome báo reduce, hiệu ứng mất hẳn (máy chủ game bị, 29/11/2026); các hiệu ứng khác của site cũng không xét */
+  function noMotion() { return false; }
+  function liveGame(id) { const g = GAMES.find(x => x.id === id); return g && g.status === "live" ? g : null; }
+  function cameFromHome() {
+    try {
+      if (history.length < 2 || !document.referrer) return false;
+      const r = new URL(document.referrer), h = new URL(link(""), location.href), p = u => u.pathname.replace(/index\.html$/, "");
+      return r.origin === h.origin && p(r) === p(h);
+    } catch (e) { return false; }
+  }
+  /* chiều cao thanh Twistboard của trang game: điện thoại trang chủ có thêm hàng ô tìm kiếm (cao ~106px, trang game 56px). Bản sao màn bắt đầu
+     dựng theo thanh của trang game để logo/nút trùng khít lúc chuyển trang; màn phủ nằm trên thanh (z-index 41) nhưng cắt bỏ phần trên cùng cao
+     bằng thanh trang game, nên hàng logo vẫn thấy còn hàng ô tìm kiếm bị màn phủ lên. */
+  function gameHeaderH() {
+    const h = document.getElementById("tb-header"); if (!h) return 0;
+    if (document.body.classList.contains("tb-game")) return h.offsetHeight;
+    document.body.classList.add("tb-game"); const v = h.offsetHeight; document.body.classList.remove("tb-game");
+    return v;
+  }
+  /* #tb-zveil: lớp màu nền chung nằm ngay dưới màn phủ, không bị cắt theo khung: phần trang chủ ngoài khung mờ dần trong lúc khung nở
+     (chủ game không muốn mép khung cắt ngang các thẻ, 29/11/2026); chiều về thì hiện dần lại. Gỡ cùng màn phủ (zoomKill). */
+  function zoomKill() {
+    for (const id of ["tb-zoom", "tb-zveil"]) { const e = document.getElementById(id); if (e) e.remove(); }
+    document.body.classList.remove("tb-starting");
+  }
+  const zoomVeil = () => document.getElementById("tb-zveil");
+  function zoomEl(gid) {   // bản sao màn bắt đầu của game gid, phủ kín trang chủ (dưới thanh Twistboard)
+    let z = document.getElementById("tb-zoom");
+    if (z && z.dataset.id !== gid) { zoomKill(); z = null; }
+    if (!z) {
+      z = document.createElement("div");
+      z.id = "tb-zoom"; z.className = "tb-start tb-zoom"; z.dataset.id = gid; z.setAttribute("aria-hidden", "true");   // không inert: inert thì chuột xuyên qua, thẻ bên dưới bị rê (nhấc lên) giữa hiệu ứng
+      z.innerHTML = startHTML(gid) + '<i class="tb-zshade"></i>';   // tb-zshade: đường kẻ 1px dưới thanh Twistboard (màn phủ che mất đường kẻ của thanh)
+      const v = zoomVeil() || document.createElement("div");
+      v.id = "tb-zveil"; v.className = "tb-zveil";
+      document.body.append(v, z);
+    }
+    const gh = gameHeaderH();
+    z.style.paddingTop = gh + 24 + "px"; z.style.setProperty("--tb-zh", gh + "px"); z.dataset.gh = gh;
+    const v = zoomVeil(); if (v) v.style.clipPath = `inset(${gh}px 0px 0px 0px)`;   // không phủ thanh Twistboard (điện thoại: phủ cả hàng ô tìm kiếm như màn phủ)
+    return z;
+  }
+  const HOME_POS = "tb.homePos";
+  function homePos() { try { return JSON.parse(sessionStorage.getItem(HOME_POS) || "null"); } catch (e) { return null; } }
+  function zoomEarly() {   // trang chủ tải mới khi quay về từ màn bắt đầu: phủ màn đó ngay từ khung hình đầu, pageshow mới chạy thu về
+    // phông Baloo 2 (tên game, nút) trang chủ chưa dùng tới nên chưa tải: tải sẵn, không thì lần bấm thẻ đầu tiên tên game hiện bằng phông thay thế rồi mới đổi (đã gặp)
+    window.addEventListener("load", () => { try { ["700", "800"].forEach(w => document.fonts.load(w + ' 20px "Baloo 2"', "Aa Ờờ Ăă Ââ Đđ Êê Ôô Ơơ Ưư")); } catch (e) {} });
+    const v = zoomGet("out");
+    if (v && liveGame(v.id) && !noMotion()) {
+      const p = homePos(); if (p && CATS.some(c => c.id === p.cat)) homeState.cat = p.cat;   // tải mới: về đúng danh mục lúc bấm thẻ để thẻ còn trên lưới
+      zoomEl(v.id);
+    }
+  }
+  function zoomGeo(z, a) {   // các mốc: ô thẻ, ô ảnh trong thẻ, ô logo trên màn bắt đầu
+    const zr = z.getBoundingClientRect(), c = a.getBoundingClientRect(), gh = +z.dataset.gh || 0, hb = Math.max(gh, (document.getElementById("tb-header") || z).getBoundingClientRect().bottom), art = (a.querySelector(".art") || a).getBoundingClientRect();
+    const logo = z.querySelector(".tb-start-logo"), cs = getComputedStyle(a), rad = parseFloat(cs.borderTopLeftRadius) || 0;
+    return {
+      logo, art, rad, lr: logo.getBoundingClientRect(), lrad: (parseFloat(getComputedStyle(logo).borderTopLeftRadius) || 0) + "px",
+      clipCard: `inset(${Math.max(c.top, hb) - zr.top}px ${zr.right - c.right}px ${zr.bottom - c.bottom}px ${c.left - zr.left}px round ${rad}px)`,   // phần thẻ khuất dưới thanh Twistboard không vẽ
+      clipFull: `inset(${gh}px 0px 0px 0px round 0px)`,
+    };
+  }
+  function zoomFly(z, g, from, to, radFrom, radTo, shFrom, shTo, opt) {   // ảnh bay giữa ô ảnh của thẻ và ô logo
+    const f = document.createElement("div");
+    f.className = "tb-zfly";
+    f.innerHTML = `<img src="${g.logo.getAttribute("src")}" alt="" draggable="false">`;
+    z.appendChild(f);
+    const box = (r, rad, sh) => ({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: rad, boxShadow: sh });
+    f.animate([box(from, radFrom, shFrom), box(to, radTo, shTo)], opt);
+    return f;
+  }
+  // mốc offset tính theo thời gian thật (easing tổng là linear, đường cong đặt trong từng đoạn): chữ + nút hiện khi logo đã gần tới chỗ (không đè lên tên game)
+  const FADE_IN = [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 0, transform: "translateY(10px)", offset: .5, easing: "ease-out" }, { opacity: 1, transform: "none" }];
+  const FADE_OUT = [{ opacity: 1, transform: "none", easing: "ease-in" }, { opacity: 0, transform: "translateY(10px)", offset: .22 }, { opacity: 0, transform: "translateY(10px)" }];
+  function zoomOpen(a, gid, go) {
+    const z = zoomEl(gid);
+    document.body.classList.add("tb-starting");
+    const g = zoomGeo(z, a), opt = { duration: ZOOM_MS, easing: ZOOM_EASE, fill: "forwards" };
+    g.logo.style.visibility = "hidden";
+    const zan = z.animate([{ clipPath: g.clipCard }, { clipPath: g.clipFull }], opt);
+    const v = zoomVeil(); if (v) v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ZOOM_MS, easing: "ease-in-out", fill: "forwards" });   // nền giữ đúng màu nền chung --tb-bg suốt hiệu ứng (chủ game bỏ kiểu chuyển trắng -> xám vì giữa chừng lệch màu với nền trang, 29/11/2026)
+    const f = zoomFly(z, g, g.art, g.lr, `${g.rad}px ${g.rad}px 0 0`, g.lrad, NO_SH, LOGO_SH, opt);
+    z.querySelectorAll(".tb-start-name, .tb-start-btns").forEach(el => el.animate(FADE_IN, Object.assign({}, opt, { easing: "linear" })));
+    zan.finished.then(() => { g.logo.style.visibility = ""; f.remove(); go(); }, go);   // theo đúng lúc hiệu ứng xong (không dùng setTimeout: máy chậm/tab bị nhường thì lệch)
+  }
+  function zoomClose(gid) {
+    const z = zoomEl(gid), a = document.querySelector(`a.tb-gcard[data-id="${gid}"]`);
+    const end = zoomKill, v = zoomVeil();
+    z.getAnimations({ subtree: true }).forEach(x => x.cancel());
+    if (v) v.getAnimations().forEach(x => x.cancel());
+    z.querySelectorAll(".tb-zfly").forEach(x => x.remove());
+    if (!a) { if (v) v.remove(); z.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).onfinish = end; return; }
+    a.getAnimations().forEach(x => x.cancel()); delete a.dataset.going;
+    const img = a.querySelector("img"); if (img) img.loading = "eager";
+    const c = a.getBoundingClientRect(), hh = (document.getElementById("tb-header") || {}).offsetHeight || 0;
+    if (c.top < hh || c.bottom > innerHeight) a.scrollIntoView({ block: "center" });   // thẻ đang khuất (trang tải mới ở đầu trang...): đưa ra giữa, màn còn phủ nên không thấy nhảy
+    document.body.classList.add("tb-starting");
+    const g = zoomGeo(z, a), opt = { duration: ZOOM_MS, easing: ZOOM_EASE, fill: "forwards" };
+    g.logo.style.visibility = "hidden";
+    // tới 80% khung đã về đúng ô thẻ, 20% cuối mờ dần để lộ thẻ thật (có tên, mô tả) bên dưới
+    const zan = z.animate([{ clipPath: g.clipFull, opacity: 1, easing: ZOOM_EASE }, { clipPath: g.clipCard, opacity: 1, offset: .8 }, { clipPath: g.clipCard, opacity: 0 }], Object.assign({}, opt, { easing: "linear" }));
+    if (v) v.animate([{ opacity: 1, easing: "ease-in-out" }, { opacity: 0, offset: .8 }, { opacity: 0 }], { duration: ZOOM_MS, easing: "linear", fill: "forwards" });   // trang chủ hiện lại hẳn trước lúc khung chạm thẻ
+    zoomFly(z, g, g.lr, g.art, g.lrad, `${g.rad}px ${g.rad}px 0 0`, LOGO_SH, NO_SH, Object.assign({}, opt, { duration: ZOOM_MS * .8 }));
+    z.querySelectorAll(".tb-start-name, .tb-start-btns").forEach(el => el.animate(FADE_OUT, Object.assign({}, opt, { easing: "linear" })));
+    zan.finished.then(end, end);
+  }
+
+  /* Thẻ game ở trang chủ (chủ game yêu cầu 29/11/2026): bấm thì phát tiếng gameclick, thẻ thu nhỏ một chút (GCARD_MS), rồi thẻ nở thành màn bắt đầu
+     (zoomOpen ở trên) rồi mới chuyển trang. Ctrl/Cmd/Shift/Alt + bấm (mở tab mới) thì để trình duyệt tự xử lý. Quay lại bằng nút Back (trang lấy từ bfcache)
+     thì trả thẻ về cỡ cũ, hoặc chạy hiệu ứng thu về nếu rời game từ màn bắt đầu. */
   const GCARD_MS = 170;
   window.addEventListener("click", e => {
     if (!e.isTrusted || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -827,14 +1447,34 @@
     if (a.dataset.going) return;
     a.dataset.going = "1";
     playUi("game", .8);
+    const gid = a.classList.contains("tb-gcard") ? a.dataset.id : "", zoom = !!(gid && liveGame(gid) && !noMotion());
+    if (zoom) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = a.href; document.head.appendChild(l); }   // tải trước trang game trong lúc chạy hiệu ứng
     try {
       // logo Twistboard: không có hiệu ứng (chủ game báo nhún bị giật, bảo tắt 29/11/2026), chỉ kêu tiếng và chờ GCARD_MS cho tiếng kịp phát
       if (!a.classList.contains("tb-logo")) a.animate([{ scale: "1" }, { scale: ".94" }], { duration: GCARD_MS, easing: "cubic-bezier(.3,.7,.4,1)", fill: "forwards" });
     } catch (err) {}
-    setTimeout(() => { location.href = a.href; }, GCARD_MS + 20);
+    setTimeout(() => {
+      if (!zoom) { location.href = a.href; return; }
+      try { sessionStorage.setItem(HOME_POS, JSON.stringify({ y: scrollY, cat: homeState.cat })); } catch (err) {}
+      try { zoomOpen(a, gid, () => { zoomSet({ id: gid, dir: "in" }); location.href = a.href; }); }
+      catch (err) { console.error(err); location.href = a.href; }
+    }, GCARD_MS + 20);
   }, true);
   window.addEventListener("pageshow", e => {
+    const v = headerOpt.page === "home" ? zoomGet("out") : null;
     if (e.persisted) document.querySelectorAll("a.tb-gcard, a.tb-logo").forEach(a => { delete a.dataset.going; a.getAnimations().forEach(x => x.cancel()); });
+    if (v && liveGame(v.id) && !noMotion()) {
+      zoomSet(null);
+      zoomEl(v.id);   // bfcache: màn phủ còn nguyên từ lúc vào game; thiếu thì dựng ngay, trước khung hình đầu
+      const p = homePos(); if (!e.persisted && p) window.scrollTo(0, p.y);   // trang chủ tải lại: cuộn về chỗ cũ (màn còn phủ nên không thấy)
+      requestAnimationFrame(() => {
+        try { zoomClose(v.id); }
+        catch (err) { console.error(err); zoomKill(); }
+      });
+    } else if (headerOpt.page === "home") {   // quay lại trang chủ khi đang giữa ván: bỏ màn phủ cũ, không chạy hiệu ứng
+      zoomSet(null);
+      if (document.getElementById("tb-zoom")) zoomKill();
+    }
   });
   window.addEventListener("click", e => {
     if (!e.isTrusted || e.button !== 0) return;
@@ -850,9 +1490,109 @@
         t = id ? document.getElementById(id) : null;
         if (!t && e.detail) { const p = btnOf(document.elementFromPoint(x, y)); if (p && p.textContent === txt) t = p; }
       }
-      if (t && !t.disabled) t.click();
+      if (t && !t.disabled) {
+        popOpener = { el: t, rect: t.getBoundingClientRect(), t: performance.now() };   // popOpener: popup mở ra từ nút này (popWatch bên dưới)
+        const pm = (t.id === "modeStart" || t.id === "pkModeStart") && innerWidth > 720 && t.closest(".modal, .pk-modal");
+        if (pm && popIsOpen(pm)) popHoldStart(pm, t); else t.click();
+      }
     }, FLICK_MS);
   }, true);
+
+  /* Popup phóng to từ nút đã bấm, đóng thì thu về nút đó (chủ game yêu cầu 29/11/2026; chỉ máy tính > 720px, điện thoại popup là màn toàn trang;
+     mọi popup .modal / .pk-modal / .tb-umod của mọi game, game mới không phải làm gì). POP_MS 300 ms.
+     - Nút: xử lý nhún ở trên ghi popOpener (nút + vị trí lúc chạy việc). Popup nào hiện ra trong 400 ms sau đó thì thẻ popup phóng từ nút
+       (dời tâm + thu nhỏ bằng bề ngang nút, mờ -> rõ), nền tối hiện dần. Popup tự bật lên không do bấm nút (hết ván, online) thì hiện như cũ.
+     - Đóng: popup thật ẩn ngay (game không phải chờ), hiệu ứng chạy trên bản sao ([data-tb-ghost], không bấm được) thu về nút đã mở nó
+       nếu nút còn thấy trên màn (vd. về lại màn bắt đầu), không thì thu nhỏ tại chỗ rồi mờ đi.
+     - Đổi từ popup này sang popup khác trong cùng một lần bấm: popup cũ tắt ngay, popup mới phóng từ nút. Ngược lại (popup con đóng, popup
+       cha hiện lại, vd. Luật chơi mở từ bảng Ván mới): popup con thu về nút trong popup cha, popup cha hiện ngay. */
+  const POP_MS = 300, POP_SEL = ".modal, .pk-modal, .tb-umod";
+  const POP_IN = "cubic-bezier(.2,.8,.25,1)", POP_OUTE = "cubic-bezier(.45,0,.6,1)";
+  let popOpener = null;
+  const POP_FROM = new WeakMap(), POP_SCROLL = new WeakMap();
+  const popCardOf = m => m.querySelector(":scope > .card, :scope > .tb-ucard");
+  const popIsOpen = m => !m.hidden && !m.hasAttribute("data-tb-ghost") && m.isConnected && getComputedStyle(m).display !== "none";
+  const popOpenNow = () => new Set([...document.querySelectorAll(POP_SEL)].filter(popIsOpen));
+  const clearBg = c => c.replace(/rgba?\(([^)]*)\)/, (_, v) => { const p = v.split(","); return `rgba(${p[0]},${p[1]},${p[2]},0)`; });
+  function popVisible(el) {
+    if (!el || !el.isConnected) return null;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && getComputedStyle(el).visibility !== "hidden" ? r : null;
+  }
+  const toRect = (c, r) => {   // transform đưa thẻ (ô c) về tâm ô r, bề ngang bằng r
+    const s = Math.max(.04, Math.min(1, r.width / c.width));
+    return `translate(${(r.left + r.width / 2) - (c.left + c.width / 2)}px, ${(r.top + r.height / 2) - (c.top + c.height / 2)}px) scale(${s})`;
+  };
+  function popOpen(m, r) {
+    const card = popCardOf(m); if (!card) return;
+    const c = card.getBoundingClientRect(); if (!c.width) return;
+    card.animate([{ transform: toRect(c, r), opacity: 0, easing: POP_IN }, { opacity: 1, offset: .35 }, { transform: "none", opacity: 1 }], { duration: POP_MS, easing: "linear" });
+    const bg = getComputedStyle(m).backgroundColor;
+    if (bg && bg !== "transparent") m.animate([{ backgroundColor: clearBg(bg) }, { backgroundColor: bg }], { duration: POP_MS, easing: "ease-out" });
+  }
+  function popClose(m, el, oa) {
+    const card0 = popCardOf(m); if (!card0) return;
+    const g = m.cloneNode(true);
+    if (oa && "class" in oa) { if (oa.class == null) g.removeAttribute("class"); else g.setAttribute("class", oa.class); }
+    if (oa && "style" in oa) { if (oa.style == null) g.removeAttribute("style"); else g.setAttribute("style", oa.style); }
+    g.hidden = false; g.setAttribute("data-tb-ghost", ""); g.setAttribute("aria-hidden", "true"); g.inert = true; g.style.pointerEvents = "none"; g.style.animation = "none";
+    if (m.isConnected) m.after(g); else document.body.appendChild(g);
+    if (getComputedStyle(g).display === "none") { g.remove(); return; }
+    const gc = popCardOf(g); gc.scrollTop = POP_SCROLL.get(card0) || 0;   // giữ chỗ đang cuộn (popup thật đã ẩn nên không đọc được nữa)
+    const c = gc.getBoundingClientRect(), r = popVisible(el);
+    gc.animate([{ transform: "none", opacity: 1, easing: POP_OUTE }, { opacity: 1, offset: .6 }, { transform: r ? toRect(c, r) : "scale(.85)", opacity: 0 }], { duration: POP_MS, easing: "linear", fill: "forwards" });
+    const bg = getComputedStyle(g).backgroundColor;
+    const a = g.animate([{ backgroundColor: bg }, { backgroundColor: clearBg(bg) }], { duration: POP_MS, easing: "ease-in", fill: "forwards" });
+    a.finished.then(() => g.remove(), () => g.remove());
+  }
+  /* Nút "Bắt đầu ván mới" (#modeStart mọi game, #pkModeStart game đố) trên máy tính: popup thu nhỏ trước (POP_MS), xong mới chạy việc của nút, để hiệu ứng mở ván
+     (chia bài, xếp quân...) bắt đầu sau khi popup đã tắt hẳn (chủ game yêu cầu 29/11/2026; trước đây ván chạy ngay lúc popup còn đang thu).
+     Trong lúc chờ popup thật chỉ bị ẩn bằng visibility (game vẫn đọc được lựa chọn), bản sao chạy hiệu ứng thu. Game bấm xong mà vẫn giữ
+     popup (vd. báo lỗi mã phòng) thì popup hiện lại. */
+  const POP_SKIP = new WeakSet();
+  function popHoldStart(m, btn) {
+    try { popClose(m, POP_FROM.get(m), null); } catch (e) { console.error(e); }
+    POP_SKIP.add(m); m.style.visibility = "hidden";
+    setTimeout(() => {
+      m.style.visibility = "";
+      if (popOpener) popOpener.t = performance.now();   // popup mở tiếp theo (vd. phòng online) phóng từ chỗ nút này
+      if (btn.isConnected && !btn.disabled) btn.click();
+      if (popIsOpen(m)) POP_SKIP.delete(m);
+    }, POP_MS);
+  }
+  document.addEventListener("scroll", e => { const t = e.target; if (t && t.closest && t.closest(POP_SEL)) POP_SCROLL.set(t, t.scrollTop); }, true);
+  function popWatch() {
+    let openSet = popOpenNow();
+    new MutationObserver(ms => {
+      let hit = false; const old = new Map();
+      for (const m of ms) {
+        const t = m.target;
+        if (m.type === "attributes") {
+          if (!(t.matches && t.matches(POP_SEL)) || t.hasAttribute("data-tb-ghost")) continue;
+          hit = true;
+          let r = old.get(t); if (!r) old.set(t, r = {});
+          if (!(m.attributeName in r)) r[m.attributeName] = m.oldValue;
+        } else if (!hit) {
+          for (const n of [...m.addedNodes, ...m.removedNodes]) if (n.nodeType === 1 && !n.hasAttribute("data-tb-ghost") && (n.matches(POP_SEL) || n.querySelector(POP_SEL))) { hit = true; break; }
+        }
+      }
+      if (!hit) return;
+      const now = popOpenNow(), opened = [...now].filter(m => !openSet.has(m)), closed = [...openSet].filter(m => !now.has(m));
+      openSet = now;
+      if (innerWidth <= 720 || (!opened.length && !closed.length)) return;
+      const o = popOpener && performance.now() - popOpener.t < 400 ? popOpener : null;
+      const backTo = new Set();
+      const closing = closed.map(m => { const f = POP_FROM.get(m), back = f && opened.find(x => x.contains(f)); if (back) backTo.add(back); return { m, f, back: !!back }; });
+      for (const c of closing) if (POP_SKIP.has(c.m)) POP_SKIP.delete(c.m); else if (c.back || !opened.length) { try { popClose(c.m, c.f, old.get(c.m)); } catch (e) { console.error(e); } }
+      for (const m of opened) {
+        if (backTo.has(m)) continue;   // popup cha hiện lại: giữ nút đã mở nó từ trước
+        if (!o || m.contains(o.el)) { POP_FROM.delete(m); continue; }
+        POP_FROM.set(m, o.el); popOpener = null;
+        try { popOpen(m, o.rect); } catch (e) { console.error(e); }
+      }
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ["hidden", "class", "style"] });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", popWatch); else popWatch();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", uiAudio); else uiAudio();
 
   /* Âm thanh dạng file dùng chung (chủ game gửi 11/2026): chip = đặt chip (cược, ante), pot = đẩy hết chip vào pot, check = gõ bàn khi check.
@@ -901,7 +1641,9 @@
 
   document.documentElement.lang = LANG;
   window.TB = {
-    closeX, paintCredits, subParen, getName, setName, preloadSfx, playSfx, mountStart, showStart, hideStart, startOpen,
+    closeX, paintCredits, subParen, getName, setName, getAvatar, setAvatar, avatar, cleanName, cleanAv, esc, vsBar, vsFit, NAME_MAX,
+    me: () => ({ name: USER.name, av: USER.av }), onUser: cb => userListeners.push(cb), openUser, closeUser, userOpen,
+    preloadSfx, playSfx, mountStart, showStart, hideStart, startOpen,
     get lang() { return LANG; }, setLang, onLang: cb => listeners.push(cb), t, GAMES, ROOT,
     mountHeader,
     mountHome() { document.body.classList.add("tb-home"); renderHome(document.getElementById("tb-main")); footer(); },

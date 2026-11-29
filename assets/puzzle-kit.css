@@ -23,6 +23,8 @@
 .pk-chip.opp{border-color:#f1b5b0} .pk-chip.opp b{color:var(--tb-red)}
 .pk-chip.warn b{color:var(--tb-red)}
 .pk-chip small{font-size:12px;color:var(--tb-faint);font-weight:700}
+.pk-chip .tb-av{--av:24px;align-self:center}
+.pk-nm{max-width:9em;overflow:hidden;text-overflow:ellipsis}
 .pk-oppst{font-size:13px;color:var(--tb-muted);font-weight:700;padding:0 4px}
 .pk-oppst.bad{color:var(--tb-red)}
 
@@ -143,6 +145,7 @@
   .pk-bar{gap:6px;margin-bottom:8px;min-height:0}
   .pk-chip{padding:5px 9px;font-size:12px;gap:5px}
   .pk-chip b{font-size:16px}
+  .pk-chip .tb-av{--av:20px}
   .pk-main{grid-template-columns:1fr;gap:10px}
   .pk-stage{min-height:300px;padding:8px;border-radius:14px}
   .pk-side{gap:8px}

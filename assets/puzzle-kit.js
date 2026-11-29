@@ -385,7 +385,11 @@
   const PEER_SRI = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_LEN = 5;
   const GRACE = 900, NEXT_DELAY = 4000, COUNTDOWN = 3;
-  const NET = { peer: null, conn: null, role: null, code: "", playing: false, rm: { me: false, them: false }, gen: 0, H: null };
+  const NET = { peer: null, conn: null, role: null, code: "", playing: false, rm: { me: false, them: false }, gen: 0, H: null, opp: null };   // opp: {name, av} của đối thủ (tên + avatar)
+  /* Tên + avatar: mình = TB.me(); đối thủ = NET.opp (nhận qua tin hello/start/who; thiếu thì "Đối thủ"/"Opponent" + avatar 0) */
+  const meInfo = () => { const m = window.TB ? TB.me() : { name: "", av: 0 }; return { name: m.name, av: m.av }; };
+  const setOpp = d => { NET.opp = { name: (window.TB && TB.cleanName(d && d.name)) || tr("c_opp"), av: window.TB ? TB.cleanAv(d && d.av) : 0 }; };
+  const oppInfo = () => NET.opp || { name: tr("c_opp"), av: 0 };
   const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
   const newCode = () => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
   const netOpen = () => !!(NET.conn && NET.conn.open);
@@ -456,7 +460,7 @@
     peer.on("error", e => { if (gen === NET.gen) netError(e); });
   }
   function bindConn(conn, gen) {
-    conn.on("open", () => { if (gen === NET.gen && NET.role === "guest") conn.send({ t: "hello", v: G.proto }); });
+    conn.on("open", () => { if (gen === NET.gen && NET.role === "guest") conn.send({ t: "hello", v: G.proto, ...meInfo() }); });
     conn.on("data", d => { if (gen === NET.gen) onNetData(d); });
     conn.on("close", () => { if (gen === NET.gen && NET.conn === conn) onNetLost(); });
     conn.on("error", () => { if (gen === NET.gen && NET.conn === conn) onNetLost(); });
@@ -472,7 +476,7 @@
   }
   function hostStartMatch() {
     const seed = randSeed(), level = ST.nextLevel || ST.level;   // chủ phòng có thể đã đổi mức trên thẻ hết trận
-    netSend({ t: "start", v: G.proto, seed, level });
+    netSend({ t: "start", v: G.proto, seed, level, ...meInfo() });
     beginMatch(seed, level);
     later(hostNextRound, 900);
   }
@@ -570,11 +574,16 @@
       case "hello":
         if (NET.role !== "host" || NET.playing) return;
         if (d.v !== G.proto) { netSend({ t: "err", code: "version" }); const c = NET.conn; NET.conn = null; setTimeout(() => c && c.close(), 500); return; }
+        setOpp(d);
         return hostStartMatch();
+      case "who":   // đối thủ đổi tên/avatar giữa chừng
+        setOpp(d); if (NET.playing) renderBar();
+        return;
       case "start":
         if (NET.role !== "guest") return;
         if (d.v !== G.proto) return netFail("n_err_version");
         if (!Number.isInteger(d.seed)) return netDesync();
+        setOpp(d);
         return beginMatch(d.seed >>> 0, (G.online.levels || []).includes(d.level) ? d.level : defLevel());
       case "round":
         if (NET.role !== "guest" || !NET.playing || ST.over) return;
@@ -643,7 +652,7 @@
     NET.gen++;
     if (bye) try { netSend({ t: "bye" }); } catch (e) {}
     const peer = NET.peer, conn = NET.conn;
-    NET.peer = NET.conn = null; NET.playing = false; NET.rm = { me: false, them: false }; NET.H = null;
+    NET.peer = NET.conn = null; NET.playing = false; NET.rm = { me: false, them: false }; NET.H = null; NET.opp = null;
     if (peer || conn) setTimeout(() => { try { if (conn) conn.close(); } catch (e) {} try { if (peer) peer.destroy(); } catch (e) {} }, bye ? 400 : 0);
   }
 
@@ -667,7 +676,9 @@
     } else if (ST.mode === "online") {
       const O = G.online, left = O.roundMs && ST.phase === "play" ? O.roundMs - (now() - ST.startAt) : null;
       const prog = G.progressText && ST.k && (ST.phase === "play" || ST.phase === "sent") ? G.progressText(ST.puzzle, ST.oppProg) : "";
-      bar.innerHTML = `<span class="pk-chip me">${tr("c_you")} <b>${ST.me}</b></span><span class="pk-chip opp">${tr("c_opp")} <b>${ST.opp}</b></span>
+      // hai chip: avatar + tên của từng người (mình trái, đối thủ phải), kèm số điểm
+      const me = meInfo(), opp = oppInfo(), avOf = x => (window.TB ? TB.avatar(x.av) : "");
+      bar.innerHTML = `<span class="pk-chip me">${avOf(me)}<span class="pk-nm">${esc(me.name)}</span> <b>${ST.me}</b></span><span class="pk-chip opp">${avOf(opp)}<span class="pk-nm">${esc(opp.name)}</span> <b>${ST.opp}</b></span>
         <span class="pk-chip">${tr("c_round")} <b>${ST.k || "-"}</b><small>· ${O.target} ${LANG === "vi" ? "điểm thắng" : "to win"}</small></span>
         ${left !== null ? `<span class="pk-chip${left < 20000 ? " warn" : ""}">${tr("c_left")} <b id="pkClock">${fmtTime(left)}</b></span>` : `<span class="pk-chip">${tr("c_time")} <b id="pkClock">${fmtTime(curTime())}</b></span>`}
         ${prog ? `<span class="pk-oppst">${esc(prog)}</span>` : ""}${ST.oppNote && ST.phase !== "result" && ST.phase !== "done" ? `<span class="pk-oppst bad">${esc(ST.oppNote)}</span>` : ""}`;
@@ -905,6 +916,7 @@
   function start(game) {
     G = game;
     buildDom(); applyStatic(); bindEvents(); render();
+    if (window.TB && TB.onUser) TB.onUser(() => { if (netOpen()) netSend({ t: "who", ...meInfo() }); if (ST.mode === "online") renderBar(); });   // đổi tên/avatar: gửi cho đối thủ, vẽ lại thanh
     const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
     if (room.length === CODE_LEN) {   // mở từ link mời: vào phòng luôn
       try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}

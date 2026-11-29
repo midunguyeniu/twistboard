@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cờ Ca-rô Cược Điểm · Twistboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/platform.css">
 <script src="../../assets/platform.js"></script>
 <style>
@@ -74,7 +74,11 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .pdot.c1{background:var(--st-1)} .pdot.c2{background:var(--st-2);box-shadow:0 0 0 1px #d8d2c2,0 2px 3px rgba(0,0,0,.25)}
 .pinfo{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .pinfo b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pinfo span{font-size:11px;font-weight:700;color:var(--muted)}
+.pwho{display:flex;align-items:center;gap:7px;min-width:0}
+.pav{flex:none;display:inline-flex}
+.pav .tb-av{--av:28px}
+.ptx{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.ptx span{font-size:11px;font-weight:700;color:var(--muted)}
 .pinfo em{font-style:normal;font-family:var(--tb-font-brand);font-weight:800;font-size:18px;color:var(--gold-ink)}
 .h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);font-weight:800;display:flex;justify-content:space-between;gap:8px}
 .h3 span{color:var(--muted);letter-spacing:0;text-transform:none}
@@ -148,7 +152,6 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #segLevel button.on[data-v="80"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
 #segLevel button.on[data-v="100"]{background:#e5453b;border-color:#e5453b;color:#fff}
 #segLevel button.on[data-v="160"]{background:#9b59e0;border-color:#9b59e0;color:#fff}
-@media (max-width:600px){#segLevel{flex-wrap:nowrap}#segLevel button{flex:1 1 0!important;min-width:0;padding:10px 0;font-size:min(16px,3.7vw)}}   /* điện thoại: 5 mức sao một hàng */
 .off{opacity:.28;filter:grayscale(1)}
 .off .seg button.on{background:var(--btn);color:var(--text);border-color:var(--line)}
 #levelNote{min-height:2.8em;line-height:1.4;margin:6px 0 0}
@@ -202,8 +205,8 @@ body.portrait .side{width:var(--S)}
     </div>
     <aside class="side">
       <div class="players">
-        <section class="panel" id="panel-1"><span class="pdot c1"></span><div class="pinfo"><b></b><span class="role"></span><span class="pts"></span></div></section>
-        <section class="panel" id="panel-2"><span class="pdot c2"></span><div class="pinfo"><b></b><span class="role"></span><span class="pts"></span></div></section>
+        <section class="panel" id="panel-1"><span class="pdot c1"></span><div class="pinfo"><div class="pwho"><span class="pav"></span><div class="ptx"><b></b><span class="role"></span><span class="pts"></span></div></div></div></section>
+        <section class="panel" id="panel-2"><span class="pdot c2"></span><div class="pinfo"><div class="pwho"><span class="pav"></span><div class="ptx"><b></b><span class="role"></span><span class="pts"></span></div></div></div></section>
       </div>
       <section class="card2" id="action" hidden></section>
       <section class="card2" id="result" hidden></section>
@@ -855,11 +858,15 @@ const PEER_SRC = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
 const PEER_SRI = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
 const PEER_PREFIX = "pointgomoku-";
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_LEN = 5;
-const NET = { peer: null, conn: null, role: null, code: "", playing: false, rm: { me: false, them: false }, gen: 0, q: Promise.resolve() };
+const NET = { peer: null, conn: null, role: null, code: "", playing: false, rm: { me: false, them: false }, gen: 0, q: Promise.resolve(), opp: null };
 const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
 const newCode = () => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
 const netOpen = () => !!(NET.conn && NET.conn.open);
 const netSend = d => { if (netOpen()) NET.conn.send(d); };
+/* tên + avatar: của mình lấy từ TB (đổi ở màn User), đối thủ online lấy từ tin hello/start/who đã lọc bằng TB.cleanName / TB.cleanAv */
+const meInfo = () => ({ name: TB.getName(), av: TB.getAvatar() });
+const oppFrom = d => ({ name: TB.cleanName(d.name || "") || tr("opp"), av: TB.cleanAv(d.av) });
+const playerOf = c => c === me() ? meInfo() : isBot(c) ? { name: "AI", av: "bot" } : (NET.opp || { name: tr("opp"), av: 0 });
 const stateHash = () => G ? G.moves.join(",") + "|" + G.round + "|" + G.bank[1] + "," + G.bank[2] + "|" + G.chooser : "";
 const inviteLink = code => location.href.split("#")[0] + "#room=" + code;
 async function sha(s) {
@@ -931,7 +938,7 @@ async function netJoin(code) {
   peer.on("error", e => { if (gen === NET.gen) netError(e); });
 }
 function bindConn(conn, gen) {
-  conn.on("open", () => { if (gen === NET.gen && NET.role === "guest") conn.send({ t: "hello", v: NET_PROTO }); });
+  conn.on("open", () => { if (gen === NET.gen && NET.role === "guest") conn.send({ t: "hello", v: NET_PROTO, ...meInfo() }); });
   conn.on("data", d => { if (gen === NET.gen) NET.q = NET.q.then(() => gen === NET.gen ? onNetData(d) : null).catch(e => console.warn(e)); });
   conn.on("close", () => { if (gen === NET.gen && NET.conn === conn) onNetLost(); });
   conn.on("error", () => { if (gen === NET.gen && NET.conn === conn) onNetLost(); });
@@ -942,7 +949,7 @@ function beginOnlineGame() {
 }
 function hostStartGame() {
   const first = Math.random() < .5 ? 1 : 2;
-  netSend({ t: "start", v: NET_PROTO, first });
+  netSend({ t: "start", v: NET_PROTO, first, ...meInfo() });
   MODE.human = 1; beginOnlineGame(); newGame(false, first);
 }
 function tryReveal() {
@@ -971,10 +978,12 @@ function onNetData(d) {
     case "hello":
       if (NET.role !== "host" || NET.playing) return;
       if (d.v !== NET_PROTO) { netSend({ t: "err", code: "version" }); const c = NET.conn; NET.conn = null; setTimeout(() => c.close(), 500); return; }
+      NET.opp = oppFrom(d);
       return hostStartGame();
     case "start":
       if (NET.role !== "guest") return;
       if (d.v !== NET_PROTO) return netFail("n_err_version");
+      NET.opp = oppFrom(d);
       MODE.human = 2; beginOnlineGame(); newGame(false, d.first === 2 ? 2 : 1);
       return;
     case "ch":
@@ -985,6 +994,7 @@ function onNetData(d) {
       G.commit[them()] = d.h; G.late[them()] = G.late[them()] || !!d.late;
       render(); tryReveal();
       return;
+    case "who": NET.opp = oppFrom(d); return render();
     case "br": return onReveal(d);
     case "rematch":
       if (!G || !G.over || NET.rm.them) return;
@@ -1025,7 +1035,7 @@ function netClose(bye) {
   NET.gen++;
   if (bye) try { netSend({ t: "bye" }); } catch (e) {}
   const peer = NET.peer, conn = NET.conn;
-  NET.peer = NET.conn = null; NET.playing = false; NET.rm = { me: false, them: false }; NET.q = Promise.resolve();
+  NET.peer = NET.conn = null; NET.playing = false; NET.rm = { me: false, them: false }; NET.q = Promise.resolve(); NET.opp = null;
   if (peer || conn) setTimeout(() => { try { if (conn) conn.close(); } catch (e) {} try { if (peer) peer.destroy(); } catch (e) {} }, bye ? 400 : 0);
 }
 
@@ -1077,7 +1087,9 @@ function roleText(c) {
 function renderPanels() {
   for (const c of [1, 2]) {
     const p = $("#panel-" + c);
-    p.querySelector("b").textContent = c === me() ? tr("you") : oppName();
+    const pl = playerOf(c);
+    p.querySelector(".pav").innerHTML = TB.avatar(pl.av);
+    p.querySelector(".ptx b").textContent = pl.name;
     p.title = tr("n_" + c);
     p.querySelector(".role").textContent = roleText(c);
     p.querySelector(".pts").innerHTML = !started ? "" : c === me() ? `<em>${G.bank[c]}</em> P` : tr("pts_hidden");
@@ -1308,6 +1320,7 @@ window.addEventListener("resize", fit);
 /* ---------- KHỞI ĐỘNG ---------- */
 (function init() {
   applyI18n(); fit(); newGame(true);
+  if (window.TB && TB.onUser) TB.onUser(() => { if (netOpen()) netSend({ t: "who", ...meInfo() }); render(); });   // đổi tên/avatar giữa chừng thì gửi lại cho đối thủ
   const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
   if (room.length === CODE_LEN) {
     try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
