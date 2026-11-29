@@ -102,7 +102,11 @@ button:active:not(:disabled){transform:scale(.95)}
 .pl.me{background:#fffbea}
 .pl.cur{border-color:var(--ink);background:#fffdf6;box-shadow:0 0 0 3px rgba(43,33,24,.15);animation:turnp 1.2s ease-in-out infinite}
 @keyframes turnp{50%{box-shadow:0 0 0 3px rgba(43,33,24,.03)}}
-.pl.done{opacity:.6}
+/* người đã đặt xong: phủ lớp tối thay cho làm mờ (chủ game yêu cầu 29/11/2026); dấu ✓ (.ord) và nhãn Ưu tiên (.tbk) nằm trên lớp tối */
+.pl.done::after,#players.wait .pl::after{content:"";position:absolute;inset:-2px;border-radius:12px;background:rgba(24,20,16,.38);pointer-events:none;z-index:1}
+#players.wait .pl:not(.done)::after{animation:plDim .25s}   /* chờ vòng tiếp (#players.wait) thì mọi ghế cùng tối (chủ game 29/11/2026); ghế đã tối từ trước thì không hiện dần lại */
+@keyframes plDim{from{opacity:0}}
+.pl.done .tbk,#players.wait .tbk{z-index:2}
 .ph{display:flex;align-items:center;gap:5px;max-width:100%;min-width:0}
 .ph b{font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .av{--av:22px;width:var(--av);height:var(--av);flex:none;position:relative}
@@ -159,7 +163,7 @@ button:active:not(:disabled){transform:scale(.95)}
 #mCards{display:grid;grid-template-columns:repeat(7,auto);gap:8px;justify-content:center}
 #mCards .rc{--cw:calc(var(--ps) * 60 / 42);cursor:pointer}
 #mCards .rc.used{cursor:default}
-#mCards .rc:not(.used):not(.sel):hover{transform:translateY(-3px)}
+#mCards:not(.locked) .rc:not(.used):not(.sel):hover{transform:translateY(-3px)}
 #mCards.locked .rc{cursor:default}
 #mChips{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:8px 18px;border-radius:999px;background:#fff;border:1.5px solid #d8d4ca}
 .cslot{display:flex;align-items:flex-end;gap:9px;cursor:pointer;background:none;border:none;padding:0}
@@ -180,6 +184,9 @@ button:active:not(:disabled){transform:scale(.95)}
 .hb:disabled{opacity:.35;cursor:not-allowed}
 .hb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--tb-font);font-size:11px;font-weight:800;opacity:.75;letter-spacing:0}
 #mine.idle #mCards .rc,#mine.idle #mChips{opacity:.45}
+/* chờ vòng tiếp: bài + chip mờ đi cho biết chưa bấm được (chủ game yêu cầu 29/11/2026) */
+#mCards,#mChips{transition:filter .25s}
+#mine.wait #mCards,#mine.wait #mChips{filter:brightness(.6)}   /* tối đi thay vì mờ trắng (chủ game 29/11/2026) */
 
 /* kết quả vòng */
 
@@ -557,7 +564,7 @@ const I18N = {
     p_turn: "Tới lượt bạn: <b>{0}</b> vào <b>cân {1}</b>", p_turn_rb: "Tới lượt bạn: chọn cân cho <b>{0}</b>", p_turn_rb_sub: "Bấm vào một cân ở trên.",
     p_wait: "Chờ <b>{0}</b> đặt đá", p_reveal: "Lật bài: chip trước, lá sau", p_done: "Hết vòng {0}", p_over: "Hết ván",
     p_sub_pass: "sau {0}",
-    b_lock: "Đánh bộ này", b_place: "Đặt đá lên cân", b_pass: "Đặt sau", b_next: "Vòng tiếp", b_next_in: "Vòng tiếp ({0})", b_wait_host: "Chờ chủ phòng", b_again: "Ván mới", b_view: "Xem bảng điểm",
+    b_lock: "Đánh bộ này", b_place: "Đặt đá lên cân", b_pick_st: "Chọn cân để đặt", b_pass: "Đặt sau", b_next: "Vòng tiếp", b_next_in: "Vòng tiếp ({0})", b_wait_host: "Chờ chủ phòng", b_again: "Ván mới", b_view: "Xem bảng điểm",
    
     i_round: "Vòng <b>{0}</b>/{1}", i_set: "Bộ {0}/2", i_mode_bot: "Đấu AI Bot", i_mode_online: "Online · phòng {0}", i_bots: "AI Bot: {0}", i_timer: "Giờ online: chọn lá 45 giây, lượt đặt 20 giây; hết giờ AI Bot làm hộ.",
     i_stdg: "Điểm phạt",
@@ -615,7 +622,7 @@ const I18N = {
     p_turn: "Your turn: <b>{0}</b> onto <b>{1}</b>", p_turn_rb: "Your turn: choose a scale for <b>{0}</b>", p_turn_rb_sub: "Tap one of the scales above.",
     p_wait: "Waiting for <b>{0}</b> to place", p_reveal: "Reveal: chips first, then cards", p_done: "Round {0} over", p_over: "Game over",
     p_sub_pass: "after {0}",
-    b_lock: "Play", b_place: "Place the rock", b_pass: "Skip", b_next: "Next round", b_next_in: "Next round ({0})", b_wait_host: "Waiting for the host", b_again: "New game", b_view: "Standings",
+    b_lock: "Play", b_place: "Place the rock", b_pick_st: "Pick a scale", b_pass: "Skip", b_next: "Next round", b_next_in: "Next round ({0})", b_wait_host: "Waiting for the host", b_again: "New game", b_view: "Standings",
    
     i_round: "Round <b>{0}</b>/{1}", i_set: "Set {0}/2", i_mode_bot: "Vs AI Bots", i_mode_online: "Online · room {0}", i_bots: "AI Bots: {0}", i_timer: "Online timers: 45s to pick, 20s per placement; an AI Bot acts when time runs out.",
     i_stdg: "Penalties",
@@ -1672,6 +1679,8 @@ function renderPrompt() {
 function renderMine() {
   const cards = $("#mCards"), chips = $("#mChips"), ctl = $("#mCtl");
   $("#mine").classList.toggle("idle", !V || V.phase === "idle");
+  $("#mine").classList.toggle("wait", !!(V && V.phase === "done" && !V.over));
+  $("#players").classList.toggle("wait", !!(V && V.phase === "done" && !V.over));
   const hand = V ? V.hand : 0, ch = V ? V.chips : [2, 2, 2, 1], me = V && V.seats[ME];
   const picking = !!(V && V.phase === "pick" && me && !me.picked);
   cards.classList.toggle("locked", !picking);
@@ -1693,7 +1702,7 @@ function renderMine() {
     const mine = V.queue[0] === ME, p = me && me.pick, rb = p && p.k === RAINBOW;
     let passSub = "";
     if (mine && V.canPass) { const after = V.queue.slice(1).filter(x => !V.passed[x]); passSub = `<small>${escH(tr("p_sub_pass", after.map(nameOf).join(", ")))}</small>`; }
-    h = `<button class="hb" data-b="pass" ${mine && V.canPass ? "" : "disabled"}>${tr("b_pass")}${passSub}</button><button class="hb dark" data-b="place" ${mine && (!rb || SEL.st >= 0) ? "" : "disabled"}>${tr("b_place")}</button>`;
+    h = `<button class="hb" data-b="pass" ${mine && V.canPass ? "" : "disabled"}>${tr("b_pass")}${passSub}</button><button class="hb dark" data-b="place" ${mine && (!rb || SEL.st >= 0) ? "" : "disabled"}>${tr(mine && rb && SEL.st < 0 ? "b_pick_st" : "b_place")}</button>`;
   } else if (V.phase === "done") {
     const guest = MODE && MODE.kind === "online" && !isHost();
     h = guest ? `<button class="hb dark" disabled data-b="nextg">${tr("b_wait_host")}</button>` : `<button class="hb dark" data-b="next">${tr("b_next")}</button>`;
