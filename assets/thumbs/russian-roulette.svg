@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+  <radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#232833"/><stop offset="1" stop-color="#0d0f13"/></radialGradient>
+  <radialGradient id="brass" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#ffe7a3"/><stop offset=".45" stop-color="#e7b045"/><stop offset="1" stop-color="#9a6416"/></radialGradient>
+  <radialGradient id="primer" cx=".4" cy=".38" r=".7"><stop offset="0" stop-color="#ffd2a1"/><stop offset=".6" stop-color="#c8743a"/><stop offset="1" stop-color="#7a3d12"/></radialGradient>
+  <radialGradient id="hole" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1e222a"/><stop offset=".7" stop-color="#191c23"/><stop offset="1" stop-color="#121419"/></radialGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="400" height="400" fill="url(#bg)"/>
+<g transform="translate(200 202) scale(.76) translate(-200 -200)">
+<circle cx="200" cy="208" r="150" fill="#12151b" stroke="#45d0de" stroke-opacity=".45" stroke-width="3"/>
+<circle cx="200" cy="208" r="132" fill="#1a1e26"/>
+<circle cx="200" cy="208" r="44" fill="#12151b" stroke="#2a303b" stroke-width="2"/>
+<g stroke="#2e3440" stroke-width="10" stroke-linecap="round">
+  <path d="M200 99v-6M200 317v6" transform="rotate(30 200 208)"/>
+  <path d="M200 99v-6M200 317v6" transform="rotate(90 200 208)"/>
+  <path d="M200 99v-6M200 317v6" transform="rotate(150 200 208)"/>
+</g>
+<!-- 6 ổ: A trên cùng (có đạn), B phải trên (có đạn), F trái trên (đã soi, trống), 3 ổ chưa biết -->
+<g>
+  <circle cx="200" cy="128" r="36" fill="#e5b54a" opacity=".45" filter="url(#glow)"/>
+  <circle cx="200" cy="128" r="33" fill="url(#hole)" stroke="#e5b54a" stroke-width="6"/>
+  <circle cx="200" cy="128" r="21" fill="#6d4610"/><circle cx="200" cy="128" r="19" fill="url(#brass)"/><circle cx="200" cy="128" r="7" fill="#6b3a0f"/><circle cx="200" cy="128" r="6" fill="url(#primer)"/>
+  <circle cx="269" cy="168" r="36" fill="#e5b54a" opacity=".45" filter="url(#glow)"/>
+  <circle cx="269" cy="168" r="33" fill="url(#hole)" stroke="#e5b54a" stroke-width="6"/>
+  <circle cx="269" cy="168" r="21" fill="#6d4610"/><circle cx="269" cy="168" r="19" fill="url(#brass)"/><circle cx="269" cy="168" r="7" fill="#6b3a0f"/><circle cx="269" cy="168" r="6" fill="url(#primer)"/>
+  <circle cx="131" cy="168" r="33" fill="#3b3322" stroke="#e5b54a" stroke-width="6"/><circle cx="131" cy="168" r="11" fill="#0b0c0f"/>
+  <g fill="url(#hole)" stroke="#3a4150" stroke-width="6"><circle cx="269" cy="248" r="33"/><circle cx="200" cy="288" r="33"/><circle cx="131" cy="248" r="33"/></g>
+  <g fill="none" stroke="#5f6878" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M269 233l13 5v9c0 8-6 14-13 17-7-3-13-9-13-17v-9z"/><path d="M200 273l13 5v9c0 8-6 14-13 17-7-3-13-9-13-17v-9z"/><path d="M131 233l13 5v9c0 8-6 14-13 17-7-3-13-9-13-17v-9z"/>
+  </g>
+</g>
+<!-- mũi tên đỏ ở đầu nòng -->
+<path d="M200 20l26 34h-15v24h-22V54h-15z" fill="#ff5548" opacity=".55" filter="url(#glow)"/>
+<path d="M200 20l26 34h-15v24h-22V54h-15z" fill="#ff5548"/>
+</g>
+</svg>

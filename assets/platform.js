@@ -233,6 +233,20 @@
       tags: ["strategy", "online", "ai"], aliases: ["heavy 13", "heavy13", "heavy", "can da", "can 13", "13", "da", "devils plan", "chien thuat", "strategy"],
     },
     {
+      id: "piggy-bank", status: "live", path: "games/piggy-bank/", thumb: "assets/thumbs/piggy-bank.svg",
+      name: { vi: "Heo Đất", en: "Piggy Bank" },
+      meta: { vi: "Đấu máy · Online 4 người", en: "Vs AI · Online 4 players" },
+      tagline: { vi: "Nhớ số xu trong từng con heo, bắt người khai sai", en: "Remember the coins in every pig, catch wrong answers" },
+      tags: ["strategy", "online", "ai"], aliases: ["heo dat", "heo", "piggy bank", "piggy", "ong heo", "xu", "nho", "memory", "devils plan", "chien thuat", "strategy"],
+    },
+    {
+      id: "russian-roulette", status: "live", path: "games/russian-roulette/", thumb: "assets/thumbs/russian-roulette.svg",
+      name: { vi: "Cò Quay Nga", en: "Russian Roulette" },
+      meta: { vi: "Đấu AI · Online 6 người", en: "vs AI · Online 6 players" },
+      tagline: { vi: "6 ổ đạn, 2 viên: dò ổ, xoay nòng, lén đổi đạn để sống sót", en: "6 chambers, 2 rounds: inspect, turn, swap in secret, survive" },
+      tags: ["strategy", "online", "ai"], aliases: ["russian roulette", "roulette", "co quay nga", "co quay", "sung", "o dan", "revolver", "devils plan", "chien thuat", "strategy"],
+    },
+    {
       id: "color-link", status: "live", path: "games/color-link/", thumb: "assets/thumbs/color-link.svg",
       name: { vi: "Nối màu", en: "Color Link" },
       meta: { vi: "Đấu máy · Online 2 người", en: "Vs AI · Online 2 players" },

@@ -59,6 +59,11 @@ button{font-family:inherit;transition:transform .12s ease-out,background-color .
 #head .dots i{width:18px;height:4px;border-radius:3px;background:var(--line)}
 #head .dots i.done{background:var(--ink-2)} #head .dots i.cur{background:var(--acc)}
 #head.multi{grid-template-columns:1fr}
+/* online, màn hẹp: bảng điểm vào nút "Bảng điểm" bên phải thanh đầu, bấm mở popup (chủ game yêu cầu 30/11/2026) */
+#head.multi.sc{grid-template-columns:minmax(0,1fr) auto}
+#head.multi.sc .mid{text-align:left}#head.multi.sc .dots{justify-content:flex-start}
+#head .scbtn{border:0;border-radius:12px;background:var(--tb-orange,#f08c00);color:#fff;font-family:var(--tb-font-display,inherit);font-weight:800;font-size:16px;height:44px;padding:0 18px;cursor:pointer;white-space:nowrap}
+#mScore .plist{margin:12px 0 4px;padding:0}
 
 /* ---------- BÀN CHƠI ---------- */
 #board{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--tb-shadow);padding:18px 20px 20px;min-height:420px}
@@ -95,6 +100,9 @@ button{font-family:inherit;transition:transform .12s ease-out,background-color .
 .hr .bar{height:6px;border-radius:4px;background:#e3e6ed;margin-top:6px;position:relative;overflow:hidden}
 .hr .bar i{position:absolute;z-index:1;left:0;top:0;bottom:0;border-radius:4px;background:var(--bar);transition:width .5s ease-out}
 .hr .bar::after{content:"";position:absolute;left:calc(95% - 2px);top:-2px;bottom:-2px;width:2px;background:#9aa1b2}
+/* màu theo mức % (chủ game chọn 30/11/2026): 10-40% cam, dưới 10% xám đậm; trên 40% xanh lá, ≥95% đỏ như cũ */
+.hr.mid .p{color:#d96f00} .hr.mid .bar i{background:#f08c00}
+.hr.lo .p{color:#4a5163} .hr.lo .bar i{background:#4a5163}
 .hr.cut{background:#fff0ef;border-color:#f1b0aa}
 .hr.cut .p{color:var(--cut)} .hr.cut .bar i{background:var(--cut)} .hr.cut .bar::after{display:none} .hr.cut .tag{color:var(--cut)}
 .hr.rev{background:#f1edff;border-color:#c9bcf3}
@@ -138,20 +146,11 @@ button{font-family:inherit;transition:transform .12s ease-out,background-color .
 .ctr{text-align:center}
 .ctr h2{margin:6px 0 4px;font-size:24px;font-family:var(--tb-font-brand)}
 .ctr p{margin:0 auto 16px;color:var(--ink-2);font-weight:700;max-width:460px;line-height:1.5}
-.envs{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:14px;justify-content:center}
-.env{border:0;background:none;padding:0;cursor:pointer;position:relative;aspect-ratio:4/3}
-.env svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 10px rgba(40,30,10,.18));transition:transform .15s}
-@media (hover:hover){.env:hover svg{transform:translateY(-4px) rotate(-1.5deg)}}
-.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-width:600px;margin:0 auto}
+.words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:520px;margin:0 auto}   /* 6 từ đấu AI: 3 + 3 */
 .wc{border:2px solid #f2c25a;background:#fff8e6;border-radius:14px;padding:14px 8px;font:inherit;font-weight:900;font-size:19px;cursor:pointer;color:var(--ink)}
 .wc small{display:block;font-size:11.5px;color:var(--ink-2);font-weight:800;margin-top:2px}
 .wc:disabled{border-color:var(--line);background:#f3f4f7;color:var(--muted);text-decoration:line-through;cursor:default}
 .wc.static{cursor:default}
-.myenv{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
-.myenv .lbl{font-size:12px;font-weight:900;color:var(--ink-2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
-.myenv .wl{display:flex;gap:6px;flex-wrap:wrap}
-.myenv .wl span{border:1.5px solid #f2c25a;background:#fff8e6;border-radius:9px;padding:3px 10px;font-weight:900;font-size:14px}
-.myenv .wl span.used{border-color:var(--line);background:#f3f4f7;color:var(--muted);text-decoration:line-through}
 
 /* kết quả lượt + tổng kết */
 .res{text-align:center;padding:8px 0 2px}
@@ -165,6 +164,12 @@ button{font-family:inherit;transition:transform .12s ease-out,background-color .
 .bigbtn{display:inline-block;background:var(--tb-orange,#f08c00);color:#fff;border:0;border-radius:14px;padding:12px 26px;font:inherit;font-weight:900;font-size:16px;cursor:pointer}
 .bigbtn.ghost{background:#fff;color:#e07a00;border:2.5px solid var(--tb-orange,#f08c00)}
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.finsp{display:none}
+/* điện thoại: hàng nút cuối ván dính đáy màn hình (chủ game yêu cầu 30/11/2026); nút viền trái, nút cam phải như chân popup */
+@media (max-width:720px){.btns.fin{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--panel,#fff);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(20,30,60,.08);flex-wrap:wrap;gap:8px}
+.btns.fin .note{flex:1 1 100%;order:0;margin:0 0 2px;text-align:center;font-size:13px}
+.btns.fin .bigbtn{flex:1 1 0;min-width:0;order:2;padding:0 10px;min-height:50px;font-size:15.5px;line-height:1.2}.btns.fin .bigbtn.ghost{order:1}
+.finsp{display:block;height:110px}}
 .autonext{font-size:12.5px;color:var(--muted);font-weight:800;margin-top:8px}
 .tab{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:14px}
 .tab th{text-align:left;font-size:11.5px;color:var(--ink-2);font-weight:900;padding:0 6px 5px;border-bottom:2px solid var(--ink)}
@@ -173,6 +178,8 @@ button{font-family:inherit;transition:transform .12s ease-out,background-color .
 .tab td .tb-av{--av:22px;margin-right:6px;vertical-align:middle}
 .tab tr.me td{background:#fff8e6}
 .tab td.n{font-family:var(--tb-font-brand);font-size:18px}
+.tab.turns td.who{white-space:nowrap}.tab.turns .nw{white-space:nowrap}.tab.turns .rs{display:none}
+@media (max-width:720px){.tab.turns th.r,.tab.turns td.r{display:none}.tab.turns td{padding:7px 4px}.tab.turns .rs{display:block;font-size:12px;font-weight:800;color:var(--ink-2);margin-top:2px;line-height:1.3}.tab.turns .rs.safe{color:var(--acc)}}
 .place{font-family:var(--tb-font-brand);font-size:18px;color:var(--gold-ink);width:26px}
 .loading{text-align:center;padding:60px 0;color:var(--ink-2);font-weight:800}
 .spin{width:34px;height:34px;border:4px solid rgba(29,35,51,.15);border-top-color:var(--acc);border-radius:50%;margin:0 auto 14px;animation:spin .9s linear infinite}
@@ -267,6 +274,22 @@ body.wide #side .inp{font-size:16px;padding:12px}
 .trymsg.err{color:var(--cut)}
 #tryList .hr .w{white-space:normal}
 #tryList .hr .ar{color:var(--muted);font-weight:800;margin:0 6px}
+/* 2 ô một hàng, mới nhất ở đầu: kết quả Thử độ giống + danh sách gợi ý trong ván (chủ game yêu cầu 30/11/2026); dòng "Chặng N" chiếm trọn hàng */
+:is(#tryList,#hlist){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-content:start}
+:is(#tryList,#hlist)>:not(.hr){grid-column:1/-1}
+/* mỗi ô: từ + % dòng trên, nhãn (chạm 95% / sai / từ lộ) dòng riêng bên dưới, thanh dính đáy ô (ô cạnh nhau cao bằng nhau) */
+:is(#tryList,#hlist) .hr{padding:8px 11px 10px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;grid-template-areas:"w p" "tag tag" "bar bar";column-gap:8px}
+:is(#tryList,#hlist) .hr .t{display:contents}
+:is(#tryList,#hlist) .hr .w{grid-area:w;font-size:16px;overflow-wrap:anywhere;white-space:normal;align-self:baseline}
+:is(#tryList,#hlist) .hr .p{grid-area:p;font-size:17px;margin:0;align-self:baseline}
+#hlist .hr .tag{grid-area:tag;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-top:1px}#hlist .hr .tag:empty{display:none}
+:is(#tryList,#hlist) .hr .bar{grid-area:bar;align-self:end;margin-top:6px}
+/* điện thoại: ô hẹp nên từ chiếm trọn dòng trên (nhãn "chạm 95%"/"sai" dòng kế), % nằm cạnh thanh ở dòng dưới */
+@media (max-width:720px){:is(#tryList,#hlist) .hr{padding:7px 9px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;grid-template-areas:"w w" "tag tag" "bar p";column-gap:7px}:is(#tryList,#hlist) .hr .w{grid-area:w;font-size:14.5px;margin-bottom:3px;align-self:start}#hlist .hr .tag{grid-area:tag;font-size:11px;margin:-2px 0 3px}:is(#tryList,#hlist) .hr .p{grid-area:p;font-size:15px;margin:0;align-self:end;line-height:1.1}:is(#tryList,#hlist) .hr .bar{grid-area:bar;margin:0 0 5px;align-self:end}#tryList .hr .ar{margin:0 4px}}
+/* riêng danh sách gợi ý trong ván (chủ game chọn 30/11/2026): máy tính nhãn (đạt 95% / AI đoán sai / từ lộ) cùng dòng với từ;
+   điện thoại bỏ thanh %, từ + % dòng trên, nhãn dòng dưới, ô nào cũng cao bằng nhau dù có nhãn hay không */
+@media (min-width:721px){#hlist .hr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto 1fr;grid-template-areas:"w tag p" "bar bar bar"}#hlist .hr .w{overflow-wrap:normal}#hlist .hr .tag{white-space:nowrap;margin:0;align-self:baseline}}
+@media (max-width:720px){#hlist .hr{grid-template-rows:auto auto;grid-template-areas:"w p" "tag tag";align-content:center;min-height:60px;padding:8px 10px}#hlist .hr .bar{display:none}#hlist .hr .w{margin:0;align-self:baseline}#hlist .hr .p{align-self:baseline;line-height:inherit}#hlist .hr .tag{justify-self:end;max-width:100%;white-space:nowrap;margin:2px 0 0}}
 body.portrait .tryin{grid-template-columns:1fr}
 #mTry .sugg{max-height:236px;overflow-y:auto}
 /* máy tính: hộp cao tối đa 92vh, chỉ danh sách kết quả cuộn, ô nhập + Quay lại / Xem % luôn thấy (chủ game yêu cầu 30/11/2026) */
@@ -289,7 +312,7 @@ body.portrait .stg div b{line-height:1}
 body.portrait .wbox b{font-size:24px}
 body.portrait .hr .w{font-size:16px}
 body.portrait .irow .go{min-width:84px;padding:0 12px;font-size:15px}
-body.portrait .envs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+
 body.portrait .words{grid-template-columns:repeat(2,1fr)}
 body.portrait .steps{grid-template-columns:1fr}
 body.portrait .res .big{font-size:34px}
@@ -346,6 +369,14 @@ body.portrait .res .big{font-size:34px}
     <p class="trymsg" id="tryMsg"></p>
     <div class="hlist" id="tryList"></div>
     <div class="foot"><button class="btn" id="tryBack" data-i18n="cancel"></button><button class="btn primary" id="tryGo" data-i18n="try_go"></button></div>
+  </div>
+</div>
+
+<div class="modal" id="mScore" hidden>
+  <div class="card" style="max-width:420px">
+    <h2 data-i18n="h_score"></h2>
+    <ul class="plist" id="plistM"></ul>
+    <div class="foot"><button class="btn primary" id="scoreBack" data-i18n="cancel"></button></div>
   </div>
 </div>
 
@@ -441,11 +472,10 @@ const I18N = {
     load: "Đang tải từ điển...", load_err: "Không tải được từ điển. Kiểm tra mạng rồi thử lại.",
     idle_h: "Chưa bắt đầu", idle_p: "Bấm Ván mới để chọn cách chơi.",
     round: "Vòng {0}", round1: "Một vòng", turn: "Lượt {0}/{1}",
-    w_env: "Chọn phong bì", w_choose: "{0} chọn từ", w_choose_me: "Bạn chọn từ", w_hint: "{0} ra gợi ý", w_hint_me: "Bạn ra gợi ý", w_answer: "Đang đoán", w_res: "Kết quả lượt", w_over: "Hết ván",
+    w_choose: "{0} chọn từ", w_choose_me: "Bạn chọn từ", w_hint: "{0} ra gợi ý", w_hint_me: "Bạn ra gợi ý", w_answer: "Đang đoán", w_res: "Kết quả lượt", w_over: "Hết ván",
     w_attack: "Bạn đoán", w_defend: "Bạn ra đề",
-    env_h: "Chọn một phong bì", env_p: "Mỗi phong bì có 5 từ. Bạn dùng 2 trong số đó làm từ ẩn của mình, mỗi vòng một từ.",
-    ch_h: "Chọn từ để giấu", ch_p: "Chọn một từ trong phong bì. Từ khó gợi ý mà không lộ thì nên để dành cho vòng 2 (điểm nhân đôi).", ch_p1: "Chọn một từ trong phong bì để giấu.",
-    ch_wait: "{0} đang chọn từ", my_env: "Phong bì của bạn",
+    ch_h: "Chọn từ để giấu", ch_p: "Chọn một trong 6 từ của bạn (2 vòng, mỗi vòng giấu một từ). Từ khó gợi ý mà không lộ thì nên để dành cho vòng 2 (điểm nhân đôi).", ch_p1: "Chọn một từ của bạn để giấu.",
+    ch_wait: "{0} đang chọn từ",
     hid_of: "Từ ẩn của {0}", hid_mine: "Từ ẩn của bạn", hid_open: "Từ ẩn",
     stage: "Chặng {0}", hints_h: "Gợi ý", no_hint: "Chưa có gợi ý nào.",
     tag_cut: "đạt 95%", tag_rev: "từ gần nhất (lộ)", tag_wrong: "{0} đoán sai", tag_right: "{0} đoán đúng",
@@ -481,7 +511,7 @@ const I18N = {
     r_h_more: "Cần biết thêm",
     r_m1: "Từ ẩn, gợi ý và câu trả lời đều bằng tiếng Anh. Gợi ý và câu trả lời phải là danh từ có trong từ điển của game (khoảng 40.000 danh từ; gõ vài chữ là có danh sách gợi ý; số nhiều như grapes cũng được). Không dùng chính từ ẩn, không dùng lại từ đã xuất hiện.",
     r_m2: "Gợi ý dưới 95% vẫn hiện cho mọi người. Mỗi gợi ý là thêm một manh mối cho đối thủ.",
-    r_m3: "Từ ẩn là hơn 800 danh từ quen thuộc trong 30 nhóm, như trái cây, con vật, món ăn, đồ trong nhà, nghề nghiệp, xe cộ, địa điểm, thiên nhiên, thời tiết, thể thao, nhạc cụ. Phong bì có 5 từ thuộc 5 nhóm khác nhau, từ của AI không nằm trong phong bì của bạn.",
+    r_m3: "Từ ẩn là hơn 800 danh từ quen thuộc trong 30 nhóm, như trái cây, con vật, món ăn, đồ trong nhà, nghề nghiệp, xe cộ, địa điểm, thiên nhiên, thời tiết, thể thao, nhạc cụ. Chơi với AI bạn có 6 từ thuộc 6 nhóm khác nhau để chọn, từ của AI không trùng với chúng; chơi online mỗi người có 5 từ thuộc 5 nhóm khác nhau.",
     r_m4: "Mỗi ván bạn có 1 lần \"Đoán 2 từ\": trả lời hai từ cùng lúc, đúng một từ là được.",
     r_m5: "% giống do máy tính theo cách từ ngữ hay đi cùng nhau, không phải lúc nào cũng giống cảm nhận của người. Con số thấp cũng là manh mối: đáp án không nằm ở hướng đó.",
     r_h_modes: "Chế độ",
@@ -506,11 +536,10 @@ const I18N = {
     load: "Loading the dictionary...", load_err: "Couldn't load the dictionary. Check your connection and try again.",
     idle_h: "Not started", idle_p: "Press New game to choose a mode.",
     round: "Round {0}", round1: "One round", turn: "Turn {0}/{1}",
-    w_env: "Pick an envelope", w_choose: "{0} picks a word", w_choose_me: "Pick your word", w_hint: "{0} is hinting", w_hint_me: "Your hints", w_answer: "Guessing", w_res: "Turn result", w_over: "Game over",
+    w_choose: "{0} picks a word", w_choose_me: "Pick your word", w_hint: "{0} is hinting", w_hint_me: "Your hints", w_answer: "Guessing", w_res: "Turn result", w_over: "Game over",
     w_attack: "You guess", w_defend: "You hide",
-    env_h: "Pick an envelope", env_p: "Each envelope holds 5 words. Two of them become your hidden words, one per round.",
-    ch_h: "Pick a word to hide", ch_p: "Pick a word from your envelope. Save the one that's hardest to hint without giving away for round 2 (double points).", ch_p1: "Pick a word from your envelope to hide.",
-    ch_wait: "{0} is picking a word", my_env: "Your envelope",
+    ch_h: "Pick a word to hide", ch_p: "Pick one of your 6 words (2 rounds, one hidden word each). Save the one that's hardest to hint without giving away for round 2 (double points).", ch_p1: "Pick one of your words to hide.",
+    ch_wait: "{0} is picking a word",
     hid_of: "{0}'s hidden word", hid_mine: "Your hidden word", hid_open: "Hidden word",
     stage: "Stage {0}", hints_h: "Hints so far", no_hint: "No hints yet.",
     tag_cut: "hit 95%", tag_rev: "closest word (revealed)", tag_wrong: "{0} missed", tag_right: "{0} got it",
@@ -546,7 +575,7 @@ const I18N = {
     r_h_more: "Good to know",
     r_m1: "Hints and answers must be nouns in the game's dictionary (about 40,000 nouns; type a few letters to see suggestions; plurals like grapes are fine). You can't use the hidden word itself or a word already on the board.",
     r_m2: "Hints under 95% stay on the board. Every hint is one more clue for your opponent.",
-    r_m3: "Hidden words are 800+ everyday nouns in 30 groups, such as fruit, animals, food, home, jobs, vehicles, places, nature, weather, sports and instruments. An envelope holds 5 words from 5 different groups, and the AI's words are never in your envelope.",
+    r_m3: "Hidden words are 800+ everyday nouns in 30 groups, such as fruit, animals, food, home, jobs, vehicles, places, nature, weather, sports and instruments. Against the AI you pick from 6 words in 6 different groups, and the AI's words are never among them; online, everyone gets 5 words from 5 different groups.",
     r_m4: "Once per game you may give \"Two answers\": answer two words at once; one right is enough.",
     r_m5: "Similarity comes from how words are used together, so it doesn't always match human intuition. A low number is a clue too: the answer isn't that way.",
     r_h_modes: "Modes",
@@ -584,7 +613,6 @@ function sfx(name, arg) {
     else if (name === "right") [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .08, .22, "triangle", .14));
     else if (name === "send") tone(660, t, .07, "triangle", .08);
     else if (name === "tick") tone(1500, t, .03, "triangle", .06);
-    else if (name === "env") { tone(440, t, .08, "triangle", .08); tone(660, t + .06, .1, "triangle", .08); }
     else if (name === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .1, .28, "triangle", .18));
     else if (name === "lose") [392, 330, 262].forEach((f, i) => tone(f, t + i * .14, .3, "triangle", .15));
   } catch (e) {}
@@ -649,9 +677,9 @@ const RULES_AI = { rounds: 2, gp: [6, 3, 1], mult: [1, 2] };
 const RULES_PARTY = { rounds: 1, gp: [1, 1, 1], mult: [1] };
 
 /* T: ván (chỉ ở máy chủ bàn).
-   mode "ai"|"online"; lang; seed; players [{name, av, bot, lv, left}]; rules; env [[h...]]; envs6 (đấu AI: 6 phong bì cho người chơi);
+   mode "ai"|"online"; lang; seed; players [{name, av, bot, lv, left}]; rules; env [[h...]] (từ của từng ghế: đấu AI người chơi 6 từ, máy 2 từ; online 5 từ);
    order [ghế ra đề theo lượt]; ti (lượt); setter; h (từ ẩn đang chơi, -1 khi chưa chọn); stage 1..3; nh (số gợi ý chặng này);
-   phase env|choose|hint|answer|result|over; log [{st, wi, p, k: hint|reveal|wrong|right, by: [ghế]}]; used (Set chỉ số từ đã xuất hiện lượt này);
+   phase choose|hint|answer|result|over; log [{st, wi, p, k: hint|reveal|wrong|right, by: [ghế]}]; used (Set chỉ số từ đã xuất hiện lượt này);
    ans {ghế: [{t: chữ, h?: đúng, wi?}]}; score []; tok [] (lượt "đoán 2 từ"); usedH [] (từ ẩn đã chơi); hist [{setter, h, got: [ghế], st, safe}];
    clock (đồng hồ ván, ms; đấu AI dừng khi đang mở popup); dl (hạn của pha hiện tại); bot {...} (lịch hành động của máy). */
 let T = null;
@@ -667,13 +695,16 @@ const guessers = () => T.players.map((p, i) => i).filter(i => i !== T.setter && 
 function newTable(mode, lang, players, rules, seed) {
   const r = HW.rng(seed);
   const n = players.length;
-  T = { mode, lang, seed, r, players, rules, n, env: [], envs6: null, order: [], ti: 0, setter: -1, h: -1, stage: 1, nh: 0, phase: "choose",
+  T = { mode, lang, seed, r, players, rules, n, env: [], order: [], ti: 0, setter: -1, h: -1, stage: 1, nh: 0, phase: "choose",
     log: [], used: new Set(), ans: {}, score: players.map(() => 0), tok: players.map(() => 1), usedH: [], hist: [], clock: 0, dl: 0, bot: {}, res: null };
   if (mode === "ai") {
-    T.envs6 = HW.makeEnvelopes(DATA[lang], HW.ENV_N, r);
-    T.phase = "env";
+    // không có bước chọn phong bì (chủ game bỏ 30/11/2026): người chơi được 6 từ thuộc 6 nhóm, tới lượt ra đề thì chọn thẳng; AI 2 từ ngoài 6 từ đó
+    T.env[0] = HW.makeEnvelopes(DATA[lang], 1, r, [], HW.AI_PICK)[0];
     const f = r() < .5 ? 0 : 1;
     T.order = [f, 1 - f, 1 - f, f];      // vòng 2 bắt đầu bằng vai ngược lại
+    T.env[1] = HW.botWords(DATA[lang], T.env[0], r);
+    needRows(DATA[lang], T.env[1]);   // tải trước hàng của 2 từ của AI; từ của người chơi tải lúc chọn (mỗi hàng ~40 KB)
+    startTurn();
   } else {
     T.env = HW.makeEnvelopes(DATA[lang], n, r);
     T.order = HW.shuffle(players.map((p, i) => i), r);
@@ -688,15 +719,6 @@ function startTurn() {
   changed();
 }
 const freeWords = s => T.env[s].filter(h => !T.usedH.includes(h));
-function actEnv(s, i) {
-  if (!T || T.phase !== "env" || s !== 0 || !T.envs6[i]) return;
-  T.env[0] = T.envs6[i];
-  T.env[1] = HW.botWords(DATA[T.lang], T.env[0], T.r);
-  needRows(DATA[T.lang], T.env[1]);   // tải trước hàng của 2 từ của AI; từ của người chơi tải lúc chọn (mỗi hàng ~40 KB)
-  T.envPick = i;
-  sfx("env");
-  startTurn();
-}
 function actChoose(s, h) {
   if (!T || T.phase !== "choose" || s !== T.setter || !freeWords(s).includes(h)) return;
   T.h = h; T.usedH.push(h);
@@ -820,6 +842,7 @@ function openTry(from) {
   loadData("en").then(Dd => loadVr(Dd)).then(() => { if (!TRY.busy) tryMsg(""); }, () => tryMsg("try_err", true));
   setTimeout(() => { const a = $("#tryA"); if (!PORTRAIT) (a.value ? $("#tryB") : a).focus(); }, 60);
 }
+const pBand = p => p < 10 ? "lo" : p < 40 ? "mid" : "";   // màu % thấp (gợi ý thường + Thử độ giống)
 function renderTry() {
   const L = $("#tryList");
   if (!TRY.list.length) { L.innerHTML = `<div class="empty" data-i18n="try_empty">${tr("try_empty")}</div>`; return; }
@@ -827,7 +850,7 @@ function renderTry() {
   const have = L.children.length;
   for (let i = have; i < TRY.list.length; i++) {
     const x = TRY.list[i];
-    L.insertAdjacentHTML("afterbegin", `<div class="hr ${x.p >= HW.CUT ? "cut" : ""}"><div class="t"><span class="w">${escH(x.a)}<span class="ar">→</span>${escH(x.b)}</span><span class="p">${pctTxt(x.p)}<small>%</small></span></div><div class="bar"><i style="width:0" data-w="${x.p}"></i></div></div>`);
+    L.insertAdjacentHTML("afterbegin", `<div class="hr ${x.p >= HW.CUT ? "cut" : pBand(x.p)}"><div class="t"><span class="w">${escH(x.a)}<span class="ar">→</span><wbr>${escH(x.b)}</span><span class="p">${pctTxt(x.p)}<small>%</small></span></div><div class="bar"><i style="width:0" data-w="${x.p}"></i></div></div>`);
   }
   requestAnimationFrame(() => L.querySelectorAll(".bar i[data-w]").forEach(e => { e.style.width = e.dataset.w + "%"; e.removeAttribute("data-w"); }));
 }
@@ -929,10 +952,10 @@ function viewFor(s) {
     rules: T.rules, ti: T.ti, nt: T.order.length, setter: T.setter, stage: T.stage, nh: T.nh, phase: T.phase,
     h: (T.setter === s || open) ? T.h : -1,
     log: T.log, score: T.score, tok: T.tok,
-    env: T.env[s] || [], usedH: T.usedH, envN: T.phase === "env" ? T.envs6.length : 0,
+    env: T.env[s] || [], usedH: T.usedH,
     done: T.players.map((p, i) => !!T.ans[i]), myAns: (T.ans[s] || []).map(a => a.t),
     left: T.dl ? Math.max(0, T.dl - T.clock) : 0, total: T.phase === "hint" ? (T.htot || HW.HINT_MS) : T.phase === "answer" ? HW.ANSWER_MS : T.phase === "choose" ? CHOOSE_MS : T.mode === "ai" ? RESULT_AI_MS : RESULT_MS,
-    res: T.res, hist: open || T.phase !== "env" ? T.hist : [],
+    res: T.res, hist: T.hist,
   };
 }
 let VAT = 0;   // mốc nhận V (để đếm giờ ở máy khách)
@@ -1193,7 +1216,6 @@ function guestData(d) {
 
 /* ---------- hành động của mình (chủ bàn gọi thẳng, khách gửi đi) ---------- */
 const isHostSide = () => !!T;
-function doEnv(i) { if (isHostSide()) actEnv(VSEAT, i); }
 function doChoose(h) { if (isHostSide()) actChoose(VSEAT, h); else netSend({ t: "choose", h }); }
 function doHint(text) {
   const c = checkHint(D(), V.h, new Set(V.log.map(x => x.wi)), text);
@@ -1225,7 +1247,6 @@ const word = wi => escH(D().words[wi]);
 const hword = h => escH(HW.hidWord(D(), h)).toUpperCase();
 const LOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="#5f6880" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
 const KEY = `<svg viewBox="0 0 24 24" fill="none" stroke="#c98a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>`;
-const ENV_SVG = n => `<svg viewBox="0 0 160 120"><rect x="4" y="8" width="152" height="106" rx="9" fill="#f3e6c8" stroke="#d6c19a" stroke-width="2"/><path d="M6 14 L80 70 L154 14" fill="#ead9b4" stroke="#d6c19a" stroke-width="2" stroke-linejoin="round"/><path d="M6 112 L62 60 M154 112 L98 60" stroke="#e0cda6" stroke-width="2"/><circle cx="80" cy="68" r="17" fill="#d8433a"/><circle cx="80" cy="68" r="17" fill="none" stroke="#b02f27" stroke-width="2.5" stroke-dasharray="3 2.4"/><text x="80" y="75" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="20" fill="#fff">${n}</text></svg>`;
 
 let lastKey = "";
 function render() {
@@ -1237,7 +1258,6 @@ function render() {
   if (LOADING === "err") { setBoard("err", `<div class="loading">${tr("load_err")}</div>`); return; }
   if (!V) { setBoard("idle", `<div class="ctr" style="padding:60px 0"><h2>${tr("idle_h")}</h2><p>${tr("idle_p")}</p></div>`); return; }
   const ph = V.phase;
-  if (ph === "env") return renderEnv();
   if (ph === "choose") return renderChoose();
   if (ph === "over") return renderOver();
   renderPlay();
@@ -1267,18 +1287,17 @@ function renderHead() {
   const ai = V.mode === "ai";
   const rd = V.rules.rounds > 1 ? tr("round", Math.min(V.rules.rounds, Math.floor(V.ti / V.n) + 1)) : tr("turn", Math.min(V.nt, V.ti + 1), V.nt);
   let what = "";
-  if (V.phase === "env") what = tr("w_env");
-  else if (V.phase === "over") what = tr("w_over");
+  if (V.phase === "over") what = tr("w_over");
   else if (V.phase === "result") what = tr("w_res");
   else if (ai) what = V.setter === V.me ? tr("w_defend") : tr("w_attack");
   else if (V.phase === "choose") what = V.setter === V.me ? tr("w_choose_me") : tr("w_choose", escH(nameOf(V.setter)));
   else if (V.phase === "hint") what = V.setter === V.me ? tr("w_hint_me") : tr("w_hint", escH(nameOf(V.setter)));
   else what = tr("w_answer");
-  const dots = Array.from({ length: V.nt }, (x, i) => `<i class="${i < V.ti || V.phase === "over" ? "done" : i === V.ti && V.phase !== "env" ? "cur" : ""}"></i>`).join("");
+  const dots = Array.from({ length: V.nt }, (x, i) => `<i class="${i < V.ti || V.phase === "over" ? "done" : i === V.ti ? "cur" : ""}"></i>`).join("");
   const mid = `<div class="mid"><div class="rd">${rd}</div><div class="what">${what}</div><div class="dots">${dots}</div></div>`;
-  h.classList.toggle("multi", !ai);
+  h.classList.toggle("multi", !ai); h.classList.remove("sc");
   if (WIDE) { h.innerHTML = mid + `<ul class="plist">${plistHTML()}</ul>`; return; }   // máy tính: cột phải, mỗi người một hàng (tối đa 6)
-  if (!ai) { h.innerHTML = mid; return; }
+  if (!ai) { h.classList.add("sc"); h.innerHTML = mid + `<button class="scbtn" id="btnScore">${tr("h_score")}</button>`; return; }
   const act = s => V.phase === "hint" || V.phase === "choose" ? s === V.setter : V.phase === "answer" ? s !== V.setter && !V.done[s] : false;
   const side = (s, cls) => {
     const p = V.players[s], sub = s === V.me ? "" : `<small>${{ easy: "★", normal: "★★", hard: "★★★" }[p.lv] || ""}</small>`;
@@ -1304,16 +1323,11 @@ function plistHTML() {
 function renderSide() {
   const on = !!V && V.mode === "online";
   $("#stage").classList.toggle("online", on);
-  $("#scoreCard").hidden = !on || WIDE;   // máy tính: danh sách người chơi đã nằm trong #head ở cột phải
-  if (!on || WIDE) return;
-  $("#plist").innerHTML = plistHTML();
+  $("#scoreCard").hidden = true;   // máy tính: danh sách người chơi nằm trong #head ở cột phải; màn hẹp: trong popup #mScore (nút Bảng điểm)
+  if (!on || WIDE) { $("#mScore").hidden = true; return; }
+  $("#plistM").innerHTML = plistHTML();
 }
 
-function renderEnv() {
-  if (V.me !== 0 || !isHostSide()) return;
-  setBoard("env", `<div class="ctr"><h2>${tr("env_h")}</h2><p>${tr("env_p")}</p><div class="envs">${Array.from({ length: V.envN }, (x, i) => `<button class="env" data-env="${i}" aria-label="${i + 1}">${ENV_SVG(i + 1)}</button>`).join("")}</div></div>`);
-}
-const envHTML = () => V.env.length ? `<div class="myenv"><div class="lbl">${tr("my_env")}</div><div class="wl">${V.env.map(h => `<span class="${V.usedH.includes(h) ? "used" : ""}">${escH(HW.hidWord(D(), h))}</span>`).join("")}</div></div>` : "";
 function renderChoose() {
   const key = "choose:" + V.ti + ":" + V.setter;
   if (V.setter === V.me) {
@@ -1322,7 +1336,7 @@ function renderChoose() {
       <div class="words">${V.env.map(h => `<button class="wc" data-word="${h}"${free.includes(h) ? "" : " disabled"}>${escH(HW.hidWord(D(), h))}</button>`).join("")}</div>
       <div class="hhead" style="justify-content:center;margin-top:16px"><div class="ring" id="ring"></div></div></div>`);
   } else {
-    setBoard(key, `<div class="ctr" style="padding:40px 0 10px"><div class="wait">${avHTML(V.players[V.setter].av)} ${tr("ch_wait", escH(nameOf(V.setter)))} <span class="dots3"><i></i><i></i><i></i></span></div><div class="hhead" style="justify-content:center"><div class="ring" id="ring"></div></div>${envHTML()}</div>`);
+    setBoard(key, `<div class="ctr" style="padding:40px 0 10px"><div class="wait">${avHTML(V.players[V.setter].av)} ${tr("ch_wait", escH(nameOf(V.setter)))} <span class="dots3"><i></i><i></i><i></i></span></div><div class="hhead" style="justify-content:center"><div class="ring" id="ring"></div></div></div>`);   // không hiện từ của mình khi chưa tới lượt (chủ game bỏ 30/11/2026)
   }
   paintTimer();
 }
@@ -1350,7 +1364,7 @@ function renderPlay() {
     let added = false;
     for (let i = UI.n; i < V.log.length; i++) {
       const x = V.log[i], prevSt = i ? V.log[i - 1].st : 0;
-      const cls = x.k === "hint" ? (x.p >= HW.CUT ? "cut" : "") : x.k === "reveal" ? "rev" : x.k === "wrong" ? "wrong" : "right";
+      const cls = x.k === "hint" ? (x.p >= HW.CUT ? "cut" : pBand(x.p)) : x.k === "reveal" ? "rev" : x.k === "wrong" ? "wrong" : "right";
       const tag = x.k === "hint" ? (x.p >= HW.CUT ? tr("tag_cut") : "") : x.k === "reveal" ? tr("tag_rev") : tr(x.k === "wrong" ? "tag_wrong" : "tag_right", x.by.map(whoTxt).join(", "));
       const row = `<div class="hr ${cls}"><div class="t"><span class="w">${word(x.wi)}</span><span class="tag">${tag}</span><span class="p">${pctTxt(x.p)}<small>%</small></span></div><div class="bar"><i style="width:0" data-w="${x.p}"></i></div></div>`;
       const top = hl.firstElementChild;
@@ -1420,14 +1434,16 @@ function renderOver() {
   const place = s => 1 + V.score.filter(x => x > V.score[s]).length;
   let title = W.length > 1 ? (n === 2 ? tr("fin_draw") : tr("fin_share", W.map(whoTxt).join(", "))) : W[0] === V.me ? tr("fin_win") : tr("fin_lose", escH(nameOf(W[0])));
   const rows = order.map(s => `<tr class="${s === V.me ? "me" : ""}"><td class="place">${place(s)}</td><td>${avHTML(V.players[s].av)}${labelOf(s)}</td><td class="r n">${V.score[s]}</td></tr>`).join("");
-  const turns = V.hist.map(x => `<tr><td>${avHTML(V.players[x.setter].av)}${whoTxt(x.setter)}</td><td><b>${escH(HW.hidWord(D(), x.h))}</b></td><td class="r">${x.safe ? tr("r_safe") : `${x.got.map(whoTxt).join(", ")} · ${tr("r_got", x.st)}`}</td></tr>`).join("");
+  // kết quả lượt: máy tính cột riêng; điện thoại (≤720px) dòng chữ nhỏ dưới từ (.rs), tên người ra đề không xuống dòng (chủ game yêu cầu 30/11/2026)
+  const resTxt = x => x.safe ? tr("r_safe") : `${x.got.map(g => `<span class="nw">${whoTxt(g)}</span>`).join(", ")} · <span class="nw">${tr("r_got", x.st)}</span>`;
+  const turns = V.hist.map(x => `<tr><td class="who">${avHTML(V.players[x.setter].av)}${whoTxt(x.setter)}</td><td><b>${escH(HW.hidWord(D(), x.h))}</b><span class="rs${x.safe ? " safe" : ""}">${resTxt(x)}</span></td><td class="r">${resTxt(x)}</td></tr>`).join("");
   let btns;
   if (V.mode === "ai") btns = `<button class="bigbtn" data-a="again">${tr("fin_again")}</button><button class="bigbtn ghost" data-a="mode">${tr("fin_mode")}</button>`;
   else if (NET.role === "host") btns = `<button class="bigbtn" data-a="lobby">${tr("fin_lobby")}</button><button class="bigbtn ghost" data-a="leave">${tr("fin_leave")}</button>`;
   else btns = `<p class="note">${tr("fin_wait")}</p><button class="bigbtn ghost" data-a="leave">${tr("fin_leave")}</button>`;
   setBoard(key, `<div class="ctr"><h2>${title}</h2></div><table class="tab"><tr><th></th><th>${tr("c_name")}</th><th class="r">${tr("c_pts")}</th></tr>${rows}</table>
-    <h3 class="h3" style="margin-top:18px">${tr("fin_turns")}</h3><table class="tab"><tr><th>${tr("c_setter")}</th><th>${tr("c_word")}</th><th class="r">${tr("c_res")}</th></tr>${turns}</table>
-    <div class="btns">${btns}</div>`);
+    <h3 class="h3" style="margin-top:18px">${tr("fin_turns")}</h3><table class="tab turns"><tr><th>${tr("c_setter")}</th><th>${tr("c_word")}</th><th class="r">${tr("c_res")}</th></tr>${turns}</table>
+    <div class="btns fin">${btns}</div><div class="finsp"></div>`);
 }
 function paintTimer() {
   if (!V) return;
@@ -1500,7 +1516,7 @@ document.addEventListener("keydown", e => {
     }
     return;
   }
-  if (e.key === "Escape") { for (const id of ["#mTryStop", "#mTry", "#mRules", "#mMode"]) if (!$(id).hidden) { $(id).hidden = true; return; } }
+  if (e.key === "Escape") { for (const id of ["#mScore", "#mTryStop", "#mTry", "#mRules", "#mMode"]) if (!$(id).hidden) { $(id).hidden = true; return; } }
   if (e.key === "Enter" && V && V.phase === "result" && isHostSide() && !anyModal() && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) nextTurn();
 });
 document.addEventListener("click", e => {
@@ -1592,6 +1608,8 @@ $("#btnNew").onclick = () => openMode();
 $("#btnRules").onclick = () => { $("#mRules").hidden = false; };
 $("#btnTry").onclick = tryFromGame;
 $("#tsBack").onclick = () => { $("#mTryStop").hidden = true; };
+$("#head").addEventListener("click", e => { if (e.target.closest("#btnScore")) { $("#plistM").innerHTML = V ? plistHTML() : ""; $("#mScore").hidden = false; } });
+$("#scoreBack").onclick = () => { $("#mScore").hidden = true; };
 $("#tsGo").onclick = () => { $("#mTryStop").hidden = true; leaveAll(); render(); openTry("game"); };
 $("#tryGo").onclick = tryCheck;
 $("#tryBack").onclick = () => { $("#mTry").hidden = true; hideSugg(); if (TRY.from === "game") openMode(); };
@@ -1623,8 +1641,6 @@ $("#lobbyStart").onclick = hostStart;
 $("#lobbyLeave").onclick = () => { leaveAll(); render(); openMode(); };
 $("#netClose").onclick = () => { $("#mNet").hidden = true; if (!V) openMode(); };
 $("#stage").addEventListener("click", e => {   // cả bàn chơi lẫn cột phải (máy tính: ô nhập / nút Trả lời / Tiếp tục nằm ở #side)
-  const en = e.target.closest("[data-env]");
-  if (en) { doEnv(+en.dataset.env); return; }
   const wc = e.target.closest("[data-word]");
   if (wc && !wc.disabled) { doChoose(+wc.dataset.word); return; }
   if (e.target.closest("#send")) { submitInput(); return; }
@@ -1647,12 +1663,12 @@ function fit() {
 window.addEventListener("resize", fit);
 window.addEventListener("beforeunload", () => { if (NET.role) netClose(true); });
 
-window.game = { get T() { return T; }, get V() { return V; }, DATA, HW, NET, actHint, actAnswer, actChoose, actEnv, nextTurn, startAI, loadData,
+window.game = { get T() { return T; }, get V() { return V; }, DATA, HW, NET, actHint, actAnswer, actChoose, nextTurn, startAI, loadData,
   hint: t => doHint(t), answer: (...a) => doAnswer(a), ff: ms => { if (T) T.clock += ms; } };
 
 /* ---------- KHỞI ĐỘNG ---------- */
 (function init() {
-  if (window.TB && TB.closeX) TB.closeX({ "#mTryStop": "#tsBack", "#mTry": "#tryBack", "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mLobby": "#lobbyLeave", "#mNet": "#netClose" });
+  if (window.TB && TB.closeX) TB.closeX({ "#mScore": "#scoreBack", "#mTryStop": "#tsBack", "#mTry": "#tryBack", "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mLobby": "#lobbyLeave", "#mNet": "#netClose" });
   fit();
   applyLang();
   const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);

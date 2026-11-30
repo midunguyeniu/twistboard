@@ -14,7 +14,7 @@ const HINT_MS = 120000;           // 2 phút ra gợi ý mỗi chặng
 const HINT_BONUS = 30000;         // mỗi gợi ý gửi đi (chặng chưa dừng) được cộng 30 giây (chủ game yêu cầu 30/11/2026)
 const ANSWER_MS = 75000;          // 75 giây trả lời
 const CUT = 95;                   // gợi ý ≥ 95% thì dừng ra gợi ý
-const ENV_N = 6, ENV_SIZE = 5;    // 6 phong bì, mỗi phong bì 5 từ (mỗi nhóm tối đa 1 từ)
+const AI_PICK = 6, ENV_SIZE = 5;    // đấu AI: người chơi có 6 từ để chọn (bỏ bước chọn phong bì, chủ game yêu cầu 30/11/2026); online: mỗi người 5 từ (mỗi nhóm tối đa 1 từ)
 
 /* ---------- chuẩn hoá chữ ---------- */
 const lower = s => String(s || "").normalize("NFC").toLowerCase().replace(/[’']/g, "'").replace(/[^\p{L}\p{N}' -]/gu, " ").replace(/[\s-]+/g, " ").trim();
@@ -92,11 +92,19 @@ function suggest(D, text, max = 8) {
 /* ---------- Thử độ giống: từ gốc bất kỳ ----------
    % = theo hạng của từ đoán trong lớp từ quen khi xếp theo cosine với từ gốc (giống hệt cách sinh bảng điểm ở tools/build-hidden-word-server.mjs),
    tính trên vector int8 (D.vr: từ quen, D.vext: khối từ hiếm) nên có thể lệch bảng điểm thật chút ít; từ gốc là từ ẩn thì dùng hàng thật. */
-const ANCH = [[1, 99.5], [12, 95], [40, 90], [150, 80], [600, 65], [2000, 45], [6000, 20], [20000, 2]];
+// % = min(theo hạng, chặn theo cosine): từ không liên quan 0-10% (30/11/2026). GIỮ GIỐNG tools/build-hidden-word-server.mjs
+const ANCH = [[1, 99.5], [12, 95], [40, 90], [150, 80], [250, 64], [400, 45], [600, 28], [900, 14], [1300, 6], [2000, 2], [3000, 0]];
 function pctOfRank(r) {
   for (let i = 1; i < ANCH.length; i++) { const [r0, p0] = ANCH[i - 1], [r1, p1] = ANCH[i]; if (r <= r1) return p0 + (p1 - p0) * (Math.log(r) - Math.log(r0)) / (Math.log(r1) - Math.log(r0)); }
-  return 1;
+  return 0;
 }
+const COS_CAP = [[0.04, 0], [0.058, 2], [0.075, 6], [0.09, 14], [0.11, 28], [0.13, 45], [0.16, 64], [0.20, 80], [0.25, 95], [0.30, 100]];
+function capOfCos(c) {
+  if (c <= COS_CAP[0][0]) return 0;
+  for (let i = 1; i < COS_CAP.length; i++) { const [c0, p0] = COS_CAP[i - 1], [c1, p1] = COS_CAP[i]; if (c <= c1) return p0 + (p1 - p0) * (c - c0) / (c1 - c0); }
+  return 100;
+}
+const pctOf = (r, c) => Math.min(pctOfRank(r), capOfCos(c));
 const vecKey = (D, wi) => wi < D.nRank ? -1 : ((wi - D.nRank) / D.VK) | 0;   // -1: nằm trong D.vr
 function vecOf(D, wi) {
   if (wi < D.nRank) return D.vr ? D.vr.subarray(wi * D.dim, (wi + 1) * D.dim) : null;
@@ -137,7 +145,7 @@ function trySim(D, bi, gi) {
   else { const a = vecOf(D, bi), g = vecOf(D, gi); cg = dot8(a, g) / ((Math.sqrt(dot8(a, a)) || 1) * (Math.sqrt(dot8(g, g)) || 1)); }
   let r = 1;
   for (let j = 0; j < D.nRank; j++) if (j !== gi && cs[j] > cg && !sameBase(D, bi, j)) r++;
-  return Math.round(pctOfRank(r) * 2) / 2;
+  return Math.round(pctOf(r, cg) * 2) / 2;
 }
 
 /* ---------- ngẫu nhiên có hạt ---------- */
@@ -146,14 +154,14 @@ function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math
 const hash = (...xs) => { let h = 2166136261; for (const x of xs) { h ^= x | 0; h = Math.imul(h, 16777619); h ^= h >>> 13; } return h >>> 0; };
 
 /* ---------- phong bì ----------
-   k phong bì rời nhau, mỗi phong bì ENV_SIZE từ thuộc ENV_SIZE nhóm khác nhau. exclude: các từ ẩn không được dùng. */
-function makeEnvelopes(D, k, r, exclude = []) {
+   k phong bì rời nhau, mỗi phong bì `size` từ thuộc `size` nhóm khác nhau. exclude: các từ ẩn không được dùng. */
+function makeEnvelopes(D, k, r, exclude = [], size = ENV_SIZE) {
   for (let tries = 0; tries < 200; tries++) {
     const taken = new Set(exclude), envs = [];
     let ok = true;
     for (let e = 0; e < k && ok; e++) {
-      const gs = shuffle(D.groups.map((g, i) => i), r).filter(gi => D.groups[gi].some(h => !taken.has(h))).slice(0, ENV_SIZE);
-      if (gs.length < ENV_SIZE) { ok = false; break; }
+      const gs = shuffle(D.groups.map((g, i) => i), r).filter(gi => D.groups[gi].some(h => !taken.has(h))).slice(0, size);
+      if (gs.length < size) { ok = false; break; }
       const env = gs.map(gi => { const free = D.groups[gi].filter(h => !taken.has(h)); const h = free[Math.floor(r() * free.length)]; taken.add(h); return h; });
       envs.push(env);
     }
@@ -259,7 +267,7 @@ function botHints(D, h, used, clues, cands, lvId, r) {
   return botHintPick(D, h, botHintPlan(D, h, used, lvId, r), clues, cands, lvId, r);
 }
 
-const HW = { toneKey, STAGE_HINTS, HINT_MS, HINT_BONUS, ANSWER_MS, CUT, ENV_N, ENV_SIZE, AI_LEVELS, lower, fold, load, score, hidWord, lookup, isAnswer, isSame, suggest, rng, shuffle, hash,
-  makeEnvelopes, botWords, revealWord, setterGain, rankCandidates, botAnswer, botHints, botHintPlan, botHintPick, planWords, colOf, hasRow, hasCol, pctOfRank, vecKey, tryNeeds, trySim, sameBase };
+const HW = { toneKey, STAGE_HINTS, HINT_MS, HINT_BONUS, ANSWER_MS, CUT, AI_PICK, ENV_SIZE, AI_LEVELS, lower, fold, load, score, hidWord, lookup, isAnswer, isSame, suggest, rng, shuffle, hash,
+  makeEnvelopes, botWords, revealWord, setterGain, rankCandidates, botAnswer, botHints, botHintPlan, botHintPick, planWords, colOf, hasRow, hasCol, pctOfRank, vecKey, tryNeeds, trySim, sameBase, pctOf };
 if (typeof module === "object" && module.exports) module.exports = HW; else root.HW = HW;
 })(typeof window !== "undefined" ? window : globalThis);

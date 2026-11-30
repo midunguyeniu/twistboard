@@ -365,7 +365,8 @@ const ALL_GREEN = "222222222";
 
 /* ---------- Kiểm phép tính theo luật sinh đề của bản gốc ----------
    Một vế: số (dấu số)*. Số không bắt đầu bằng 0 và không được là 0. Dấu + - * / ^.
-   ^ tính trước (cơ số 2-12, mũ 2 hoặc 3, tối đa 1 lần cả phép tính), rồi * /, rồi + -; cùng bậc thì trái sang phải.
+   ^ tính trước (cơ số 2-12, mũ là 1 chữ số 0-9 (chủ game nới từ 2-3 của bản gốc, 30/11/2026; số mũ 0 được đứng riêng),
+   tối đa 1 lần cả phép tính), rồi * /, rồi + -; cùng bậc thì trái sang phải. Lũy thừa ra 1 (mũ 0) tính như số 1: không ×1, ÷1, 1×.
    Phép chia phải chia hết ở từng bước. Không nhân/chia cho 1, không nhân 1 với số khác. */
 function tokenize(s) {
   const t = []; let i = 0;
@@ -384,7 +385,7 @@ function evalExpr(s) {
   for (let k = 0; k < t.length; k++) {
     const isNum = /^\d/.test(t[k]);
     if (k % 2 === 0 && !isNum) return { ok: false, why: k === 0 ? "opEdge" : "twoOps" };
-    if (isNum) { if (t[k].length > 1 && t[k][0] === "0") return { ok: false, why: "lead0" }; if (+t[k] === 0) return { ok: false, why: "zero" }; }
+    if (isNum) { if (t[k].length > 1 && t[k][0] === "0") return { ok: false, why: "lead0" }; if (+t[k] === 0 && t[k - 1] !== "^") return { ok: false, why: "zero" }; }
   }
   if (t.length % 2 === 0) return { ok: false, why: "opEdge" };
   let pow = 0;
@@ -395,13 +396,13 @@ function evalExpr(s) {
       if (pow > 1) return { ok: false, why: "powMany" };
       const b = +f.pop(), e = +t[k + 1];
       if (b < 2 || b > 12) return { ok: false, why: "powBase" };
-      if (e !== 2 && e !== 3) return { ok: false, why: "powExp" };
+      if (t[k + 1].length !== 1) return { ok: false, why: "powExp" };   // mũ 0-9
       f.push(String(Math.pow(b, e)) + "p"); k++;
     } else f.push(t[k]);
   }
   let sum = 0, sign = 1, term = 0, raw1 = false;
   for (let k = 0; k < f.length; k += 2) {
-    const x = parseInt(f[k], 10), raw = !f[k].endsWith("p"), op = k ? f[k - 1] : "+";
+    const x = parseInt(f[k], 10), op = k ? f[k - 1] : "+";
     if (op === "*" || op === "/") {
       if (x < 2) return { ok: false, why: "one" };
       if (op === "*") { if (raw1) return { ok: false, why: "one" }; term *= x; }
@@ -409,7 +410,7 @@ function evalExpr(s) {
       raw1 = false;
     } else {
       if (k) sum += sign * term;
-      sign = op === "-" ? -1 : 1; term = x; raw1 = raw && x === 1;
+      sign = op === "-" ? -1 : 1; term = x; raw1 = x === 1;   // cả số 1 lẫn lũy thừa ra 1 (mũ 0)
     }
   }
   sum += sign * term;
@@ -433,7 +434,7 @@ function checkEquation(s) {
   return null;
 }
 
-/* ---------- Liệt kê toàn bộ phép tính hợp lệ (405.570 phép, ~0,5 giây) ----------
+/* ---------- Liệt kê toàn bộ phép tính hợp lệ (442.485 phép, ~0,8 giây) ----------
    Sinh mọi biểu thức dài 1..7 ký tự có tối đa 3 dấu bằng đệ quy, vừa sinh vừa tính.
    Nhóm: 0 = biểu thức = số, không có ^; 1 = biểu thức = số, có ^; 2 = hai vế đều là biểu thức.
    Đã kiểm khớp với checkEquation (tools/test-equation-traffic-light.js). */
@@ -456,13 +457,14 @@ function enumerateAll() {
       if (room < 1) continue;
       if (op === "^") {
         if (lastNum < 2 || lastNum > 12) continue;
-        for (const e of [2, 3]) {
+        for (let e = 0; e <= 9; e++) {
           const p = Math.pow(lastNum, e);
+          if (p < 2 && pendOp !== "+") continue;   // ×(x^0), ÷(x^0) = ×1, ÷1
           let t2;
           if (pendOp === "+") t2 = p;
           else if (pendOp === "*") t2 = (term / lastNum) * p;
           else { const t0 = term * lastNum; if (t0 % p) continue; t2 = t0 / p; }
-          rec(s2 + e, ops + 1, 1, sum, sign, t2, false, p, false, pendOp);
+          rec(s2 + e, ops + 1, 1, sum, sign, t2, pendOp === "+" && p === 1, p, false, pendOp);
         }
         continue;
       }
@@ -509,22 +511,26 @@ function enumerateAll() {
    Mọi mức không đoán lại lượt đã thử.
    - easy: chỉ nhớ ô xanh và ký hiệu vắng, bỏ qua đèn vàng. ~6 lượt. */
 const GROUP_W = [0.65, 0.15, 0.20];
-const ENG = { n: 0, codes: null, w: null, groups: null };
+const ENG = { n: 0, codes: null, w: null, groups: null, byExp: null };
 const P3 = [1, 3, 9, 27, 81, 243, 729, 2187, 6561];
 function engineInit() {
   if (ENG.n) return { n: ENG.n, ms: 0 };
   const t0 = Date.now(), { list, grp } = enumerateAll(), n = list.length;
   const codes = new Uint8Array(n * LEN), cnt = [0, 0, 0];
   for (let j = 0; j < n; j++) { const s = list[j]; for (let i = 0; i < LEN; i++) codes[j * LEN + i] = symCode(s[i]); cnt[grp[j]]++; }
-  const w = new Float64Array(n), groups = [[], [], []];
-  for (let j = 0; j < n; j++) { w[j] = GROUP_W[grp[j]] / cnt[grp[j]]; groups[grp[j]].push(j); }
-  Object.assign(ENG, { n, codes, w, groups: groups.map(g => Int32Array.from(g)) });
+  // nhóm có ^: chọn số mũ trước (mỗi số mũ 0-9 cơ hội ngang nhau), rồi chọn đều trong số mũ đó; không thì mũ 0/1 chiếm ~2/3 đề (chủ game duyệt 30/11/2026)
+  const w = new Float64Array(n), groups = [[], [], []], byExp = Array.from({ length: 10 }, () => []);
+  for (let j = 0; j < n; j++) { groups[grp[j]].push(j); if (grp[j] === 1) byExp[+list[j][list[j].indexOf("^") + 1]].push(j); }
+  const expL = byExp.filter(b => b.length);
+  for (let j = 0; j < n; j++) if (grp[j] !== 1) w[j] = GROUP_W[grp[j]] / cnt[grp[j]];
+  for (const b of expL) for (const j of b) w[j] = GROUP_W[1] / expL.length / b.length;
+  Object.assign(ENG, { n, codes, w, groups: groups.map(g => Int32Array.from(g)), byExp: expL.map(b => Int32Array.from(b)) });
   return { n, ms: Date.now() - t0 };
 }
 const engStr = j => { let s = ""; for (let i = 0; i < LEN; i++) s += SYMS[ENG.codes[j * LEN + i]]; return s; };
 function engineAnswer(rnd) {
   let r = rnd(), g = 0; while (g < 2 && r >= GROUP_W[g]) { r -= GROUP_W[g]; g++; }
-  const L = ENG.groups[g]; return engStr(L[Math.floor(rnd() * L.length)]);
+  const L = g === 1 ? ENG.byExp[Math.floor(rnd() * ENG.byExp.length)] : ENG.groups[g]; return engStr(L[Math.floor(rnd() * L.length)]);
 }
 const FB_CNT = new Int8Array(16);
 function fbIdx(gc, j) {   // đèn (số hệ 3) của lượt đoán gc (mảng mã 9 ô) với phép tính j trong kho
@@ -630,7 +636,7 @@ vi: {
   r_h_eq: "Phép tính bí mật",
   r_eq1: "Là một phép tính đúng, có đúng một dấu =. Vế phải là kết quả (số nguyên từ 1 tới 99.999) hoặc cũng là một biểu thức, ví dụ 3×4=2×6.",
   r_eq2: "Thứ tự tính: lũy thừa ^ trước, rồi × ÷, rồi + −; cùng bậc thì từ trái sang phải. Phép chia luôn chia hết.",
-  r_eq3: "Tối đa 3 dấu phép tính và 1 lũy thừa (cơ số 2-12, số mũ 2 hoặc 3). Không có số 0 đứng riêng, số bắt đầu bằng 0, ×1, ÷1 hay 1×. Có ít nhất 3 chữ số khác nhau.",
+  r_eq3: "Tối đa 3 dấu phép tính và 1 lũy thừa (cơ số 2-12, số mũ từ 0 tới 9). Không có số 0 đứng riêng (trừ số mũ 0), số bắt đầu bằng 0, ×1, ÷1 hay 1×. Có ít nhất 3 chữ số khác nhau.",
   r_eq4: "<b>Lượt đoán thì tự do</b>: chỉ cần đủ 9 ô, không cần là phép tính đúng.",
   r_h_win: "Thắng thua",
   r_win1: "Hai bên đoán <b>cùng lúc</b>, mỗi bên tối đa <b>10 lượt</b>. Bạn thấy màu đèn của đối thủ nhưng không thấy họ gõ gì.",
@@ -653,7 +659,7 @@ vi: {
   lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
   lvn_easy: "Chỉ để ý đèn xanh và đèn đỏ, hay quên đèn vàng. Thường cần 4-8 lượt, thỉnh thoảng không giải ra.",
   lvn_medium: "Dùng đủ cả ba màu đèn nhưng suy luận chưa thật kỹ. Thường cần 3-5 lượt.",
-  lvn_hard: "Xét hết 405.570 phép tính hợp lệ, chọn lượt đoán loại được nhiều nhất. Thường giải trong 3-4 lượt.",
+  lvn_hard: "Xét hết 442.485 phép tính hợp lệ, chọn lượt đoán loại được nhiều nhất. Thường giải trong 3-4 lượt.",
   you: "Bạn", ai: "AI", opp: "Đối thủ", who_ai: "AI", who_opp: "Đối thủ",
   ps_idle: "Chưa bắt đầu", ps_write: "Đang viết phép tính…", ps_locked: "Đã khoá phép tính",
   ps_turn: "Lượt {0}/10", ps_solved: "Đã giải ra ở lượt {0} · {1}", ps_full: "Hết 10 lượt", ps_time: "Hết giờ sau {0} lượt", ps_unsolved: "Chưa giải ra · {0} lượt", ps_gave: "Đã bỏ cuộc sau {0} lượt",
@@ -685,7 +691,7 @@ vi: {
   w_fill: "Gõ đủ 9 ô bằng bàn phím bên dưới.", w_opp_wait: "Đối thủ đang viết…", w_opp_done: "Đối thủ đã khoá phép tính.",
   eq_len: "Chưa đủ 9 ô.", eq_noEq: "Cần có một dấu =.", eq_manyEq: "Chỉ được có một dấu =.", eq_opEdge: "Không được để dấu ở đầu, ở cuối hoặc sát dấu =.",
   eq_twoOps: "Không được để hai dấu liền nhau.", eq_lead0: "Số không được bắt đầu bằng 0.", eq_zero: "Không dùng số 0 đứng riêng.",
-  eq_powBase: "Cơ số của lũy thừa phải từ 2 tới 12.", eq_powExp: "Số mũ chỉ được là 2 hoặc 3.", eq_powMany: "Chỉ được có một lũy thừa.",
+  eq_powBase: "Cơ số của lũy thừa phải từ 2 tới 12.", eq_powExp: "Số mũ chỉ được là một chữ số từ 0 tới 9.", eq_powMany: "Chỉ được có một lũy thừa.",
   eq_one: "Không nhân, chia cho 1 hay lấy 1 nhân với số khác.", eq_frac: "Phép chia phải chia hết.", eq_leftNum: "Vế trái phải là một phép tính, không chỉ là một số.",
   eq_manyOps: "Tối đa 3 dấu phép tính.", eq_false: "Hai vế chưa bằng nhau ({0} ≠ {1}).", eq_range: "Kết quả phải từ 1 tới 99.999.", eq_digits: "Cần ít nhất 3 chữ số khác nhau.",
   n_title_host: "Phòng của bạn", n_title_join: "Vào phòng", n_title_err: "Không kết nối được",
@@ -711,7 +717,7 @@ en: {
   r_h_eq: "The secret equation",
   r_eq1: "A true equation with exactly one =. The right side is the result (a whole number from 1 to 99,999) or another expression, like 3×4=2×6.",
   r_eq2: "Order: powers ^ first, then × ÷, then + −; equal ranks go left to right. Divisions always come out even.",
-  r_eq3: "At most 3 operators and 1 power (base 2-12, exponent 2 or 3). No standalone 0, no leading zeros, no ×1, ÷1 or 1×. At least 3 different digits.",
+  r_eq3: "At most 3 operators and 1 power (base 2-12, exponent 0 to 9). No standalone 0 (except an exponent of 0), no leading zeros, no ×1, ÷1 or 1×. At least 3 different digits.",
   r_eq4: "<b>Guesses are free</b>: they only need 9 cells and don't have to be true equations.",
   r_h_win: "Winning",
   r_win1: "Both players guess <b>at the same time</b>, up to <b>10 guesses</b> each. You see your opponent's lights but not what they typed.",
@@ -734,7 +740,7 @@ en: {
   lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
   lvn_easy: "Only pays attention to green and red lights and tends to forget yellows. Usually needs 4-8 guesses and sometimes fails.",
   lvn_medium: "Uses all three colours but doesn't reason very carefully. Usually needs 3-5 guesses.",
-  lvn_hard: "Checks all 405,570 valid equations and picks the guess that rules out the most. Usually solves it in 3-4.",
+  lvn_hard: "Checks all 442,485 valid equations and picks the guess that rules out the most. Usually solves it in 3-4.",
   you: "You", ai: "AI", opp: "Opponent", who_ai: "The AI", who_opp: "Your opponent",
   ps_idle: "Not started", ps_write: "Writing an equation…", ps_locked: "Equation locked",
   ps_turn: "Guess {0}/10", ps_solved: "Solved on guess {0} · {1}", ps_full: "Out of guesses", ps_time: "Out of time after {0} guesses", ps_unsolved: "Not solved · {0} guesses", ps_gave: "Gave up after {0} guesses",
@@ -766,7 +772,7 @@ en: {
   w_fill: "Type all 9 cells with the keypad below.", w_opp_wait: "Your opponent is writing…", w_opp_done: "Your opponent has locked their equation.",
   eq_len: "Not all 9 cells are filled.", eq_noEq: "It needs an = sign.", eq_manyEq: "Only one = sign is allowed.", eq_opEdge: "No sign at the start, the end, or next to =.",
   eq_twoOps: "No two signs side by side.", eq_lead0: "Numbers cannot start with 0.", eq_zero: "No standalone 0.",
-  eq_powBase: "The base of a power must be 2 to 12.", eq_powExp: "The exponent can only be 2 or 3.", eq_powMany: "Only one power is allowed.",
+  eq_powBase: "The base of a power must be 2 to 12.", eq_powExp: "The exponent must be a single digit from 0 to 9.", eq_powMany: "Only one power is allowed.",
   eq_one: "No ×1, ÷1 or 1× terms.", eq_frac: "Divisions must come out even.", eq_leftNum: "The left side must be an expression, not just a number.",
   eq_manyOps: "At most 3 operators.", eq_false: "The two sides are not equal ({0} ≠ {1}).", eq_range: "The result must be from 1 to 99,999.", eq_digits: "It needs at least 3 different digits.",
   n_title_host: "Your room", n_title_join: "Joining room", n_title_err: "Could not connect",
@@ -1085,7 +1091,7 @@ function startGuessOnline() {
    give: bên mình bỏ cuộc.
    Tin: hello, start, cm, go, g, f, to, give, rv, rematch, bye, err.
    ============================================================ */
-const NET_PROTO = 3;   // 3: thêm Bỏ cuộc (tin give)   // tăng số này mỗi khi đổi luật/giao thức
+const NET_PROTO = 4;   // 3: thêm Bỏ cuộc (tin give); 4: số mũ 0-9   // tăng số này mỗi khi đổi luật/giao thức
 const PEER_SRC = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
 const PEER_SRI = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
 const PEER_PREFIX = "eqlight-";

@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="vi" data-tb-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heo Đất · Twistboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Twistboard">
+<link rel="stylesheet" href="../../assets/platform.css">
+<script src="../../assets/platform.js"></script>
+<style>
+:root{
+  --bg:var(--tb-bg); --panel:var(--tb-surface); --line:var(--tb-border); --text:var(--tb-text); --muted:var(--tb-muted);
+  --btn:#fff; --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
+  /* bàn chơi: mặt bàn gỗ sáng, heo đất màu đỏ hồng */
+  --felt:#f7efe2; --felt-2:#efe3cf; --wood:#9a6639; --wood-2:#7a4d29; --ink:#3a2a1f; --ink-2:#6b5848;
+  --ok:#2e8b4a; --bad:#d33c32; --coin-b:#2b2b30; --vote:#7b4bd1;   /* tím: phiếu Reset */
+  --pig:52px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--tb-font);min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;transition:transform .12s ease-out,background-color .15s,filter .15s,opacity .15s}
+#app{max-width:1200px;margin:0 auto;padding:14px 14px 6px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{margin:0;font-family:var(--tb-font-brand);font-size:26px;line-height:1.1}
+.brand span{color:var(--muted);font-size:13.5px;font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--btn);color:var(--text);border:1.5px solid var(--btn-line);border-radius:10px;padding:8px 15px;font-size:14px;font-weight:800;cursor:pointer}
+.btn:hover{background:var(--btn-hover)}
+.btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.btn.primary{background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent}
+.btn.primary:hover{background:var(--tb-primary-hover)}
+
+#stage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+#side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card2{padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow)}
+.h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.h3 span{color:var(--muted);letter-spacing:0;text-transform:none}
+.note{color:var(--muted);font-size:12.5px}
+
+/* ---------- BÀN CHƠI ---------- */
+#board{position:relative;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);user-select:none;-webkit-user-select:none;color:var(--ink)}
+#prompt{padding:12px 18px 6px;min-height:62px}
+#pAsk{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#d07a00;font-weight:900;min-height:15px}
+#pAsk .cb,#pAsk .cw{letter-spacing:.06em}
+#pMain{font-family:var(--tb-font-brand);font-size:19px;font-weight:800;line-height:1.3;margin-top:2px}
+#pMain b{font-weight:800;color:#c4560f}
+
+#table{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"p2 p2 p2" "p1 c p3" "p0 p0 p0";gap:2px 8px;align-items:center;justify-items:center;
+  margin:0 14px;padding:17px 10px 12px;border-radius:16px;background:radial-gradient(circle,rgba(122,77,41,.13) 1px,transparent 1.6px) 0 0/18px 18px,linear-gradient(var(--felt),var(--felt-2));border:1.5px solid #e4d5bd}
+.seat{position:relative;display:flex;flex-direction:column;align-items:center;gap:11px;min-width:0;max-width:100%}
+.seat.pos0{grid-area:p0} .seat.pos1{grid-area:p1} .seat.pos2{grid-area:p2} .seat.pos3{grid-area:p3}
+.stag{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 4px;border-radius:999px;background:#fff;border:1.5px solid #e2d3bc;font-weight:900;font-size:13px;max-width:100%;min-width:0;transition:border-color .2s,box-shadow .2s}
+.stag b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stag .sc{font-family:var(--tb-font-brand);font-size:15px;line-height:1.25;min-width:24px;text-align:center;background:#f4ece0;border-radius:999px;padding:0 7px;font-variant-numeric:tabular-nums;flex:none}
+.stag .sc.neg{color:var(--bad)}
+.stag .sc.pop{animation:scpop .6s ease-out}
+@keyframes scpop{30%{transform:scale(1.5)}}
+.seat.me .stag{background:#fff8e6}
+.seat.act .stag{border-color:var(--tb-orange);box-shadow:0 0 0 3px rgba(255,140,0,.22);animation:actp 1.3s ease-in-out infinite}
+@keyframes actp{50%{box-shadow:0 0 0 3px rgba(255,140,0,.05)}}
+.av{--av:24px;width:var(--av);height:var(--av);flex:none;position:relative}
+.av .bot{position:absolute;right:-5px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:#1d2330;display:grid;place-items:center}
+.av .bot svg{width:9px;height:9px;color:#fff}
+.av .bot.lv-easy{background:#e8b000} .av .bot.lv-medium{background:#3d8bff} .av .bot.lv-hard{background:#d9362b}
+.youtag{font-weight:700;opacity:.6;white-space:nowrap}
+
+/* bục 2 bậc của mỗi người (như bản gốc): bậc trên cao bên trái, bậc dưới thấp bên phải; heo đứng trên mặt bậc */
+.desk{--ph:calc(var(--pig) * 52 / 64);--hi:calc(var(--pig) * .95);--lo:calc(var(--pig) * .5);position:relative;display:flex;align-items:flex-end;padding-top:2px}
+.slot{width:calc(var(--pig) * 1.1);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative}
+.slot .pad{height:var(--ph);display:flex;align-items:flex-end;justify-content:center;width:100%;position:relative}
+.slot b.step{display:block;width:100%;position:relative;border:1.5px solid #b98f5e;border-bottom-width:3px;border-bottom-color:var(--wood-2);background:linear-gradient(#efdcbc,#dcbf93);box-shadow:inset 0 3px 0 rgba(255,255,255,.55)}
+.slot.hi b.step{height:var(--hi);border-radius:7px 0 0 7px}
+.slot.lo b.step{height:var(--lo);border-radius:0 7px 7px 0;border-left:none}
+.slot i{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#9a7a52;pointer-events:none;white-space:nowrap;line-height:1.1}
+.slot.lo i{bottom:2px}
+.pig{width:var(--pig);height:calc(var(--pig) * 52 / 64);position:relative;display:block;flex:none}
+.pig svg{display:block;width:100%;height:100%;overflow:visible}
+.pnum{font-family:var(--tb-font-brand);font-weight:800;font-size:12.5px;fill:#7a2a22;text-anchor:middle}
+.pig .cnt{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;padding:2px 7px;border-radius:999px;background:#fff;border:1.5px solid #e2d3bc;font-weight:900;font-size:12.5px;white-space:nowrap;z-index:3;font-variant-numeric:tabular-nums}
+.pig .cnt.ok{border-color:var(--ok);color:var(--ok)} .pig .cnt.bad{border-color:var(--bad);color:var(--bad)}
+.pig .cnt small{font-weight:800;font-size:10.5px;color:var(--ink-2)}
+.coin{display:inline-block;width:13px;height:13px;border-radius:50%;flex:none;vertical-align:-2px;box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.25)}
+.coin.b{background:radial-gradient(circle at 35% 30%,#5b5b63,var(--coin-b) 60%);border:1.5px solid #111}
+.coin.w{background:radial-gradient(circle at 35% 30%,#fff,#e9e6df 65%);border:1.5px solid #6f6a60}
+.coin.fly{position:fixed;left:0;top:0;width:16px;height:16px;z-index:80;pointer-events:none}
+
+/* nút R (phiếu Reset) cạnh bàn mỗi người; của mình bấm được */
+/* nhãn trạng thái + bong bóng câu khai */
+.tag{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);font-size:10.5px;font-weight:900;padding:1px 8px;border-radius:999px;white-space:nowrap;background:#1d2330;color:#fff;letter-spacing:.02em;z-index:5}
+.tag.go{background:var(--tb-orange);color:#fff}
+.tag.dbt{background:var(--bad);color:#fff}
+.tag.away{background:#1d2330;color:#fff}
+.tag.vr{top:-13px;bottom:auto;background:var(--vote);color:#fff}
+.bub{position:absolute;left:calc(var(--pig) * 1.1 + 2px);top:calc(var(--hi) - var(--lo) + 4px);transform:translateY(-100%);display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:12px 12px 12px 4px;background:#fff;border:2px solid var(--ink);font-family:var(--tb-font-brand);font-weight:800;font-size:16px;line-height:1;white-space:nowrap;box-shadow:0 2px 0 rgba(58,42,31,.25);z-index:4;animation:bubin .3s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bubin{0%{transform:translateY(-100%) scale(.4);opacity:0}}
+.stag{position:relative}
+.dpt{position:absolute;left:100%;top:50%;margin-left:6px;font-family:var(--tb-font-brand);font-weight:800;font-size:22px;line-height:1;pointer-events:none;z-index:6;animation:dpt 1.8s ease-out forwards;text-shadow:0 1px 0 #fff}
+.dpt.up{color:var(--ok)} .dpt.dn{color:var(--bad)}
+@keyframes dpt{0%{opacity:0;transform:translateY(-20%) scale(.6)}15%{opacity:1;transform:translateY(-50%) scale(1.15)}30%{transform:translateY(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-110%)}}
+
+/* giữa bàn: đồng hồ tròn, hoặc heo vừa mở */
+.ctr{grid-area:c;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:104px;text-align:center}
+.ring{position:relative;width:100px;height:100px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:rgba(122,77,41,.14);fill:#fff}
+.ring .fg{stroke:var(--tb-green);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--tb-font-brand);font-weight:800;font-size:34px;line-height:1;padding-bottom:14px;font-variant-numeric:tabular-nums}
+.ring small{position:absolute;left:0;right:0;bottom:26px;font-size:11.5px;font-weight:900;color:var(--ink-2);display:flex;gap:4px;justify-content:center;align-items:center}
+.ring.idle b{font-size:26px;color:#c9b89d}
+.ring.low b{color:var(--bad);animation:blink .5s infinite}
+@keyframes blink{50%{opacity:.35}}
+.openc{display:flex;flex-direction:column;align-items:center;gap:6px}
+.openc .pig{--pig:72px}
+.openc .pig .cnt{font-size:15px;padding:3px 10px;bottom:auto;top:-4px;transform:translate(-50%,-100%)}
+.openc .vd{font-family:var(--tb-font-brand);font-weight:800;font-size:17px;line-height:1.1}
+.openc .vd.ok{color:var(--ok)} .openc .vd.bad{color:var(--bad)}
+.grc{font-family:var(--tb-font-brand);font-weight:800;font-size:22px;line-height:1.15}
+.grc.ok{color:var(--ok)} .grc.bad{color:var(--bad)}
+.grc small{display:block;font-family:var(--tb-font);font-size:12.5px;color:var(--ink-2);font-weight:800}
+
+/* dòng thông tin công khai dưới bàn */
+#bar{margin:8px 14px 0;min-height:42px;padding:8px 14px;border-radius:12px;background:#fbf7f0;border:1.5px solid #eadfcd;text-align:center;font-weight:800;font-size:14.5px;line-height:1.6}
+#bar.hint{color:#a8977f;font-weight:700;font-size:13px;line-height:24px}
+#bar.news{background:#fff3df;border-color:#f2c98f;color:var(--ink)}
+#bar.news.big{font-size:16px}
+#bar .coin{margin:0 1px}
+#bar b{font-weight:900}
+#bar .ok{color:var(--ok)} #bar .bad{color:var(--bad)}
+
+/* ---------- KHU CỦA MÌNH ---------- */
+#mine{margin:8px 14px 12px;padding:10px 14px;border-radius:14px;background:#fbf7f0;border:1.5px solid #eadfcd;display:flex;flex-direction:column;align-items:center;gap:9px;min-height:112px;justify-content:center}
+#mine .wait{color:#a8977f;font-weight:700;font-size:13.5px;text-align:center}
+.steps{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.step{display:flex;align-items:center;gap:8px;padding:5px;border-radius:999px;background:#fff;border:1.5px solid #e2d3bc}
+.step button{width:34px;height:34px;border-radius:50%;border:1.5px solid #d9c8ad;background:#fff;font-size:20px;font-weight:900;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;line-height:1}
+.step button:hover:not(:disabled){background:#fff4e6;border-color:var(--tb-orange)}
+.step button:disabled{opacity:.3;cursor:not-allowed}
+.step .coin{width:22px;height:22px}
+.step b{font-family:var(--tb-font-brand);font-size:24px;min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
+.step.big b{font-size:30px;min-width:44px}
+.mnote{font-size:12.5px;font-weight:800;color:var(--ink-2);text-align:center}
+.mnote b{color:var(--ink)}
+.gives{display:flex;gap:10px;width:100%;max-width:640px}
+.hb{flex:1;min-width:0;padding:11px 12px;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;border:2.5px solid var(--tb-orange);background:#fff;color:#e07a00;font-family:var(--tb-font-brand);letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:7px}
+.hb.dark{background:var(--tb-orange);color:#fff}
+.hb.red{background:var(--bad);border-color:var(--bad);color:#fff}
+.hb:hover:not(:disabled){filter:brightness(1.05)} .hb:not(.dark):not(.red):hover:not(:disabled){background:#fff4e6}
+.hb:disabled{opacity:.35;cursor:not-allowed}
+.hb .av{--av:22px}
+.hb span.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ctl{display:flex;gap:10px;width:100%;max-width:460px}
+.glist{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%}
+.grow{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 6px 7px;border-radius:12px;background:#fff;border:1.5px solid #e2d3bc}
+.grow .pig{--pig:40px}
+.grow .step{padding:2px;gap:4px;border:none;background:#f7f1e7}
+.grow .step button{width:26px;height:26px;font-size:16px}
+.grow .step b{font-size:18px;min-width:20px}
+.grow .step .coin{width:15px;height:15px}
+
+/* bảng bên */
+.rvote{width:100%;margin-top:8px;border-color:var(--vote);color:var(--vote)}
+.rvote.dark{background:var(--vote);color:#fff} .rvote:not(.dark):hover:not(:disabled){background:#f4eefc!important}
+.rdots{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.rdots span{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;padding:2px 8px 2px 3px;border-radius:999px;background:var(--field);color:var(--muted)}
+.rdots span.on{background:#efe6fb;color:var(--vote)}
+.rdots .av{--av:18px}
+.stdg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.stdg li{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;padding:4px 8px;border-radius:8px;background:var(--field)}
+.stdg li .pl2{width:16px;color:var(--gold-ink);font-family:var(--tb-font-brand)}
+.stdg li span.nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stdg li b{font-family:var(--tb-font-brand);font-size:16px;font-variant-numeric:tabular-nums}
+.stdg li b.neg{color:var(--bad)}
+.stdg li.me{background:#fffbea}
+.stdg .av{--av:22px}
+#log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;max-height:300px;overflow:auto;font-size:12.5px}
+#log li{padding:3px 7px;border-radius:7px;background:var(--field);line-height:1.35}
+#log li.ok{background:#eefaf1;color:#13662f;font-weight:800}
+#log li.bad{background:#fdeeee;color:#9b2a20;font-weight:800}
+#log li.hd{background:none;font-weight:900;color:var(--gold-ink);font-size:11.5px;letter-spacing:.04em}
+
+/* ---------- MODAL ---------- */
+.modal{position:fixed;inset:0;background:rgba(20,25,40,.5);display:grid;place-items:center;z-index:50;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:20px 24px;box-shadow:var(--tb-shadow-lg);position:relative}
+.card h2{margin:0 0 10px;font-family:var(--tb-font-brand);font-size:26px;line-height:1.15}
+.card h3{margin:16px 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.card p,.card li{font-size:14.5px;line-height:1.55}
+.card ul{margin:6px 0;padding-left:20px}
+.card .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;align-items:center}
+.credit{margin-right:auto}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;background:var(--btn);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-weight:800;cursor:pointer}
+.seg button:hover{background:var(--btn-hover)}
+.seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
+.seg.small button{min-width:0;padding:7px 8px}
+/* mức máy bằng sao: 1 sao vàng, 2 sao xanh dương, 3 sao đỏ */
+#segLevel button,#segBotLv button{letter-spacing:-1px;white-space:nowrap;min-width:0}
+:is(#segLevel,#segBotLv) button[data-v="easy"]{border-color:#ffd24a}
+:is(#segLevel,#segBotLv) button[data-v="medium"]{border-color:#3d8bff}
+:is(#segLevel,#segBotLv) button[data-v="hard"]{border-color:#e5453b}
+:is(#segLevel,#segBotLv) button.on[data-v="easy"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+:is(#segLevel,#segBotLv) button.on[data-v="medium"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
+:is(#segLevel,#segBotLv) button.on[data-v="hard"]{background:#e5453b;border-color:#e5453b;color:#fff}
+.field{width:100%;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:15px}
+.netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.netrow .seg{flex:2 1 240px}
+#joinCode{flex:1 1 140px;min-width:0;letter-spacing:.2em;text-transform:uppercase;text-align:center;font-size:18px}
+#joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
+.netcode{font-family:var(--tb-font-brand);font-size:42px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--gold-ink);margin:2px 0 8px;user-select:all;text-align:center}
+.netlink{display:flex;gap:8px}
+.netlink input{flex:1;min-width:0;background:var(--field);color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px}
+#mLobby .card{max-width:520px}
+.lseats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lseats li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:var(--field);border:1px solid var(--line);min-height:44px}
+.lseats li .av{--av:30px}
+.lseats li .av .bot{width:15px;height:15px}
+.lseats li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lseats li small{color:var(--muted);font-weight:800;font-size:12px}
+.lseats li button{border:none;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
+.lseats li button.lv{border:1.5px solid var(--btn-line);background:#fff;border-radius:8px;font-size:12px;padding:3px 9px;font-weight:800;cursor:pointer;color:var(--text);line-height:1.3}
+.lseats li.empty{justify-content:center;color:var(--muted);font-size:13px;border-style:dashed;background:none}
+.addbot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.addbot .seg{flex:1}
+#addBot:disabled,#segBotLv button:disabled{opacity:.45;cursor:not-allowed}
+#netMsg,#lobbyMsg{color:var(--muted);margin:12px 0 0;text-align:center}
+.over-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.over-list li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--field);font-weight:800}
+.over-list li .plc{font-family:var(--tb-font-brand);font-size:20px;width:26px;color:var(--gold-ink)}
+.over-list li .av{--av:28px}
+.over-list li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.over-list li b{font-family:var(--tb-font-brand);font-size:19px}
+.over-list li b.neg{color:var(--bad)}
+.over-list li.me{background:#fffbea;border:1.5px solid var(--gold)}
+/* hình minh hoạ trong Luật chơi */
+.fig{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:8px 0 6px;padding:12px;border-radius:12px;background:var(--felt);border:1px solid #e4d5bd;color:var(--ink)}
+.fig .seat{--pig:46px}
+.fig .tx{font-weight:800;font-size:13.5px;max-width:300px}
+
+body.short{--pig:44px}
+body.short #prompt{min-height:54px;padding:8px 18px 4px}
+body.short #pMain{font-size:17px}
+body.short .ring{width:86px;height:86px}
+body.short .ring b{font-size:28px;padding-bottom:12px}
+body.short .ring small{bottom:21px}
+body.short .ctr{min-height:90px}
+body.short .stag{font-size:12px;padding:2px 3px}
+body.short .hb{padding:8px 10px}
+body.short #mine{min-height:96px;padding:8px 12px}
+@media (max-width:1040px){#stage{grid-template-columns:1fr}#side{display:grid;grid-template-columns:1fr 1fr}#sLog{grid-column:1 / -1}}
+@media (max-width:640px){#side{grid-template-columns:1fr}}
+body.portrait #app{padding:8px 8px 24px}
+body.portrait .brand{display:none}   /* điện thoại: ẩn logo + tên game cho đỡ tốn chỗ */
+body.portrait .actions .btn{padding:7px 11px;font-size:13px}
+body.portrait{--pig:40px}
+body.portrait #prompt{padding:10px 12px 6px;min-height:58px}
+body.portrait #pMain{font-size:16px;line-height:21px;height:42px;overflow:hidden}   /* điện thoại: luôn cao đúng 2 dòng để bàn chơi không nhảy lên xuống; dài hơn 2 dòng thì fitPrompt thu chữ */
+body.portrait #table{margin:0 8px;padding:16px 4px 12px;gap:2px 4px}
+body.portrait .stag{font-size:11.5px;gap:4px;padding:2px 3px}
+body.portrait .stag .sc{font-size:13px;min-width:20px;padding:0 5px}
+body.portrait .av{--av:19px}
+body.portrait .ring{width:84px;height:84px}
+body.portrait .ring b{font-size:26px;padding-bottom:12px}
+body.portrait .ring small{bottom:19px;font-size:10px}
+body.portrait .ctr{min-height:96px}
+body.portrait .openc .pig{--pig:54px}
+body.portrait .openc .vd{font-size:14px}
+body.portrait .grc{font-size:17px}
+body.portrait .slot i{font-size:8px}
+body.portrait .seat .youtag{display:none}
+body.portrait .tag{font-size:9.5px;padding:1px 6px;bottom:-12px}
+body.portrait .tag.vr{top:-12px;bottom:auto}
+body.portrait .bub{font-size:13px;padding:3px 7px}
+body.portrait .bub .coin{width:11px;height:11px}
+body.portrait #bar{margin:8px 8px 0;font-size:13px;padding:7px 10px}
+body.portrait #bar.news.big{font-size:14px}
+/* điện thoại: thanh thông báo luôn cao đúng 2 dòng (không làm bàn chơi nhảy), câu 1 dòng thì nằm giữa; dài hơn 2 dòng thì fitBar thu chữ */
+body.portrait #bar{display:flex;align-items:center;justify-content:center;height:57px;line-height:20px}
+body.portrait #bar.hint{line-height:20px}
+#bar .bt{display:block;max-width:100%}
+body.portrait #mine{margin:8px;padding:10px 8px;gap:10px}
+body.portrait .gives{gap:6px}
+body.portrait .hb{font-size:14px;padding:10px 6px;gap:5px}
+body.portrait .hb .av{--av:18px}
+body.portrait .steps{gap:8px}
+body.portrait .step{gap:6px;padding:4px}
+body.portrait .step button{width:30px;height:30px;font-size:18px}
+body.portrait .step .coin{width:18px;height:18px}
+body.portrait .step b{font-size:21px;min-width:22px}
+body.portrait .step.big b{font-size:26px;min-width:36px}
+body.portrait .glist{flex-direction:column;flex-wrap:nowrap}
+body.portrait .grow{flex-direction:row;justify-content:center;gap:8px;padding:4px 6px}
+</style>
+</head>
+<body>
+<div id="tb-header"></div>
+<script>TB.mountHeader({ page: "game", gameId: "piggy-bank" });</script>
+<div id="app">
+  <header class="top">
+    <div class="brand"><h1 data-i18n="brand"></h1><span data-i18n="tagline"></span></div>
+    <div class="actions">
+      <button class="btn" id="btnRules" data-i18n="b_rules"></button>
+      <button class="btn primary" id="btnNew" data-i18n="b_new"></button>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="board">
+      <div id="prompt"><div id="pAsk"></div><div id="pMain"></div></div>
+      <div id="table"></div>
+      <div id="bar"></div>
+      <div id="mine"></div>
+    </div>
+    <aside id="side">
+      <section class="card2" id="sReset"></section>
+      <section class="card2" id="sScore"></section>
+      <section class="card2" id="sLog"><h3 class="h3" data-i18n="h_log"></h3><ol id="log"></ol></section>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="mRules" hidden>
+  <div class="card">
+    <h2 data-i18n="brand"></h2>
+    <p data-i18n="r_intro"></p>
+    <h3 data-i18n="r_h_set"></h3>
+    <div class="fig" id="figDesk"></div>
+    <ul><li data-i18n="r_set1"></li><li data-i18n="r_set2"></li></ul>
+    <h3 data-i18n="r_h_turn"></h3>
+    <ul><li data-i18n="r_drop"></li><li data-i18n="r_pass"></li><li data-i18n="r_answer"></li><li data-i18n="r_doubt"></li></ul>
+    <h3 data-i18n="r_h_res"></h3>
+    <ul><li data-i18n="r_res1"></li><li data-i18n="r_res2"></li><li data-i18n="r_res3"></li></ul>
+    <h3 data-i18n="r_h_reset"></h3>
+    <ul><li data-i18n="r_reset1"></li><li data-i18n="r_reset2"></li></ul>
+    <h3 data-i18n="r_h_end"></h3>
+    <ul><li data-i18n="r_end"></li><li data-i18n="r_memo"></li><li data-i18n="r_time"></li><li data-i18n="r_ai"></li></ul>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
+  </div>
+</div>
+
+<div class="modal" id="mMode" hidden>
+  <div class="card">
+    <h2 data-i18n="m_title"></h2>
+    <h3 data-i18n="m_vs"></h3>
+    <div class="seg" id="segVs"><button data-v="bot" data-i18n="m_bot"></button><button data-v="online" data-i18n="m_online"></button></div>
+    <div id="botOpts">
+      <h3 data-i18n="m_level"></h3>
+      <div class="seg" id="segLevel"><button data-v="easy" data-i18n="lv_easy"></button><button data-v="medium" data-i18n="lv_medium"></button><button data-v="hard" data-i18n="lv_hard"></button></div>
+      <p class="note" id="levelNote"></p>
+    </div>
+    <div id="netOpts">
+      <h3 data-i18n="m_net"></h3>
+      <div class="netrow">
+        <div class="seg" id="segNet"><button data-v="create" data-i18n="m_create"></button><button data-v="join" data-i18n="m_join"></button></div>
+        <input class="field" id="joinCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <p class="note" data-i18n="m_net_note"></p>
+    </div>
+    <div class="foot">
+      <button class="btn" id="modeCancel" data-i18n="cancel"></button>
+      <button class="btn primary" id="modeStart" data-i18n="m_start"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mLobby" hidden>
+  <div class="card">
+    <h2 id="lobbyTitle"></h2>
+    <div id="lobbyCode" hidden>
+      <div class="netcode" id="netCode"></div>
+      <div class="netlink"><input id="netLink" readonly><button class="btn" id="netCopy" data-i18n="n_copy"></button></div>
+    </div>
+    <h3 data-i18n="n_seats"></h3>
+    <ul class="lseats" id="lobbySeats"></ul>
+    <div class="addbot" id="lobbyBot" hidden>
+      <div class="seg small" id="segBotLv"><button data-v="easy" data-i18n="lv_easy"></button><button data-v="medium" data-i18n="lv_medium"></button><button data-v="hard" data-i18n="lv_hard"></button></div>
+      <button class="btn" id="addBot" data-i18n="n_addbot"></button>
+    </div>
+    <p id="lobbyMsg"></p>
+    <div class="foot">
+      <button class="btn" id="lobbyLeave" data-i18n="n_leave"></button>
+      <button class="btn primary" id="lobbyStart" hidden></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mNet" hidden>
+  <div class="card" style="max-width:440px;text-align:center">
+    <h2 id="netTitle"></h2>
+    <p id="netMsg"></p>
+    <div class="foot" style="justify-content:center">
+      <button class="btn" id="netRetry" data-i18n="n_retry" hidden></button>
+      <button class="btn primary" id="netClose" data-i18n="ok"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mOver" hidden>
+  <div class="card" style="max-width:440px">
+    <h2 id="overTitle"></h2>
+    <p id="overSub"></p>
+    <ol class="over-list" id="overList"></ol>
+    <div class="foot">
+      <button class="btn" id="overClose" data-i18n="o_view"></button>
+      <button class="btn primary" id="overNew" data-i18n="o_again"></button>
+    </div>
+  </div>
+</div>
+<div id="fx"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gPig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7a196"/><stop offset=".55" stop-color="#ec6f63"/><stop offset="1" stop-color="#d4544a"/></linearGradient>
+    <!-- heo đất: thân đỏ hồng, khe bỏ xu trên lưng, bông hoa vẽ bên hông, nhãn tròn ghi số -->
+    <symbol id="pig" viewBox="0 0 64 52">
+      <ellipse cx="32" cy="49.5" rx="21" ry="2.4" fill="rgba(58,42,31,.16)"/>
+      <path d="M9 25q-6-3-5 3q1 4 5 0" fill="none" stroke="#a83f36" stroke-width="2" stroke-linecap="round"/>
+      <rect x="15" y="37" width="8.5" height="11" rx="3.5" fill="#d4544a" stroke="#93352d" stroke-width="1.4"/>
+      <rect x="39" y="37" width="8.5" height="11" rx="3.5" fill="#d4544a" stroke="#93352d" stroke-width="1.4"/>
+      <path d="M34.5 15l3.5-10 6 11z" fill="#d4544a" stroke="#93352d" stroke-width="1.3" stroke-linejoin="round"/>
+      <ellipse cx="31" cy="28" rx="24" ry="17" fill="url(#gPig)" stroke="#93352d" stroke-width="1.6"/>
+      <path d="M42 15l5-9.5 4 15z" fill="#ef7a6e" stroke="#93352d" stroke-width="1.3" stroke-linejoin="round"/>
+      <ellipse cx="55" cy="29" rx="5" ry="6.2" fill="#f9b2a8" stroke="#93352d" stroke-width="1.4"/>
+      <ellipse cx="53.6" cy="27" rx="1" ry="1.6" fill="#93352d"/><ellipse cx="56.6" cy="27" rx="1" ry="1.6" fill="#93352d"/>
+      <circle cx="46.5" cy="22" r="2.4" fill="#2b1d1b"/><circle cx="47.3" cy="21.2" r=".8" fill="#fff"/>
+      <ellipse cx="45" cy="30" rx="3" ry="1.8" fill="#ff8f86" opacity=".7"/>
+      <rect x="22" y="15.2" width="13" height="2.8" rx="1.4" fill="#5a1f1a"/>
+      <path d="M13 31q2-6 7-5M14 22q4 1 4 5" fill="none" stroke="#3f8a55" stroke-width="1.6" stroke-linecap="round"/>
+      <g fill="#ffe08a" stroke="#c98a1a" stroke-width=".8"><circle cx="14.5" cy="25" r="2.2"/><circle cx="18.6" cy="23.6" r="2.2"/><circle cx="19.2" cy="28" r="2.2"/><circle cx="15" cy="29.2" r="2.2"/></g>
+      <circle cx="17" cy="26.5" r="1.6" fill="#e2563c"/>
+      <circle cx="31" cy="29.5" r="8.6" fill="#fff8ef" stroke="#93352d" stroke-width="1.4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+"use strict";
+/* ============================================================
+   HEO ĐẤT / PIGGY BANK (khung phòng chờ / online lấy từ Heavy 13; hai file không tự đồng bộ)
+   Thứ tự: tiện ích, chữ (I18N), âm thanh, LUẬT + MÁY (thuần, cắt ra chạy bằng Node được),
+   trạng thái chung, chủ bàn (máy giữ luật: đấu máy, chủ phòng online), mạng, vẽ, khởi động.
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---------- CHỮ ---------- */
+const I18N = {
+  vi: {
+    title: "Heo Đất", brand: "Heo Đất", tagline: "Nhớ số xu đen trắng trong từng con heo, khai cho đúng và bắt người khai sai",
+    b_rules: "Luật chơi", b_new: "Ván mới", ok: "Đã hiểu", cancel: "Quay lại", m_back: "Xem lại Luật chơi",
+    h_log: "Diễn biến", you: "Bạn", n_you: " (bạn)", def_name: "Người chơi",
+    c0: "đen", c1: "trắng", C0: "Đen", C1: "Trắng",
+    lbl_top: "trên", lbl_under: "dưới",
+    m_title: "Chọn cách chơi", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online",
+    m_level: "Mức độ", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
+    lvn_easy: "Hai AI Bot ★ và một AI Bot ★★: hay nhớ nhầm, dễ bị bắt lỗi.",
+    lvn_medium: "Ba AI Bot ★, ★★, ★★★: người nhớ kém, người nhớ tốt.",
+    lvn_hard: "Một AI Bot ★★ và hai AI Bot ★★★: nhớ gần như mọi lần bỏ xu.",
+    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu ván mới",
+    m_net_note: "Bàn 4 ghế: 2 đến 4 người chơi, ghế trống có AI Bot ngồi. Bạn bè mở link mời là vào phòng ngay.",
+    n_title_host: "Phòng của bạn", n_title_guest: "Phòng {0}", n_copy: "Sao chép", n_copied: "Đã chép", n_seats: "Người chơi",
+    n_addbot: "Thêm AI Bot", n_leave: "Rời phòng", n_start: "Bắt đầu", n_host: "Chủ phòng", n_human: "Người chơi", n_bot: "AI Bot · {0}", n_lv_tip: "Bấm để đổi mức",
+    n_empty: "Ghế trống", n_wait_host: "Gửi mã hoặc link cho bạn bè. Lúc bắt đầu, ghế còn trống sẽ có AI Bot {0} ngồi.",
+    n_wait_guest: "Chờ chủ phòng bắt đầu...", n_connecting: "Đang tạo phòng...", n_joining: "Đang vào phòng {0}...", n_retry: "Vào lại",
+    n_title_err: "Không kết nối được", n_err_lib: "Không tải được thư viện PeerJS. Kiểm tra mạng rồi thử lại.",
+    n_err_nopeer: "Không tìm thấy phòng {0}. Kiểm tra lại mã.", n_err_net: "Lỗi mạng ({0}).", n_err_full: "Phòng đã đủ 4 người.",
+    n_err_started: "Phòng đang chơi dở, không vào thêm được.", n_err_version: "Hai bên đang dùng phiên bản game khác nhau. Tải lại trang (Ctrl+F5) rồi thử lại.",
+    n_err_timeout: "Chủ phòng không phản hồi.", n_err_kicked: "Chủ phòng đã mời bạn ra khỏi phòng.", n_err_hostleft: "Chủ phòng đã rời đi. Ván dừng tại đây.",
+    n_err_lost: "Mất kết nối với chủ phòng. Bấm Vào lại để lấy lại ghế.", n_err_code: "Nhập mã phòng 5 ký tự.",
+    p_idle: "Bấm <b>Ván mới</b> để bắt đầu.", p_lobby: "Đang ở phòng chờ.",
+    p_ask: "Câu hỏi tiếp theo · {0}",
+    p_drop_me: "Bỏ xu vào heo <b>#{0}</b> ở bậc dưới rồi đưa cho một người", p_drop: "<b>{0}</b> đang bỏ xu vào heo #{1}",
+    p_ans_me: "Heo <b>#{0}</b> ở bậc trên của bạn có bao nhiêu xu <b>{1}</b>?", p_ans: "<b>{0}</b> đang khai số xu {1} trong heo #{2}",
+    p_dbt_me: "<b>{0}</b> khai heo #{1} có <b>{2} xu {3}</b>. Bạn có nghi ngờ không?", p_dbt_wait: "<b>{0}</b> khai heo #{1} có <b>{2} xu {3}</b>. Chờ mọi người",
+    p_dbt_mine: "Bạn khai heo #{0} có <b>{1} xu {2}</b>. Chờ mọi người quyết định",
+    p_open: "<b>{0}</b> nghi ngờ: mở heo #{1}", p_guess_me: "Bạn được <b>đoán cả bàn</b> trước khi Reset", p_guess: "<b>{0}</b> đang đoán cả bàn",
+    p_grev: "Mở cả {0} con heo", p_over: "Hết ván: {0} thắng",
+    ph_drop: "bỏ xu", ph_doubt: "nghi ngờ?", ph_guess: "đoán",
+    bar_hint: "Số xu bỏ vào chỉ hiện chốc lát. Nhớ kỹ nhé!",
+    bar_drop: "<b>{0}</b> bỏ {1} vào heo <b>#{2}</b>, đưa cho <b>{3}</b>",
+    bar_open_wrong: "Heo #{0} có <b>{1} xu {2}</b>: {3} khai sai! <span class=\"ok\">{4} +1</span>, <span class=\"bad\">{3} −1</span>",
+    bar_open_right: "Heo #{0} có <b>{1} xu {2}</b>: {3} khai đúng. <span class=\"bad\">{4} −1</span>",
+    bar_g_right: "<span class=\"ok\">{0} đoán đúng cả bàn: +3</span>", bar_g_wrong: "<span class=\"bad\">{0} đoán sai: −2</span>",
+    bar_reset: "Mọi con heo đã về 1 đen 1 trắng", bar_reset_wait: "Đủ 3 phiếu Reset: đoán cả bàn khi lượt này xong",
+    t_vote: "Vote Reset", t_turn: "Lượt", t_pass: "Không nghi", t_doubt: "Nghi ngờ!", t_away: "AI Bot thay", t_guess: "Đang đoán",
+    m_drop: "Bỏ <b>{0} xu</b> vào heo #{1} (1 đến 5 xu), rồi đưa cho:", m_drop1: "Bỏ <b>1 xu</b> vào heo #{1} (1 đến 5 xu), rồi đưa cho:",
+    b_answer: "Khai {0} xu {1}", b_nodoubt: "Không nghi", b_doubt: "Nghi ngờ", b_guess: "Chốt đoán", b_gpass: "Bỏ qua",
+    m_guess_note: "Đoán số xu đen và trắng của cả {0} con heo. Đúng hết +3, sai một con là −2.",
+    m_wait_drop: "Nhớ xem {0} bỏ bao nhiêu xu vào heo nào", m_wait: "Chờ {0}...", m_wait_all: "Chờ mọi người quyết định có nghi ngờ hay không...", m_wait_dec: "Đã chọn: không nghi ngờ",
+    b_again: "Ván mới", b_view: "Xem bảng điểm", b_wait_host: "Chờ chủ phòng",
+    h_reset: "Reset", reset_desc: "Đủ 3 người bấm thì mọi con heo về 1 đen 1 trắng. Người không bấm được đoán cả bàn trước: đúng hết +3, sai −2.",
+    b_vote: "Bấm Reset ({0}/3)", b_unvote: "Rút phiếu Reset ({0}/3)", b_vote_full: "Đủ phiếu Reset (3/3)",
+    h_score: "Điểm", score_note: "Ai đạt 5 điểm trước thì thắng.", i_mode_bot: "Đấu AI Bot", i_mode_online: "Online · phòng {0}",
+    l_order: "Thứ tự bốc thăm: {0}", l_dwrong: "{0} bắt được {1} khai sai: heo #{2} có {5} xu {4}, không phải {3}",
+    l_dright: "{0} nghi oan {1}: heo #{2} đúng là {3} xu {4}", l_reset3: "Đủ 3 phiếu Reset", l_gright: "{0} đoán đúng cả bàn: +3",
+    l_gwrong: "{0} đoán cả bàn sai: −2", l_gpass: "{0} không đoán cả bàn", l_reset: "Mọi con heo về 1 đen 1 trắng", l_over: "{0} thắng!",
+    l_away: "{0} mất kết nối, AI Bot chơi thay", l_back: "{0} đã quay lại",
+    o_win: "Bạn thắng!", o_lose: "{0} thắng", o_sub: "Bảng xếp hạng (bằng điểm thì ai đứng trước trong thứ tự bốc thăm xếp trên).", o_view: "Xem bàn", o_again: "Ván mới", o_wait: "Chờ chủ phòng mở ván mới.",
+    r_intro: "Bốn người, năm con heo đất. Mỗi lượt bạn bỏ xu đen, xu trắng vào một con heo rồi đưa nó cho người khác. Người nhận phải khai trong heo có bao nhiêu xu. Ai cũng thấy số xu bỏ vào, nhưng chỉ trong chốc lát và không ghi lại ở đâu, nên phải tự nhớ. Bắt được người khai sai thì được điểm, ai đạt <b>5 điểm</b> trước thì thắng.",
+    r_h_set: "Chuẩn bị",
+    r_set1: "Mỗi người có một bục 2 bậc để heo: <b>bậc trên</b> và <b>bậc dưới</b>. Cả bàn chỉ có 1 con heo nằm ở bậc trên.",
+    r_set2: "Bắt đầu ván, mỗi con heo có 1 xu đen và 1 xu trắng. Bốc thăm thứ tự: heo #1 đến #4 nằm ở bậc dưới của từng người theo thứ tự đó, heo #5 nằm ở bậc trên của người đi đầu.",
+    r_h_turn: "Một lượt",
+    r_drop: "<b>Bỏ xu (30 giây):</b> người tới lượt bỏ 1 đến 5 xu, đen trắng tuỳ ý, vào con heo ở <b>bậc dưới</b> của mình. Số xu được báo cho cả bàn.",
+    r_pass: "<b>Đưa heo:</b> con heo đó lên <b>bậc trên</b> của người bạn chọn. Con heo ở bậc trên của bạn chuyển xuống bậc dưới.",
+    r_answer: "<b>Khai (20 giây):</b> người nhận khai heo ở bậc trên của mình có bao nhiêu xu theo màu được hỏi. Màu hỏi đổi lần lượt: đen, trắng, đen... Hết giờ coi như khai 0.",
+    r_doubt: "<b>Nghi ngờ (10 giây):</b> những người còn lại chọn Nghi ngờ hoặc Không nghi. Không ai nghi thì người vừa khai đi lượt tiếp.",
+    r_h_res: "Khi có người nghi ngờ",
+    r_res1: "Heo được mở ra. Khai sai: người nghi <b>+1</b>, người khai <b>−1</b>. Khai đúng: người nghi <b>−1</b>. Nhiều người cùng muốn nghi thì người bấm trước được tính.",
+    r_res2: "Con heo đã mở bị bỏ đi. Người vừa bị trừ điểm nhận một con heo mới (1 đen 1 trắng, số tiếp theo) đặt ở bậc trên và đi lượt tiếp. Trên bàn luôn có đúng 5 con heo.",
+    r_res3: "Khai sai cố ý không có lợi: khai đúng thì không bao giờ bị trừ điểm. Điểm có thể âm.",
+    r_h_reset: "Reset và đoán cả bàn",
+    r_reset1: "Ai cũng có thể bấm <b>Reset</b> bất cứ lúc nào, bấm lại để rút phiếu. Người đã bấm có nhãn tím <b>Vote Reset</b> trên tên. Đủ 3 phiếu thì người không bấm được 45 giây đoán số xu đen và trắng của cả 5 con heo: đúng hết <b>+3</b>, sai một con là <b>−2</b>, hoặc bỏ qua. Phiếu thứ 3 đến giữa lúc khai hay nghi ngờ thì đợi lượt đó xong mới đoán.",
+    r_reset2: "Sau đó mọi con heo về 1 đen 1 trắng. Điểm, số heo và chỗ của từng con giữ nguyên.",
+    r_h_end: "Hết ván",
+    r_end: "Ai đạt 5 điểm trước thì ván kết thúc. Xếp hạng theo điểm, bằng điểm thì ai đứng trước trong thứ tự bốc thăm xếp trên.",
+    r_memo: "Số xu bỏ vào chỉ hiện vài giây, không có nhật ký ghi lại. Chỗ của từng con heo thì luôn thấy trên bàn, chỉ cần nhớ số xu.",
+    r_time: "Hết giờ bỏ xu thì AI Bot bỏ hộ. Chơi online: ai rớt mạng thì AI Bot chơi thay, mở lại link mời là lấy lại ghế.",
+    r_ai: "AI Bot nhớ đúng mỗi lần bỏ xu với xác suất ★ 62%, ★★ 80%, ★★★ 93%; nhớ nhầm thì lệch 1 xu và biết con heo đó mình không chắc. AI Bot chỉ nghi ngờ câu khai khác với trí nhớ của nó, và chỉ đoán cả bàn khi chắc cả 5 con.",
+    r_inspired: "Lấy cảm hứng từ Piggy Bank trong The Devil's Plan (Netflix)",
+    fig_desk: "Mỗi người một bục 2 bậc: bậc trên cao, bậc dưới thấp. Bạn luôn bỏ xu vào con heo ở bậc dưới.",
+  },
+  en: {
+    title: "Piggy Bank", brand: "Piggy Bank", tagline: "Remember the black and white coins in every pig, answer right, and catch wrong answers",
+    b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Back", m_back: "Back to the rules",
+    h_log: "Game log", you: "You", n_you: " (you)", def_name: "Player",
+    c0: "black", c1: "white", C0: "Black", C1: "White",
+    lbl_top: "upper", lbl_under: "lower",
+    m_title: "Choose a mode", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online",
+    m_level: "Difficulty", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
+    lvn_easy: "Two ★ AI Bots and one ★★: they misremember often and are easy to catch.",
+    lvn_medium: "One AI Bot of each level (★, ★★, ★★★): weak and strong memories mixed.",
+    lvn_hard: "One ★★ AI Bot and two ★★★: they remember almost every drop.",
+    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start new game",
+    m_net_note: "4 seats: 2 to 4 people, AI Bots fill the empty seats. Friends join straight from the invite link.",
+    n_title_host: "Your room", n_title_guest: "Room {0}", n_copy: "Copy", n_copied: "Copied", n_seats: "Players",
+    n_addbot: "Add AI Bot", n_leave: "Leave", n_start: "Start", n_host: "Host", n_human: "Player", n_bot: "AI Bot · {0}", n_lv_tip: "Click to change the level",
+    n_empty: "Empty seat", n_wait_host: "Share the code or link. When you start, any empty seat gets a {0} AI Bot.",
+    n_wait_guest: "Waiting for the host to start...", n_connecting: "Creating the room...", n_joining: "Joining room {0}...", n_retry: "Rejoin",
+    n_title_err: "Connection problem", n_err_lib: "Couldn't load PeerJS. Check your connection and try again.",
+    n_err_nopeer: "Room {0} not found. Check the code.", n_err_net: "Network error ({0}).", n_err_full: "The room is full (4 seats).",
+    n_err_started: "That game is already in progress.", n_err_version: "You're on different versions of the game. Reload (Ctrl+F5) and try again.",
+    n_err_timeout: "The host isn't responding.", n_err_kicked: "The host removed you from the room.", n_err_hostleft: "The host left. The game has ended.",
+    n_err_lost: "Lost connection to the host. Press Rejoin to take your seat back.", n_err_code: "Enter the 5-character room code.",
+    p_idle: "Press <b>New game</b> to start.", p_lobby: "In the lobby.",
+    p_ask: "Next question · {0}",
+    p_drop_me: "Drop coins into pig <b>#{0}</b> on your lower step, then hand it to someone", p_drop: "<b>{0}</b> is dropping coins into pig #{1}",
+    p_ans_me: "How many <b>{1}</b> coins are in pig <b>#{0}</b> on your upper step?", p_ans: "<b>{0}</b> is counting the {1} coins in pig #{2}",
+    p_dbt_me: "<b>{0}</b> says pig #{1} holds <b>{2} {3}</b>. Do you doubt it?", p_dbt_wait: "<b>{0}</b> says pig #{1} holds <b>{2} {3}</b>. Waiting for the others",
+    p_dbt_mine: "You said pig #{0} holds <b>{1} {2}</b>. Waiting for the others",
+    p_open: "<b>{0}</b> doubts: pig #{1} is opened", p_guess_me: "You get the <b>all-pigs guess</b> before the reset", p_guess: "<b>{0}</b> is making the all-pigs guess",
+    p_grev: "All {0} pigs are opened", p_over: "Game over: {0} wins",
+    ph_drop: "drop", ph_doubt: "doubt?", ph_guess: "guess",
+    bar_hint: "Drops are shown only briefly. Remember them!",
+    bar_drop: "<b>{0}</b> drops {1} into pig <b>#{2}</b> and hands it to <b>{3}</b>",
+    bar_open_wrong: "Pig #{0} holds <b>{1} {2}</b>: {3} was wrong! <span class=\"ok\">{4} +1</span>, <span class=\"bad\">{3} −1</span>",
+    bar_open_right: "Pig #{0} holds <b>{1} {2}</b>: {3} was right. <span class=\"bad\">{4} −1</span>",
+    bar_g_right: "<span class=\"ok\">{0} named every pig: +3</span>", bar_g_wrong: "<span class=\"bad\">{0} missed: −2</span>",
+    bar_reset: "Every pig is back to 1 black, 1 white", bar_reset_wait: "3 reset votes: the all-pigs guess comes after this turn",
+    t_vote: "Vote Reset", t_turn: "Turn", t_pass: "No doubt", t_doubt: "Doubt!", t_away: "AI Bot playing", t_guess: "Guessing",
+    m_drop: "Drop <b>{0} coins</b> into pig #{1} (1 to 5), then hand it to:", m_drop1: "Drop <b>1 coin</b> into pig #{1} (1 to 5), then hand it to:",
+    b_answer: "Say {0} {1}", b_nodoubt: "No doubt", b_doubt: "Doubt", b_guess: "Lock in", b_gpass: "Pass",
+    m_guess_note: "Name the black and white coins in all {0} pigs. All right is +3, any mistake −2.",
+    m_wait_drop: "Watch how many coins {0} drops, and into which pig", m_wait: "Waiting for {0}...", m_wait_all: "Waiting for the others to decide whether to doubt...", m_wait_dec: "You chose: no doubt",
+    b_again: "New game", b_view: "Standings", b_wait_host: "Waiting for the host",
+    h_reset: "Reset", reset_desc: "When 3 players press it, every pig goes back to 1 black and 1 white. Whoever didn't press may first try to name every pig: all right +3, wrong −2.",
+    b_vote: "Vote reset ({0}/3)", b_unvote: "Take back vote ({0}/3)", b_vote_full: "Reset votes in (3/3)",
+    h_score: "Score", score_note: "First to 5 points wins.", i_mode_bot: "Vs AI Bots", i_mode_online: "Online · room {0}",
+    l_order: "Turn order drawn: {0}", l_dwrong: "{0} caught {1}: pig #{2} held {5} {4}, not {3}",
+    l_dright: "{0} wrongly doubted {1}: pig #{2} really held {3} {4}", l_reset3: "3 reset votes", l_gright: "{0} named every pig: +3",
+    l_gwrong: "{0} missed the all-pigs guess: −2", l_gpass: "{0} passed on the all-pigs guess", l_reset: "Every pig back to 1 black, 1 white", l_over: "{0} wins!",
+    l_away: "{0} disconnected, an AI Bot took over", l_back: "{0} came back",
+    o_win: "You win!", o_lose: "{0} wins", o_sub: "Standings (on a tie, whoever came earlier in the drawn turn order ranks higher).", o_view: "View table", o_again: "New game", o_wait: "Waiting for the host to start a new game.",
+    r_intro: "Four players, five piggy banks. On your turn you drop black and white coins into a pig and hand it to someone. The receiver must say how many coins it holds. Everyone sees every drop, but only for a moment and nothing is written down, so it's all memory. Catch a wrong answer to score; first to <b>5 points</b> wins.",
+    r_h_set: "Setup",
+    r_set1: "Everyone has a two-step stand for pigs: the <b>upper step</b> and the <b>lower step</b>. Only one pig in the whole game sits on an upper step.",
+    r_set2: "Every pig starts with 1 black and 1 white coin. The turn order is drawn: pigs #1 to #4 go on each player's lower step in that order, and pig #5 goes on the first player's upper step.",
+    r_h_turn: "A turn",
+    r_drop: "<b>Drop (30 s):</b> the player whose turn it is drops 1 to 5 coins, any mix of black and white, into the pig on their <b>lower step</b>. The counts are announced to everyone.",
+    r_pass: "<b>Hand it over:</b> that pig goes on the <b>upper step</b> of the player you choose. The pig on your own upper step moves down to your lower step.",
+    r_answer: "<b>Answer (20 s):</b> the receiver says how many coins of the asked colour the pig on their upper step holds. The colour alternates: black, white, black... Running out of time answers 0.",
+    r_doubt: "<b>Doubt (10 s):</b> the others choose Doubt or No doubt. If nobody doubts, the player who answered takes the next turn.",
+    r_h_res: "When someone doubts",
+    r_res1: "The pig is opened. Wrong answer: the doubter gets <b>+1</b> and the answerer <b>−1</b>. Right answer: the doubter gets <b>−1</b>. If several players want to doubt, the first one counts.",
+    r_res2: "The opened pig leaves the game. Whoever lost a point gets a new pig (1 black, 1 white, next number) on their upper step and takes the turn. There are always exactly 5 pigs.",
+    r_res3: "Answering wrong on purpose never helps: a right answer can never lose points. Scores can go negative.",
+    r_h_reset: "Reset and the all-pigs guess",
+    r_reset1: "Anyone may press <b>Reset</b> at any time, and press again to take the vote back. Players who voted show a purple <b>Vote Reset</b> label above their name. At 3 votes, the player who didn't vote gets 45 seconds to name the black and white coins in all 5 pigs: all right <b>+3</b>, any mistake <b>−2</b>, or pass. If the third vote lands during an answer or a doubt, the guess waits until that turn is over.",
+    r_reset2: "Then every pig goes back to 1 black and 1 white. Scores, pig numbers and where each pig sits all stay.",
+    r_h_end: "End of the game",
+    r_end: "The game ends the moment someone reaches 5 points. Ranking is by score; on a tie, whoever came earlier in the drawn turn order ranks higher.",
+    r_memo: "Drops are shown for a few seconds and never logged. Where each pig sits is always visible on the table; only the coin counts need remembering.",
+    r_time: "If you run out of time to drop, an AI Bot drops for you. Online: if someone disconnects, an AI Bot plays their seat; reopening the invite link takes it back.",
+    r_ai: "AI Bots recall each drop correctly with chance ★ 62%, ★★ 80%, ★★★ 93%; otherwise they remember it one coin off and know that pig is uncertain. They doubt only answers that disagree with their memory, and try the all-pigs guess only when sure of all 5 pigs.",
+    r_inspired: "Inspired by Piggy Bank on The Devil's Plan (Netflix)",
+    fig_desk: "Each player has a two-step stand: a high upper step and a low lower step. You always drop coins into the pig on your lower step.",
+  },
+};
+let LANG = (() => { try { const s = localStorage.getItem("lang"); if (s === "vi" || s === "en") return s; } catch (e) {} return (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"; })();
+const tr = (k, ...a) => String(I18N[LANG][k] ?? I18N.vi[k] ?? k).replace(/\{(\d)\}/g, (m, i) => a[i] ?? "");
+
+/* ---------- ÂM THANH (tổng hợp bằng Web Audio, không có file) ---------- */
+let AC = null;
+try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+const wakeAC = () => { if (AC && AC.state !== "running") AC.resume().catch(() => {}); };
+for (const ev of ["pointerdown", "keydown", "touchstart"]) addEventListener(ev, wakeAC, { passive: true });
+function tone(freq, start, dur, type = "sine", vol = .16) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq; o.connect(g); g.connect(AC.destination);
+  g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + .01); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.start(start); o.stop(start + dur + .02);
+}
+function noise(start, dur, freq, vol) {
+  const len = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.1; g.gain.value = vol;
+  src.buffer = buf; src.connect(f); f.connect(g); g.connect(AC.destination); src.start(start);
+}
+let lastSfx = {};
+function sfx(name, delay = 0, arg = 0) {
+  if (!AC) return;
+  const now = performance.now();
+  if (!delay && lastSfx[name] && now - lastSfx[name] < 70) return;
+  lastSfx[name] = now;
+  try {
+    wakeAC();
+    const t = AC.currentTime + .01 + delay / 1000;
+    if (name === "tick") tone(1500, t, .035, "triangle", .07);
+    else if (name === "coin") { for (let i = 0; i < Math.max(1, arg); i++) { const d = i * .09; tone(2400 + Math.random() * 500, t + d, .09, "triangle", .07); tone(3600 + Math.random() * 400, t + d + .012, .06, "sine", .04); } }   // xu rơi vào heo
+    else if (name === "slide") noise(t, .28, 900, .22);
+    else if (name === "say") { tone(520, t, .08, "triangle", .1); tone(700, t + .07, .1, "triangle", .1); }
+    else if (name === "doubt") { tone(330, t, .14, "square", .07); tone(330, t + .18, .14, "square", .07); }
+    else if (name === "crack") { noise(t, .12, 1600, .45); noise(t + .05, .2, 500, .35); }   // mở heo
+    else if (name === "right") [523, 659, 784].forEach((f, i) => tone(f, t + i * .08, .2, "triangle", .14));
+    else if (name === "wrong") [300, 220].forEach((f, i) => tone(f, t + i * .14, .26, "sawtooth", .07));
+    else if (name === "reset") [880, 660, 520, 440].forEach((f, i) => tone(f, t + i * .06, .1, "triangle", .08));
+    else if (name === "turn") { tone(660, t, .12, "triangle", .14); tone(880, t + .1, .16, "triangle", .14); }
+    else if (name === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .1, .28, "triangle", .18));
+    else if (name === "lose") [392, 330, 262].forEach((f, i) => tone(f, t + i * .14, .3, "triangle", .15));
+  } catch (e) {}
+}
+
+/* RULES-AI-START */
+/* ---------- LUẬT ----------
+   4 ghế (0..3, chỗ ngồi cố định), 5 con heo đất: pigs[id] = {b, w} (số xu đen, trắng; id tăng dần, heo mới lấy nextId).
+   under[s] = id con heo dưới bàn ghế s (luôn có); top = {s, pig}: con heo duy nhất đang nằm trên bàn.
+   order: thứ tự bốc thăm đầu ván (chỉ dùng chia heo đầu ván và xếp hạng khi bằng điểm); rank[s] = vị trí của s trong order.
+   Pha (phase): "drop" (cur bỏ 1-5 xu vào heo dưới bàn rồi đưa cho người khác) → "answer" (người nhận khai số xu màu ask)
+   → "doubt" (người khác nghi / không nghi; dec[s] = null chưa chọn, false không nghi, true nghi) → không ai nghi: người khai đi lượt tiếp;
+   có người nghi: "open" (mở heo, tính điểm, heo mới lên bàn người bị trừ) → afterOpen → người bị trừ đi lượt tiếp.
+   Reset: votes[s]; đủ 3 phiếu ở pha "drop" thì "guess" (người không bấm đoán cả bàn) → "grev" (mở cả bàn nếu có đoán) → finishReset.
+   Phiếu thứ 3 đến ở pha khác thì chờ tới đầu lượt sau (beginTurn).
+   Ai đạt 5 điểm (sau pha open / grev) thì "over". k tăng mỗi lần đổi pha (để hẹn giờ / máy biết pha cũ đã qua).
+   mem[s][id] = {b, w, u}: trí nhớ của từng ghế (máy dùng; ghế người dùng khi rớt mạng có máy chơi thay). u = số lần biết mình đã nhớ nhầm con heo này. */
+const NSEAT = 4, NPIG = 5, WIN_PTS = 5, MAX_DROP = 5, MAX_N = 99;
+const RECALL = { easy: .62, medium: .8, hard: .93 };
+
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(a, rng) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+
+function newGame(opt) {
+  const rng = opt.rng || Math.random;
+  const order = opt.order ? opt.order.slice() : shuffle([0, 1, 2, 3], rng);
+  const G = {
+    n: NSEAT, seats: opt.seats, rng, order, rank: [], score: [0, 0, 0, 0], pigs: {}, under: [0, 0, 0, 0], top: null, nextId: NPIG + 1,
+    cur: order[0], phase: "drop", k: 0, ask: 0, ans: null, dec: null, votes: [false, false, false, false],
+    guess: null, open: null, grev: null, win: false, over: null, drop: null, dropSeq: 0, turns: 0, mem: [], log: [],
+  };
+  order.forEach((s, i) => { G.rank[s] = i; G.under[s] = i + 1; G.pigs[i + 1] = { b: 1, w: 1 }; });
+  G.pigs[NPIG] = { b: 1, w: 1 };
+  G.top = { s: order[0], pig: NPIG };
+  for (let s = 0; s < NSEAT; s++) { G.mem[s] = {}; for (let id = 1; id <= NPIG; id++) G.mem[s][id] = { b: 1, w: 1, u: 0 }; }
+  logT(G, "l_order", order.slice());
+  return G;
+}
+function logT(G, k, ...a) { G.log.push({ k, a }); if (G.log.length > 200) G.log.shift(); }
+const pigIds = G => Object.keys(G.pigs).map(Number).sort((a, b) => a - b);
+const votesN = G => G.votes.filter(Boolean).length;
+function setPhase(G, ph) { G.phase = ph; G.k++; }
+function levelOf(G, s) { const p = G.seats[s]; return p && p.kind === "bot" ? p.level : "medium"; }
+
+function beginTurn(G, s) {
+  G.cur = s; G.ans = null; G.dec = null;
+  setPhase(G, "drop");
+  if (votesN(G) >= 3) startGuess(G);
+}
+function canDrop(G, s, a) {
+  if (G.over || G.phase !== "drop" || s !== G.cur || !a || typeof a !== "object") return false;
+  const b = a.b, w = a.w, to = a.to;
+  return isInt(b, 0, MAX_DROP) && isInt(w, 0, MAX_DROP) && b + w >= 1 && b + w <= MAX_DROP && isInt(to, 0, NSEAT - 1) && to !== s;
+}
+function drop(G, s, a) {
+  if (!canDrop(G, s, a)) return false;
+  const id = G.under[s], P = G.pigs[id];
+  P.b += a.b; P.w += a.w;
+  memDrop(G, id, a.b, a.w, s);
+  G.under[s] = G.top.pig;          // heo trên bàn của mình xuống dưới bàn
+  G.top = { s: a.to, pig: id };    // heo vừa bỏ xu lên bàn người nhận
+  G.drop = { seq: ++G.dropSeq, s, pig: id, b: a.b, w: a.w, to: a.to };
+  G.ans = { s: a.to, pig: id, color: G.ask, n: null };
+  G.turns++;
+  setPhase(G, "answer");
+  return true;
+}
+function answer(G, s, n) {
+  if (G.over || G.phase !== "answer" || s !== G.ans.s || !isInt(n, 0, MAX_N)) return false;
+  G.ans.n = n; G.ask ^= 1;
+  G.dec = [0, 1, 2, 3].map(x => x === s ? false : null);
+  setPhase(G, "doubt");
+  return true;
+}
+// hold: không chuyển lượt ngay khi mọi người đã chọn không nghi (chủ bàn giữ nhãn "Không nghi" PASS_MS rồi gọi passDone)
+function decide(G, s, d, hold) {
+  if (G.over || G.phase !== "doubt" || s === G.ans.s || G.dec[s] !== null) return false;
+  if (d) { G.dec[s] = true; resolve(G, s); return true; }
+  G.dec[s] = false;
+  if (!hold && G.dec.every(x => x === false)) beginTurn(G, G.ans.s);
+  return true;
+}
+function doubtTimeout(G, hold) {
+  if (G.phase !== "doubt") return false;
+  for (let s = 0; s < NSEAT; s++) if (G.dec[s] === null) G.dec[s] = false;
+  if (!hold) beginTurn(G, G.ans.s);
+  return true;
+}
+const allPassed = G => G.phase === "doubt" && G.dec.every(x => x === false);
+function passDone(G) {
+  if (!allPassed(G)) return false;
+  beginTurn(G, G.ans.s);
+  return true;
+}
+function resolve(G, d) {
+  const A = G.ans, P = G.pigs[A.pig], truth = A.color ? P.w : P.b, right = A.n === truth;
+  let loser;
+  if (right) { G.score[d]--; loser = d; } else { G.score[d]++; G.score[A.s]--; loser = A.s; }
+  const nid = G.nextId++;
+  G.open = { pig: A.pig, b: P.b, w: P.w, d, a: A.s, n: A.n, color: A.color, right, loser, nid };
+  delete G.pigs[A.pig];
+  G.pigs[nid] = { b: 1, w: 1 };
+  G.top = { s: loser, pig: nid };
+  for (const m of G.mem) { delete m[A.pig]; m[nid] = { b: 1, w: 1, u: 0 }; }
+  logT(G, right ? "l_dright" : "l_dwrong", d, A.s, A.pig, A.n, A.color, truth);
+  setPhase(G, "open");
+  if (G.score.some(x => x >= WIN_PTS)) G.win = true;
+}
+function afterOpen(G) {
+  if (G.phase !== "open") return false;
+  const l = G.open.loser;
+  G.open = null;
+  if (G.win) endGame(G); else beginTurn(G, l);
+  return true;
+}
+function standings(G) { return [0, 1, 2, 3].sort((a, b) => G.score[b] - G.score[a] || G.rank[a] - G.rank[b]); }
+function endGame(G) {
+  const order = standings(G);
+  G.over = { order, score: G.score.slice() };
+  setPhase(G, "over");
+  logT(G, "l_over", order[0]);
+}
+function canVote(G, s, on) {
+  if (G.over || G.phase === "guess" || G.phase === "grev" || G.phase === "over" || !isInt(s, 0, NSEAT - 1)) return false;
+  if (votesN(G) >= 3) return false;   // đủ phiếu thì khoá, không rút được nữa
+  return on ? !G.votes[s] : G.votes[s];
+}
+function vote(G, s, on) {
+  if (!canVote(G, s, !!on)) return false;
+  G.votes[s] = !!on;
+  if (votesN(G) >= 3) { logT(G, "l_reset3"); if (G.phase === "drop") startGuess(G); }
+  return true;
+}
+function startGuess(G) {
+  G.guess = { s: G.votes.indexOf(false), cur: G.cur };
+  setPhase(G, "guess");
+}
+/* arr: [{id, b, w}] cho mọi con heo đang có, hoặc null = bỏ qua */
+function guess(G, s, arr) {
+  if (G.phase !== "guess" || s !== G.guess.s) return false;
+  if (arr == null) { logT(G, "l_gpass", s); finishReset(G); return true; }
+  const ids = pigIds(G);
+  if (!Array.isArray(arr) || arr.length !== ids.length) return false;
+  const map = {};
+  for (const x of arr) {
+    if (!x || typeof x !== "object") return false;
+    const id = Number(x.id), b = Number(x.b), w = Number(x.w);
+    if (!G.pigs[id] || map[id] || !isInt(b, 0, MAX_N) || !isInt(w, 0, MAX_N)) return false;
+    map[id] = { b, w };
+  }
+  const res = ids.map(id => ({ id, b: G.pigs[id].b, w: G.pigs[id].w, gb: map[id].b, gw: map[id].w }));
+  const right = res.every(r => r.b === r.gb && r.w === r.gw);
+  G.score[s] += right ? 3 : -2;
+  G.grev = { s, right, res };
+  logT(G, right ? "l_gright" : "l_gwrong", s);
+  setPhase(G, "grev");
+  if (G.score.some(x => x >= WIN_PTS)) G.win = true;
+  return true;
+}
+function afterGrev(G) { if (G.phase !== "grev") return false; finishReset(G); return true; }
+function finishReset(G) {
+  for (const id of pigIds(G)) G.pigs[id] = { b: 1, w: 1 };
+  for (const m of G.mem) for (const id in m) m[id] = { b: 1, w: 1, u: 0 };
+  G.votes = [false, false, false, false];
+  G.grev = null;
+  const cur = G.guess.cur;
+  G.guess = null;
+  logT(G, "l_reset");
+  if (G.win) { endGame(G); return; }
+  G.cur = cur;
+  setPhase(G, "drop");   // lượt bỏ xu bị ngắt được làm lại từ đầu (đủ giờ)
+}
+
+/* ---------- MÁY ----------
+   Trí nhớ: mỗi lần có người bỏ xu, mỗi ghế nhớ đúng với xác suất RECALL theo mức; không thì nhớ lệch 1 xu (một màu) và đánh dấu u.
+   Người bỏ xu biết chính xác số mình bỏ (nhưng số cũ trong heo vẫn có thể đã nhớ lệch). */
+function memDrop(G, id, b, w, dropper) {
+  for (let s = 0; s < NSEAT; s++) {
+    const m = G.mem[s][id] || (G.mem[s][id] = { b: 1, w: 1, u: 1 });
+    if (s === dropper || G.rng() < RECALL[levelOf(G, s)]) { m.b += b; m.w += w; continue; }
+    let db = b, dw = w;
+    const off = G.rng() < .5 ? 1 : -1;
+    if (G.rng() < .5) db = db + off < 0 ? db + 1 : db + off; else dw = dw + off < 0 ? dw + 1 : dw + off;
+    m.b += db; m.w += dw; m.u++;
+  }
+}
+function botDrop(G, s) {
+  const r = G.rng, tot = 1 + Math.floor(r() * MAX_DROP), b = Math.floor(r() * (tot + 1));
+  const others = [0, 1, 2, 3].filter(x => x !== s);
+  let to = others[Math.floor(r() * others.length)];
+  if (levelOf(G, s) !== "easy" && r() < .5) {   // ★★, ★★★: hay đưa heo cho người đang dẫn điểm (bắt họ phải khai)
+    const best = Math.max(...others.map(x => G.score[x])), c = others.filter(x => G.score[x] === best);
+    to = c[Math.floor(r() * c.length)];
+  }
+  return { b, w: tot - b, to };
+}
+function botAnswer(G, s) {
+  const A = G.ans, m = G.mem[s][A.pig];
+  return m ? (A.color ? m.w : m.b) : 1;
+}
+/* Nghi ngờ: chỉ nghi câu khai khác trí nhớ. Nhớ chắc (u = 0) thì nghi luôn (chắc chắn đúng).
+   Đã nhớ nhầm u lần thì trí nhớ lệch tối đa u xu: câu khai lệch nhiều hơn u thì chắc chắn sai, nghi;
+   lệch trong khoảng đó thì không chắc: ★ vẫn hay nghi bừa (12%), ★★ thỉnh thoảng (5%), ★★★ không nghi. */
+const RASH = { easy: .12, medium: .05, hard: 0 };
+function botDoubt(G, s) {
+  const A = G.ans, m = G.mem[s][A.pig];
+  if (!m) return false;
+  const d = Math.abs((A.color ? m.w : m.b) - A.n);
+  if (d === 0) return false;
+  if (d > m.u) return true;
+  return G.rng() < RASH[levelOf(G, s)];
+}
+const unsure = (G, s) => pigIds(G).filter(id => !G.mem[s][id] || G.mem[s][id].u > 0).length;
+function botWantsVote(G, s) {
+  if (G.votes[s] || votesN(G) >= 3 || G.over) return false;
+  const u = unsure(G, s);
+  if (u === 0) return false;   // nhớ chắc cả bàn: để người khác bấm, mình được đoán cả bàn
+  const p = votesN(G) === 2 ? .45 : u >= 2 ? .25 : 0;
+  return G.rng() < p;
+}
+function botGuess(G, s) {
+  if (unsure(G, s)) return null;
+  return pigIds(G).map(id => ({ id, b: G.mem[s][id].b, w: G.mem[s][id].w }));
+}
+/* RULES-AI-END */
+
+/* ============================================================
+   TRẠNG THÁI CHUNG
+   ============================================================ */
+const PREFS_KEY = "piggybank.prefs";
+const PREFS = { level: "medium", vs: "bot", net: "create", botLv: "medium", id: "" };
+try { Object.assign(PREFS, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) {}
+if (!PREFS.id) PREFS.id = Math.random().toString(36).slice(2, 12);
+const LEVELS = ["easy", "medium", "hard"];
+if (!LEVELS.includes(PREFS.level)) PREFS.level = "medium";
+if (!LEVELS.includes(PREFS.botLv)) PREFS.botLv = "medium";
+const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} };
+savePrefs();
+// mức chung → mức của 3 máy (như bản gốc: dễ = ★ ★ ★★, vừa = ★ ★★ ★★★, khó = ★★ ★★★ ★★★)
+const LEVEL_SET = { easy: ["easy", "easy", "medium"], medium: ["easy", "medium", "hard"], hard: ["medium", "hard", "hard"] };
+const BOT_NAMES = ["Euclid", "Hypatia", "Gauss", "Euler", "Noether", "Riemann", "Fermat", "Turing", "Lovelace", "Pascal", "Thế Vinh", "Leibniz", "Galois", "Germain", "Newton", "Kepler", "Curie", "Tesla", "Galileo", "Hilbert", "Cantor", "Boole", "Laplace", "Hopper", "Agnesi", "Khayyam", "Liu Hui", "Seki", "Bhaskara", "Bảo Châu", "Erdős", "Conway", "Nash", "Abel"];   // tên máy tối đa 8 chữ cái
+const myName = () => (window.TB && TB.getName && TB.getName()) || tr("def_name");
+const myAv = () => (window.TB && TB.getAvatar) ? TB.getAvatar() : 0;
+const recvAv = v => { const a = TB.cleanAv(v); return a === "bot" ? 0 : a; };
+
+let MODE = null;   // {kind: "bot" | "online"}
+let T = null;      // ván: chỉ có ở máy giữ luật (đấu máy, chủ phòng online)
+let V = null;      // góc nhìn của ghế mình (máy giữ luật tự tạo, khách nhận qua mạng)
+let ME = 0;
+let PLAYED = false;
+const isHost = () => !!T;
+
+/* Góc nhìn: KHÔNG gửi số xu trong heo (chỉ chủ phòng giữ). Lần bỏ xu gần nhất chỉ kèm số xu trong DROP_SHOW ms đầu
+   (bản gốc: hiện chốc lát rồi mất, không ghi lại). Heo đã mở (open) và lúc đoán cả bàn (grev) là thông tin công khai. */
+function viewFor(me) {
+  const now = performance.now(), age = T.drop ? now - HOST.dropAt : 0;
+  return {
+    me, mode: MODE.kind, code: NET.code, seq: HOST.seq, k: T.k,
+    seats: T.seats.map(p => ({ name: p.name, av: p.av, kind: p.kind, level: p.level, away: !!p.away })),
+    score: T.score.slice(), rank: T.rank.slice(), order: T.order.slice(), under: T.under.slice(), top: { ...T.top }, cur: T.cur,
+    phase: T.phase, ask: T.ask, ans: T.ans ? { ...T.ans } : null, dec: T.dec ? T.dec.slice() : null, votes: T.votes.slice(),
+    guess: T.guess ? { s: T.guess.s } : null, open: T.open ? { ...T.open } : null, grev: T.grev ? JSON.parse(JSON.stringify(T.grev)) : null,
+    over: T.over, pigs: pigIds(T),
+    drop: T.drop ? Object.assign({ seq: T.drop.seq, s: T.drop.s, pig: T.drop.pig, to: T.drop.to, age }, age < DROP_SHOW ? { b: T.drop.b, w: T.drop.w } : {}) : null,
+    log: T.log.slice(-80),
+    left: HOST.deadline ? Math.max(0, HOST.deadline - now) : 0, total: HOST.total,
+  };
+}
+
+/* ============================================================
+   CHỦ BÀN: chạy luật, máy, đồng hồ (đấu máy, chủ phòng online). Giờ như bản gốc, cả khi đấu máy.
+   ============================================================ */
+const TIMES = { drop: 30, answer: 20, doubt: 10, guess: 45 };   // giây
+const OPEN_MS = 4300, GREV_MS = 5500, DROP_SHOW = 4000, PASS_MS = 1200;   // PASS_MS: giữ nhãn "Không nghi" của cả bàn trước khi sang lượt
+const HOST = { deadline: 0, dlKey: "", total: 0, jobs: new Map(), seq: 0, dropAt: 0, dropSeq: 0 };
+const botSeat = s => T.seats[s].kind === "bot" || T.seats[s].away;
+function job(key, ms, fn) { if (HOST.jobs.has(key)) return; HOST.jobs.set(key, setTimeout(() => { HOST.jobs.delete(key); fn(); }, ms)); }
+function clearJobs() { for (const t of HOST.jobs.values()) clearTimeout(t); HOST.jobs.clear(); }
+function hostUpdate() {
+  if (!T) return;
+  HOST.seq++;
+  if (T.drop && T.drop.seq !== HOST.dropSeq) { HOST.dropSeq = T.drop.seq; HOST.dropAt = performance.now(); }
+  setDeadline();
+  V = viewFor(ME);
+  render();
+  scheduleBots();
+  if (MODE.kind === "online") broadcast();
+}
+function scheduleBots() {
+  if (!T || T.over) return;
+  const k = T.k, ph = T.phase, rnd = Math.random;
+  const at = (key, ms, fn) => job(key, ms, () => { if (!T || T.k !== k) return; fn(); hostUpdate(); });
+  if (ph === "drop") {
+    for (let s = 0; s < NSEAT; s++) if (botSeat(s) && !T.votes[s]) job(`v:${k}:${s}`, 700 + rnd() * 1800, () => { if (T && T.k === k && T.phase === "drop" && botWantsVote(T, s)) { vote(T, s, true); hostUpdate(); } });
+    if (botSeat(T.cur)) at(`d:${k}`, 2300 + rnd() * 1700, () => { drop(T, T.cur, botDrop(T, T.cur)); });
+  } else if (ph === "answer") {
+    if (botSeat(T.ans.s)) at(`a:${k}`, 2700 + rnd() * 1800, () => { answer(T, T.ans.s, botAnswer(T, T.ans.s)); });
+  } else if (ph === "doubt") {
+    if (allPassed(T)) { at(`p:${k}`, PASS_MS, () => passDone(T)); return; }
+    for (let s = 0; s < NSEAT; s++) if (s !== T.ans.s && T.dec[s] === null && botSeat(s)) job(`q:${k}:${s}`, 1300 + rnd() * 2700, () => { if (T && T.k === k && T.dec[s] === null) { decide(T, s, botDoubt(T, s), true); hostUpdate(); } });
+  } else if (ph === "guess") {
+    if (botSeat(T.guess.s)) at(`g:${k}`, 2600 + rnd() * 2600, () => { guess(T, T.guess.s, botGuess(T, T.guess.s)); });
+  } else if (ph === "open") at(`o:${k}`, OPEN_MS, () => afterOpen(T));
+  else if (ph === "grev") at(`r:${k}`, GREV_MS, () => afterGrev(T));
+}
+function setDeadline() {
+  let key = "", secs = 0;
+  if (!T.over && TIMES[T.phase]) { key = T.phase + ":" + T.k; secs = TIMES[T.phase]; }
+  if (key !== HOST.dlKey) { HOST.dlKey = key; HOST.deadline = key ? performance.now() + secs * 1000 : 0; HOST.total = secs; }
+}
+// hết giờ: bỏ xu thì máy bỏ hộ, khai thì tính 0 (máy chơi thay thì khai theo trí nhớ), nghi ngờ thì coi như không nghi, đoán cả bàn thì bỏ qua
+function hostTick() {
+  if (!T || !HOST.deadline || performance.now() < HOST.deadline) return;
+  HOST.deadline = 0;
+  const ph = T.phase;
+  if (ph === "drop") drop(T, T.cur, botDrop(T, T.cur));
+  else if (ph === "answer") answer(T, T.ans.s, botSeat(T.ans.s) ? botAnswer(T, T.ans.s) : 0);
+  else if (ph === "doubt") { if (allPassed(T)) passDone(T); else doubtTimeout(T, true); }
+  else if (ph === "guess") guess(T, T.guess.s, botSeat(T.guess.s) ? botGuess(T, T.guess.s) : null);
+  hostUpdate();
+}
+setInterval(hostTick, 250);
+function leaveAll() {
+  clearJobs();
+  netClose(true);
+  T = null; V = null; MODE = null;
+  HOST.deadline = 0; HOST.dlKey = ""; HOST.dropSeq = 0;
+  overKey = ""; resetFx();
+  for (const id of ["#mOver", "#mLobby", "#mNet"]) $(id).hidden = true;
+}
+function startBotGame() {
+  leaveAll();
+  PLAYED = true;
+  MODE = { kind: "bot" };
+  const lv = shuffle(LEVEL_SET[PREFS.level].slice(), Math.random);
+  const names = shuffle(BOT_NAMES.slice(), Math.random).slice(0, 3);
+  T = newGame({ seats: [{ name: myName(), av: myAv(), kind: "human", level: "medium" }].concat(names.map((n, i) => ({ name: n, av: "bot", kind: "bot", level: lv[i] }))) });
+  ME = 0;
+  hostUpdate();
+}
+
+/* ============================================================
+   CHƠI ONLINE (PeerJS, WebRTC P2P)
+   Chủ phòng giữ toàn bộ luật (kể cả số xu trong heo), tự chạy máy, rồi gửi cho mỗi khách góc nhìn của ghế đó (tin "view").
+   Khách gửi lên: drop {a, k}, ans {n, k}, dec {d, k}, vote {on}, guess {arr, k}, bye, ping, hello.
+   Phòng chờ: chủ phòng gửi "lobby". Khách rớt mạng giữa ván thì máy chơi thay (away), mở lại link (cùng id) là lấy lại ghế.
+   ============================================================ */
+const NET_PROTO = 1;
+const PEER_SRC = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+const PEER_SRI = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
+const PEER_PREFIX = "piggybank-";
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_LEN = 5;
+const NET = { role: null, peer: null, conn: null, code: "", gen: 0, lobby: [], started: false, got: false, lobbyView: null, seen: 0 };
+const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
+const newCode = () => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
+const inviteLink = code => location.href.split("#")[0] + "#room=" + code;
+const sendTo = (conn, d) => { if (conn && conn.open) try { conn.send(d); } catch (e) {} };
+const netSend = d => sendTo(NET.conn, d);
+let peerLoading = null;
+function loadPeer() {
+  if (window.Peer) return Promise.resolve();
+  return peerLoading || (peerLoading = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = PEER_SRC; s.integrity = PEER_SRI; s.crossOrigin = "anonymous";
+    s.onload = () => (window.Peer ? ok() : fail());
+    s.onerror = () => { peerLoading = null; s.remove(); fail(); };
+    document.head.appendChild(s);
+  }));
+}
+function netClose(bye) {
+  NET.gen++;
+  if (bye) { if (NET.role === "host") for (const x of NET.lobby) sendTo(x.conn, { t: "bye" }); else netSend({ t: "bye" }); }
+  const peer = NET.peer;
+  NET.peer = NET.conn = null; NET.role = null; NET.code = ""; NET.lobby = []; NET.started = false; NET.got = false; NET.lobbyView = null;
+  if (peer) setTimeout(() => { try { peer.destroy(); } catch (e) {} }, bye ? 400 : 0);
+}
+function netFail(key, arg, retryCode) {
+  const wasGuest = NET.role === "guest";
+  netClose(false);
+  clearJobs(); T = null; V = null; MODE = null;
+  $("#mLobby").hidden = true;
+  $("#netTitle").textContent = tr("n_title_err");
+  $("#netMsg").textContent = tr(key, arg);
+  $("#netRetry").hidden = !(wasGuest && retryCode);
+  $("#netRetry").onclick = () => { $("#mNet").hidden = true; startGuest(retryCode); };
+  $("#mNet").hidden = false;
+  render();
+}
+/* --- chủ phòng --- */
+async function startHost() {
+  leaveAll();
+  PLAYED = true;
+  MODE = { kind: "online" };
+  const gen = ++NET.gen;
+  NET.role = "host"; NET.started = false;
+  NET.lobby = [{ id: PREFS.id, name: myName(), av: myAv(), kind: "human", conn: null }];
+  showLobby();
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen === NET.gen) hostOpenPeer(gen, 0);
+}
+function hostOpenPeer(gen, tries) {
+  const code = newCode(), peer = new Peer(PEER_PREFIX + code);
+  NET.peer = peer;
+  peer.on("open", () => { if (gen !== NET.gen) return; NET.code = code; if (!NET.started) showLobby(); else render(); });
+  peer.on("connection", conn => {
+    if (gen !== NET.gen) return;
+    conn.on("data", d => { if (gen === NET.gen) hostData(conn, d); });
+    conn.on("close", () => { if (gen === NET.gen) hostLost(conn); });
+    conn.on("error", () => { if (gen === NET.gen) hostLost(conn); });
+  });
+  peer.on("disconnected", () => { if (gen === NET.gen && !peer.destroyed) setTimeout(() => { if (gen === NET.gen && !peer.destroyed) try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on("error", e => {
+    if (gen !== NET.gen) return;
+    if (e.type === "unavailable-id" && tries < 3) { try { peer.destroy(); } catch (x) {} hostOpenPeer(gen, tries + 1); return; }
+    if (!NET.code) netFail("n_err_net", e.type || String(e)); else console.warn("PeerJS:", e.type, e);
+  });
+}
+function hostData(conn, d) {
+  if (!d || typeof d !== "object") return;
+  const seenAt = NET.lobby.find(x => x.conn === conn);
+  if (seenAt) seenAt.seen = performance.now();
+  if (d.t === "ping") return;
+  if (d.t === "hello") {
+    if (d.v !== NET_PROTO) { sendTo(conn, { t: "err", code: "version" }); setTimeout(() => conn.close(), 400); return; }
+    const id = String(d.id || "").slice(0, 24), name = TB.cleanName(d.name) || tr("def_name"), av = recvAv(d.av);
+    const i = NET.lobby.findIndex((x, k) => k > 0 && x.kind === "human" && x.id === id);
+    if (i > 0) {   // người cũ quay lại, hoặc đổi tên/avatar giữa chừng
+      NET.lobby[i].conn = conn; NET.lobby[i].seen = performance.now();
+      if (!NET.started) { NET.lobby[i].name = name; NET.lobby[i].av = av; lobbyUpdate(); }
+      else if (T) { T.seats[i].name = name; T.seats[i].av = av; if (T.seats[i].away) { T.seats[i].away = false; logT(T, "l_back", i); } hostUpdate(); }
+      return;
+    }
+    if (NET.started) { sendTo(conn, { t: "err", code: "started" }); setTimeout(() => conn.close(), 400); return; }
+    if (NET.lobby.length >= NSEAT) { sendTo(conn, { t: "err", code: "full" }); setTimeout(() => conn.close(), 400); return; }
+    NET.lobby.push({ id, name, av, kind: "human", conn, seen: performance.now() });
+    lobbyUpdate();
+    return;
+  }
+  const i = NET.lobby.findIndex(x => x.conn === conn);
+  if (i <= 0) return;
+  if (d.t === "bye") return hostLost(conn);
+  if (!T) return;
+  let ok = false;
+  if (d.t === "vote") ok = vote(T, i, !!d.on);
+  else if (d.k !== T.k) return;   // nước của pha cũ: bỏ
+  else if (d.t === "drop" && d.a && typeof d.a === "object") ok = drop(T, i, { b: Number(d.a.b), w: Number(d.a.w), to: Number(d.a.to) });
+  else if (d.t === "ans") ok = answer(T, i, Number(d.n));
+  else if (d.t === "dec") ok = decide(T, i, !!d.d, true);
+  else if (d.t === "guess") ok = guess(T, i, d.arr == null ? null : d.arr);
+  if (ok) hostUpdate(); else sendTo(conn, { t: "view", v: viewFor(i) });   // nước sai / cũ: gửi lại ván để khách mở khoá
+}
+function hostLost(conn) {
+  const i = NET.lobby.findIndex(x => x.conn === conn);
+  if (i <= 0) return;
+  NET.lobby[i].conn = null;
+  try { conn.close(); } catch (e) {}
+  if (!NET.started) { NET.lobby.splice(i, 1); lobbyUpdate(); }
+  else if (T && !T.seats[i].away) { T.seats[i].away = true; logT(T, "l_away", i); hostUpdate(); }
+}
+function syncMe() {
+  if (NET.role === "host" && NET.lobby[0]) { NET.lobby[0].name = myName(); NET.lobby[0].av = myAv(); }
+  if (T && T.seats[0]) { T.seats[0].name = myName(); T.seats[0].av = myAv(); }   // ghế 0 là người của máy này
+  if (NET.role === "host" && !NET.started) lobbyUpdate();
+  else if (T) hostUpdate();
+  else if (NET.role === "guest") netSend({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() });
+  render();
+}
+function lobbyUpdate() {
+  showLobby();
+  NET.lobby.forEach((x, i) => { if (i > 0) sendTo(x.conn, { t: "lobby", code: NET.code, seats: lobbySeats(), you: i, botLv: PREFS.botLv }); });
+}
+const lobbySeats = () => NET.lobby.map(x => ({ name: x.name, av: x.av, kind: x.kind, level: x.level || null }));
+function showLobby() {
+  if (NET.role === "host") renderLobby({ code: NET.code, seats: lobbySeats(), you: 0, host: true, botLv: PREFS.botLv });
+  else if (NET.lobbyView) renderLobby({ ...NET.lobbyView, host: false });
+  $("#mLobby").hidden = false;
+}
+function hostStart() {
+  if (NET.role !== "host" || NET.started || !NET.code) return;
+  // ghế trống: AI Bot ở mức đang chọn
+  const used = new Set(NET.lobby.map(x => x.name));
+  const free = shuffle(BOT_NAMES.filter(n => !used.has(n)), Math.random);
+  while (NET.lobby.length < NSEAT) NET.lobby.push({ id: "bot" + Math.random().toString(36).slice(2, 8), name: free.pop() || "AI Bot", av: "bot", kind: "bot", level: PREFS.botLv, conn: null });
+  NET.started = true;
+  $("#mLobby").hidden = true;
+  T = newGame({ seats: NET.lobby.map(x => ({ name: x.name, av: x.av, kind: x.kind, level: x.kind === "bot" ? x.level || "medium" : "medium", id: x.id })) });
+  ME = 0;
+  hostUpdate();
+}
+function hostToLobby() {   // hết ván: về phòng chờ (bỏ ghế của người đã rời; bỏ cả máy tự thêm lúc bắt đầu? giữ nguyên để chơi lại)
+  clearJobs();
+  NET.started = false; T = null; V = null;
+  NET.lobby = NET.lobby.filter((x, i) => i === 0 || x.kind === "bot" || x.conn);
+  HOST.deadline = 0; HOST.dlKey = ""; resetFx();
+  $("#mOver").hidden = true;
+  lobbyUpdate(); render();
+}
+function broadcast() {
+  NET.lobby.forEach((x, i) => { if (i > 0 && x.conn) sendTo(x.conn, { t: "view", v: viewFor(i) }); });
+}
+/* Nhịp tim: hai bên gửi "ping" mỗi 3 giây; im lặng quá 10 giây (chủ phòng) / 12 giây (khách) thì coi như rớt mạng. */
+setInterval(() => {
+  const now = performance.now();
+  if (NET.role === "host") NET.lobby.forEach((x, i) => {
+    if (i === 0 || !x.conn) return;
+    if (x.seen && now - x.seen > 10000) hostLost(x.conn); else sendTo(x.conn, { t: "ping" });
+  });
+  else if (NET.role === "guest" && NET.got) {
+    if (now - NET.seen > 12000) netFail("n_err_lost", null, NET.code); else netSend({ t: "ping" });
+  }
+}, 3000);
+/* --- khách --- */
+async function startGuest(code) {
+  leaveAll();
+  PLAYED = true;
+  MODE = { kind: "online" };
+  const gen = ++NET.gen;
+  NET.role = "guest"; NET.code = code;
+  $("#netTitle").textContent = tr("n_title_guest", code); $("#netMsg").textContent = tr("n_joining", code);
+  $("#netRetry").hidden = true; $("#mNet").hidden = false;
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen !== NET.gen) return;
+  const peer = new Peer(); NET.peer = peer;
+  peer.on("open", () => {
+    if (gen !== NET.gen) return;
+    const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    NET.conn = conn;
+    conn.on("open", () => { if (gen === NET.gen) conn.send({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() }); });
+    conn.on("data", d => { if (gen === NET.gen) guestData(d); });
+    conn.on("close", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
+    conn.on("error", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
+    setTimeout(() => { if (gen === NET.gen && !NET.got) netFail("n_err_timeout", null, code); }, 20000);
+  });
+  peer.on("error", e => {
+    if (gen !== NET.gen) return;
+    if (e.type === "peer-unavailable") netFail("n_err_nopeer", code);
+    else if (!NET.got) netFail("n_err_net", e.type || String(e), code);
+    else console.warn("PeerJS:", e.type, e);
+  });
+}
+function guestData(d) {
+  if (!d || typeof d !== "object") return;
+  NET.got = true; NET.seen = performance.now();
+  if (d.t === "ping") return;
+  if (d.t === "lobby") {
+    NET.lobbyView = { code: NET.code, seats: d.seats, you: d.you, botLv: d.botLv };
+    V = null; $("#mNet").hidden = true; $("#mOver").hidden = true; overKey = ""; resetFx();
+    showLobby(); render();
+  } else if (d.t === "view" && d.v) {
+    $("#mLobby").hidden = true; $("#mNet").hidden = true;
+    V = d.v; V.deadlineAt = performance.now() + (V.left || 0); V.recvAt = performance.now(); ME = V.me;
+    PENDING = false;
+    render();
+  } else if (d.t === "err") netFail({ full: "n_err_full", started: "n_err_started", version: "n_err_version", kicked: "n_err_kicked" }[d.code] || "n_err_net", d.code);
+  else if (d.t === "bye") netFail("n_err_hostleft");
+}
+/* --- hành động của mình (máy giữ luật làm luôn, khách gửi cho chủ phòng) ---
+   PENDING: khách đã gửi, chờ chủ phòng trả ván mới (khoá nút để không gửi 2 lần) */
+let PENDING = false;
+function act(t, payload, fn) {
+  if (!V || PENDING) return;
+  if (isHost()) { if (fn()) hostUpdate(); return; }
+  PENDING = true; renderMine();
+  netSend(Object.assign({ t, k: V.k }, payload));
+}
+function doDrop(to) {
+  if (!V || V.phase !== "drop" || V.cur !== ME) return;
+  const a = { b: SEL.b, w: SEL.w, to };
+  act("drop", { a }, () => drop(T, ME, a));
+}
+function doAnswer() {
+  if (!V || V.phase !== "answer" || !V.ans || V.ans.s !== ME) return;
+  const n = SEL.n;
+  act("ans", { n }, () => answer(T, ME, n));
+}
+function doDecide(d) {
+  if (!V || V.phase !== "doubt" || !V.dec || V.dec[ME] !== null) return;
+  if (d) sfx("doubt");
+  act("dec", { d }, () => decide(T, ME, d, true));
+}
+function doVote() {
+  if (!V || V.over) return;
+  const on = !V.votes[ME];
+  if (!isHost()) { netSend({ t: "vote", on }); return; }   // phiếu không gắn với pha, không cần khoá
+  if (vote(T, ME, on)) hostUpdate();
+}
+function doGuess(pass) {
+  if (!V || V.phase !== "guess" || !V.guess || V.guess.s !== ME) return;
+  const arr = pass ? null : V.pigs.map(id => ({ id, b: (SEL.g[id] || { b: 1 }).b, w: (SEL.g[id] || { w: 1 }).w }));
+  act("guess", { arr }, () => guess(T, ME, arr));
+}
+
+/* ============================================================
+   VẼ
+   ============================================================ */
+let PORTRAIT = false;
+const BOT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1"/></svg>';
+const avHTML = (av, bot, lv) => `<span class="av">${TB.avatar(bot ? "bot" : av)}${bot ? `<span class="bot${lv ? " lv-" + lv : ""}">${BOT_ICON}</span>` : ""}</span>`;
+const seatLv = s => s.kind === "bot" ? s.level : s.away ? "medium" : null;
+const seatAv = s => avHTML(V.seats[s].av, V.seats[s].kind === "bot", seatLv(V.seats[s]));
+const nameOf = s => V && V.seats[s] ? V.seats[s].name : "?";
+const labelOf = s => s === ME && V && V.seats[s] ? `${escH(V.seats[s].name)}<span class="youtag">${tr("n_you")}</span>` : escH(nameOf(s));
+const coinH = c => `<span class="coin ${c ? "w" : "b"}"></span>`;
+const coinsTxt = (b, w) => `${b ? `${coinH(0)}${b}` : ""}${b && w ? " " : ""}${w ? `${coinH(1)}${w}` : ""}`;
+const colorW = c => `<span class="${c ? "cw" : "cb"}">${tr("c" + c)}</span>`;
+const pigHTML = (id, cnt = "") => `<span class="pig" data-id="${id}"><svg viewBox="0 0 64 52"><use href="#pig"/><text class="pnum" x="31" y="33.8">${id}</text></svg>${cnt}</span>`;
+const scoreTxt = x => x > 0 ? String(x) : x < 0 ? "−" + (-x) : "0";
+const actorOf = () => !V ? -1 : V.phase === "drop" ? V.cur : V.phase === "answer" && V.ans ? V.ans.s : V.phase === "guess" && V.guess ? V.guess.s : -1;
+
+const SEL = { b: 1, w: 0, n: 1, g: {}, k: -1 };
+function syncSel() {
+  if (!V || SEL.k === V.k) return;
+  SEL.k = V.k;
+  if (V.phase === "drop") { SEL.b = 1; SEL.w = 0; }
+  if (V.phase === "answer") SEL.n = 1;
+  if (V.phase === "guess") { SEL.g = {}; for (const id of V.pigs) SEL.g[id] = { b: 1, w: 1 }; }
+}
+function render() {
+  syncSel();
+  sounds();
+  renderPrompt();
+  renderTable();
+  renderBar();
+  renderMine();
+  renderSide();
+  renderOver();
+  updateTimers();
+}
+
+/* ---------- HIỆU ỨNG ---------- */
+const FX = { k: -1, phase: "", dropSeq: 0, dropAt: 0, turn: "", score: null, animDrop: 0 };
+function resetFx() { FX.k = -1; FX.phase = ""; FX.dropSeq = 0; FX.dropAt = 0; FX.turn = ""; FX.score = null; FX.animDrop = 0; $("#fx").innerHTML = ""; }
+// tiếng theo việc vừa xảy ra (so với lần vẽ trước)
+function sounds() {
+  if (!V) return;
+  if (V.drop && V.drop.seq !== FX.dropSeq) {
+    const fresh = FX.dropSeq !== 0 || (V.drop.age || 0) < 1500;
+    FX.dropSeq = V.drop.seq; FX.dropAt = performance.now() - (V.drop.age || 0);
+    if (fresh && V.drop.b != null) { sfx("coin", 0, V.drop.b + V.drop.w); sfx("slide", 650); }
+  }
+  if (V.k !== FX.k) {
+    const prev = FX.phase;
+    FX.k = V.k; FX.phase = V.phase;
+    if (V.phase === "doubt") sfx("say");
+    else if (V.phase === "open" && V.open) { sfx("crack", 250); sfx(V.open.right === (V.open.d === ME) ? "wrong" : "right", 900); }
+    else if (V.phase === "grev" && V.grev) sfx(V.grev.right ? "right" : "wrong", 500);
+    else if (V.phase === "drop" && (prev === "grev" || prev === "guess")) sfx("reset");
+  }
+  const a = actorOf();
+  const turn = a === ME && V.phase !== "over" ? V.phase + ":" + V.k : V.phase === "doubt" && V.dec && V.dec[ME] === null ? "d:" + V.k : "";
+  if (turn && turn !== FX.turn) sfx("turn", V.phase === "answer" ? 900 : 0);
+  FX.turn = turn;
+}
+// heo đổi chỗ thì trượt từ chỗ cũ sang chỗ mới (FLIP); lần bỏ xu mới: xu rơi vào heo trước rồi heo mới đi
+function flip(before, isDrop) {
+  const HOLD = isDrop ? 700 : 0, MOVE = 620;
+  $$("#table .pig[data-id]").forEach(el => {
+    const r0 = before.get(el.dataset.id), r1 = el.getBoundingClientRect();
+    if (!r0) { if (before.size) el.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 420, delay: 250, easing: "cubic-bezier(.3,1.5,.5,1)", fill: "backwards" }); return; }
+    const dx = r0.left + r0.width / 2 - (r1.left + r1.width / 2), dy = r0.top + r0.height / 2 - (r1.top + r1.height / 2), sc = r0.width / r1.width;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sc - 1) < .02) return;
+    const from = `translate(${dx}px,${dy}px) scale(${sc})`;
+    el.animate([{ transform: from, zIndex: 5 }, { transform: from, offset: HOLD / (HOLD + MOVE) }, { transform: "none" }], { duration: HOLD + MOVE, easing: "ease-in-out" });
+  });
+}
+function coinRain(rect, b, w) {
+  const fx = $("#fx"), list = [];
+  for (let i = 0; i < b; i++) list.push(0);
+  for (let i = 0; i < w; i++) list.push(1);
+  list.forEach((c, i) => {
+    const el = document.createElement("span");
+    el.className = "coin fly " + (c ? "w" : "b");
+    fx.appendChild(el);
+    const x = rect.left + rect.width * (.38 + .08 * ((i % 3) - 1)), y1 = rect.top + rect.height * .31, y0 = y1 - 46;
+    const a = el.animate([{ transform: `translate(${x}px,${y0}px)`, opacity: 0 }, { transform: `translate(${x}px,${y0 + 6}px)`, opacity: 1, offset: .25 }, { transform: `translate(${x}px,${y1}px) scaleY(.5)`, opacity: .9 }],
+      { duration: 380, delay: i * 70, easing: "ease-in", fill: "both" });
+    a.onfinish = () => el.remove();
+    setTimeout(() => el.remove(), 1200);
+  });
+}
+
+/* ---------- DÒNG NHẮC ---------- */
+function renderPrompt() {
+  let ask = "", main = "";
+  if (!V) main = NET.role ? tr("p_lobby") : tr("p_idle");
+  else {
+    if (!V.over) ask = tr("p_ask", tr("C" + (V.phase === "doubt" || V.phase === "open" ? V.ask : V.ans && V.phase === "answer" ? V.ans.color : V.ask)));
+    const A = V.ans;
+    switch (V.phase) {
+      case "drop": main = V.cur === ME ? tr("p_drop_me", V.under[ME]) : tr("p_drop", escH(nameOf(V.cur)), V.under[V.cur]); break;
+      case "answer": main = A.s === ME ? tr("p_ans_me", A.pig, colorW(A.color)) : tr("p_ans", escH(nameOf(A.s)), tr("c" + A.color), A.pig); break;
+      case "doubt":
+        main = A.s === ME ? tr("p_dbt_mine", A.pig, A.n, tr("c" + A.color))
+          : V.dec[ME] === null ? tr("p_dbt_me", escH(nameOf(A.s)), A.pig, A.n, tr("c" + A.color)) : tr("p_dbt_wait", escH(nameOf(A.s)), A.pig, A.n, tr("c" + A.color));
+        break;
+      case "open": main = V.open ? tr("p_open", escH(nameOf(V.open.d)), V.open.pig) : ""; break;
+      case "guess": main = V.guess.s === ME ? tr("p_guess_me") : tr("p_guess", escH(nameOf(V.guess.s))); break;
+      case "grev": main = tr("p_grev", V.pigs.length); break;
+      case "over": main = tr("p_over", escH(nameOf(V.over.order[0]))); break;
+    }
+  }
+  const a = $("#pAsk"), b = $("#pMain");
+  if (a._h !== ask) { a._h = ask; a.innerHTML = ask; }
+  if (b._h !== main) { b._h = main; b.innerHTML = main; fitPrompt(); }
+}
+// điện thoại: câu nhắc dài quá 2 dòng thì thu nhỏ chữ (khung vẫn cao 2 dòng của cỡ 16px)
+function fitPrompt() {
+  const b = $("#pMain");
+  b.style.fontSize = ""; b.style.lineHeight = "";
+  if (!PORTRAIT) return;
+  const H = b.clientHeight;
+  for (let px = 15; px >= 11 && b.scrollHeight > H + 1; px--) { b.style.fontSize = px + "px"; b.style.lineHeight = (H / 2) + "px"; }
+}
+
+/* ---------- BÀN: 4 ghế quanh đồng hồ ---------- */
+function seatHTML(s) {
+  const p = V.seats[s], pos = (s - ME + NSEAT) % NSEAT, a = actorOf();
+  const grevCnt = id => {
+    if (V.phase !== "grev" || !V.grev) return "";
+    const r = V.grev.res.find(x => x.id === id);
+    if (!r) return "";
+    const ok = r.b === r.gb && r.w === r.gw;
+    return `<span class="cnt ${ok ? "ok" : "bad"}">${coinH(0)}${r.b} ${coinH(1)}${r.w}${ok ? "" : ` <small>(${r.gb}/${r.gw})</small>`}</span>`;
+  };
+  const topPig = V.top && V.top.s === s ? pigHTML(V.top.pig, grevCnt(V.top.pig)) : "";
+  const under = V.under[s] ? pigHTML(V.under[s], grevCnt(V.under[s])) : "";
+  let tag = "", bub = "";
+  if (p.away) tag = `<span class="tag away">${tr("t_away")}</span>`;
+  else if (s === a) tag = `<span class="tag go">${V.phase === "guess" ? tr("t_guess") : tr("t_turn")}</span>`;
+  else if (V.phase === "doubt" && V.dec && V.dec[s] === false && s !== V.ans.s) tag = `<span class="tag">${tr("t_pass")}</span>`;
+  else if (V.phase === "open" && V.open && V.open.d === s) tag = `<span class="tag dbt">${tr("t_doubt")}</span>`;
+  if ((V.phase === "doubt" || V.phase === "open") && V.ans && V.ans.s === s && V.ans.n != null) bub = `<span class="bub">${coinH(V.ans.color)}${V.ans.n}</span>`;
+  // đã bấm Reset: nhãn cam treo phía trên khung tên (nhãn trạng thái thường treo phía dưới)
+  const rv = V.votes[s] ? `<span class="tag vr">${tr("t_vote")}</span>` : "";
+  const sc = V.score[s];
+  return `<div class="seat pos${pos}${s === ME ? " me" : ""}${s === a ? " act" : ""}" data-s="${s}">
+    <div class="stag">${seatAv(s)}<b>${labelOf(s)}</b><span class="sc${sc < 0 ? " neg" : ""}">${scoreTxt(sc)}</span>${tag}${rv}</div>
+    <div class="desk"><div class="slot hi"><div class="pad">${topPig}</div><b class="step"></b></div><div class="slot lo"><div class="pad">${under}</div><b class="step"></b></div>${bub}</div></div>`;
+}
+function ctrHTML() {
+  if (V.phase === "open" && V.open) {
+    const O = V.open, t = O.color ? O.w : O.b;
+    return `<div class="openc">${pigHTML(O.pig, `<span class="cnt">${coinH(0)}${O.b} ${coinH(1)}${O.w}</span>`)}<div class="vd ${O.right ? "ok" : "bad"}">${O.right ? "✓" : "✗"} ${t} ${tr("c" + O.color)}</div></div>`;
+  }
+  if (V.phase === "grev" && V.grev) return `<div class="grc ${V.grev.right ? "ok" : "bad"}">${V.grev.right ? "+3" : "−2"}<small>${escH(nameOf(V.grev.s))}</small></div>`;
+  const lbl = V.phase === "drop" ? tr("ph_drop") : V.phase === "answer" && V.ans ? `${coinH(V.ans.color)}${tr("c" + V.ans.color)}?` : V.phase === "doubt" ? tr("ph_doubt") : V.phase === "guess" ? tr("ph_guess") : "";
+  return `<div class="ring" id="ring"><svg viewBox="0 0 108 108"><circle class="bg" cx="54" cy="54" r="46"/><circle class="fg" cx="54" cy="54" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><b id="ringT"></b><small>${lbl}</small></div>`;
+}
+function renderTable() {
+  const box = $("#table");
+  if (!V) {
+    if (box._sig !== "none") { box._sig = "none"; box.innerHTML = `<div class="ctr"><div class="ring idle"><svg viewBox="0 0 108 108"><circle class="bg" cx="54" cy="54" r="46"/></svg><b>?</b></div></div>`; }
+    return;
+  }
+  const sig = JSON.stringify([V.k, V.phase, V.seats, V.score, V.under, V.top, V.cur, V.ans, V.dec, V.votes, V.guess, V.open && V.open.pig, V.grev && V.grev.right, V.over && 1, ME, LANG, PORTRAIT]);
+  if (box._sig === sig) return;
+  box._sig = sig;
+  const before = new Map();
+  $$(".pig[data-id]", box).forEach(e => before.set(e.dataset.id, e.getBoundingClientRect()));
+  const isDrop = !!(V.drop && V.drop.seq !== FX.animDrop && V.drop.b != null && performance.now() - FX.dropAt < 1500);
+  const dropFrom = isDrop ? before.get(String(V.drop.pig)) : null;
+  box.innerHTML = [0, 1, 2, 3].map(seatHTML).join("") + `<div class="ctr">${ctrHTML()}</div>`;
+  if (isDrop) { FX.animDrop = V.drop.seq; if (dropFrom) coinRain(dropFrom, V.drop.b, V.drop.w); }
+  flip(before, isDrop);
+  // điểm vừa đổi: số nhảy + chữ +1 / −1 bay lên
+  if (FX.score) for (let s = 0; s < NSEAT; s++) {
+    const d = V.score[s] - FX.score[s];
+    if (!d) continue;
+    const seat = $(`.seat[data-s="${s}"]`, box);
+    if (!seat) continue;
+    seat.querySelector(".sc").classList.add("pop");
+    const t = document.createElement("span"); t.className = "dpt " + (d > 0 ? "up" : "dn"); t.textContent = d > 0 ? "+" + d : "−" + (-d);
+    seat.querySelector(".stag").appendChild(t); setTimeout(() => t.remove(), 1900);
+  }
+  FX.score = V.score.slice();
+  updateTimers();
+}
+
+/* ---------- DÒNG THÔNG TIN CÔNG KHAI ---------- */
+function renderBar() {
+  const el = $("#bar");
+  let h = "", cls = "hint";
+  if (V) {
+    const D = V.drop, live = D && D.b != null && performance.now() - FX.dropAt < DROP_SHOW;
+    if (V.phase === "open" && V.open) {
+      const O = V.open, t = O.color ? O.w : O.b;
+      h = tr(O.right ? "bar_open_right" : "bar_open_wrong", O.pig, t, tr("c" + O.color), escH(nameOf(O.a)), escH(nameOf(O.d))); cls = "news big";
+    } else if (V.phase === "grev" && V.grev) { h = tr(V.grev.right ? "bar_g_right" : "bar_g_wrong", escH(nameOf(V.grev.s))); cls = "news big"; }
+    else if (live && (V.phase === "answer" || V.phase === "doubt")) { h = tr("bar_drop", escH(nameOf(D.s)), coinsTxt(D.b, D.w), D.pig, escH(nameOf(D.to))); cls = "news big"; }
+    else if (V.votes.filter(Boolean).length >= 3 && V.phase !== "guess" && V.phase !== "grev") { h = tr("bar_reset_wait"); cls = "news"; }
+    else h = tr("bar_hint");
+  } else h = tr("bar_hint");
+  el.hidden = !!(V && V.phase === "guess" && V.guess && V.guess.s === ME);   // mình đang đoán cả bàn: ẩn cho đủ chỗ 5 thẻ đoán
+  const sig = cls + h;
+  if (el._sig === sig) return;
+  el._sig = sig; el.className = cls; el.innerHTML = `<span class="bt">${h}</span>`;
+  fitBar();
+}
+function fitBar() {
+  const t = $("#bar .bt");
+  if (!t) return;
+  t.style.fontSize = "";
+  if (!PORTRAIT) return;
+  for (let px = parseFloat(getComputedStyle(t).fontSize) - 1; px >= 10 && t.offsetHeight > 41; px--) t.style.fontSize = px + "px";
+}
+setInterval(() => { if (V) renderBar(); }, 250);
+
+/* ---------- KHU CỦA MÌNH ---------- */
+function stepHTML(key, val, c, decOk, incOk, big) {
+  return `<div class="step${big ? " big" : ""}"><button data-st="${key}-" ${decOk ? "" : "disabled"} aria-label="-">−</button>${c == null ? "" : coinH(c)}<b>${val}</b><button data-st="${key}+" ${incOk ? "" : "disabled"} aria-label="+">+</button></div>`;
+}
+function renderMine() {
+  const box = $("#mine");
+  let h = "";
+  const lock = PENDING ? " disabled" : "";
+  if (!V) h = `<div class="ctl"><button class="hb dark" data-b="new">${tr("b_new")}</button></div>`;
+  else if (V.phase === "over") h = `<div class="ctl"><button class="hb" data-b="view">${tr("b_view")}</button>` + (MODE && MODE.kind === "online" && !isHost() ? `<button class="hb dark" disabled>${tr("b_wait_host")}</button>` : `<button class="hb dark" data-b="again">${tr("b_again")}</button>`) + `</div>`;
+  else if (V.phase === "drop" && V.cur === ME) {
+    const tot = SEL.b + SEL.w;
+    h = `<div class="steps">${stepHTML("b", SEL.b, 0, SEL.b > 0 && tot > 1, tot < MAX_DROP)}${stepHTML("w", SEL.w, 1, SEL.w > 0 && tot > 1, tot < MAX_DROP)}</div>
+      <div class="mnote">${tr(tot === 1 ? "m_drop1" : "m_drop", tot, V.under[ME])}</div>
+      <div class="gives">${[1, 2, 3].map(d => (ME + d) % NSEAT).sort((x, y) => ((x - ME + 4) % 4) - ((y - ME + 4) % 4)).map(s => `<button class="hb dark" data-give="${s}"${lock}>${seatAv(s)}<span class="nm">${escH(nameOf(s))}</span></button>`).join("")}</div>`;
+  } else if (V.phase === "answer" && V.ans.s === ME) {
+    h = `${stepHTML("n", SEL.n, V.ans.color, SEL.n > 0, SEL.n < MAX_N, true)}<div class="ctl"><button class="hb dark" data-b="answer"${lock}>${tr("b_answer", SEL.n, tr("c" + V.ans.color))}</button></div>`;
+  } else if (V.phase === "doubt" && V.ans.s !== ME && V.dec[ME] === null) {
+    h = `<div class="ctl"><button class="hb" data-b="nodoubt"${lock}>${tr("b_nodoubt")}</button><button class="hb red" data-b="doubt"${lock}>✋ ${tr("b_doubt")}</button></div>`;
+  } else if (V.phase === "guess" && V.guess.s === ME) {
+    h = `<div class="mnote">${tr("m_guess_note", V.pigs.length)}</div><div class="glist">${V.pigs.map(id => { const g = SEL.g[id] || { b: 1, w: 1 }; return `<div class="grow">${pigHTML(id)}${stepHTML("gb" + id, g.b, 0, g.b > 0, g.b < MAX_N)}${stepHTML("gw" + id, g.w, 1, g.w > 0, g.w < MAX_N)}</div>`; }).join("")}</div>
+      <div class="ctl"><button class="hb" data-b="gpass"${lock}>${tr("b_gpass")}</button><button class="hb dark" data-b="guess"${lock}>${tr("b_guess")}</button></div>`;
+  } else {
+    let t = "";
+    if (V.phase === "drop") t = tr("m_wait_drop", escH(nameOf(V.cur)));
+    else if (V.phase === "answer") t = tr("m_wait", escH(nameOf(V.ans.s)));
+    else if (V.phase === "doubt") t = V.ans.s === ME ? tr("m_wait_all") : tr("m_wait_dec");
+    else if (V.phase === "guess") t = tr("m_wait", escH(nameOf(V.guess.s)));
+    else t = tr("bar_hint");
+    h = `<div class="wait">${t}</div>`;
+  }
+  const sig = h + LANG;
+  if (box._sig !== sig) { box._sig = sig; box.innerHTML = h; }
+}
+
+/* ---------- BẢNG BÊN: Reset, điểm, diễn biến ---------- */
+function renderSide() {
+  const R = $("#sReset");
+  let h;
+  if (!V) h = `<h3 class="h3">${tr("h_reset")}</h3><p class="note" style="margin:0">${tr("reset_desc")}</p>`;
+  else {
+    const n = V.votes.filter(Boolean).length, mine = V.votes[ME];
+    const can = !V.over && V.phase !== "guess" && V.phase !== "grev" && n < 3;
+    const lbl = n >= 3 ? tr("b_vote_full") : mine ? tr("b_unvote", n) : tr("b_vote", n);
+    h = `<h3 class="h3">${tr("h_reset")}</h3><p class="note" style="margin:0">${tr("reset_desc")}</p>
+      <button class="hb${mine || n >= 3 ? " dark" : ""} rvote" data-vote ${can ? "" : "disabled"}>${lbl}</button>
+      <div class="rdots">${[0, 1, 2, 3].map(s => `<span class="${V.votes[s] ? "on" : ""}">${seatAv(s)}${V.votes[s] ? "✓" : "–"}</span>`).join("")}</div>`;
+  }
+  if (R._h !== h + LANG) { R._h = h + LANG; R.innerHTML = h; }
+  const S = $("#sScore");
+  let s2;
+  if (!V) s2 = `<h3 class="h3">${tr("h_score")}</h3><p class="note" style="margin:0">${tr("score_note")}</p>`;
+  else {
+    const order = [0, 1, 2, 3].sort((a, b) => V.score[b] - V.score[a] || V.rank[a] - V.rank[b]);
+    const mode = V.mode === "online" ? tr("i_mode_online", V.code || NET.code) : tr("i_mode_bot");
+    s2 = `<h3 class="h3">${tr("h_score")}<span>${mode}</span></h3><ol class="stdg">${order.map((s, k) => `<li class="${s === ME ? "me" : ""}"><span class="pl2">${k + 1}</span>${seatAv(s)}<span class="nm">${labelOf(s)}</span><b class="${V.score[s] < 0 ? "neg" : ""}">${scoreTxt(V.score[s])}</b></li>`).join("")}</ol><p class="note" style="margin:8px 0 0">${tr("score_note")}</p>`;
+  }
+  if (S._h !== s2 + LANG) { S._h = s2 + LANG; S.innerHTML = s2; }
+  renderLog();
+}
+function logLine(e) {
+  const a = e.a, nm = s => escH(nameOf(s));
+  switch (e.k) {
+    case "l_order": return tr(e.k, a[0].map(nm).join(" → "));
+    case "l_dwrong": case "l_dright": return tr(e.k, nm(a[0]), nm(a[1]), a[2], a[3], tr("c" + a[4]), a[5]);
+    case "l_reset3": case "l_reset": return tr(e.k);
+    default: return tr(e.k, nm(a[0]));
+  }
+}
+function renderLog() {
+  const el = $("#log");
+  if (!V) { if (el._sig !== "") { el._sig = ""; el.innerHTML = ""; } return; }
+  const sig = V.log.length + ":" + JSON.stringify(V.log[V.log.length - 1] || null) + LANG + ME;
+  if (el._sig === sig) return;
+  el._sig = sig;
+  const cls = k => k === "l_dwrong" || k === "l_gright" || k === "l_over" ? "ok" : k === "l_dright" || k === "l_gwrong" ? "bad" : k === "l_order" || k === "l_reset" ? "hd" : "";
+  el.innerHTML = V.log.map(e => `<li class="${cls(e.k)}">${logLine(e)}</li>`).join("");
+  el.scrollTop = el.scrollHeight;
+}
+
+/* ---------- ĐỒNG HỒ ---------- */
+function deadlineAt() { return isHost() ? HOST.deadline : V && V.left ? V.deadlineAt : 0; }
+function updateTimers() {
+  const ring = $("#ring");
+  if (!ring || !V) return;
+  const dl = deadlineAt(), total = (V.total || TIMES[V.phase] || 1) * 1000;
+  const left = dl ? Math.max(0, dl - performance.now()) : 0, f = dl ? Math.min(1, left / total) : 0;
+  const t = dl ? String(Math.ceil(left / 1000)) : "";
+  const b = $("#ringT");
+  if (b.textContent !== t) b.textContent = t;
+  const fg = ring.querySelector(".fg");
+  fg.setAttribute("stroke-dashoffset", String(289.03 * (1 - f)));
+  const col = window.TB && TB.timeColor ? TB.timeColor(f) : "";
+  if (col) fg.style.stroke = col;
+  const mine = actorOf() === ME || (V.phase === "doubt" && V.dec && V.dec[ME] === null);
+  ring.classList.toggle("low", !!dl && left < 5500 && mine);
+}
+setInterval(updateTimers, 250);
+
+/* ---------- HẾT VÁN ---------- */
+let overKey = "";
+function renderOver(force) {
+  if (!V || !V.over || V.phase !== "over") return;
+  const key = "over:" + V.over.score.join(",") + ":" + V.k;
+  if (!force && key === overKey) return;
+  const first = key !== overKey;
+  overKey = key;
+  const O = V.over, win = O.order[0] === ME;
+  $("#overTitle").textContent = win ? tr("o_win") : tr("o_lose", nameOf(O.order[0]));
+  const guest = MODE && MODE.kind === "online" && !isHost();
+  $("#overSub").textContent = tr("o_sub") + (guest ? " " + tr("o_wait") : "");
+  $("#overList").innerHTML = O.order.map((s, i) => `<li class="${s === ME ? "me" : ""}"><span class="plc">${i + 1}</span>${seatAv(s)}<span class="nm">${labelOf(s)}</span><b class="${O.score[s] < 0 ? "neg" : ""}">${scoreTxt(O.score[s])}</b></li>`).join("");
+  $("#overNew").hidden = guest;
+  const show = () => { if (V && V.over) $("#mOver").hidden = false; };
+  if (first) { setTimeout(show, 1200); sfx(win ? "win" : "lose", 1200); } else show();
+}
+
+/* ============================================================
+   BẢNG CHỌN CHẾ ĐỘ, PHÒNG CHỜ, CHỮ
+   ============================================================ */
+function syncModeUI() {
+  $$("#segVs button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.vs));
+  $$("#segLevel button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.level));
+  $$("#segNet button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.net));
+  $("#botOpts").hidden = PREFS.vs !== "bot";
+  $("#netOpts").hidden = PREFS.vs !== "online";
+  $("#joinCode").hidden = PREFS.net !== "join";
+  $("#levelNote").textContent = tr("lvn_" + PREFS.level);
+  $("#modeCancel").textContent = PLAYED || hasStart() ? tr("cancel") : tr("m_back");
+  { const ms = $("#modeStart"), mk = PREFS.vs === "online" ? (PREFS.net === "join" ? "m_join" : "m_create") : "m_start"; ms.dataset.i18n = mk; ms.textContent = tr(mk); }
+}
+const hasStart = () => !!(window.TB && TB.mountStart);
+function openMode() { syncModeUI(); $("#mMode").hidden = false; }
+function modeStart() {
+  savePrefs();
+  if (PREFS.vs === "bot") { $("#mMode").hidden = true; startBotGame(); return; }
+  if (PREFS.net === "create") { $("#mMode").hidden = true; startHost(); return; }
+  const code = normCode($("#joinCode").value);
+  if (code.length !== CODE_LEN) { $("#joinCode").focus(); $("#joinCode").placeholder = tr("n_err_code"); return; }
+  $("#mMode").hidden = true; startGuest(code);
+}
+function renderLobby(L) {
+  $("#lobbyTitle").textContent = L.host ? tr("n_title_host") : tr("n_title_guest", L.code || NET.code);
+  $("#lobbyCode").hidden = !L.code && !L.host;
+  if (!L.code) { $("#netCode").textContent = "·····"; $("#netLink").value = ""; }
+  $("#netCopy").disabled = !L.code;
+  if (L.code) { $("#netCode").textContent = L.code; $("#netLink").value = inviteLink(L.code); }
+  const seats = L.seats || [];
+  let h = seats.map((s, i) => `<li>${avHTML(s.av, s.kind === "bot", s.kind === "bot" ? s.level || "medium" : null)}<b>${escH(s.name)}${i === L.you ? tr("n_you") : ""}</b>
+    ${s.kind === "bot" && L.host ? `<button class="lv" data-lv="${i}" title="${tr("n_lv_tip")}">${tr("n_bot", tr("lv_" + (s.level || "medium")))}</button>` : `<small>${i === 0 ? tr("n_host") : s.kind === "bot" ? tr("n_bot", tr("lv_" + (s.level || "medium"))) : tr("n_human")}</small>`}${L.host && i > 0 ? `<button data-rm="${i}" aria-label="x">×</button>` : ""}</li>`).join("");
+  for (let i = seats.length; i < NSEAT; i++) h += `<li class="empty">${tr("n_empty")}</li>`;
+  $("#lobbySeats").innerHTML = h;
+  $("#lobbyBot").hidden = !L.host;
+  const full = seats.length >= NSEAT;
+  $("#addBot").disabled = full; $$("#segBotLv button").forEach(b => { b.disabled = false; b.classList.toggle("on", b.dataset.v === PREFS.botLv); });
+  $("#lobbyStart").hidden = !L.host;
+  $("#lobbyStart").disabled = !L.code;
+  $("#lobbyStart").textContent = tr("n_start");
+  $("#lobbyMsg").textContent = L.host ? (L.code ? tr("n_wait_host", tr("lv_" + PREFS.botLv)) : tr("n_connecting")) : tr("n_wait_guest");
+}
+function ruleFigs() {
+  $("#figDesk").innerHTML = `<div class="seat" style="pointer-events:none"><div class="desk"><div class="slot hi"><div class="pad">${pigHTML(5)}</div><b class="step"><i>${tr("lbl_top")}</i></b></div><div class="slot lo"><div class="pad">${pigHTML(1)}</div><b class="step"><i>${tr("lbl_under")}</i></b></div></div></div><span class="tx">${tr("fig_desk")}</span>`;
+}
+function applyLang() {
+  document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
+  $$("[data-i18n]").forEach(e => { e.innerHTML = tr(e.dataset.i18n); });
+  $("#joinCode").placeholder = tr("m_code_ph");
+  ruleFigs();
+  for (const el of [$("#table"), $("#mine"), $("#log"), $("#bar")]) el._sig = null;
+  for (const el of [$("#sReset"), $("#sScore"), $("#pAsk"), $("#pMain")]) el._h = null;
+  if (!$("#mMode").hidden) syncModeUI();
+  if (NET.role && !$("#mLobby").hidden) showLobby();
+  if (V && V.over && !$("#mOver").hidden) renderOver(true);
+  render();
+}
+function setLang(l) {
+  if (l !== "vi" && l !== "en" || l === LANG && document.documentElement.lang === l) return;
+  LANG = l; try { localStorage.setItem("lang", l); } catch (e) {}
+  applyLang();
+  if (window.TB) TB.setLang(l);
+}
+if (window.TB) TB.onLang(l => setLang(l));
+function fit() {
+  PORTRAIT = innerWidth < 700;
+  document.body.classList.toggle("portrait", PORTRAIT);
+  document.body.classList.toggle("short", !PORTRAIT && innerHeight < 860);
+  fitPrompt(); fitBar();
+}
+
+/* ============================================================
+   SỰ KIỆN
+   ============================================================ */
+$("#btnNew").onclick = () => openMode();
+$("#btnRules").onclick = () => { $("#mRules").hidden = false; };
+$("#rulesOk").onclick = () => { $("#mRules").hidden = true; if (!PLAYED && !T && !V && !NET.role && !hasStart()) openMode(); };
+$("#segVs").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.vs = b.dataset.v; syncModeUI(); } };
+$("#segLevel").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.level = b.dataset.v; savePrefs(); syncModeUI(); } };
+$("#segNet").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.net = b.dataset.v; syncModeUI(); if (PREFS.net === "join") $("#joinCode").focus(); } };
+$("#joinCode").oninput = e => { e.target.value = normCode(e.target.value); };
+$("#joinCode").onkeydown = e => { if (e.key === "Enter") modeStart(); };
+$("#modeStart").onclick = modeStart;
+$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!PLAYED) { if (hasStart()) TB.showStart(); else $("#mRules").hidden = false; } };
+$("#netCopy").onclick = () => {
+  const inp = $("#netLink"), done = () => { $("#netCopy").textContent = tr("n_copied"); setTimeout(() => { $("#netCopy").textContent = tr("n_copy"); }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); document.execCommand("copy"); done(); });
+  else { inp.select(); document.execCommand("copy"); done(); }
+};
+$("#segBotLv").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.botLv = b.dataset.v; savePrefs(); if (NET.role === "host") lobbyUpdate(); else showLobby(); } };
+$("#addBot").onclick = () => {
+  if (NET.role !== "host" || NET.started || NET.lobby.length >= NSEAT) return;
+  const used = new Set(NET.lobby.map(x => x.name)), name = shuffle(BOT_NAMES.filter(n => !used.has(n)), Math.random)[0] || "AI Bot";
+  NET.lobby.push({ id: "bot" + Math.random().toString(36).slice(2, 8), name, av: "bot", kind: "bot", level: PREFS.botLv, conn: null });
+  lobbyUpdate();
+};
+$("#lobbySeats").onclick = e => {
+  const lvb = e.target.closest("[data-lv]");
+  if (lvb && NET.role === "host" && !NET.started) {   // bấm nhãn mức của máy: 1 → 2 → 3 sao → 1
+    const x = NET.lobby[+lvb.dataset.lv];
+    if (x && x.kind === "bot") { x.level = LEVELS[(LEVELS.indexOf(x.level || "medium") + 1) % 3]; lobbyUpdate(); }
+    return;
+  }
+  const b = e.target.closest("[data-rm]");
+  if (!b || NET.role !== "host" || NET.started) return;
+  const i = +b.dataset.rm, x = NET.lobby[i];
+  if (!x || i === 0) return;
+  if (x.conn) { const c = x.conn; sendTo(c, { t: "err", code: "kicked" }); setTimeout(() => { try { c.close(); } catch (er) {} }, 400); }
+  NET.lobby.splice(i, 1);
+  lobbyUpdate();
+};
+$("#lobbyStart").onclick = hostStart;
+$("#lobbyLeave").onclick = () => { leaveAll(); render(); openMode(); };
+$("#netClose").onclick = () => { $("#mNet").hidden = true; if (!T && !V) openMode(); };
+$("#overClose").onclick = () => { $("#mOver").hidden = true; };
+$("#overNew").onclick = () => {
+  $("#mOver").hidden = true;
+  if (MODE && MODE.kind === "online" && NET.role === "host") hostToLobby();
+  else if (MODE && MODE.kind === "bot") startBotGame();
+  else openMode();
+};
+function stepAct(key) {
+  if (!V || PENDING) return;
+  const inc = key.endsWith("+"), k = key.slice(0, -1), d = inc ? 1 : -1;
+  if (k === "b" || k === "w") {
+    if (V.phase !== "drop" || V.cur !== ME) return;
+    const nv = SEL[k] + d, tot = SEL.b + SEL.w + d;
+    if (nv < 0 || tot < 1 || tot > MAX_DROP) return;
+    SEL[k] = nv;
+  } else if (k === "n") {
+    if (V.phase !== "answer" || V.ans.s !== ME) return;
+    SEL.n = Math.max(0, Math.min(MAX_N, SEL.n + d));
+  } else if (/^g[bw]\d+$/.test(k)) {
+    if (V.phase !== "guess" || V.guess.s !== ME) return;
+    const id = +k.slice(2), c = k[1], g = SEL.g[id] || (SEL.g[id] = { b: 1, w: 1 });
+    g[c] = Math.max(0, Math.min(MAX_N, g[c] + d));
+  } else return;
+  sfx("tick"); renderMine();
+}
+$("#mine").onclick = e => {
+  const st = e.target.closest("[data-st]");
+  if (st && !st.disabled) { stepAct(st.dataset.st); return; }
+  const g = e.target.closest("[data-give]");
+  if (g && !g.disabled) { doDrop(+g.dataset.give); return; }
+  const b = e.target.closest("[data-b]");
+  if (!b || b.disabled) return;
+  const a = b.dataset.b;
+  if (a === "new") openMode();
+  else if (a === "answer") doAnswer();
+  else if (a === "nodoubt") doDecide(false);
+  else if (a === "doubt") doDecide(true);
+  else if (a === "guess") doGuess(false);
+  else if (a === "gpass") doGuess(true);
+  else if (a === "view") renderOver(true);
+  else if (a === "again") $("#overNew").click();
+};
+$("#sReset").onclick = e => { const b = e.target.closest("[data-vote]"); if (b && !b.disabled) doVote(); };
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (!$("#mRules").hidden) $("#mRules").hidden = true; else if (!$("#mMode").hidden) $("#modeCancel").click(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || !V || $$(".modal").some(m => !m.hidden) || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const k = e.key;
+  if (V.phase === "answer" && V.ans.s === ME) {
+    if (/^\d$/.test(k)) { SEL.n = Math.min(MAX_N, (SEL.n >= 1 && SEL.n < 10 && SEL._typed ? SEL.n * 10 : 0) + +k); SEL._typed = true; renderMine(); setTimeout(() => { SEL._typed = false; }, 900); }
+    else if (k === "ArrowUp" || k === "+") stepAct("n+");
+    else if (k === "ArrowDown" || k === "-") stepAct("n-");
+    else if (k === "Enter") doAnswer();
+  } else if (V.phase === "doubt" && V.dec && V.dec[ME] === null && V.ans.s !== ME) {
+    if (k === "d" || k === "D") doDecide(true);
+    else if (k === "n" || k === "N") doDecide(false);
+  }
+});
+let fitT = 0;
+window.addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => { fit(); $("#table")._sig = null; render(); }, 80); });
+window.addEventListener("beforeunload", () => { if (NET.role) netClose(true); });
+
+window.game = { get T() { return T; }, get V() { return V; }, get MODE() { return MODE; }, NET, HOST, SEL, startBotGame, botDrop, botDoubt, viewFor, hostUpdate, rules: { drop, answer, decide, vote, guess, afterOpen, afterGrev } };
+
+/* ---------- KHỞI ĐỘNG ---------- */
+(function init() {
+  if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mLobby": "#lobbyLeave", "#mNet": "#netClose", "#mOver": "#overClose" });
+  fit();
+  applyLang();
+  const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
+  if (window.TB && TB.onUser) TB.onUser(syncMe);
+  if (room.length === CODE_LEN) {
+    PLAYED = true;
+    startGuest(room);
+  } else if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: () => { $("#mRules").hidden = false; } });
+  else $("#mRules").hidden = false;
+  render();
+})();
+</script>
+</body>
+</html>

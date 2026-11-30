@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="vi" data-tb-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cò Quay Nga · Twistboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700;800&family=JetBrains+Mono:wght@700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Twistboard">
+<link rel="stylesheet" href="../../assets/platform.css">
+<script src="../../assets/platform.js"></script>
+<style>
+:root{
+  --bg:var(--tb-bg); --panel:var(--tb-surface); --line:var(--tb-border); --text:var(--tb-text); --muted:var(--tb-muted);
+  --btn:#fff; --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
+  /* bàn chơi tối như bản gốc (khẩu súng là "đồ vật" trên trang sáng) */
+  --d0:#101217; --d1:#171a21; --d2:#1f232c; --d3:#2b303b; --d4:#3a4150; --dt:#e8ecf2; --dm:#8a93a3;
+  --cy:#45d0de; --red:#ff5548; --brass:#e5b54a; --ok:#2e9e58; --lock:#8b5cf6;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--tb-font);min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+#app{max-width:1240px;margin:0 auto;padding:14px 14px 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{margin:0;font-family:var(--tb-font-brand);font-size:26px;line-height:1.1}
+.brand span{color:var(--muted);font-size:13.5px;font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--btn);color:var(--text);border:1.5px solid var(--btn-line);border-radius:10px;padding:8px 15px;font-size:14px;font-weight:800;cursor:pointer}
+.btn:hover{background:var(--btn-hover)}
+.btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.btn.primary{background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent}
+.btn.primary:hover{background:var(--tb-primary-hover)}
+
+#stage{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-areas:"board ctl" "board side";grid-template-rows:auto 1fr;gap:14px;align-items:start}
+#board{grid-area:board}
+#ctl{grid-area:ctl}
+#side{grid-area:side;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card2{padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow)}
+.h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.h3 span{color:var(--muted);letter-spacing:0;text-transform:none}
+.note{color:var(--muted);font-size:12.5px}
+
+/* ---------- BÀN: nền tối, khẩu súng ở giữa, 6 người quanh ---------- */
+#board{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1b1f27 0,var(--d0) 70%);border:1px solid #23272f;box-shadow:var(--tb-shadow);color:var(--dt);user-select:none;-webkit-user-select:none}
+#table{position:relative;margin:0 auto}
+#tracker{position:absolute;left:14px;top:14px;z-index:5;width:200px;padding:10px 12px;border-radius:12px;background:rgba(10,12,16,.72);border:1px solid var(--d3)}
+#tracker h4{margin:0 0 6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dm);font-weight:900}
+#tracker p{margin:0;font-size:12.5px;line-height:1.45;color:#b9c1ce}
+#tracker .tk{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;margin-top:3px}
+#tracker .tk .bb{width:16px;height:16px}
+#tracker .tk small{color:var(--dm);font-weight:700}
+#tracker .mine{margin-top:7px;padding-top:7px;border-top:1px solid var(--d3);font-weight:800;color:var(--dt)}
+#tracker .mine b{color:var(--cy)}
+
+/* khẩu súng */
+#cyl{position:absolute;border-radius:50%;
+  background:radial-gradient(circle,#151820 0 34%,#1a1e26 34.5% 62%,#12151b 62.5% 100%);
+  box-shadow:0 0 0 1px #283544,0 0 0 calc(var(--R) * .06) #151920,0 0 0 calc(var(--R) * .06 + 1px) rgba(69,208,222,.35),0 0 calc(var(--R) * .35) rgba(69,208,222,.12),inset 0 0 calc(var(--R) * .2) rgba(0,0,0,.6)}
+#rot{position:absolute;inset:0;transition:transform .75s cubic-bezier(.45,.05,.25,1)}
+#rot.now,#rot.now .face{transition:none!important}
+.ch{position:absolute;left:50%;top:50%;width:0;height:0}
+.face{position:absolute;left:calc(var(--cr) * -1);top:calc(var(--cr) * -1);width:calc(var(--cr) * 2);height:calc(var(--cr) * 2);transition:transform .75s cubic-bezier(.45,.05,.25,1)}
+.hole{position:absolute;inset:0;border-radius:50%;border:calc(var(--cr) * .1) solid #3a4150;background:radial-gradient(circle,#1d2129 0 55%,#161920 100%);display:grid;place-items:center;transition:border-color .2s,box-shadow .2s,transform .15s}
+.hole svg.q{width:42%;height:42%;color:#5f6878}
+.hole.empty{border-color:var(--brass);background:radial-gradient(circle,#0b0c0f 0 30%,#2a2416 32% 36%,#3b3322 38% 100%);box-shadow:0 0 calc(var(--cr) * .3) rgba(229,181,74,.18)}
+.hole.empty svg.q{display:none}
+.hole.ld{border-color:var(--brass);box-shadow:0 0 calc(var(--cr) * .45) rgba(229,181,74,.35)}
+.hole.ld svg.q{display:none}
+.bb{display:block;width:62%;height:62%}
+.hole .bb{filter:drop-shadow(0 0 calc(var(--cr) * .25) rgba(255,170,60,.55))}
+.lbl{position:absolute;left:50%;top:calc(var(--cr) * -.16);transform:translate(-50%,-50%);font-family:var(--mono);font-size:calc(var(--cr) * .38);font-weight:800;color:#c5ccd8;background:var(--d1);border-radius:6px;padding:0 5px;line-height:1.3;pointer-events:none}
+.lk{position:absolute;right:-2px;bottom:-2px;width:calc(var(--cr) * .62);height:calc(var(--cr) * .62);border-radius:50%;background:var(--lock);display:grid;place-items:center;border:2px solid var(--d1)}
+.lk svg{width:58%;height:58%;color:#fff}
+.ch.can .hole{cursor:pointer}
+.ch.can .hole:hover{border-color:#6a7588}
+.ch.can .hole.ld:hover{border-color:#f3cd74}
+.ch.sel .hole{border-color:var(--cy)!important;box-shadow:0 0 0 3px rgba(69,208,222,.3),0 0 18px rgba(69,208,222,.35)}
+.ch.fire .hole{transform:scale(1.12);border-color:#fff}
+.ch.shot .hole{border-color:var(--red)!important;box-shadow:0 0 0 4px rgba(255,85,72,.35),0 0 26px rgba(255,85,72,.6)}
+.bar{position:absolute;left:50%;top:50%;width:0;height:0}
+.bar i{position:absolute;left:calc(var(--R) * -.03);top:calc(var(--R) * -.075);width:calc(var(--R) * .06);height:calc(var(--R) * .15);border-radius:4px;background:#2a2f39;transition:background-color .15s,box-shadow .15s}
+.bar.can{cursor:pointer}
+.bar.can i{background:#3f4757}
+.bar.can:hover i{background:#6a7588}
+.bar.on i{background:var(--cy);box-shadow:0 0 10px rgba(69,208,222,.6)}
+.bar .hit{position:absolute;left:calc(var(--R) * -.11);top:calc(var(--R) * -.13);width:calc(var(--R) * .22);height:calc(var(--R) * .26)}
+.arrow{position:absolute;left:50%;top:50%;width:0;height:0}
+.arrow svg{position:absolute;left:calc(var(--R) * -.075);top:calc(var(--R) * -.15);width:calc(var(--R) * .15);height:calc(var(--R) * .15);color:var(--red);filter:drop-shadow(0 0 6px rgba(255,85,72,.7))}
+.arrow.ghost svg{color:#ffb3ad;opacity:.55;filter:none;animation:ghostp 1s ease-in-out infinite}
+@keyframes ghostp{50%{opacity:.2}}
+#hub{position:absolute;left:50%;top:50%;width:calc(var(--R) * .5);height:calc(var(--R) * .5);transform:translate(-50%,-50%);border-radius:50%;background:#12151b;border:1px solid #262b35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#hub small{font-size:calc(var(--R) * .052);letter-spacing:.16em;font-weight:900;color:var(--cy);text-transform:uppercase}
+#hub b{font-family:var(--mono);font-size:calc(var(--R) * .16);line-height:1;color:#fff}
+#hub.bang b{color:var(--red);font-size:calc(var(--R) * .1)}
+
+/* người chơi: khung bát giác + thẻ tên + điểm */
+.seat{position:absolute;width:0;height:0;z-index:3}
+.seat .fr{position:absolute;left:calc(var(--a) / -2);top:calc(var(--a) / -2);width:var(--a);height:var(--a);border-radius:14px;background:#1a1d24;border:1.5px solid #2c313b;display:grid;place-items:center;transition:border-color .2s,box-shadow .2s,filter .3s}
+.oct{width:84%;height:84%;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);background:linear-gradient(145deg,#c9c3cc,#6d6672 45%,#3a3540);display:grid;place-items:center}
+.oct > span.in{width:86%;height:86%;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);background:radial-gradient(circle at 50% 35%,#4a4552,#25222b);display:grid;place-items:center;overflow:hidden}
+.oct .tb-av{--av:100%;border-radius:0;width:100%!important;height:100%!important}
+.seat .bot{position:absolute;right:4px;bottom:4px;width:18px;height:18px;border-radius:50%;background:#1d2330;display:grid;place-items:center;border:1.5px solid #0f1116}
+.seat .bot svg{width:11px;height:11px;color:#fff}
+.bot.lv-easy{background:#e8b000!important} .bot.lv-medium{background:#3d8bff!important} .bot.lv-hard{background:#d9362b!important}
+.seat .tg{position:absolute;left:50%;top:calc(var(--a) / 2 + 6px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap}
+.seat .nm{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:7px;background:#0b0d11;border:1px solid #252a33;font-size:12.5px;font-weight:900;color:#fff;max-width:calc(var(--a) + 40px)}
+.seat .nm span{overflow:hidden;text-overflow:ellipsis}
+.seat .nm .you{color:var(--cy)}
+.seat .cr{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--dm);font-family:var(--mono)}
+.seat .cr svg{width:12px;height:12px}
+.seat.me .cr{color:#d7dde8}
+.seat.cur .fr{border-color:var(--cy);box-shadow:0 0 0 2px rgba(69,208,222,.35),0 0 24px rgba(69,208,222,.35);animation:curp 1.4s ease-in-out infinite}
+.seat.cur .nm{border-color:rgba(69,208,222,.55)}
+@keyframes curp{50%{box-shadow:0 0 0 2px rgba(69,208,222,.15),0 0 10px rgba(69,208,222,.15)}}
+.seat .act{position:absolute;left:50%;bottom:calc(var(--a) / 2 + 6px);transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:#2b303b;color:#fff;animation:actIn .25s ease-out;pointer-events:none}
+.seat .act.sec{background:var(--lock)} .seat .act.turn{background:#c2410c} .seat .act.pub{background:#0e7490}
+@keyframes actIn{from{opacity:0;transform:translate(-50%,6px)}}
+.seat.dead .fr{border-color:var(--red);filter:grayscale(1) brightness(.6)}
+.seat.dead .fr::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 46%,var(--red) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--red) 46% 54%,transparent 54%);opacity:.9}
+.seat.hit .fr{animation:hitk .45s ease-out}
+@keyframes hitk{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-3px)}}
+.seat.alive .fr{border-color:var(--ok);box-shadow:0 0 0 2px rgba(46,158,88,.35)}
+.seat .res{position:absolute;left:50%;top:calc(var(--a) / -2 - 10px);transform:translateX(-50%);font-size:10.5px;font-weight:900;padding:1px 8px;border-radius:999px;white-space:nowrap;letter-spacing:.04em}
+.seat.dead .res{background:var(--red);color:#fff} .seat.alive .res{background:var(--ok);color:#fff}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
+#flash.go{animation:flash .35s ease-out}
+@keyframes flash{0%{opacity:.35}100%{opacity:0}}
+
+/* ---------- KHU ĐIỀU KHIỂN ---------- */
+#ctl{display:flex;flex-direction:column;gap:10px}
+#prompt{position:relative;padding-right:52px}
+#pMain{font-weight:900;font-size:15.5px;line-height:1.35;min-height:21px}
+#pSub{font-weight:700;font-size:13px;color:var(--muted);margin-top:2px;min-height:18px}
+#timer{position:absolute;right:0;top:0;font-family:var(--tb-font-brand);font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;padding:1px 9px;border-radius:9px;background:#fff;border:1.5px solid var(--line)}
+#timer.low{color:#d9362b;animation:blink .5s infinite}
+#timer:empty{display:none}
+@keyframes blink{50%{opacity:.3}}
+#myCr{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--field)}
+#myCr b{font-family:var(--mono);font-size:26px;line-height:1}
+#myCr span{font-size:12.5px;font-weight:800;color:var(--muted);line-height:1.3}
+#myCr i{font-style:normal;font-weight:700}
+#acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ab{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:9px 11px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--text);min-width:0}
+.ab b{font-size:14px;font-weight:900;line-height:1.2}
+.ab small{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.25}
+.ab small em{font-style:normal;font-weight:900;color:#c2410c}
+.ab:hover:not(:disabled){border-color:#c9cfdb}
+.ab.on{border-color:var(--tb-orange);background:#fff6ea}
+.ab:disabled{opacity:.4;cursor:not-allowed}
+.ab.wide{grid-column:1 / -1}
+#amtRow{display:flex;align-items:center;gap:10px}
+#amtRow > span{font-weight:800;font-size:13px;flex:none}
+#segAmt{display:flex;gap:6px;flex:1}
+#segAmt button{flex:1;padding:7px 0;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:15px;cursor:pointer;font-family:var(--mono)}
+#segAmt button.on{border-color:var(--tb-orange);background:var(--tb-orange);color:#fff}
+#segAmt button:disabled{opacity:.35;cursor:not-allowed}
+.hb{width:100%;padding:12px 14px;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;border:2.5px solid var(--tb-orange);background:#fff;color:#e07a00;box-shadow:none;font-family:var(--tb-font-brand);letter-spacing:.02em}
+.hb.dark{background:var(--tb-orange);color:#fff}
+.hb:disabled{opacity:.35;cursor:not-allowed}
+#ctl.off #acts,#ctl.off #amtRow,#ctl.off #go{opacity:.45;pointer-events:none}
+
+#log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;max-height:340px;overflow:auto;font-size:12.5px}
+#log li{padding:3px 7px;border-radius:7px;background:var(--field);line-height:1.4}
+#log li.hd{background:none;font-weight:900;color:var(--gold-ink);padding-top:8px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+#log li.sec{background:#f3effe;color:#4c2f99}
+#log li.bad{background:#fdeeee;color:#9b2a20;font-weight:800}
+#log li.rev{background:#fff7e6;color:#7a4b00}
+#log li.mine{background:#eefaf1}
+.vL{color:#b3261e;font-weight:900} .vE{color:#2e7d4f;font-weight:900}
+#info p{margin:0 0 4px;font-size:13px}
+#info b{font-weight:900}
+
+/* ---------- MODAL ---------- */
+.modal{position:fixed;inset:0;background:rgba(20,25,40,.5);display:grid;place-items:center;z-index:50;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:20px 24px;box-shadow:var(--tb-shadow-lg);position:relative}
+.card h2{margin:0 0 10px;font-family:var(--tb-font-brand);font-size:26px;line-height:1.15}
+.card h3{margin:16px 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.card p,.card li{font-size:14.5px;line-height:1.55}
+.card ul{margin:6px 0;padding-left:20px}
+.card .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;align-items:center}
+.credit{margin-right:auto}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;background:var(--btn);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-weight:800;cursor:pointer}
+.seg button:hover{background:var(--btn-hover)}
+.seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
+.seg.small button{min-width:0;padding:7px 8px}
+#segLevel{flex-wrap:nowrap}#segLevel button{min-width:0}
+.field{width:100%;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:15px}
+.netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.netrow .seg{flex:2 1 240px}
+#joinCode{flex:1 1 140px;min-width:0;letter-spacing:.2em;text-transform:uppercase;text-align:center;font-size:18px}
+#joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
+.netcode{font-family:var(--tb-font-brand);font-size:42px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--gold-ink);margin:2px 0 8px;user-select:all;text-align:center}
+.netlink{display:flex;gap:8px}
+.netlink input{flex:1;min-width:0;background:var(--field);color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px}
+#mLobby .card{max-width:520px}
+.lseats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lseats li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:var(--field);border:1px solid var(--line);min-height:44px}
+.lseats li .av{--av:30px}
+.lseats li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lseats li small{color:var(--muted);font-weight:800;font-size:12px}
+.lseats li button{border:none;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
+.lseats li button.lv{border:1.5px solid var(--btn-line);background:#fff;border-radius:8px;font-size:12px;padding:3px 9px;font-weight:800;cursor:pointer;color:var(--text);line-height:1.3}
+.lseats li.empty{justify-content:center;color:var(--muted);font-size:13px;border-style:dashed;background:none}
+.av{--av:22px;width:var(--av);height:var(--av);flex:none;position:relative;display:inline-block}
+.av .bot{position:absolute;right:-5px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:#1d2330;display:grid;place-items:center}
+.av .bot svg{width:9px;height:9px;color:#fff}
+.addbot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.addbot .seg{flex:1}
+#addBot:disabled,#segBotLv button:disabled{opacity:.45;cursor:not-allowed}
+#netMsg,#lobbyMsg{color:var(--muted);margin:12px 0 0;text-align:center}
+/* mức máy bằng sao: 1 sao vàng, 2 sao xanh dương, 3 sao đỏ */
+#segLevel button,#segBotLv button{letter-spacing:-1px;white-space:nowrap}
+#segLevel button[data-v="easy"],#segBotLv button[data-v="easy"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+#segLevel button[data-v="medium"],#segBotLv button[data-v="medium"]{border-color:#3d8bff;background:rgba(61,139,255,.16)}
+#segLevel button[data-v="hard"],#segBotLv button[data-v="hard"]{border-color:#e5453b;background:rgba(229,69,59,.16)}
+#segLevel button.on[data-v="easy"],#segBotLv button.on[data-v="easy"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+#segLevel button.on[data-v="medium"],#segBotLv button.on[data-v="medium"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
+#segLevel button.on[data-v="hard"],#segBotLv button.on[data-v="hard"]{background:#e5453b;border-color:#e5453b;color:#fff}
+.over-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.over-list li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--field);font-weight:800}
+.over-list li .av{--av:28px}
+.over-list li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.over-list li .st{font-size:12.5px;font-weight:900;padding:2px 9px;border-radius:999px;color:#fff;background:var(--ok)}
+.over-list li.dead .st{background:#d9362b}
+.over-list li.dead{opacity:.8}
+.over-list li small{color:var(--muted);font-weight:800;font-family:var(--mono)}
+.over-list li.me{background:#fffbea;border:1.5px solid var(--gold)}
+.youtag{font-weight:700;opacity:.6;white-space:nowrap}
+/* hình minh hoạ trong Luật chơi */
+.fig{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 6px;padding:12px 14px;border-radius:12px;background:#14171d;color:#e8ecf2}
+.fig .it{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px}
+.fig .ch{position:relative;left:auto;top:auto;width:calc(var(--cr) * 2);height:calc(var(--cr) * 2);--cr:17px;flex:none}
+.fig .ch .face{left:0;top:0}
+
+@media (max-width:1040px){
+  #stage{grid-template-columns:1fr;grid-template-areas:"board" "ctl" "side";grid-template-rows:auto}
+  #side{display:grid;grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){#side{grid-template-columns:1fr}}
+body.portrait #app{padding:8px 8px 24px}
+body.portrait .brand{display:none}   /* điện thoại: ẩn logo + tên game cho đỡ tốn chỗ */
+body.portrait .actions .btn{padding:7px 11px;font-size:13px}
+body.portrait #board{border-radius:16px;padding-top:6px}
+body.portrait #tracker{position:relative;left:auto;top:auto;width:auto;margin:4px 8px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:7px 10px}
+body.portrait #tracker h4{margin:0;width:100%}
+body.portrait #tracker .tk{margin:0}
+body.portrait #tracker .mine{margin:0;padding:0;border:none;width:100%}
+body.portrait .seat .nm{font-size:11px;padding:2px 6px}
+body.portrait .seat .cr{font-size:10.5px}
+body.portrait .seat .bot{width:15px;height:15px;right:2px;bottom:2px}
+body.portrait .seat .bot svg{width:9px;height:9px}
+body.portrait .seat .fr{border-radius:11px}
+/* ghế dưới cùng: thẻ việc vừa làm / Sống-Bị loại đặt hai bên khung, không đè lên mũi tên chĩa xuống */
+body.portrait .seat.bt .act{bottom:auto;top:0;left:calc(var(--a) / 2 + 6px);transform:translateY(-50%);animation:none}
+body.portrait .seat.bt .res{top:0;left:auto;right:calc(var(--a) / 2 + 6px);transform:translateY(-50%)}
+/* điện thoại: khu nút gọn để bàn súng + nút vừa một màn (nút chỉ còn tên + giá, ô điểm 1 dòng) */
+body.portrait #ctl{padding:10px 12px;gap:8px}
+body.portrait #pMain{font-size:15px}
+body.portrait #pSub{font-size:12.5px;min-height:0}
+/* điện thoại: ô điểm nằm cùng hàng câu nhắc, sát phải, ngay cạnh đồng hồ */
+body.portrait #ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+body.portrait #ctl > *{grid-column:1 / -1}
+body.portrait #ctl > #prompt{grid-column:1;grid-row:1;padding-right:50px}
+body.portrait #ctl > #myCr{grid-column:2;grid-row:1;align-self:start;padding:4px 9px;gap:6px;border-radius:10px}
+body.portrait #myCr b{font-size:19px}
+body.portrait #myCr span{font-size:10.5px;line-height:1.15;max-width:52px}
+body.portrait #myCr i{display:none}
+body.portrait #timer{font-size:17px;padding:2px 8px}
+body.portrait #acts{grid-template-columns:repeat(6,1fr);gap:6px}
+body.portrait .ab{grid-column:span 2;padding:6px 8px;border-radius:10px;align-items:center;text-align:center}
+body.portrait .ab.wide,body.portrait .ab[data-a="t2"]{grid-column:span 3}
+body.portrait .ab b{font-size:13px}
+body.portrait .ab small{font-size:0;line-height:1}
+body.portrait .ab small em{font-size:11.5px;line-height:1.3}
+body.portrait .hb{padding:10px 12px;font-size:15px}
+body.portrait #tracker{gap:2px 10px;padding:6px 10px}
+body.portrait #tracker h4{width:auto;font-size:10px}
+body.portrait #tracker p,body.portrait #tracker .tk{font-size:12px}
+body.portrait #tracker .tk small{display:none}
+body.portrait #tracker .mine{order:-1;font-size:13px}
+</style>
+</head>
+<body>
+<div id="tb-header"></div>
+<script>TB.mountHeader({ page: "game", gameId: "russian-roulette" });</script>
+<div id="app">
+  <header class="top">
+    <div class="brand"><h1 data-i18n="brand"></h1><span data-i18n="tagline"></span></div>
+    <div class="actions">
+      <button class="btn" id="btnRules" data-i18n="b_rules"></button>
+      <button class="btn primary" id="btnNew" data-i18n="b_new"></button>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="board">
+      <div id="tracker"></div>
+      <div id="table">
+        <div id="cyl"><div id="rot"></div><div id="hub"><small data-i18n="h_round"></small><b>01</b></div></div>
+        <div id="seats"></div>
+      </div>
+      <div id="flash"></div>
+    </div>
+    <section class="card2" id="ctl">
+      <div id="prompt"><div id="pMain"></div><div id="pSub"></div><span id="timer"></span></div>
+      <div id="myCr"></div>
+      <div id="acts">
+        <button class="ab" data-a="pub"><b data-i18n="a_pub"></b><small data-i18n="a_pub_s"></small></button>
+        <button class="ab" data-a="priv"><b data-i18n="a_priv"></b><small data-i18n="a_priv_s"></small></button>
+        <button class="ab" data-a="t1"><b data-i18n="a_t1"></b><small data-i18n="a_t1_s"></small></button>
+        <button class="ab" data-a="t2"><b data-i18n="a_t2"></b><small data-i18n="a_t2_s"></small></button>
+        <button class="ab wide" data-a="swap"><b data-i18n="a_swap"></b><small data-i18n="a_swap_s"></small></button>
+      </div>
+      <div id="amtRow" hidden><span data-i18n="a_amt"></span><div id="segAmt"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+      <button class="hb dark" id="go"></button>
+    </section>
+    <aside id="side">
+      <section class="card2" id="info"></section>
+      <section class="card2"><h3 class="h3" data-i18n="h_log"></h3><ol id="log"></ol></section>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="mRules" hidden>
+  <div class="card">
+    <h2 data-i18n="brand"></h2>
+    <p data-i18n="r_intro"></p>
+    <h3 data-i18n="r_h_gun"></h3>
+    <ul><li data-i18n="r_gun"></li><li data-i18n="r_turnord"></li></ul>
+    <h3 data-i18n="r_h_act"></h3>
+    <ul><li data-i18n="r_pub"></li><li data-i18n="r_priv"></li><li data-i18n="r_turn"></li><li data-i18n="r_swap"></li></ul>
+    <h3 data-i18n="r_h_fire"></h3>
+    <ul><li data-i18n="r_zero"></li><li data-i18n="r_fire"></li><li data-i18n="r_win"></li></ul>
+    <h3 data-i18n="r_h_screen"></h3>
+    <div class="fig" id="figCh"></div>
+    <ul><li data-i18n="r_stale"></li><li data-i18n="r_adj"></li><li data-i18n="r_time"></li></ul>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
+  </div>
+</div>
+
+<div class="modal" id="mMode" hidden>
+  <div class="card">
+    <h2 data-i18n="m_title"></h2>
+    <h3 data-i18n="m_vs"></h3>
+    <div class="seg" id="segVs"><button data-v="bot" data-i18n="m_bot"></button><button data-v="online" data-i18n="m_online"></button></div>
+    <div id="botOpts">
+      <h3 data-i18n="m_level"></h3>
+      <div class="seg" id="segLevel"><button data-v="easy" data-i18n="lv_easy"></button><button data-v="medium" data-i18n="lv_medium"></button><button data-v="hard" data-i18n="lv_hard"></button></div>
+      <p class="note" id="levelNote"></p>
+    </div>
+    <div id="netOpts">
+      <h3 data-i18n="m_net"></h3>
+      <div class="netrow">
+        <div class="seg" id="segNet"><button data-v="create" data-i18n="m_create"></button><button data-v="join" data-i18n="m_join"></button></div>
+        <input class="field" id="joinCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <p class="note" data-i18n="m_net_note"></p>
+    </div>
+    <div class="foot">
+      <button class="btn" id="modeCancel" data-i18n="cancel"></button>
+      <button class="btn primary" id="modeStart" data-i18n="m_start"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mLobby" hidden>
+  <div class="card">
+    <h2 id="lobbyTitle"></h2>
+    <div id="lobbyCode" hidden>
+      <div class="netcode" id="netCode"></div>
+      <div class="netlink"><input id="netLink" readonly><button class="btn" id="netCopy" data-i18n="n_copy"></button></div>
+    </div>
+    <h3 data-i18n="n_seats"></h3>
+    <ul class="lseats" id="lobbySeats"></ul>
+    <div class="addbot" id="lobbyBot" hidden>
+      <div class="seg small" id="segBotLv"><button data-v="easy" data-i18n="lv_easy"></button><button data-v="medium" data-i18n="lv_medium"></button><button data-v="hard" data-i18n="lv_hard"></button></div>
+      <button class="btn" id="addBot" data-i18n="n_addbot"></button>
+    </div>
+    <p id="lobbyMsg"></p>
+    <div class="foot">
+      <button class="btn" id="lobbyLeave" data-i18n="n_leave"></button>
+      <button class="btn primary" id="lobbyStart" data-i18n="n_start" hidden></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mNet" hidden>
+  <div class="card" style="max-width:440px;text-align:center">
+    <h2 id="netTitle"></h2>
+    <p id="netMsg"></p>
+    <div class="foot" style="justify-content:center">
+      <button class="btn" id="netRetry" data-i18n="n_retry" hidden></button>
+      <button class="btn primary" id="netClose" data-i18n="ok"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mOver" hidden>
+  <div class="card" style="max-width:460px">
+    <h2 id="overTitle"></h2>
+    <p id="overSub"></p>
+    <ol class="over-list" id="overList"></ol>
+    <div class="foot">
+      <button class="btn" id="overClose" data-i18n="o_view"></button>
+      <button class="btn primary" id="overNew" data-i18n="o_again"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   CÒ QUAY NGA (Russian Roulette). Khung phòng chờ / online lấy từ Heavy 13 (hai file không tự đồng bộ).
+   Thứ tự: tiện ích, chữ (I18N), âm thanh, LUẬT + MÁY (thuần, cắt ra chạy bằng Node được),
+   trạng thái chung, chủ bàn (máy giữ luật: đấu máy, chủ phòng online), mạng, vẽ, khởi động.
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---------- CHỮ ---------- */
+const I18N = {
+  vi: {
+    title: "Cò Quay Nga", brand: "Cò Quay Nga", tagline: "6 người, 6 ổ đạn, 2 viên đạn: dò ổ, xoay nòng, lén đổi đạn để sống sót",
+    b_rules: "Luật chơi", b_new: "Ván mới", ok: "Đã hiểu", cancel: "Quay lại", m_back: "Xem lại Luật chơi",
+    h_log: "Diễn biến", h_round: "Vòng", you: "Bạn", n_you: " (bạn)",
+    m_title: "Chọn cách chơi", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online",
+    m_level: "Mức độ của 5 AI Bot", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
+    lvn_easy: "AI Bot làm theo thói quen: xem, xoay, đổi chỗ lung tung, không để ý ổ của mình có đạn hay không.",
+    lvn_medium: "Một nửa số lượt AI Bot lo cho ổ của mình: chưa biết thì đi xem, thấy đạn thì xoay nòng hoặc đổi chỗ để thoát.",
+    lvn_hard: "Gần như lượt nào AI Bot cũng tính: an toàn thì tiêu ít điểm, gặp nguy thì chịu chi để thoát.",
+    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu ván mới", def_name: "Người chơi",
+    m_net_note: "Bàn luôn đủ 6 ghế: ghế trống AI Bot ngồi. Bạn bè mở link mời là vào phòng ngay.",
+    n_title_host: "Phòng của bạn", n_title_guest: "Phòng {0}", n_copy: "Sao chép", n_copied: "Đã chép", n_seats: "Người chơi",
+    n_addbot: "Thêm AI Bot", n_leave: "Rời phòng", n_start: "Bắt đầu", n_host: "Chủ phòng", n_human: "Người chơi", n_bot: "AI Bot · {0}", n_lv_tip: "Bấm để đổi mức",
+    n_empty: "Ghế trống (AI Bot sẽ ngồi)", n_wait_host: "Gửi mã hoặc link cho bạn bè. Bấm Bắt đầu lúc nào cũng được, ghế trống sẽ có AI Bot ngồi theo mức đang chọn.",
+    n_wait_guest: "Chờ chủ phòng bắt đầu...", n_connecting: "Đang tạo phòng...", n_joining: "Đang vào phòng {0}...", n_retry: "Vào lại",
+    n_title_err: "Không kết nối được", n_err_lib: "Không tải được thư viện PeerJS. Kiểm tra mạng rồi thử lại.",
+    n_err_nopeer: "Không tìm thấy phòng {0}. Kiểm tra lại mã.", n_err_net: "Lỗi mạng ({0}).", n_err_full: "Phòng đã đủ 6 người.",
+    n_err_started: "Phòng đang chơi dở, không vào thêm được.", n_err_version: "Hai bên đang dùng phiên bản game khác nhau. Tải lại trang (Ctrl+F5) rồi thử lại.",
+    n_err_timeout: "Chủ phòng không phản hồi.", n_err_kicked: "Chủ phòng đã mời bạn ra khỏi phòng.", n_err_hostleft: "Chủ phòng đã rời đi. Ván dừng tại đây.",
+    n_err_lost: "Mất kết nối với chủ phòng. Bấm Vào lại để lấy lại ghế.", n_err_code: "Nhập mã phòng 5 ký tự.",
+    a_pub: "Xem công khai", a_pub_s: "<em>1 điểm</em> · 2 ổ cạnh nhau, cả bàn cùng thấy", a_priv: "Xem bí mật", a_priv_s: "<em>2 điểm</em> · 2 ổ cạnh nhau, chỉ mình bạn thấy",
+    a_t1: "Xoay 1 nấc", a_t1_s: "<em>3 điểm</em> · nòng chĩa sang người kế tiếp", a_t2: "Xoay 2 nấc", a_t2_s: "<em>4 điểm</em> · nòng nhảy qua 2 người",
+    a_swap: "Đổi chỗ bí mật", a_swap_s: "<em>1-3 điểm</em> · góp vào quỹ chung; ai làm quỹ đủ 6 thì 2 ổ mình chọn đổi đạn cho nhau", a_amt: "Góp",
+    g_pick: "Chọn việc cần làm", g_pair: "Chọn 2 ổ cạnh nhau", g_pub: "Xem ổ {0}-{1} · 1 điểm", g_priv: "Xem bí mật ổ {0}-{1} · 2 điểm", g_t1: "Xoay 1 nấc · 3 điểm", g_t2: "Xoay 2 nấc · 4 điểm",
+    g_swap: "Góp {0} điểm · ổ {1}-{2}", g_wait: "Chưa tới lượt bạn", g_again: "Ván mới", g_next: "Chờ chủ phòng mở ván mới",
+    cr_me: "điểm của bạn", cr_note: "Người khác không biết bạn còn bao nhiêu.", cr_zero: "Bạn đã hết điểm: tới lượt sẽ tự bỏ lượt.",
+    p_idle: "Bấm <b>Ván mới</b> để bắt đầu.", p_lobby: "Đang ở phòng chờ.", p_turn: "Tới lượt bạn", p_turn_sub: "Ổ đang chĩa vào bạn: <b>ổ {0}</b>.",
+    p_sub_pair: "Bấm 2 ổ cạnh nhau trên súng (hoặc vạch giữa 2 ổ).", p_sub_turn: "Mũi tên mờ là chỗ nòng sẽ chĩa tới. Ổ chĩa vào bạn sẽ thành ổ {0}.",
+    p_sub_swap: "Chọn số điểm góp và 2 ổ cạnh nhau. Không ai thấy quỹ đang có bao nhiêu.",
+    p_zero: "Bạn hết điểm, bỏ lượt", p_wait: "Chờ <b>{0}</b>", p_wait_sub: "Ổ đang chĩa vào bạn: ổ {0}.",
+    p_fire: "Ba người đã hết điểm. Súng nổ!", p_fire_sub: "Bắn lần lượt từ ổ A tới ổ F.", p_over_alive: "Bạn sống sót!", p_over_dead: "Bạn bị loại", p_over_sub: "Mọi thứ đã lật ra trong Diễn biến.",
+    t_secret: "bí mật", t_pub: "xem {0}-{1}", t_priv: "xem bí mật", t_turn: "xoay {0} nấc", t_alive: "SỐNG", t_dead: "LOẠI",
+    tk_title: "Đạn đã thấy", tk_none: "Chưa thấy ổ nào có đạn", tk_item: "Ổ {0}", tk_pub: "công khai, vòng {0}", tk_priv: "bí mật, vòng {0}", tk_swap: "sau khi đổi, vòng {0}", tk_mine: "Ổ chĩa vào bạn: <b>ổ {0}</b>", tk_real: "Đạn thật nằm ở ổ {0} và {1}",
+    v_L: "có đạn", v_E: "trống",
+    i_mode_bot: "Đấu AI Bot", i_mode_online: "Online · phòng {0}", i_round: "Vòng <b>{0}</b>", i_muzzle: "Nòng (ổ A) chĩa vào: <b>{0}</b>", i_bots: "AI Bot: {0}",
+    i_rule: "Súng nổ ngay khi 3 người hết điểm.", i_timer: "Online: mỗi lượt 60 giây, hết giờ AI Bot làm hộ.",
+    l_round: "Vòng {0}", l_pub: "{0} xem công khai ổ {1}-{2}: ổ {1} {3}, ổ {2} {4}", l_priv: "{0} xem bí mật ổ {1}-{2}: ổ {1} {3}, ổ {2} {4}", l_priv_o: "{0} xem bí mật 2 ổ",
+    l_turn: "{0} xoay nòng {1} nấc: ổ A giờ chĩa vào {2}", l_secret: "{0} làm một việc bí mật",
+    l_swap: "{0} góp {1} điểm vào quỹ đổi chỗ (chọn ổ {2}-{3}), quỹ chưa đủ 6", l_swap_ok: "{0} góp {1} điểm, quỹ đủ 6: đổi chỗ ổ {2}-{3}, giờ ổ {2} {4}, ổ {3} {5}",
+    l_pass: "{0} hết điểm, bỏ lượt", l_fire: "Ba người đã hết điểm. Súng nổ!", l_hit: "Ổ {1} có đạn: {0} bị loại", l_reveal: "Lật bài: những việc bí mật ở trên đã hiện ra",
+    l_away: "{0} mất kết nối, AI Bot chơi thay", l_back: "{0} đã quay lại", l_timeout: "{0} hết giờ, AI Bot làm hộ",
+    o_alive: "Bạn sống sót!", o_dead: "Bạn bị loại", o_sub: "Ổ {0} và ổ {1} có đạn. Ai còn lại là người sống sót.", o_cr: "còn {0}", o_view: "Xem bàn", o_again: "Ván mới", o_wait: "Chờ chủ phòng mở ván mới.",
+    r_intro: "6 người đứng quanh một khẩu súng ổ quay có 6 ổ đạn, trong đó <b>2 ổ có đạn</b>, không ai biết là ổ nào. Mỗi người có <b>16 điểm</b>, giữ kín. Khi đã có 3 người tiêu hết điểm thì súng nổ: 2 người trúng đạn bị loại, 4 người còn lại sống sót.",
+    r_h_gun: "Súng và lượt chơi",
+    r_gun: "Ổ A nằm ở đầu nòng (mũi tên đỏ) và chĩa vào một người. Các ổ B, C... chĩa vào những người tiếp theo theo chiều kim đồng hồ. Ổ nằm trước mặt bạn là ổ sẽ bắn vào bạn.",
+    r_turnord: "Lượt đi theo chiều kim đồng hồ, mỗi lượt làm đúng 1 việc. Hết một vòng 6 lượt thì vòng sau bắt đầu từ người kế tiếp. Việc nào cũng tốn điểm, nên mỗi lượt ít nhất mất 1 điểm.",
+    r_h_act: "Các việc làm được",
+    r_pub: "<b>Xem công khai (1 điểm)</b>: mở 2 ổ cạnh nhau cho cả bàn cùng thấy.",
+    r_priv: "<b>Xem bí mật (2 điểm)</b>: chỉ mình bạn thấy 2 ổ cạnh nhau. Người khác chỉ biết là bạn vừa xem.",
+    r_turn: "<b>Xoay nòng 1 nấc (3 điểm) hoặc 2 nấc (4 điểm)</b>: nòng chĩa sang người kế tiếp theo chiều kim đồng hồ. Đạn nằm yên trong ổ, nên mọi người đều đổi sang ổ khác.",
+    r_swap: "<b>Đổi chỗ bí mật (1-3 điểm)</b>: góp điểm vào một quỹ chung không ai nhìn thấy, và chọn 2 ổ cạnh nhau. Ai góp làm quỹ <b>đủ 6</b> thì 2 ổ mình chọn đổi đạn cho nhau, quỹ về 0 (phần dư mất). Chỉ người đó biết, và được xem 2 ổ sau khi đổi. Quỹ chưa đủ 6 thì điểm nằm lại trong quỹ chờ người sau.",
+    r_h_fire: "Súng nổ",
+    r_zero: "Người hết điểm thì bỏ lượt. Người khác chỉ thấy bạn làm một việc bí mật, giống hệt lúc góp quỹ đổi chỗ.",
+    r_fire: "Ngay khi người thứ 3 hết điểm, súng nổ lần lượt từ ổ A tới ổ F. Ổ nào có đạn thì người ổ đó chĩa vào bị loại.",
+    r_win: "Không tính điểm: sống sót là thắng, bị loại là thua. Hết ván mọi thứ được lật ra: đạn ở đâu, ai đã góp quỹ bao nhiêu, ổ nào đã bị đổi.",
+    r_h_screen: "Trên màn hình",
+    r_stale: "Đã xem rồi chưa chắc đã đúng: có thể ai đó đã lén đổi chỗ đạn sau lúc bạn xem.",
+    r_adj: "Nếu 2 viên đạn nằm cạnh nhau, xoay 1 nấc có khi chỉ đưa bạn từ viên này sang viên kia. Khi đó phải xoay 2 nấc.",
+    r_time: "Chơi online: mỗi lượt 60 giây, hết giờ AI Bot làm hộ. Ai rớt mạng thì AI Bot chơi thay, mở lại link mời là lấy lại ghế. Đấu AI Bot không tính giờ.",
+    r_inspired: "Lấy cảm hứng từ Russian Roulette trong The Devil's Plan mùa 3 (Netflix)",
+    f_unk: "Chưa biết", f_emp: "Đã thấy trống", f_ld: "Đã thấy có đạn", f_lock: "Chỉ mình bạn thấy",
+  },
+  en: {
+    title: "Russian Roulette", brand: "Russian Roulette", tagline: "6 players, 6 chambers, 2 rounds: inspect, turn the muzzle, swap in secret, survive",
+    b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Back", m_back: "Back to the rules",
+    h_log: "Game log", h_round: "Round", you: "You", n_you: " (you)",
+    m_title: "Choose a mode", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online",
+    m_level: "Level of the 5 AI Bots", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
+    lvn_easy: "AI Bots act out of habit: they inspect, turn and swap at random without checking whether their own chamber is loaded.",
+    lvn_medium: "Half the time AI Bots look after their own chamber: they inspect it if unseen, and turn or swap away from a round.",
+    lvn_hard: "AI Bots think almost every turn: they spend little while safe and pay up to escape danger.",
+    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start new game", def_name: "Player",
+    m_net_note: "The table always has 6 seats: AI Bots fill the empty ones. Friends join straight from the invite link.",
+    n_title_host: "Your room", n_title_guest: "Room {0}", n_copy: "Copy", n_copied: "Copied", n_seats: "Players",
+    n_addbot: "Add AI Bot", n_leave: "Leave", n_start: "Start", n_host: "Host", n_human: "Player", n_bot: "AI Bot · {0}", n_lv_tip: "Click to change the level",
+    n_empty: "Empty seat (an AI Bot will sit)", n_wait_host: "Share the code or link. Start whenever you like: AI Bots at the selected level fill the empty seats.",
+    n_wait_guest: "Waiting for the host to start...", n_connecting: "Creating the room...", n_joining: "Joining room {0}...", n_retry: "Rejoin",
+    n_title_err: "Connection problem", n_err_lib: "Couldn't load PeerJS. Check your connection and try again.",
+    n_err_nopeer: "Room {0} not found. Check the code.", n_err_net: "Network error ({0}).", n_err_full: "The room is full (6 seats).",
+    n_err_started: "That game is already in progress.", n_err_version: "You're on different versions of the game. Reload (Ctrl+F5) and try again.",
+    n_err_timeout: "The host isn't responding.", n_err_kicked: "The host removed you from the room.", n_err_hostleft: "The host left. The game has ended.",
+    n_err_lost: "Lost connection to the host. Press Rejoin to take your seat back.", n_err_code: "Enter the 5-character room code.",
+    a_pub: "Public inspect", a_pub_s: "<em>1 credit</em> · 2 adjacent chambers, everyone sees", a_priv: "Private inspect", a_priv_s: "<em>2 credits</em> · 2 adjacent chambers, only you see",
+    a_t1: "Turn 1 step", a_t1_s: "<em>3 credits</em> · the muzzle moves to the next player", a_t2: "Turn 2 steps", a_t2_s: "<em>4 credits</em> · the muzzle skips ahead 2 players",
+    a_swap: "Secret swap", a_swap_s: "<em>1-3 credits</em> · pay into a shared pool; whoever fills it to 6 swaps the two chambers they chose", a_amt: "Pay",
+    g_pick: "Choose an action", g_pair: "Pick 2 adjacent chambers", g_pub: "Inspect {0}-{1} · 1 credit", g_priv: "Privately inspect {0}-{1} · 2 credits", g_t1: "Turn 1 step · 3 credits", g_t2: "Turn 2 steps · 4 credits",
+    g_swap: "Pay {0} · chambers {1}-{2}", g_wait: "Not your turn", g_again: "New game", g_next: "Waiting for the host",
+    cr_me: "your credits", cr_note: "Nobody else knows how many you have left.", cr_zero: "You're out of credits: your turns will pass automatically.",
+    p_idle: "Press <b>New game</b> to start.", p_lobby: "In the lobby.", p_turn: "Your turn", p_turn_sub: "The chamber facing you: <b>{0}</b>.",
+    p_sub_pair: "Tap 2 adjacent chambers on the gun (or the bar between them).", p_sub_turn: "The faint arrow shows where the muzzle will point. Your chamber becomes {0}.",
+    p_sub_swap: "Choose how much to pay and 2 adjacent chambers. Nobody can see how full the pool is.",
+    p_zero: "You're out of credits, passing", p_wait: "Waiting for <b>{0}</b>", p_wait_sub: "The chamber facing you: {0}.",
+    p_fire: "Three players are out of credits. The gun fires!", p_fire_sub: "Chambers fire in order, A to F.", p_over_alive: "You survived!", p_over_dead: "You're eliminated", p_over_sub: "Everything is revealed in the game log.",
+    t_secret: "secret", t_pub: "inspect {0}-{1}", t_priv: "private inspect", t_turn: "turn {0}", t_alive: "ALIVE", t_dead: "OUT",
+    tk_title: "Confirmed rounds", tk_none: "No loaded chamber confirmed yet", tk_item: "Chamber {0}", tk_pub: "public, round {0}", tk_priv: "private, round {0}", tk_swap: "after a swap, round {0}", tk_mine: "Chamber facing you: <b>{0}</b>", tk_real: "The rounds were in chambers {0} and {1}",
+    v_L: "loaded", v_E: "empty",
+    i_mode_bot: "Vs AI Bots", i_mode_online: "Online · room {0}", i_round: "Round <b>{0}</b>", i_muzzle: "Muzzle (chamber A) points at: <b>{0}</b>", i_bots: "AI Bots: {0}",
+    i_rule: "The gun fires as soon as 3 players run out of credits.", i_timer: "Online: 60 seconds per turn; an AI Bot acts when time runs out.",
+    l_round: "Round {0}", l_pub: "{0} publicly inspected {1}-{2}: {1} {3}, {2} {4}", l_priv: "{0} privately inspected {1}-{2}: {1} {3}, {2} {4}", l_priv_o: "{0} privately inspected 2 chambers",
+    l_turn: "{0} turned the muzzle {1} step(s): chamber A now points at {2}", l_secret: "{0} did something secret",
+    l_swap: "{0} paid {1} into the swap pool (chose {2}-{3}); the pool isn't at 6 yet", l_swap_ok: "{0} paid {1} and filled the pool: swapped {2}-{3}, now {2} {4}, {3} {5}",
+    l_pass: "{0} is out of credits and passed", l_fire: "Three players are out of credits. The gun fires!", l_hit: "Chamber {1} was loaded: {0} is eliminated", l_reveal: "Reveal: the secret actions above are now shown",
+    l_away: "{0} disconnected, an AI Bot took over", l_back: "{0} came back", l_timeout: "{0} ran out of time; an AI Bot acted",
+    o_alive: "You survived!", o_dead: "You're eliminated", o_sub: "Chambers {0} and {1} were loaded. Everyone else survives.", o_cr: "{0} left", o_view: "View table", o_again: "New game", o_wait: "Waiting for the host to start a new game.",
+    r_intro: "6 players stand around a revolver with 6 chambers. <b>2 chambers are loaded</b> and nobody knows which. Everyone has <b>16 credits</b>, kept secret. Once 3 players have spent all their credits, the gun fires: the 2 players hit are eliminated and the other 4 survive.",
+    r_h_gun: "The gun and the turns",
+    r_gun: "Chamber A sits at the muzzle (the red arrow) and points at one player. Chambers B, C... point at the next players clockwise. The chamber in front of you is the one that fires at you.",
+    r_turnord: "Turns go clockwise, one action per turn. After a full pass of 6 turns, the next round starts one seat further along. Every action costs credits, so each turn spends at least 1.",
+    r_h_act: "Actions",
+    r_pub: "<b>Public inspect (1 credit)</b>: open 2 adjacent chambers for everyone to see.",
+    r_priv: "<b>Private inspect (2 credits)</b>: see 2 adjacent chambers yourself. Others only learn that you inspected.",
+    r_turn: "<b>Turn the muzzle 1 step (3 credits) or 2 steps (4 credits)</b>: the muzzle moves to the next player clockwise. The rounds stay in their chambers, so everyone ends up facing a different chamber.",
+    r_swap: "<b>Secret swap (1-3 credits)</b>: pay into a shared pool nobody can see, and choose 2 adjacent chambers. Whoever brings the pool <b>to 6</b> swaps the contents of the chambers they chose; the pool resets to 0 and anything over 6 is lost. Only that player knows, and they see the two chambers after the swap. If the pool isn't at 6, the credits stay in it for the next player.",
+    r_h_fire: "The gun fires",
+    r_zero: "A player with no credits passes. Others just see a secret action, exactly like a swap payment.",
+    r_fire: "The moment a third player runs out of credits, the gun fires chamber by chamber from A to F. Whoever a loaded chamber points at is eliminated.",
+    r_win: "No points: surviving is a win, being eliminated is a loss. At the end everything is revealed: where the rounds were, who paid what into the pool, and which chambers were swapped.",
+    r_h_screen: "On screen",
+    r_stale: "What you saw may be out of date: someone may have secretly swapped the rounds after you looked.",
+    r_adj: "If the two rounds sit next to each other, a 1-step turn can move you from one round straight onto the other. Then you need 2 steps.",
+    r_time: "Online: 60 seconds per turn; an AI Bot acts when time runs out. If someone disconnects, an AI Bot plays their seat; reopening the invite link takes it back. No clock against AI Bots.",
+    r_inspired: "Inspired by Russian Roulette on The Devil's Plan season 3 (Netflix)",
+    f_unk: "Unknown", f_emp: "Seen empty", f_ld: "Seen loaded", f_lock: "Only you saw it",
+  },
+};
+let LANG = (() => { try { const s = localStorage.getItem("lang"); if (s === "vi" || s === "en") return s; } catch (e) {} return (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"; })();
+const tr = (k, ...a) => String(I18N[LANG][k] ?? I18N.vi[k] ?? k).replace(/\{(\d)\}/g, (m, i) => a[i] ?? "");
+
+/* ---------- ÂM THANH (tổng hợp bằng Web Audio, không có file) ---------- */
+let AC = null;
+try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+const wakeAC = () => { if (AC && AC.state !== "running") AC.resume().catch(() => {}); };
+for (const ev of ["pointerdown", "keydown", "touchstart"]) addEventListener(ev, wakeAC, { passive: true });
+function tone(freq, start, dur, type = "sine", vol = .16) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq; o.connect(g); g.connect(AC.destination);
+  g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + .01); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.start(start); o.stop(start + dur + .02);
+}
+function noise(start, dur, freq, vol, type = "bandpass") {
+  const len = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = type; f.frequency.value = freq; f.Q.value = 1.1; g.gain.value = vol;
+  src.buffer = buf; src.connect(f); f.connect(g); g.connect(AC.destination); src.start(start);
+}
+let lastSfx = {};
+function sfx(name, delay = 0, arg = 1) {
+  if (!AC) return;
+  const now = performance.now();
+  if (!delay && lastSfx[name] && now - lastSfx[name] < 70) return;
+  lastSfx[name] = now;
+  try {
+    wakeAC();
+    const t = AC.currentTime + .01 + delay / 1000;
+    if (name === "tick") tone(1500, t, .035, "triangle", .07);
+    else if (name === "insp") { tone(880, t, .06, "triangle", .1); tone(1320, t + .07, .08, "triangle", .08); }
+    else if (name === "spin") for (let i = 0; i < arg * 4; i++) { noise(t + i * .09, .03, 4200, .35); tone(2600, t + i * .09, .015, "square", .03); }   // bánh răng ổ quay lách cách
+    else if (name === "coin") { tone(1250, t, .07, "triangle", .09); tone(1660, t + .06, .12, "triangle", .08); }
+    else if (name === "secret") { noise(t, .22, 900, .18); tone(330, t + .02, .16, "sine", .05); }
+    else if (name === "click") { noise(t, .035, 3500, .6); tone(180, t, .05, "square", .06); }   // bóp cò ổ trống
+    else if (name === "bang") { noise(t, .5, 600, 3, "lowpass"); noise(t, .08, 2500, 1.4); tone(70, t, .45, "sine", .7); tone(48, t + .02, .5, "sine", .5); }
+    else if (name === "turn") { tone(660, t, .12, "triangle", .14); tone(880, t + .1, .16, "triangle", .14); }
+    else if (name === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .1, .28, "triangle", .18));
+    else if (name === "lose") [392, 330, 262].forEach((f, i) => tone(f, t + i * .14, .3, "triangle", .15));
+  } catch (e) {}
+}
+
+/* RULES-AI-START */
+/* ---------- LUẬT ----------
+   6 ghế 0..5 theo chiều kim đồng hồ. 6 ổ 0..5 (hiện số 1..6), loaded[k] = 1 nếu ổ k có đạn (2 ổ).
+   Nòng chĩa vào ghế m: ổ k chĩa vào ghế (m + k) % 6. Xoay d nấc: m += d (chiều kim đồng hồ), đạn nằm yên.
+   Mỗi người 16 điểm (kín). Lượt: vòng r bắt đầu từ ghế (start + r - 1) % 6, đi theo chiều kim đồng hồ, 6 lượt / vòng.
+   Việc: pub (1) xem công khai 2 ổ cạnh nhau p, p+1; priv (2) xem bí mật; t1 (3) / t2 (4) xoay nòng;
+   swap (1-3) góp vào quỹ chung + chọn cặp p: quỹ chạm 6 thì đổi đạn 2 ổ, quỹ về 0, người đó biết 2 ổ sau khi đổi;
+   pass: chỉ khi hết điểm (người khác thấy như một việc bí mật).
+   Ngay khi có 3 người hết điểm: súng nổ, ổ có đạn bắn trúng ghế nó chĩa vào, 2 người bị loại.
+   Hiểu biết từng ghế: know[s][k] = {v: 0|1, t: số thứ tự việc lúc thấy, src: "pub" | "priv" | "swap", r: vòng}. */
+const NS = 6, START_CR = 16, POOL_FULL = 6, ZERO_FIRE = 3;
+const COST = { pub: 1, priv: 2, t1: 3, t2: 4 };
+
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(a, rng) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+const nx = k => (k + 1) % NS;
+const CH = k => "ABCDEF"[k];   // tên ổ hiện trên màn (A ở đầu nòng, bắn trước)
+
+function newGame(opt) {
+  const rng = opt.rng || Math.random;
+  const loaded = Array(NS).fill(0);
+  for (const k of shuffle([0, 1, 2, 3, 4, 5], rng).slice(0, 2)) loaded[k] = 1;
+  const G = {
+    seats: opt.seats.map(s => ({ name: s.name, av: s.av, kind: s.kind || "bot", level: s.level || "easy", id: s.id || null, away: false })),
+    loaded: opt.loaded ? opt.loaded.slice() : loaded,
+    m: opt.m != null ? opt.m : Math.floor(rng() * NS),
+    start: opt.start != null ? opt.start : Math.floor(rng() * NS),
+    round: 1, ti: 0, seq: 0,
+    cr: Array(NS).fill(START_CR), pool: 0,
+    know: Array.from({ length: NS }, () => Array(NS).fill(null)),
+    log: [], over: null, rng,
+  };
+  logT(G, null, "l_round", 1);
+  return G;
+}
+// s: ghế làm việc đó; priv: chỉ ghế s thấy (người khác thấy dòng che), che bằng khoá mask
+function logT(G, s, k, ...a) { G.log.push({ k, a, s, r: G.round }); }
+function logP(G, s, mask, k, ...a) { G.log.push({ k, a, s, r: G.round, priv: true, mask }); }
+const curSeat = G => (G.start + G.round - 1 + G.ti) % NS;
+const facing = (G, s) => (s - G.m + NS) % NS;       // ổ đang chĩa vào ghế s
+const zeros = G => G.cr.filter(c => c <= 0).length;
+
+function legal(G, s, a) {
+  if (G.over || s !== curSeat(G) || !a || typeof a !== "object") return false;
+  const c = G.cr[s];
+  if (c <= 0) return a.k === "pass";
+  const okP = Number.isInteger(a.p) && a.p >= 0 && a.p < NS;
+  if (a.k === "pub" || a.k === "priv") return okP && c >= COST[a.k];
+  if (a.k === "t1" || a.k === "t2") return c >= COST[a.k];
+  if (a.k === "swap") return okP && Number.isInteger(a.amt) && a.amt >= 1 && a.amt <= 3 && a.amt <= c;
+  return false;
+}
+function see(G, s, k, src) { G.know[s][k] = { v: G.loaded[k], t: G.seq, src, r: G.round }; }
+function act(G, s, a) {
+  if (!legal(G, s, a)) return false;
+  G.seq++;
+  const p = a.p, q = nx(a.p);
+  if (a.k === "pub") {
+    G.cr[s] -= 1;
+    for (let x = 0; x < NS; x++) { see(G, x, p, "pub"); see(G, x, q, "pub"); }
+    logT(G, s, "l_pub", s, p, q, G.loaded[p], G.loaded[q]);
+  } else if (a.k === "priv") {
+    G.cr[s] -= 2; see(G, s, p, "priv"); see(G, s, q, "priv");
+    logP(G, s, "l_priv_o", "l_priv", s, p, q, G.loaded[p], G.loaded[q]);
+  } else if (a.k === "t1" || a.k === "t2") {
+    const d = a.k === "t1" ? 1 : 2;
+    G.cr[s] -= COST[a.k]; G.m = (G.m + d) % NS;
+    logT(G, s, "l_turn", s, d, G.m);
+  } else if (a.k === "swap") {
+    G.cr[s] -= a.amt; G.pool += a.amt;
+    if (G.pool >= POOL_FULL) {
+      G.pool = 0;
+      const t = G.loaded[p]; G.loaded[p] = G.loaded[q]; G.loaded[q] = t;
+      see(G, s, p, "swap"); see(G, s, q, "swap");
+      logP(G, s, "l_secret", "l_swap_ok", s, a.amt, p, q, G.loaded[p], G.loaded[q]);
+    } else logP(G, s, "l_secret", "l_swap", s, a.amt, p, q);
+  } else logP(G, s, "l_secret", "l_pass", s);
+  G.last = { s, k: a.k, p: a.k === "pub" ? p : null, seq: G.seq };
+  if (zeros(G) >= ZERO_FIRE) { fire(G); return true; }
+  if (++G.ti >= NS) { G.ti = 0; G.round++; logT(G, null, "l_round", G.round); }
+  return true;
+}
+function fire(G) {
+  const hits = [];
+  for (let k = 0; k < NS; k++) if (G.loaded[k]) hits.push({ k, s: (G.m + k) % NS });
+  G.over = { hits, dead: hits.map(h => h.s), loaded: G.loaded.slice(), m: G.m, cr: G.cr.slice() };
+  logT(G, null, "l_fire");
+  for (const h of hits) logT(G, h.s, "l_hit", h.s, h.k);
+  logT(G, null, "l_reveal");
+}
+
+/* ---------- MÁY ----------
+   Máy chỉ được đọc botView: ghế, nòng, điểm của chính nó, hiểu biết của chính nó (không thấy đạn thật, quỹ, điểm người khác).
+   probs: xác suất từng ổ có đạn, dựa trên những gì đã thấy (mới trước; điều đã thấy mâu thuẫn với điều mới hơn thì bỏ,
+   vì giữa chừng có thể đã bị đổi chỗ), đếm trên 15 cách đặt 2 viên vào 6 ổ. */
+const LOADINGS = (() => { const o = []; for (let i = 0; i < NS; i++) for (let j = i + 1; j < NS; j++) o.push([i, j]); return o; })();
+function probs(know) {
+  const obs = [];
+  for (let k = 0; k < NS; k++) if (know[k]) obs.push({ k, v: know[k].v, t: know[k].t });
+  obs.sort((a, b) => b.t - a.t);
+  const fits = (L, o) => (L[0] === o.k || L[1] === o.k ? 1 : 0) === o.v;
+  let pool = LOADINGS;
+  for (const o of obs) { const nxt = pool.filter(L => fits(L, o)); if (nxt.length) pool = nxt; }
+  const P = Array(NS).fill(0);
+  for (const L of pool) { P[L[0]]++; P[L[1]]++; }
+  return P.map(x => x / pool.length);
+}
+const botView = (G, s) => ({ s, m: G.m, cr: G.cr[s], know: G.know[s], level: G.seats[s].level, round: G.round });
+function randomAct(B, rng) {
+  const c = B.cr, opts = [];
+  const add = (w, a) => opts.push({ w, a });
+  const rp = () => Math.floor(rng() * NS);
+  add(3, { k: "pub", p: rp() });
+  if (c >= 2) add(2, { k: "priv", p: rp() });
+  if (c >= 3) add(1.2, { k: "t1" });
+  if (c >= 4) add(.7, { k: "t2" });
+  add(2, { k: "swap", amt: 1 + Math.floor(rng() * Math.min(3, c)), p: rp() });
+  let x = rng() * opts.reduce((a, o) => a + o.w, 0);
+  for (const o of opts) if ((x -= o.w) <= 0) return o.a;
+  return opts[0].a;
+}
+function smartAct(B, rng) {
+  const P = probs(B.know), c = B.cr, me = (B.s - B.m + NS) % NS;
+  const at = d => (me - d + NS * 2) % NS;              // ổ sẽ chĩa vào mình nếu nòng xoay thêm d nấc
+  const unc = k => P[k] > .001 && P[k] < .999;
+  const danger = P[me];
+  if (danger >= .5) {                                   // đang nguy: tìm đường thoát rẻ mà chắc
+    const opts = [];
+    if (c >= 3) opts.push({ a: { k: "t1" }, d: P[at(1)], cost: 3 });
+    if (c >= 4) opts.push({ a: { k: "t2" }, d: P[at(2)], cost: 4 });
+    for (const nb of [at(1), nx(me)]) {
+      const p = nb === nx(me) ? me : nb;
+      for (let amt = 1; amt <= Math.min(3, c); amt++) { const ok = amt / POOL_FULL; opts.push({ a: { k: "swap", amt, p }, d: danger * (1 - ok) + ok * P[nb], cost: amt }); }
+    }
+    if (unc(me) && danger < .8 && c >= 2) opts.push({ a: { k: "priv", p: unc(at(1)) ? at(1) : me }, d: danger - .12, cost: 2 });
+    opts.sort((x, y) => x.d - y.d || x.cost - y.cost);
+    if (opts.length && opts[0].d < danger - .15) return opts[0].a;
+  }
+  if (unc(me)) {                                        // chưa chắc ổ của mình: đi xem (ổ bên cạnh chọn ổ nào chưa rõ hơn, ưu tiên ổ sẽ tới lượt mình nếu ai đó xoay)
+    const p = unc(at(1)) || !unc(nx(me)) ? at(1) : me;
+    if (c >= 2 && (danger > .25 || c > 9)) return { k: "priv", p };
+    return { k: "pub", p };
+  }
+  if (c >= 1 && (unc(at(1)) || unc(at(2))) && rng() < .7) return { k: "pub", p: at(2) };   // ổ có thể xoay tới mình: xem rẻ
+  const safe = [];
+  for (let p = 0; p < NS; p++) if (p !== me && nx(p) !== me) safe.push(p);   // góp quỹ 1 điểm với cặp không đụng ổ của mình
+  return { k: "swap", amt: 1, p: safe[Math.floor(rng() * safe.length)] };
+}
+const SMART_P = { easy: 0, medium: .5, hard: .9 };
+function botAct(B, rng = Math.random) {
+  if (B.cr <= 0) return { k: "pass" };
+  const a = rng() < (SMART_P[B.level] ?? .5) ? smartAct(B, rng) : randomAct(B, rng);
+  if (a.k === "t1" && B.cr < 3 || a.k === "t2" && B.cr < 4 || a.k === "priv" && B.cr < 2) return { k: "pub", p: a.p ?? 0 };
+  return a;
+}
+const LEVELS = ["easy", "medium", "hard"];
+/* RULES-AI-END */
+
+/* ============================================================
+   TRẠNG THÁI CHUNG
+   ============================================================ */
+const PREFS = (() => {
+  const d = { vs: "bot", level: "medium", net: "create", botLv: "medium", id: Math.random().toString(36).slice(2, 12) };
+  try { const s = JSON.parse(localStorage.getItem("roulette.prefs") || "{}"); if (s && typeof s === "object") { for (const k of Object.keys(d)) if (s[k] != null) d[k] = s[k]; } } catch (e) {}
+  if (!LEVELS.includes(d.level)) d.level = "medium";
+  if (!LEVELS.includes(d.botLv)) d.botLv = "medium";
+  return d;
+})();
+const savePrefs = () => { try { localStorage.setItem("roulette.prefs", JSON.stringify(PREFS)); } catch (e) {} };
+savePrefs();
+const BOT_NAMES = ["Euclid", "Hypatia", "Gauss", "Euler", "Noether", "Riemann", "Fermat", "Turing", "Lovelace", "Pascal", "Thế Vinh", "Leibniz", "Galois", "Germain", "Newton", "Kepler", "Curie", "Tesla", "Galileo", "Hilbert", "Cantor", "Boole", "Laplace", "Hopper", "Agnesi", "Khayyam", "Liu Hui", "Seki", "Bhaskara", "Bảo Châu", "Erdős", "Conway", "Nash", "Abel"];   // tên máy tối đa 8 chữ cái
+const myName = () => (window.TB && TB.getName && TB.getName()) || tr("def_name");
+const myAv = () => (window.TB && TB.getAvatar) ? TB.getAvatar() : 0;
+const recvAv = v => { const a = TB.cleanAv(v); return a === "bot" ? 0 : a; };
+
+let MODE = null;   // {kind: "bot" | "online"}
+let T = null;      // ván: chỉ có ở máy giữ luật (đấu máy, chủ phòng online)
+let V = null;      // góc nhìn của ghế mình
+let ME = 0;
+let PLAYED = false;
+const isHost = () => !!T;
+
+/* Góc nhìn của một ghế: điểm của mình, hiểu biết của mình, nhật ký đã che việc bí mật của người khác.
+   Hết ván thì lộ hết (đạn, điểm, nhật ký đầy đủ). */
+function viewFor(me) {
+  const over = T.over;
+  return {
+    me, mode: MODE.kind, code: NET.code, seq: HOST.seq, aseq: T.seq, round: T.round, turn: over ? -1 : curSeat(T), m: T.m,
+    cr: T.cr[me], know: T.know[me].map(x => x && { ...x }),
+    seats: T.seats.map(p => ({ name: p.name, av: p.av, kind: p.kind, level: p.level, away: !!p.away })),
+    last: T.last ? { s: T.last.s, k: T.last.s === me || ["pub", "t1", "t2"].includes(T.last.k) || over ? T.last.k : "sec", p: T.last.p, seq: T.last.seq } : null,
+    log: T.log.map(e => !e.priv || e.s === me || over ? { k: e.k, a: e.a, s: e.s, r: e.r, priv: !!e.priv } : { k: e.mask, a: [e.s], s: e.s, r: e.r }),
+    over: over ? { ...over } : null,
+    left: HOST.deadline ? Math.max(0, HOST.deadline - performance.now()) : 0, timerSeat: HOST.timerSeat,
+  };
+}
+
+/* ============================================================
+   CHỦ BÀN: chạy luật, máy, đồng hồ
+   ============================================================ */
+const HOST = { deadline: 0, dlKey: "", timerSeat: -1, jobs: new Map(), seq: 0, lastAt: 0 };
+const TURN_S = 60;
+const STEP_MS = 900;          // chờ hiệu ứng của việc trước (xoay nòng ~0,75 giây)
+const botSeat = s => T.seats[s].kind === "bot" || T.seats[s].away;
+function job(key, ms, fn) { if (HOST.jobs.has(key)) return; HOST.jobs.set(key, setTimeout(() => { HOST.jobs.delete(key); fn(); }, ms)); }
+function clearJobs() { for (const t of HOST.jobs.values()) clearTimeout(t); HOST.jobs.clear(); }
+function hostAct(s, a) {
+  if (!T || !act(T, s, a)) return false;
+  HOST.lastAt = performance.now();
+  hostUpdate();
+  return true;
+}
+function hostUpdate() {
+  if (!T) return;
+  HOST.seq++;
+  setDeadline();
+  V = viewFor(ME);
+  render();
+  scheduleBots();
+  if (MODE.kind === "online") broadcast();
+}
+function scheduleBots() {
+  if (!T || T.over) return;
+  const s = curSeat(T), key = `a:${T.seq}`;
+  const wait = Math.max(0, HOST.lastAt + STEP_MS - performance.now());
+  if (T.cr[s] <= 0) job(key, wait + 1100, () => { if (T && !T.over && curSeat(T) === s && T.cr[s] <= 0) hostAct(s, { k: "pass" }); });   // hết điểm: tự bỏ lượt
+  else if (botSeat(s)) job(key, wait + 1300 + Math.random() * 1200, () => {   // máy đi sau 1,3-2,5 giây
+    if (!T || T.over || curSeat(T) !== s || !botSeat(s)) return;
+    botMove(s);
+  });
+}
+function botMove(s, lv) {
+  const B = botView(T, s);
+  if (lv) B.level = lv;
+  let a = botAct(B);
+  if (!legal(T, s, a)) a = T.cr[s] > 0 ? { k: "pub", p: 0 } : { k: "pass" };
+  hostAct(s, a);
+}
+function setDeadline() {
+  let key = "", seat = -1;
+  if (T && !T.over && MODE.kind === "online") { const s = curSeat(T); if (!botSeat(s) && T.cr[s] > 0) { key = `t:${T.seq}`; seat = s; } }
+  if (key !== HOST.dlKey) { HOST.dlKey = key; HOST.deadline = key ? performance.now() + TURN_S * 1000 + STEP_MS : 0; }
+  HOST.timerSeat = seat;
+}
+function hostTick() {   // hết giờ: máy ★★ làm hộ
+  if (!T || !HOST.deadline || performance.now() < HOST.deadline || T.over) return;
+  HOST.deadline = 0;
+  const s = curSeat(T);
+  if (botSeat(s)) return;
+  logT(T, s, "l_timeout", s);
+  botMove(s, "medium");
+}
+setInterval(hostTick, 250);
+function leaveAll() {
+  clearJobs();
+  netClose(true);
+  T = null; V = null; MODE = null;
+  HOST.deadline = 0; HOST.dlKey = ""; HOST.timerSeat = -1;
+  overKey = ""; resetFx();
+  for (const id of ["#mOver", "#mLobby", "#mNet"]) $(id).hidden = true;
+}
+function startBotGame() {
+  leaveAll();
+  PLAYED = true;
+  MODE = { kind: "bot" };
+  const names = shuffle(BOT_NAMES.slice(), Math.random).slice(0, NS - 1);
+  T = newGame({ seats: [{ name: myName(), av: myAv(), kind: "human", level: "medium" }].concat(names.map(n => ({ name: n, av: "bot", kind: "bot", level: PREFS.level }))) });
+  ME = 0;
+  HOST.lastAt = performance.now();
+  hostUpdate();
+}
+
+/* ============================================================
+   CHƠI ONLINE (PeerJS, WebRTC P2P)
+   Chủ phòng giữ toàn bộ luật (cả đạn thật), tự chạy máy, rồi gửi cho mỗi khách đúng góc nhìn của ghế đó (tin "view").
+   Khách chỉ gửi lên: act {a, n} (n = số thứ tự việc lúc bấm), bye, ping. Phòng chờ: chủ phòng gửi "lobby".
+   Khách rớt mạng giữa ván thì máy chơi thay (away), mở lại link (cùng id) là lấy lại ghế.
+   ============================================================ */
+const NET_PROTO = 1;
+const PEER_SRC = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+const PEER_SRI = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
+const PEER_PREFIX = "roulette-";
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_LEN = 5;
+const NET = { role: null, peer: null, conn: null, code: "", gen: 0, lobby: [], started: false, got: false, lobbyView: null, seen: 0 };
+const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
+const newCode = () => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
+const inviteLink = code => location.href.split("#")[0] + "#room=" + code;
+const sendTo = (conn, d) => { if (conn && conn.open) try { conn.send(d); } catch (e) {} };
+const netSend = d => sendTo(NET.conn, d);
+let peerLoading = null;
+function loadPeer() {
+  if (window.Peer) return Promise.resolve();
+  return peerLoading || (peerLoading = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = PEER_SRC; s.integrity = PEER_SRI; s.crossOrigin = "anonymous";
+    s.onload = () => (window.Peer ? ok() : fail());
+    s.onerror = () => { peerLoading = null; s.remove(); fail(); };
+    document.head.appendChild(s);
+  }));
+}
+function netClose(bye) {
+  NET.gen++;
+  if (bye) { if (NET.role === "host") for (const x of NET.lobby) sendTo(x.conn, { t: "bye" }); else netSend({ t: "bye" }); }
+  const peer = NET.peer;
+  NET.peer = NET.conn = null; NET.role = null; NET.code = ""; NET.lobby = []; NET.started = false; NET.got = false; NET.lobbyView = null;
+  if (peer) setTimeout(() => { try { peer.destroy(); } catch (e) {} }, bye ? 400 : 0);
+}
+function netFail(key, arg, retryCode) {
+  const wasGuest = NET.role === "guest";
+  netClose(false);
+  clearJobs(); T = null; V = null; MODE = null;
+  $("#mLobby").hidden = true;
+  $("#netTitle").textContent = tr("n_title_err");
+  $("#netMsg").textContent = tr(key, arg);
+  $("#netRetry").hidden = !(wasGuest && retryCode);
+  $("#netRetry").onclick = () => { $("#mNet").hidden = true; startGuest(retryCode); };
+  $("#mNet").hidden = false;
+  render();
+}
+/* --- chủ phòng --- */
+async function startHost() {
+  leaveAll();
+  PLAYED = true;
+  MODE = { kind: "online" };
+  const gen = ++NET.gen;
+  NET.role = "host"; NET.started = false;
+  NET.lobby = [{ id: PREFS.id, name: myName(), av: myAv(), kind: "human", conn: null }];
+  showLobby();
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen === NET.gen) hostOpenPeer(gen, 0);
+}
+function hostOpenPeer(gen, tries) {
+  const code = newCode(), peer = new Peer(PEER_PREFIX + code);
+  NET.peer = peer;
+  peer.on("open", () => { if (gen !== NET.gen) return; NET.code = code; if (!NET.started) showLobby(); else render(); });
+  peer.on("connection", conn => {
+    if (gen !== NET.gen) return;
+    conn.on("data", d => { if (gen === NET.gen) hostData(conn, d); });
+    conn.on("close", () => { if (gen === NET.gen) hostLost(conn); });
+    conn.on("error", () => { if (gen === NET.gen) hostLost(conn); });
+  });
+  peer.on("disconnected", () => { if (gen === NET.gen && !peer.destroyed) setTimeout(() => { if (gen === NET.gen && !peer.destroyed) try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on("error", e => {
+    if (gen !== NET.gen) return;
+    if (e.type === "unavailable-id" && tries < 3) { try { peer.destroy(); } catch (x) {} hostOpenPeer(gen, tries + 1); return; }
+    if (!NET.code) netFail("n_err_net", e.type || String(e)); else console.warn("PeerJS:", e.type, e);
+  });
+}
+function hostData(conn, d) {
+  if (!d || typeof d !== "object") return;
+  const seenAt = NET.lobby.find(x => x.conn === conn);
+  if (seenAt) seenAt.seen = performance.now();
+  if (d.t === "ping") return;
+  if (d.t === "hello") {
+    if (d.v !== NET_PROTO) { sendTo(conn, { t: "err", code: "version" }); setTimeout(() => conn.close(), 400); return; }
+    const id = String(d.id || "").slice(0, 24), name = TB.cleanName(d.name) || tr("def_name"), av = recvAv(d.av);
+    const i = NET.lobby.findIndex((x, k) => k > 0 && x.kind === "human" && x.id === id);
+    if (i > 0) {   // người cũ quay lại, hoặc đổi tên/avatar giữa chừng
+      NET.lobby[i].conn = conn; NET.lobby[i].seen = performance.now();
+      if (!NET.started) { NET.lobby[i].name = name; NET.lobby[i].av = av; lobbyUpdate(); }
+      else if (T) { const s = NET.lobby[i].seat; T.seats[s].name = name; T.seats[s].av = av; if (T.seats[s].away) { T.seats[s].away = false; logT(T, s, "l_back", s); } hostUpdate(); }
+      return;
+    }
+    if (NET.started) { sendTo(conn, { t: "err", code: "started" }); setTimeout(() => conn.close(), 400); return; }
+    if (NET.lobby.length >= NS) { sendTo(conn, { t: "err", code: "full" }); setTimeout(() => conn.close(), 400); return; }
+    NET.lobby.push({ id, name, av, kind: "human", conn, seen: performance.now() });
+    lobbyUpdate();
+    return;
+  }
+  const x = NET.lobby.find(y => y.conn === conn);
+  if (!x || x === NET.lobby[0]) return;
+  if (d.t === "bye") return hostLost(conn);
+  if (d.t === "act" && T && d.n === T.seq && d.a && typeof d.a === "object") {
+    const a = { k: String(d.a.k) };
+    if (d.a.p != null) a.p = Number(d.a.p);
+    if (d.a.amt != null) a.amt = Number(d.a.amt);
+    if (!hostAct(x.seat, a)) sendTo(conn, { t: "view", v: viewFor(x.seat) });   // nước cũ / sai: gửi lại để khách mở khoá
+  }
+}
+function hostLost(conn) {
+  const i = NET.lobby.findIndex(x => x.conn === conn);
+  if (i <= 0) return;
+  NET.lobby[i].conn = null;
+  try { conn.close(); } catch (e) {}
+  if (!NET.started) { NET.lobby.splice(i, 1); lobbyUpdate(); }
+  else if (T) { const s = NET.lobby[i].seat; if (!T.seats[s].away) { T.seats[s].away = true; logT(T, s, "l_away", s); hostUpdate(); } }
+}
+function syncMe() {
+  if (NET.role === "host" && NET.lobby[0]) { NET.lobby[0].name = myName(); NET.lobby[0].av = myAv(); }
+  if (T && T.seats[ME]) { T.seats[ME].name = myName(); T.seats[ME].av = myAv(); }
+  if (NET.role === "host" && !NET.started) lobbyUpdate();
+  else if (T) hostUpdate();
+  else if (NET.role === "guest") netSend({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() });
+  render();
+}
+function lobbyUpdate() {
+  showLobby();
+  NET.lobby.forEach((x, i) => { if (i > 0) sendTo(x.conn, { t: "lobby", code: NET.code, seats: lobbySeats(), you: i }); });
+}
+const lobbySeats = () => NET.lobby.map(x => ({ name: x.name, av: x.av, kind: x.kind, level: x.level || null }));
+function showLobby() {
+  if (NET.role === "host") renderLobby({ code: NET.code, seats: lobbySeats(), you: 0, host: true });
+  else if (NET.lobbyView) renderLobby({ ...NET.lobbyView, host: false });
+  $("#mLobby").hidden = false;
+}
+function hostStart() {
+  if (NET.role !== "host" || NET.started) return;
+  NET.started = true;
+  $("#mLobby").hidden = true;
+  // đủ 6 ghế: thêm máy theo mức đang chọn, rồi xếp chỗ ngồi ngẫu nhiên
+  const used = new Set(NET.lobby.map(x => x.name)), extra = shuffle(BOT_NAMES.filter(n => !used.has(n)), Math.random);
+  while (NET.lobby.length < NS) NET.lobby.push({ id: "bot" + Math.random().toString(36).slice(2, 8), name: extra.pop() || "AI Bot", av: "bot", kind: "bot", level: PREFS.botLv, conn: null, auto: true });
+  const order = shuffle([0, 1, 2, 3, 4, 5], Math.random);
+  NET.lobby.forEach((x, i) => { x.seat = order[i]; });
+  const seats = Array(NS);
+  for (const x of NET.lobby) seats[x.seat] = { name: x.name, av: x.av, kind: x.kind, level: x.kind === "bot" ? x.level || "medium" : "medium", id: x.id };
+  T = newGame({ seats });
+  ME = NET.lobby[0].seat;
+  HOST.lastAt = performance.now();
+  hostUpdate();
+}
+function hostToLobby() {   // hết ván: về phòng chờ (bỏ máy tự thêm và ghế của người đã rời)
+  clearJobs();
+  NET.started = false; T = null; V = null;
+  NET.lobby = NET.lobby.filter((x, i) => i === 0 || (x.kind === "bot" ? !x.auto : x.conn));
+  HOST.deadline = 0; HOST.dlKey = ""; resetFx(); overKey = "";
+  $("#mOver").hidden = true;
+  lobbyUpdate(); render();
+}
+function broadcast() {
+  NET.lobby.forEach((x, i) => { if (i > 0 && x.conn) sendTo(x.conn, { t: "view", v: viewFor(x.seat) }); });
+}
+setInterval(() => {
+  const now = performance.now();
+  if (NET.role === "host") NET.lobby.forEach((x, i) => {
+    if (i === 0 || !x.conn) return;
+    if (x.seen && now - x.seen > 10000) hostLost(x.conn); else sendTo(x.conn, { t: "ping" });
+  });
+  else if (NET.role === "guest" && NET.got) {
+    if (now - NET.seen > 12000) netFail("n_err_lost", null, NET.code); else netSend({ t: "ping" });
+  }
+}, 3000);
+/* --- khách --- */
+async function startGuest(code) {
+  leaveAll();
+  PLAYED = true;
+  MODE = { kind: "online" };
+  const gen = ++NET.gen;
+  NET.role = "guest"; NET.code = code;
+  $("#netTitle").textContent = tr("n_title_guest", code); $("#netMsg").textContent = tr("n_joining", code);
+  $("#netRetry").hidden = true; $("#mNet").hidden = false;
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen !== NET.gen) return;
+  const peer = new Peer(); NET.peer = peer;
+  peer.on("open", () => {
+    if (gen !== NET.gen) return;
+    const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    NET.conn = conn;
+    conn.on("open", () => { if (gen === NET.gen) conn.send({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() }); });
+    conn.on("data", d => { if (gen === NET.gen) guestData(d); });
+    conn.on("close", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
+    conn.on("error", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
+    setTimeout(() => { if (gen === NET.gen && !NET.got) netFail("n_err_timeout", null, code); }, 20000);
+  });
+  peer.on("error", e => {
+    if (gen !== NET.gen) return;
+    if (e.type === "peer-unavailable") netFail("n_err_nopeer", code);
+    else if (!NET.got) netFail("n_err_net", e.type || String(e), code);
+    else console.warn("PeerJS:", e.type, e);
+  });
+}
+function guestData(d) {
+  if (!d || typeof d !== "object") return;
+  NET.got = true; NET.seen = performance.now();
+  if (d.t === "ping") return;
+  if (d.t === "lobby") {
+    NET.lobbyView = { code: NET.code, seats: d.seats, you: d.you };
+    V = null; $("#mNet").hidden = true; $("#mOver").hidden = true; overKey = ""; resetFx();
+    showLobby(); render();
+  } else if (d.t === "view" && d.v) {
+    $("#mLobby").hidden = true; $("#mNet").hidden = true;
+    V = d.v; V.deadlineAt = performance.now() + (V.left || 0); ME = V.me;
+    render();
+  } else if (d.t === "err") netFail({ full: "n_err_full", started: "n_err_started", version: "n_err_version", kicked: "n_err_kicked" }[d.code] || "n_err_net", d.code);
+  else if (d.t === "bye") netFail("n_err_hostleft");
+}
+/* --- việc của mình (máy giữ luật làm luôn, khách gửi cho chủ phòng); SENT chặn bấm đúp --- */
+let SENT = -1;
+function doAct(a) {
+  if (!V || V.over || V.turn !== ME || SENT === V.aseq) return;
+  SENT = V.aseq;
+  clearSel();
+  if (isHost()) { if (!hostAct(ME, a)) SENT = -1; }
+  else { netSend({ t: "act", a, n: V.aseq }); render(); }
+}
+
+/* ============================================================
+   VẼ
+   ============================================================ */
+let PORTRAIT = false;
+const BOT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1"/></svg>';
+const Q_SVG = '<svg class="q" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8 19.5 5.6v5.6c0 4.6-3.2 8.5-7.5 10-4.3-1.5-7.5-5.4-7.5-10V5.6z"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.8-.9 1.4v.5" stroke-linecap="round"/><circle cx="12" cy="16.4" r=".4" fill="currentColor"/></svg>';
+// đít viên đạn nhìn từ sau: vành đồng, đáy đồng thau, hạt nổ (primer) ở giữa
+const BB_SVG = '<svg class="bb" viewBox="0 0 40 40"><defs><radialGradient id="bbG" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#ffe7a3"/><stop offset=".45" stop-color="#e7b045"/><stop offset="1" stop-color="#9a6416"/></radialGradient><radialGradient id="bbP" cx=".4" cy=".38" r=".7"><stop offset="0" stop-color="#ffd2a1"/><stop offset=".6" stop-color="#c8743a"/><stop offset="1" stop-color="#7a3d12"/></radialGradient></defs><circle cx="20" cy="20" r="18.5" fill="#6d4610"/><circle cx="20" cy="20" r="16.6" fill="url(#bbG)"/><circle cx="20" cy="20" r="12.6" fill="none" stroke="#8c5a14" stroke-width="1" opacity=".7"/><circle cx="20" cy="20" r="6.2" fill="#6b3a0f"/><circle cx="20" cy="20" r="5.2" fill="url(#bbP)"/><circle cx="18.3" cy="18.2" r="1.4" fill="#fff" opacity=".45"/></svg>';
+const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
+const COIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 9.5h3.8a1.7 1.7 0 0 1 0 3.4h-2.6a1.7 1.7 0 0 0 0 3.4h3.8" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const ARROW_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5 21 13h-5.2v9.5H8.2V13H3z"/></svg>';
+const avHTML = (av, bot, lv) => `<span class="av">${TB.avatar(bot ? "bot" : av)}${bot ? `<span class="bot${lv ? " lv-" + lv : ""}">${BOT_ICON}</span>` : ""}</span>`;
+const seatLv = s => s.kind === "bot" ? s.level : s.away ? "medium" : null;
+const nameOf = s => s === ME ? tr("you") : V && V.seats[s] ? V.seats[s].name : "?";
+const labelOf = s => s === ME && V && V.seats[s] ? `${escH(V.seats[s].name)}<span class="youtag">${tr("n_you")}</span>` : escH(nameOf(s));
+const vTxt = v => `<span class="${v ? "vL" : "vE"}">${tr(v ? "v_L" : "v_E")}</span>`;
+const SLOT = s => (s - ME + NS) % NS;     // chỗ ngồi trên màn: mình luôn ở trên cùng, đi theo chiều kim đồng hồ
+
+// đang chọn gì
+const SEL = { a: null, p: -1, first: -1, amt: 1, key: "" };
+function clearSel() { SEL.a = null; SEL.p = -1; SEL.first = -1; SEL.amt = 1; }
+const needPair = a => a === "pub" || a === "priv" || a === "swap";
+const myTurn = () => !!(V && !V.over && V.turn === ME && V.cr > 0 && SENT !== V.aseq);
+
+function render() {
+  if (V) { const k = (MODE && MODE.kind) + ":" + V.aseq + ":" + V.turn; if (SEL.key !== k) { SEL.key = k; if (V.turn !== ME) clearSel(); } }
+  if (V && SENT !== -1 && SENT !== V.aseq && V.turn !== ME) SENT = -1;
+  layout();
+  renderGun();
+  renderSeats();
+  renderTracker();
+  renderCtl();
+  renderInfo();
+  renderLog();
+  runFire();
+  updateTimers();
+}
+
+/* ---------- BỐ CỤC: tính cỡ súng + chỗ 6 ghế theo bề ngang bàn và chiều cao màn ---------- */
+const GEO = { W: 0, H: 0, R: 0, a: 0, pos: [] };
+function layout() {
+  const board = $("#board"), W = board.clientWidth;
+  if (!W) return;
+  const vh = innerHeight, top = board.getBoundingClientRect().top + scrollY;
+  let a, tag = 40, R, pos, H;
+  if (PORTRAIT) {
+    a = Math.round(Math.min(64, Math.max(50, W * .15)));
+    R = Math.min(170, Math.floor((W / 2 - a - 6) / .95));
+    const sx = Math.round(R * .95 + a / 2 - 4), su = Math.round(R * .62);
+    const ty = R + tag + a / 2 + 2, by = Math.round(R + a / 2 + 3);   // ghế dưới nằm ngoài vành súng: mũi tên chĩa xuống không bị che
+    pos = [[0, -ty], [sx, -su], [sx, su], [0, by], [-sx, su], [-sx, -su]];
+    H = Math.round(ty + a / 2 + by + a / 2 + tag + 10);
+    GEO.cy = Math.round(ty + a / 2 + 6);
+  } else {
+    const wide = document.body.classList.contains("wide");
+    const availH = Math.max(420, vh - (wide ? 56 + 64 + 24 : 160));
+    a = Math.round(Math.min(92, Math.max(64, Math.min(W * .1, availH * .14))));
+    const byW = (W / 2 - a - 30) / 1.02, byH = (availH - (2 * a + 2 * tag + 30)) / 2 / .95;
+    R = Math.floor(Math.max(120, Math.min(250, byW, byH)));
+    const sx = Math.round(R + a / 2 + 26), su = Math.round(R * .55);
+    const ty = Math.round(R * 1.04 + tag + a / 2), by = Math.round(R * .95 + a * .15);
+    pos = [[0, -ty], [sx, -su - 16], [sx, su - 10], [0, by], [-sx, su - 10], [-sx, -su - 16]];
+    H = Math.round(ty + a / 2 + by + a / 2 + tag + 26);
+    GEO.cy = Math.round(ty + a / 2 + 12);
+  }
+  const sig = [W, H, R, a, PORTRAIT].join(",");
+  if (GEO.sig === sig) return;
+  GEO.sig = sig; GEO.W = W; GEO.H = H; GEO.R = R; GEO.a = a; GEO.pos = pos;
+  const t = $("#table");
+  t.style.width = W + "px"; t.style.height = H + "px";
+  t.style.setProperty("--R", R + "px"); t.style.setProperty("--a", a + "px"); t.style.setProperty("--cr", Math.round(R * .19) + "px");
+  const cyl = $("#cyl");
+  cyl.style.cssText = `width:${2 * R}px;height:${2 * R}px;left:${W / 2 - R}px;top:${GEO.cy - R}px`;
+  GUN.built = false; SEATS.sig = "";
+}
+
+/* ---------- KHẨU SÚNG ---------- */
+const GUN = { built: false, deg: 0, m: -1, me: -1, sig: "" };
+function buildGun() {
+  const R = GEO.R, rc = R * .6;
+  let h = "";
+  for (let k = 0; k < NS; k++) h += `<div class="ch" data-k="${k}" style="transform:rotate(${k * 60}deg) translateY(${-rc}px) rotate(${-k * 60}deg)"><div class="face"><div class="hole"></div><span class="lbl">${CH(k)}</span></div></div>`;
+  for (let p = 0; p < NS; p++) h += `<div class="bar" data-p="${p}" style="transform:rotate(${p * 60 + 30}deg) translateY(${-rc}px)"><span class="hit"></span><i></i></div>`;
+  h += `<div class="arrow" id="arrow" style="transform:translateY(${-R * .84}px)">${ARROW_SVG}</div>`;
+  h += `<div class="arrow ghost" id="ghost" hidden>${ARROW_SVG}</div>`;
+  $("#rot").innerHTML = h;
+  GUN.built = true; GUN.sig = ""; GUN.m = -1;
+}
+// trạng thái hiện của ổ k với mình: "?" chưa biết, 0 trống, 1 có đạn (+ khoá tím nếu chỉ mình thấy)
+function chamberView(k) {
+  if (!V) return { v: null };
+  if (V.over && FIRE.done) return { v: V.over.loaded[k] };
+  if (V.over && FIRE.key && k < FIRE.step) return { v: V.over.loaded[k] };
+  const kn = V.know[k];
+  return kn ? { v: kn.v, priv: kn.src !== "pub" } : { v: null };
+}
+function renderGun() {
+  if (!GEO.R) return;
+  if (!GUN.built) buildGun();
+  const rot = $("#rot");
+  // xoay: ổ k chĩa vào ghế (m + k) % 6, nằm ở chỗ SLOT(...) × 60°; luôn xoay theo chiều kim đồng hồ
+  const m = V ? V.m : 0, target = ((m - ME) % NS + NS) % NS * 60;
+  if (GUN.m === -1 || GUN.me !== ME || !V) { GUN.deg = target; rot.classList.add("now"); }
+  else if (m !== GUN.m) { const d = ((m - GUN.m) % NS + NS) % NS; GUN.deg += d * 60; sfx("spin", 0, d); }
+  GUN.m = V ? m : -1; GUN.me = ME;
+  rot.style.transform = `rotate(${GUN.deg}deg)`;
+  $$(".face", rot).forEach(f => { f.style.transform = `rotate(${-GUN.deg}deg)`; });
+  if (rot.classList.contains("now")) requestAnimationFrame(() => requestAnimationFrame(() => rot.classList.remove("now")));
+  const pick = myTurn() && (SEL.a ? needPair(SEL.a) : true);
+  const pair = SEL.p >= 0 ? [SEL.p, nx(SEL.p)] : [];
+  const lastPub = V && V.last && V.last.k === "pub" && V.last.seq === V.aseq ? V.last.p : -1;
+  for (const el of $$(".ch", rot)) {
+    const k = +el.dataset.k, cv = chamberView(k), hole = el.querySelector(".hole");
+    const sig = `${cv.v}|${cv.priv ? 1 : 0}`;
+    if (hole._s !== sig) {
+      hole._s = sig;
+      hole.className = "hole" + (cv.v === 1 ? " ld" : cv.v === 0 ? " empty" : "");
+      hole.innerHTML = (cv.v === 1 ? BB_SVG : Q_SVG) + (cv.priv && cv.v != null ? `<span class="lk">${LOCK_SVG}</span>` : "");
+    }
+    el.classList.toggle("can", pick);
+    el.classList.toggle("sel", pair.includes(k) || SEL.first === k || (lastPub >= 0 && !SEL.a && (k === lastPub || k === nx(lastPub)) && !myTurn()));
+    el.classList.toggle("fire", !!(FIRE.key && !FIRE.done && FIRE.step === k + 1));
+    el.classList.toggle("shot", !!(V && V.over && FIRE.key && k < FIRE.step && V.over.loaded[k]));
+  }
+  for (const el of $$(".bar", rot)) { const p = +el.dataset.p; el.classList.toggle("can", pick); el.classList.toggle("on", p === SEL.p); }
+  const g = $("#ghost"), d = SEL.a === "t1" ? 1 : SEL.a === "t2" ? 2 : 0;
+  g.hidden = !d || !myTurn();
+  if (d) g.style.transform = `rotate(${d * 60}deg) translateY(${-GEO.R * .84}px)`;
+  // giữa súng: số vòng
+  const hub = $("#hub");
+  const firing = V && V.over;
+  hub.classList.toggle("bang", !!firing);
+  hub.querySelector("small").textContent = firing ? "" : tr("h_round");
+  hub.querySelector("b").textContent = firing ? (FIRE.done ? "" : "BANG") : String(V ? V.round : 1).padStart(2, "0");
+}
+
+/* ---------- 6 GHẾ ---------- */
+const SEATS = { sig: "" };
+function renderSeats() {
+  const box = $("#seats");
+  if (!GEO.R) return;
+  const cx = GEO.W / 2, cy = GEO.cy;
+  const seats = V ? V.seats : Array.from({ length: NS }, (_, i) => i === 0 ? { name: myName(), av: myAv(), kind: "human" } : { name: "AI Bot " + i, av: "bot", kind: "bot", level: PREFS.level });
+  const dead = s => V && V.over && FIRE.key && V.over.hits.some(h => h.s === s && h.k < FIRE.step);
+  const done = V && V.over && FIRE.done;
+  const lastSeq = V && V.last ? V.last.seq : 0;
+  const sig = JSON.stringify([GEO.sig, LANG, ME, V && V.turn, V && V.cr, seats.map(s => [s.name, s.av, s.kind, s.level, s.away]), V && V.over && FIRE.step, done, lastSeq, SENT === (V && V.aseq)]);
+  if (SEATS.sig === sig) return;
+  SEATS.sig = sig;
+  box.innerHTML = seats.map((p, s) => {
+    const [x, y] = GEO.pos[SLOT(s)], bot = p.kind === "bot" || p.away;
+    const cls = ["seat", SLOT(s) === 3 ? "bt" : "", s === ME ? "me" : "", V && V.turn === s ? "cur" : "", dead(s) ? "dead" : "", done && !dead(s) ? "alive" : ""].join(" ");
+    let cr = "••";
+    if (V && s === ME) cr = String(V.cr);
+    if (done && V.over.cr) cr = String(V.over.cr[s]);
+    let tagA = "";
+    if (V && V.last && V.last.s === s && s !== ME && V.last.seq === V.aseq && !V.over) {
+      const k = V.last.k;
+      tagA = k === "pub" ? `<span class="act pub">${tr("t_pub", CH(V.last.p), CH(nx(V.last.p)))}</span>` : k === "t1" || k === "t2" ? `<span class="act turn">${tr("t_turn", k === "t1" ? 1 : 2)}</span>` : k === "priv" ? `<span class="act sec">${tr("t_priv")}</span>` : `<span class="act sec">${tr("t_secret")}</span>`;
+    }
+    const res = V && V.over && FIRE.key ? (dead(s) ? `<span class="res">${tr("t_dead")}</span>` : done ? `<span class="res">${tr("t_alive")}</span>` : "") : "";
+    return `<div class="${cls}" data-s="${s}" style="left:${cx + x}px;top:${cy + y}px">${res}<div class="fr"><span class="oct"><span class="in">${TB.avatar(bot ? "bot" : p.av)}</span></span>${bot ? `<span class="bot lv-${seatLv(p) || "medium"}">${BOT_ICON}</span>` : ""}</div>
+      <div class="tg"><span class="nm"><span class="${s === ME ? "you" : ""}">${escH(s === ME ? p.name : p.name)}</span></span><span class="cr">${COIN_SVG}${cr}</span></div>${tagA}</div>`;
+  }).join("");
+}
+
+/* ---------- ĐẠN ĐÃ THẤY (góc trên trái) ---------- */
+function renderTracker() {
+  const el = $("#tracker");
+  let h = `<h4>${tr("tk_title")}</h4>`;
+  if (V && V.over && FIRE.done) {
+    const L = V.over.loaded.map((v, k) => v ? CH(k) : 0).filter(Boolean);
+    h += `<p>${tr("tk_real", L[0], L[1])}</p>`;
+  } else {
+    const items = V ? V.know.map((x, k) => x && x.v ? { k, x } : null).filter(Boolean) : [];
+    h += items.length ? items.map(({ k, x }) => `<div class="tk">${BB_SVG}<span>${tr("tk_item", CH(k))} <small>· ${tr(x.src === "pub" ? "tk_pub" : x.src === "priv" ? "tk_priv" : "tk_swap", x.r)}</small></span></div>`).join("") : `<p>${tr("tk_none")}</p>`;
+  }
+  if (V && !V.over) h += `<div class="mine">${tr("tk_mine", CH((ME - V.m + NS) % NS))}</div>`;
+  if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}
+
+/* ---------- KHU ĐIỀU KHIỂN ---------- */
+function renderCtl() {
+  const ctl = $("#ctl"), mine = V ? (ME - V.m + NS) % NS : 0;
+  let main = "", sub = "";
+  const turn = myTurn();
+  if (!V) { main = MODE && MODE.kind === "online" ? tr("p_lobby") : tr("p_idle"); }
+  else if (V.over) { main = FIRE.done ? (V.over.dead.includes(ME) ? tr("p_over_dead") : tr("p_over_alive")) : tr("p_fire"); sub = FIRE.done ? tr("p_over_sub") : tr("p_fire_sub"); }
+  else if (V.turn === ME && V.cr <= 0) { main = tr("p_zero"); }
+  else if (turn) {
+    main = tr("p_turn");
+    sub = SEL.a === "t1" || SEL.a === "t2" ? tr("p_sub_turn", CH((mine - (SEL.a === "t1" ? 1 : 2) + NS * 2) % NS)) : SEL.a === "swap" ? tr("p_sub_swap") : SEL.a ? tr("p_sub_pair") : tr("p_turn_sub", CH(mine));
+  } else { main = tr("p_wait", escH(V.seats[V.turn] ? V.seats[V.turn].name : "?")); sub = tr("p_wait_sub", CH(mine)); }
+  if ($("#pMain")._h !== main) { $("#pMain")._h = main; $("#pMain").innerHTML = main; }
+  if ($("#pSub")._h !== sub) { $("#pSub")._h = sub; $("#pSub").innerHTML = sub; }
+  const crHtml = `<b>${V ? (V.over && FIRE.done ? V.over.cr[ME] : V.cr) : START_CR}</b><span>${tr("cr_me")}<i><br>${V && V.cr <= 0 && !V.over ? tr("cr_zero") : tr("cr_note")}</i></span>`;
+  if ($("#myCr")._h !== crHtml) { $("#myCr")._h = crHtml; $("#myCr").innerHTML = crHtml; }
+  ctl.classList.toggle("off", !turn && !(V && V.over));
+  $("#acts").hidden = !!(V && V.over);
+  for (const b of $$("#acts .ab")) {
+    const a = b.dataset.a, c = V ? V.cr : START_CR;
+    b.disabled = !turn || (a !== "swap" && c < COST[a]);
+    b.classList.toggle("on", SEL.a === a);
+  }
+  $("#amtRow").hidden = SEL.a !== "swap" || !turn;
+  for (const b of $$("#segAmt button")) { const v = +b.dataset.v; b.disabled = !V || v > V.cr; b.classList.toggle("on", v === SEL.amt); }
+  const go = $("#go");
+  let txt = tr("g_pick"), ok = false, cls = "hb dark";
+  if (V && V.over) {
+    const guest = MODE && MODE.kind === "online" && !isHost();
+    txt = guest ? tr("g_next") : tr("g_again"); ok = !guest && FIRE.done; go.dataset.b = "again";
+  } else if (!turn) { txt = V ? tr("g_wait") : tr("g_again"); ok = !V; go.dataset.b = V ? "" : "new"; }
+  else {
+    go.dataset.b = "go";
+    const P = SEL.p >= 0 ? [CH(SEL.p), CH(nx(SEL.p))] : null;
+    if (!SEL.a) txt = tr("g_pick");
+    else if (SEL.a === "t1" || SEL.a === "t2") { txt = tr("g_" + SEL.a); ok = true; }
+    else if (!P) txt = tr("g_pair");
+    else { txt = SEL.a === "swap" ? tr("g_swap", SEL.amt, P[0], P[1]) : tr("g_" + SEL.a, P[0], P[1]); ok = true; }
+  }
+  if (go.textContent !== txt) go.textContent = txt;
+  go.className = cls; go.disabled = !ok;
+}
+function deadlineAt() { return isHost() ? HOST.deadline : V && V.left ? V.deadlineAt : 0; }
+function updateTimers() {
+  const el = $("#timer"), dl = deadlineAt();
+  let txt = "", low = false;
+  if (V && dl && !V.over && V.timerSeat >= 0) {
+    const s = Math.max(0, Math.ceil((dl - performance.now()) / 1000));
+    if (s <= TURN_S) txt = String(s);
+    low = s <= 10 && V.timerSeat === ME;
+  }
+  if (el.textContent !== txt) el.textContent = txt;
+  el.classList.toggle("low", low);
+}
+setInterval(updateTimers, 250);
+function renderInfo() {
+  const el = $("#info");
+  if (!V) { el.innerHTML = `<h3 class="h3">${tr("title")}</h3><p class="note" style="margin:0">${tr("tagline")}</p>`; el._h = null; return; }
+  const mode = V.mode === "online" ? tr("i_mode_online", V.code || NET.code) : tr("i_mode_bot");
+  const bots = V.seats.filter(s => s.kind === "bot").map(s => `${escH(s.name)} (${tr("lv_" + s.level)})`);
+  const html = `<h3 class="h3">${tr("title")}<span>${mode}</span></h3><p>${tr("i_round", V.round)}</p><p>${tr("i_muzzle", escH(nameOf(V.m)))}</p>`
+    + `<p class="note">${tr("i_rule")}</p>` + (bots.length ? `<p class="note">${tr("i_bots", bots.join(", "))}</p>` : "") + (V.mode === "online" ? `<p class="note">${tr("i_timer")}</p>` : "");
+  if (el._h !== html) { el._h = html; el.innerHTML = html; }
+}
+function logLine(e) {
+  const a = e.a, nm = s => escH(nameOf(s)), C = CH;
+  switch (e.k) {
+    case "l_round": return tr(e.k, a[0]);
+    case "l_pub": case "l_priv": return tr(e.k, nm(a[0]), C(a[1]), C(a[2]), vTxt(a[3]), vTxt(a[4]));
+    case "l_turn": return tr(e.k, nm(a[0]), a[1], nm(a[2]));
+    case "l_swap": return tr(e.k, nm(a[0]), a[1], C(a[2]), C(a[3]));
+    case "l_swap_ok": return tr(e.k, nm(a[0]), a[1], C(a[2]), C(a[3]), vTxt(a[4]), vTxt(a[5]));
+    case "l_hit": return tr(e.k, nm(a[0]), C(a[1]));
+    case "l_fire": case "l_reveal": return tr(e.k);
+    default: return tr(e.k, nm(a[0]));
+  }
+}
+function renderLog() {
+  const el = $("#log");
+  if (!V) { if (el._sig !== "") { el._sig = ""; el.innerHTML = ""; } return; }
+  const show = V.over && !FIRE.done ? V.log.filter(e => e.k !== "l_hit" && e.k !== "l_reveal") : V.log;   // đang bắn: chưa lộ ai trúng
+  const sig = show.length + ":" + LANG + ME + ":" + (FIRE.done ? 1 : 0);
+  if (el._sig === sig) return;
+  el._sig = sig;
+  el.innerHTML = show.map(e => {
+    const c = e.k === "l_round" ? "hd" : e.k === "l_hit" || e.k === "l_fire" ? "bad" : e.priv && V.over && e.s !== ME ? "rev" : e.priv || e.k === "l_secret" || e.k === "l_priv_o" ? "sec" : "";
+    return `<li class="${c}">${logLine(e)}</li>`;
+  }).join("");
+  el.scrollTop = el.scrollHeight;
+}
+
+/* ---------- SÚNG NỔ: bắn lần lượt ổ 1 → 6, ổ có đạn thì ghế đó trúng ---------- */
+const FIRE = { key: "", step: 0, done: false, t: 0 };
+const FIRE_STEP = 650;
+function resetFx() { FIRE.key = ""; FIRE.step = 0; FIRE.done = false; clearTimeout(FIRE.t); GUN.m = -1; }
+function runFire() {
+  if (!V || !V.over) return;
+  const key = (MODE && MODE.kind) + ":" + V.aseq + ":" + V.over.loaded.join("");
+  if (FIRE.key === key) return;
+  FIRE.key = key; FIRE.step = 0; FIRE.done = false;
+  clearTimeout(FIRE.t);
+  const next = () => {
+    if (FIRE.key !== key || !V || !V.over) return;
+    if (FIRE.step >= NS) { FIRE.done = true; render(); renderOver(); return; }
+    const k = FIRE.step;
+    FIRE.step++;
+    if (V.over.loaded[k]) {
+      sfx("bang");
+      const f = $("#flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+      setTimeout(() => { const el = $(`.seat[data-s="${(V.over.m + k) % NS}"]`); if (el) el.classList.add("hit"); }, 30);
+    } else sfx("click");
+    render();
+    FIRE.t = setTimeout(next, FIRE_STEP);
+  };
+  FIRE.t = setTimeout(next, 900);   // chờ xoay nòng / việc cuối xong
+}
+
+/* ---------- HẾT VÁN ---------- */
+let overKey = "";
+function renderOver(force) {
+  if (!V || !V.over || !FIRE.done) return;
+  const key = FIRE.key;
+  if (!force && key === overKey) return;
+  const first = key !== overKey;
+  overKey = key;
+  const O = V.over, dead = O.dead.includes(ME);
+  $("#overTitle").textContent = dead ? tr("o_dead") : tr("o_alive");
+  const L = O.loaded.map((v, k) => v ? CH(k) : 0).filter(Boolean);
+  const guest = MODE && MODE.kind === "online" && !isHost();
+  $("#overSub").textContent = tr("o_sub", L[0], L[1]) + (guest ? " " + tr("o_wait") : "");
+  const order = V.seats.map((_, s) => s).sort((x, y) => (O.dead.includes(x) ? 1 : 0) - (O.dead.includes(y) ? 1 : 0) || SLOT(x) - SLOT(y));
+  $("#overList").innerHTML = order.map(s => { const d = O.dead.includes(s); return `<li class="${s === ME ? "me" : ""} ${d ? "dead" : ""}">${avHTML(V.seats[s].av, V.seats[s].kind === "bot", seatLv(V.seats[s]))}<span class="nm">${labelOf(s)}</span><small>${tr("o_cr", O.cr[s])}</small><span class="st">${tr(d ? "t_dead" : "t_alive")}</span></li>`; }).join("");
+  $("#overNew").hidden = guest;
+  const show = () => { if (V && V.over) $("#mOver").hidden = false; };
+  if (first) { setTimeout(show, 900); sfx(dead ? "lose" : "win", 600); } else show();
+}
+
+/* ============================================================
+   BẢNG CHỌN CHẾ ĐỘ, PHÒNG CHỜ, CHỮ
+   ============================================================ */
+function syncModeUI() {
+  $$("#segVs button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.vs));
+  $$("#segLevel button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.level));
+  $$("#segNet button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.net));
+  $("#botOpts").hidden = PREFS.vs !== "bot";
+  $("#netOpts").hidden = PREFS.vs !== "online";
+  $("#joinCode").hidden = PREFS.net !== "join";
+  $("#levelNote").textContent = tr("lvn_" + PREFS.level);
+  $("#modeCancel").textContent = PLAYED || hasStart() ? tr("cancel") : tr("m_back");
+  { const ms = $("#modeStart"), mk = PREFS.vs === "online" ? (PREFS.net === "join" ? "m_join" : "m_create") : "m_start"; ms.dataset.i18n = mk; ms.textContent = tr(mk); }
+}
+const hasStart = () => !!(window.TB && TB.mountStart);
+function openMode() { syncModeUI(); $("#mMode").hidden = false; }
+function modeStart() {
+  savePrefs();
+  if (PREFS.vs === "bot") { $("#mMode").hidden = true; startBotGame(); return; }
+  if (PREFS.net === "create") { $("#mMode").hidden = true; startHost(); return; }
+  const code = normCode($("#joinCode").value);
+  if (code.length !== CODE_LEN) { $("#joinCode").focus(); $("#joinCode").placeholder = tr("n_err_code"); return; }
+  $("#mMode").hidden = true; startGuest(code);
+}
+function renderLobby(L) {
+  $("#lobbyTitle").textContent = L.host ? tr("n_title_host") : tr("n_title_guest", L.code || NET.code);
+  $("#lobbyCode").hidden = !L.code && !L.host;
+  if (!L.code) { $("#netCode").textContent = "·····"; $("#netLink").value = ""; }
+  $("#netCopy").disabled = !L.code;
+  if (L.code) { $("#netCode").textContent = L.code; $("#netLink").value = inviteLink(L.code); }
+  const seats = L.seats || [];
+  let h = seats.map((s, i) => `<li>${avHTML(s.av, s.kind === "bot", s.kind === "bot" ? s.level || "medium" : null)}<b>${escH(s.name)}${i === L.you ? tr("n_you") : ""}</b>
+    ${s.kind === "bot" && L.host ? `<button class="lv" data-lv="${i}" title="${tr("n_lv_tip")}">${tr("n_bot", tr("lv_" + (s.level || "medium")))}</button>` : `<small>${i === 0 ? tr("n_host") : s.kind === "bot" ? tr("n_bot", tr("lv_" + (s.level || "medium"))) : tr("n_human")}</small>`}${L.host && i > 0 ? `<button data-rm="${i}" aria-label="x">×</button>` : ""}</li>`).join("");
+  for (let i = seats.length; i < NS; i++) h += `<li class="empty">${tr("n_empty")}</li>`;
+  $("#lobbySeats").innerHTML = h;
+  $("#lobbyBot").hidden = !L.host;
+  const full = seats.length >= NS;
+  $("#addBot").disabled = full; $$("#segBotLv button").forEach(b => { b.classList.toggle("on", b.dataset.v === PREFS.botLv); });
+  $("#lobbyStart").hidden = !L.host;
+  $("#lobbyStart").disabled = L.host && !L.code;
+  $("#lobbyMsg").textContent = L.host ? (L.code ? tr("n_wait_host") : tr("n_connecting")) : tr("n_wait_guest");
+}
+function ruleFigs() {
+  const ch = (cls, inner, lock) => `<span class="ch"><span class="face"><span class="hole ${cls}">${inner}${lock ? `<span class="lk">${LOCK_SVG}</span>` : ""}</span></span></span>`;
+  $("#figCh").innerHTML = `<span class="it">${ch("", Q_SVG)}${tr("f_unk")}</span><span class="it">${ch("empty", Q_SVG)}${tr("f_emp")}</span><span class="it">${ch("ld", BB_SVG)}${tr("f_ld")}</span><span class="it">${ch("ld", BB_SVG, true)}${tr("f_lock")}</span>`;
+}
+function applyLang() {
+  document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
+  $$("[data-i18n]").forEach(e => { e.innerHTML = tr(e.dataset.i18n); });
+  $("#joinCode").placeholder = tr("m_code_ph");
+  ruleFigs();
+  for (const el of [$("#log"), $("#info"), $("#tracker"), $("#pMain"), $("#pSub"), $("#myCr")]) { el._sig = null; el._h = null; }
+  SEATS.sig = "";
+  if (!$("#mMode").hidden) syncModeUI();
+  if (NET.role && !$("#mLobby").hidden) showLobby();
+  if (V && V.over && !$("#mOver").hidden) renderOver(true);
+  render();
+}
+function setLang(l) {
+  if (l !== "vi" && l !== "en" || l === LANG && document.documentElement.lang === l) return;
+  LANG = l; try { localStorage.setItem("lang", l); } catch (e) {}
+  applyLang();
+  if (window.TB) TB.setLang(l);
+}
+if (window.TB) TB.onLang(l => setLang(l));
+function fit() {
+  PORTRAIT = innerWidth < 700;
+  document.body.classList.toggle("portrait", PORTRAIT);
+  document.body.classList.toggle("wide", innerWidth > 1040);
+  GEO.sig = "";
+}
+
+/* ============================================================
+   SỰ KIỆN
+   ============================================================ */
+$("#btnNew").onclick = () => openMode();
+$("#btnRules").onclick = () => { $("#mRules").hidden = false; };
+$("#rulesOk").onclick = () => { $("#mRules").hidden = true; if (!PLAYED && !T && !V && !NET.role && !hasStart()) openMode(); };
+$("#segVs").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.vs = b.dataset.v; syncModeUI(); } };
+$("#segLevel").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.level = b.dataset.v; savePrefs(); syncModeUI(); render(); } };
+$("#segNet").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.net = b.dataset.v; syncModeUI(); if (PREFS.net === "join") $("#joinCode").focus(); } };
+$("#joinCode").oninput = e => { e.target.value = normCode(e.target.value); };
+$("#joinCode").onkeydown = e => { if (e.key === "Enter") modeStart(); };
+$("#modeStart").onclick = modeStart;
+$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!PLAYED) { if (hasStart()) TB.showStart(); else $("#mRules").hidden = false; } };
+$("#netCopy").onclick = () => {
+  const inp = $("#netLink"), done = () => { $("#netCopy").textContent = tr("n_copied"); setTimeout(() => { $("#netCopy").textContent = tr("n_copy"); }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); document.execCommand("copy"); done(); });
+  else { inp.select(); document.execCommand("copy"); done(); }
+};
+$("#segBotLv").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.botLv = b.dataset.v; savePrefs(); showLobby(); } };
+$("#addBot").onclick = () => {
+  if (NET.role !== "host" || NET.started || NET.lobby.length >= NS) return;
+  const used = new Set(NET.lobby.map(x => x.name)), name = shuffle(BOT_NAMES.filter(n => !used.has(n)), Math.random)[0] || "AI Bot";
+  NET.lobby.push({ id: "bot" + Math.random().toString(36).slice(2, 8), name, av: "bot", kind: "bot", level: PREFS.botLv, conn: null });
+  lobbyUpdate();
+};
+$("#lobbySeats").onclick = e => {
+  const lvb = e.target.closest("[data-lv]");
+  if (lvb && NET.role === "host" && !NET.started) {   // bấm nhãn mức của máy: 1 → 2 → 3 sao → 1
+    const x = NET.lobby[+lvb.dataset.lv];
+    if (x && x.kind === "bot") { x.level = LEVELS[(LEVELS.indexOf(x.level || "medium") + 1) % 3]; lobbyUpdate(); }
+    return;
+  }
+  const b = e.target.closest("[data-rm]");
+  if (!b || NET.role !== "host" || NET.started) return;
+  const i = +b.dataset.rm, x = NET.lobby[i];
+  if (!x || i === 0) return;
+  if (x.conn) { const c = x.conn; sendTo(c, { t: "err", code: "kicked" }); setTimeout(() => { try { c.close(); } catch (er) {} }, 400); }
+  NET.lobby.splice(i, 1);
+  lobbyUpdate();
+};
+$("#lobbyStart").onclick = hostStart;
+$("#lobbyLeave").onclick = () => { leaveAll(); render(); openMode(); };
+$("#netClose").onclick = () => { $("#mNet").hidden = true; if (!T && !V) openMode(); };
+$("#overClose").onclick = () => { $("#mOver").hidden = true; };
+$("#overNew").onclick = () => {
+  $("#mOver").hidden = true;
+  if (MODE && MODE.kind === "online" && NET.role === "host") hostToLobby();
+  else if (MODE && MODE.kind === "bot") startBotGame();
+  else openMode();
+};
+function pickAction(a) {
+  if (!myTurn()) return;
+  const c = V.cr;
+  if (a !== "swap" && c < COST[a]) return;
+  SEL.a = SEL.a === a ? null : a;
+  if (SEL.a === "swap") SEL.amt = Math.min(Math.max(1, SEL.amt), c, 3);
+  sfx("tick"); render();
+}
+function pickChamber(k) {
+  if (!myTurn()) return;
+  if (SEL.a && !needPair(SEL.a)) SEL.a = null;
+  if (SEL.p >= 0 && (k === SEL.p || k === nx(SEL.p))) { SEL.p = -1; SEL.first = -1; }
+  else if (SEL.first < 0 || SEL.first === k) { SEL.first = SEL.first === k ? -1 : k; SEL.p = -1; }
+  else if (nx(SEL.first) === k) { SEL.p = SEL.first; SEL.first = -1; }
+  else if (nx(k) === SEL.first) { SEL.p = k; SEL.first = -1; }
+  else { SEL.first = k; SEL.p = -1; }
+  sfx("tick"); render();
+}
+function pickBar(p) {
+  if (!myTurn()) return;
+  if (SEL.a && !needPair(SEL.a)) SEL.a = null;
+  SEL.p = SEL.p === p ? -1 : p; SEL.first = -1;
+  sfx("tick"); render();
+}
+function confirmAct() {
+  if (!myTurn() || !SEL.a) return;
+  const a = SEL.a;
+  if (needPair(a) && SEL.p < 0) return;
+  const act2 = a === "swap" ? { k: a, amt: SEL.amt, p: SEL.p } : needPair(a) ? { k: a, p: SEL.p } : { k: a };
+  sfx(a === "swap" ? "coin" : a === "pub" || a === "priv" ? "insp" : "tick");
+  doAct(act2);
+}
+$("#acts").onclick = e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled) pickAction(b.dataset.a); };
+$("#segAmt").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled && myTurn()) { SEL.amt = +b.dataset.v; sfx("tick"); render(); } };
+$("#rot").addEventListener("click", e => {
+  const ch = e.target.closest(".ch"), bar = e.target.closest(".bar");
+  if (ch) pickChamber(+ch.dataset.k); else if (bar) pickBar(+bar.dataset.p);
+});
+$("#go").onclick = () => {
+  const b = $("#go").dataset.b;
+  if (b === "go") confirmAct();
+  else if (b === "new") openMode();
+  else if (b === "again") $("#overNew").click();
+};
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (!$("#mRules").hidden) $("#mRules").hidden = true; else if (!$("#mMode").hidden) $("#modeCancel").click(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || !V || $$(".modal").some(m => !m.hidden) || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === "Enter" && myTurn()) confirmAct();
+});
+let fitT = 0;
+window.addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => { fit(); render(); }, 80); });
+window.addEventListener("beforeunload", () => { if (NET.role) netClose(true); });
+// trước lượt mình: tiếng báo
+let turnBeep = "";
+setInterval(() => { if (V && myTurn()) { const k = V.aseq + ":" + ME; if (turnBeep !== k) { turnBeep = k; sfx("turn"); } } }, 300);
+
+window.game = { get T() { return T; }, get V() { return V; }, get MODE() { return MODE; }, NET, HOST, SEL, GEO, doAct, startBotGame, botAct, botView, probs, viewFor };
+
+/* ---------- KHỞI ĐỘNG ---------- */
+(function init() {
+  if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mLobby": "#lobbyLeave", "#mNet": "#netClose", "#mOver": "#overClose" });
+  fit();
+  applyLang();
+  const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
+  if (window.TB && TB.onUser) TB.onUser(syncMe);
+  if (room.length === CODE_LEN) {
+    PLAYED = true;
+    startGuest(room);
+  } else if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: () => { $("#mRules").hidden = false; } });
+  else $("#mRules").hidden = false;
+  render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { GEO.sig = ""; render(); });
+})();
+</script>
+</body>
+</html>

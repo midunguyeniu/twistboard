@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3b8"/><stop offset=".55" stop-color="#ffc27a"/><stop offset="1" stop-color="#f29a4a"/></linearGradient>
+  <radialGradient id="glow" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#fff6e6" stop-opacity=".9"/><stop offset="1" stop-color="#fff6e6" stop-opacity="0"/></radialGradient>
+  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9aba0"/><stop offset=".55" stop-color="#ec6f63"/><stop offset="1" stop-color="#cf4d43"/></linearGradient>
+  <radialGradient id="cb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#6a6a73"/><stop offset=".6" stop-color="#2b2b30"/><stop offset="1" stop-color="#151518"/></radialGradient>
+  <radialGradient id="cw" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#ebe7df"/><stop offset="1" stop-color="#cfc9bd"/></radialGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#7a3a14" flood-opacity=".35"/></filter>
+  <clipPath id="slotClip"><rect x="0" y="0" width="400" height="141"/></clipPath>
+</defs>
+<rect width="400" height="400" fill="url(#bg)"/>
+<rect width="400" height="400" fill="url(#glow)"/>
+<g transform="translate(61 76) scale(.68)">
+<!-- xu rơi vào khe -->
+<g filter="url(#sh)">
+  <g transform="translate(166 62) rotate(-12)"><ellipse rx="25" ry="25" fill="url(#cb)" stroke="#0e0e10" stroke-width="4"/><ellipse rx="15" ry="15" fill="none" stroke="#55555e" stroke-width="2.5"/></g>
+  <g transform="translate(224 24) rotate(14)"><ellipse rx="25" ry="25" fill="url(#cw)" stroke="#5f594f" stroke-width="4"/><ellipse rx="15" ry="15" fill="none" stroke="#c2bbae" stroke-width="2.5"/></g>
+</g>
+<!-- heo đất -->
+<g filter="url(#sh)">
+  <ellipse cx="200" cy="356" rx="138" ry="13" fill="#7a3a14" opacity=".22"/>
+  <path d="M62 222q-36-14-30 18q7 22 32 2" fill="none" stroke="#a83f36" stroke-width="10" stroke-linecap="round"/>
+  <rect x="98" y="270" width="50" height="76" rx="20" fill="#d4544a" stroke="#93352d" stroke-width="7"/>
+  <rect x="246" y="270" width="50" height="76" rx="20" fill="#d4544a" stroke="#93352d" stroke-width="7"/>
+  <path d="M216 128l22-64 40 68z" fill="#d4544a" stroke="#93352d" stroke-width="7" stroke-linejoin="round"/>
+  <ellipse cx="196" cy="216" rx="152" ry="108" fill="url(#body)" stroke="#93352d" stroke-width="8"/>
+  <path d="M266 130l34-66 24 94z" fill="#ef7a6e" stroke="#93352d" stroke-width="7" stroke-linejoin="round"/>
+  <ellipse cx="346" cy="222" rx="30" ry="38" fill="#f9b2a8" stroke="#93352d" stroke-width="7"/>
+  <ellipse cx="337" cy="210" rx="6" ry="10" fill="#93352d"/><ellipse cx="356" cy="210" rx="6" ry="10" fill="#93352d"/>
+  <circle cx="294" cy="172" r="15" fill="#2b1d1b"/><circle cx="299" cy="167" r="5" fill="#fff"/>
+  <ellipse cx="284" cy="226" rx="20" ry="12" fill="#ff8f86" opacity=".7"/>
+  <rect x="150" y="132" width="96" height="18" rx="9" fill="#5a1f1a"/>
+  <!-- xu đang lọt vào khe -->
+  <g clip-path="url(#slotClip)"><ellipse cx="198" cy="118" rx="10" ry="25" fill="url(#cb)" stroke="#0e0e10" stroke-width="4"/></g>
+  <!-- hoa vẽ bên hông kiểu heo đất -->
+  <path d="M74 246q12-38 46-30M82 186q28 6 26 34" fill="none" stroke="#3f8a55" stroke-width="8" stroke-linecap="round"/>
+  <g fill="#ffe08a" stroke="#c98a1a" stroke-width="3"><circle cx="90" cy="204" r="15"/><circle cx="117" cy="195" r="15"/><circle cx="121" cy="224" r="15"/><circle cx="93" cy="232" r="15"/></g>
+  <circle cx="105" cy="214" r="11" fill="#e2563c"/>
+  <path d="M168 300q28 10 56 0" fill="none" stroke="#b5463d" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+</g>
+</g>
+</svg>
