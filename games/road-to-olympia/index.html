@@ -2668,8 +2668,15 @@ $("#overNew").onclick = () => {
   const fit = () => {
     if (!vv || document.activeElement !== inp || vv.height > innerHeight - 100) return;   // chưa có bàn phím thì thôi
     const d = document.getElementById("ansBox").getBoundingClientRect().bottom - (vv.offsetTop + vv.height - 12);
-    if (Math.abs(d) > 2) window.scrollBy(0, d);
+    if (Math.abs(d) > 2) { window.__fits = (window.__fits | 0) + 1; window.scrollBy(0, d); }
   };
+  if (vv && /[?&]dbg=1/.test(location.search)) {   // bảng số liệu để chụp màn hình gửi lại khi chỉnh vị trí trên iPhone: mở trang với ?dbg=1
+    const o = document.createElement("div");
+    o.style.cssText = "position:fixed;left:4px;top:60px;z-index:999;background:rgba(0,0,0,.8);color:#0f0;font:11px/1.35 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre";
+    document.body.appendChild(o);
+    const upd = () => { const b = document.getElementById("ansBox").getBoundingClientRect(); o.textContent = `vv.h ${Math.round(vv.height)} vv.top ${Math.round(vv.offsetTop)}\ninnerH ${innerHeight} scrollY ${Math.round(scrollY)}\nbox.bottom ${Math.round(b.bottom)} focus ${document.activeElement === inp}\nd ${Math.round(b.bottom - (vv.offsetTop + vv.height - 12))} lần chỉnh ${window.__fits | 0}`; };
+    ["resize", "scroll"].forEach(ev => { vv.addEventListener(ev, upd); addEventListener(ev, upd); }); inp.addEventListener("focus", upd); setInterval(upd, 400);
+  }
   let fitT = 0;
   const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fit, 120); };
   if (vv && matchMedia("(pointer:coarse)").matches) {
