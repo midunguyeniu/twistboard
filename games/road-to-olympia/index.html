@@ -143,7 +143,12 @@ body.portrait #qpanel.ttrev .ttm .mr{opacity:0;animation:ttfade .4s ease 1.2s fo
 .tta .mk{opacity:0;animation:ttfade .3s ease 3s forwards}
 #qStatus .wr{font-size:13px;font-weight:700;color:#ffb3aa}
 #ctrl.empty{min-height:0}
-#qMedia audio{width:min(360px,100%)}
+#qMedia audio{display:none}
+.aud{width:min(360px,100%);margin:0 auto;display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:15px}
+.aud .abar{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
+.aud .abar b{display:block;height:100%;width:0;background:var(--glow)}
+.aud .ablk{display:none;cursor:pointer;text-decoration:underline}
+.aud.blk .ablk{display:inline}.aud.blk .abar{display:none}
 #qTimer{height:8px}
 #qTimer.ans i{background:#7ef0a6}
 #qTimer.low i{background:#ff7a6b}
@@ -168,6 +173,10 @@ body.portrait #qpanel.ttrev .ttm .mr{opacity:0;animation:ttfade .4s ease 1.2s fo
 body.portrait .ansgo .kbd{display:none}
 #ansIn:disabled{border-color:var(--line);background:var(--field);color:var(--muted)}
 #ansIn::placeholder{font-size:15px;font-weight:700;color:var(--muted)}
+#ansIn.ce{white-space:nowrap;overflow-x:auto;scrollbar-width:none;line-height:1.3;cursor:text;-webkit-tap-highlight-color:transparent}
+#ansIn.ce::-webkit-scrollbar{display:none}
+#ansIn.ce[aria-disabled="true"]{border-color:var(--line);background:var(--field);color:var(--muted)}
+#ansIn.ce:empty::before{content:attr(data-ph);font-size:15px;font-weight:700;color:var(--muted)}
 /* hàng nút: bấm chuông (sau này: chọn Ngôi sao hy vọng) */
 #ctrl{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;min-height:70px;justify-content:center}   /* nút chọn hàng ngang (VCNV) cùng hàng với nút đoán chướng ngại vật; gợi ý phím xuống dòng dưới */
 #ctrl .kbd{flex-basis:100%;text-align:center}
@@ -283,7 +292,7 @@ body.portrait .hb{padding:10px 12px;font-size:15px}
 #qpanel.cv #qText{font-size:20px}
 #qpanel.cv #qText .big{font-size:1.7em}
 #qText.wide{width:100%}
-#qpanel.cv #qMedia audio{display:block;margin:8px auto 0}
+#qpanel.cv #qMedia .aud{margin:8px auto 0}
 .cvtop{display:flex;align-items:center;justify-content:center;gap:22px}
 .cvg{display:flex;flex-direction:column;gap:6px;min-width:0}
 .cvr{display:flex;align-items:center;gap:8px;padding:2px 6px 2px 2px;border-radius:9px;transition:background-color .2s}
@@ -553,7 +562,7 @@ const I18N = {
     part_no: "Vòng {0}", intro_kd: "Khởi động", intro_round: "Lượt {0}", intro_n: "{0} câu hỏi", intro_sub: "Câu hỏi chung cho cả 4 người. Bấm chuông nhanh nhất để giành quyền trả lời.",
     t_buzz: "Bấm chuông", t_away: "AI Bot thay",
     b_bell: "Bấm chuông", kbd_bell: "Phím <kbd>Space</kbd>", kbd_ans: "Phím <kbd>Enter</kbd>", b_answer: "Trả lời", ans_ph: "Gõ đáp án rồi bấm Enter", ans_ph_t: "Gõ đáp án rồi bấm Trả lời", ans_wait: "Bấm chuông để giành quyền trả lời", ans_other: "{0} đang trả lời...", ans_idle: "Ô nhập đáp án",
-    w_ans: "{0} đang trả lời...", w_ans_me: "{0} cần gõ đáp án (đúng dấu tiếng Việt)", w_lock_k: "Bấm <b>Enter</b> để chốt", w_lock_t: "Bấm <b>Trả lời</b> để chốt",
+    w_ans: "{0} đang trả lời...", w_ans_me: "{0} cần gõ đáp án (đúng dấu tiếng Việt)", w_lock_k: "Bấm <b>Enter</b> để chốt", w_lock_t: "Bấm <b>Trả lời</b> để chốt", aud_tap: "Bấm để nghe",
     r_said: "{0}: {1}", r_late: "{0} không trả lời kịp", r_none: "Không ai bấm chuông", r_ans: "Đáp án: {0}",
     w_break: "Hết lượt {0}. Chuẩn bị lượt {1}", w_intro: "Chuẩn bị...", w_over: "Kết thúc",
     b_again: "Ván mới", b_view: "Xem bảng điểm",
@@ -644,7 +653,7 @@ const I18N = {
     part_no: "Part {0}", intro_kd: "Warm-up", intro_round: "Round {0}", intro_n: "{0} questions", intro_sub: "Shared questions for all 4 players. Buzz first to win the right to answer.",
     t_buzz: "Buzzed", t_away: "AI Bot playing",
     b_bell: "Buzz", kbd_bell: "<kbd>Space</kbd> key", kbd_ans: "<kbd>Enter</kbd> key", b_answer: "Answer", ans_ph: "Type the answer, press Enter", ans_ph_t: "Type the answer, tap Answer", ans_wait: "Buzz to win the right to answer", ans_other: "{0} is answering...", ans_idle: "Answer box",
-    w_ans: "{0} is answering...", w_ans_me: "{0}, type the answer (Vietnamese accents count)", w_lock_k: "Press <b>Enter</b> to lock in", w_lock_t: "Tap <b>Answer</b> to lock in",
+    w_ans: "{0} is answering...", w_ans_me: "{0}, type the answer (Vietnamese accents count)", w_lock_k: "Press <b>Enter</b> to lock in", w_lock_t: "Tap <b>Answer</b> to lock in", aud_tap: "Tap to listen",
     r_said: "{0}: {1}", r_late: "{0} ran out of time", r_none: "Nobody buzzed", r_ans: "Answer: {0}",
     w_break: "Round {0} over. Get ready for round {1}", w_intro: "Get ready...", w_over: "Game over",
     b_again: "New game", b_view: "Standings",
@@ -1403,6 +1412,10 @@ function vdBotSteal(G, level, rng) {
    tools/olympia/export.mjs tạo olympia.json + thư mục m/ (ảnh, nhạc). Thử ở máy thì đọc thẳng tools/olympia/public/;
    lên mạng thì đọc từ máy chủ riêng (chưa làm, xem tools/notes/olympia.md).
    ============================================================ */
+// Câu hỏi âm thanh: nghe một lần, không nút phát lại / tua (chủ game yêu cầu 1/12/2026); chỉ có thanh chạy. Trình duyệt chặn tự phát thì hiện dòng bấm để nghe.
+function audHtml(src, vol) {
+  return `<div class="aud"><span>🔊</span><audio autoplay src="${src}" onloadstart="this.volume=${vol || 1};this.play().catch(()=>this.parentNode.classList.add('blk'))" ontimeupdate="if(this.duration)this.parentNode.querySelector('.abar b').style.width=(this.currentTime/this.duration*100)+'%'" onplay="this.parentNode.classList.remove('blk')"></audio><i class="abar"><b></b></i><span class="ablk" onclick="this.parentNode.querySelector('audio').play()">${tr("aud_tap")}</span></div>`;
+}
 const DATA_BASE = "https://twistboard-olympia.hidden-word-server.workers.dev/";
 const MEDIA = f => DATA_BASE + "m/" + f;
 let BANK = null, bankLoading = null;
@@ -2150,7 +2163,7 @@ function renderQ() {
     const L = K.q.q.length;
     t.className = "q";   // câu hỏi: 1 cỡ chữ, quá số dòng tối đa thì fitQ() thu nhỏ
     setH(t, escH(K.q.q));
-    const mh = K.q.m ? (/\.mp3$/i.test(K.q.m) ? `<audio controls autoplay src="${MEDIA(K.q.m)}"></audio>` : `<img alt="" src="${MEDIA(K.q.m)}" onload="fitQ()">`) : "";
+    const mh = K.q.m ? (/\.mp3$/i.test(K.q.m) ? audHtml(MEDIA(K.q.m)) : `<img alt="" src="${MEDIA(K.q.m)}" onload="fitQ()">`) : "";
     setH(m, mh);
   } else if (V.phase === "over") {
     // hết các phần thi (chủ game yêu cầu 1/12/2026): Kết thúc, dòng tên các phần thi, bảng điểm từ cao xuống thấp
@@ -2259,7 +2272,7 @@ function renderQcv(t, m) {
     setH(m, "");
   } else {
     const canPick = ph === "cv_pick" && C.picker === ME && !PENDING;
-    const au = C.q && C.q.m && /^cv_(q|buzz)$/.test(ph) && /\.mp3$/i.test(C.q.m) ? `<audio controls autoplay onloadstart="this.volume=.5" src="${MEDIA(C.q.m)}"></audio>` : "";   // nhạc VCNV mặc định 50% âm lượng
+    const au = C.q && C.q.m && /^cv_(q|buzz)$/.test(ph) && /\.mp3$/i.test(C.q.m) ? audHtml(MEDIA(C.q.m), .5) : "";   // nhạc VCNV mặc định 50% âm lượng
     setH(m, `<div class="cvtop"><div class="cvg">${cvGrid(C, canPick)}</div>${cvPic(C, ph === "cv_end", /^cv_c?rev$/.test(ph))}</div>${au}`);
     if (ph === "cv_pick" || ph === "cv_buzz") {
       t.className = "";
@@ -2614,6 +2627,28 @@ $("#overNew").onclick = () => {
   else if (MODE && MODE.kind === "bot") startBotGame();
   else openMode();
 };
+// iPhone: ô <input> làm hiện thanh ^ v ✓ phía trên bàn phím (chủ game muốn bỏ, 1/12/2026). Trên iOS đổi ô gõ thành vùng soạn thảo (contenteditable)
+// thì thanh này không hiện. Giả lập .value / .disabled / .placeholder để phần còn lại của game không phải đổi; máy khác giữ <input>. ?ce=1 để thử trên máy tính.
+(function () {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) || /[?&]ce=1/.test(location.search);
+  const el = document.getElementById("ansIn"); if (!ios || !el) return;
+  const d = document.createElement("div");
+  d.id = "ansIn"; d.className = "ce"; d.contentEditable = "false";
+  for (const [k, v] of [["role", "textbox"], ["aria-disabled", "true"], ["autocapitalize", "off"], ["autocorrect", "off"], ["spellcheck", "false"], ["enterkeyhint", "send"]]) d.setAttribute(k, v);
+  const txt = () => d.textContent.replace(/ /g, " ").replace(/\s+/g, " ");
+  Object.defineProperties(d, {
+    value: { get: txt, set(v) { d.textContent = v; } },
+    disabled: { get: () => d.contentEditable !== "true", set(v) { d.contentEditable = v ? "false" : "true"; d.setAttribute("aria-disabled", v ? "true" : "false"); } },
+    placeholder: { get: () => d.dataset.ph || "", set(v) { d.dataset.ph = v; } },
+  });
+  d.addEventListener("input", () => {
+    if (!d.textContent) { d.innerHTML = ""; return; }
+    if (txt().length > 80) { d.textContent = txt().slice(0, 80); const r = document.createRange(); r.selectNodeContents(d); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  });
+  d.addEventListener("beforeinput", e => { if (e.inputType === "insertParagraph" || e.inputType === "insertLineBreak") { e.preventDefault(); doSubmit(); } });
+  d.addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData.getData("text/plain") || "").replace(/\s+/g, " ")); });
+  el.replaceWith(d);
+})();
 $("#ansIn").oninput = e => doDraft(e.target.value);
 $("#ansIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); doSubmit(); } };
 $("#ansGo").onclick = () => doSubmit();
