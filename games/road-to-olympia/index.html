@@ -302,7 +302,7 @@ body.portrait .hb{padding:10px 12px;font-size:15px}
 #qpanel.cv #qText .big{font-size:1.7em}
 #qText.wide{width:100%}
 #qpanel.cv #qMedia .aud{margin:8px auto 0}
-.cvtop{display:flex;align-items:center;justify-content:center;gap:22px}
+.cvtop{display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:22px}   /* hình bên trái, ô chữ bên phải (chủ game yêu cầu 2/12/2026) */
 .cvg{display:flex;flex-direction:column;gap:6px;min-width:0}
 .cvr{display:flex;align-items:center;gap:8px;padding:2px 6px 2px 2px;border-radius:9px;transition:background-color .2s}
 .cvr .no{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-family:var(--tb-font-brand);font-weight:800;font-size:15px;color:#fff}
@@ -330,6 +330,8 @@ body.bgred .pc{color:#cfe0ff;background:linear-gradient(160deg,#2c63c9,#173f8c);
 .pc.p2{left:0;bottom:0;width:50%;height:50%;clip-path:polygon(0 0,62% 0,62% 42%,100% 42%,100% 100%,0 100%)} .pc.p3{right:0;bottom:0;width:50%;height:50%;clip-path:polygon(40% 0,100% 0,100% 100%,0 100%,0 42%,40% 42%)}
 .pc.p4{left:30%;top:28%;width:41%;height:45%;z-index:2;border-radius:0;box-shadow:inset 0 0 0 2px #3a0817,0 2px 8px rgba(0,0,0,.35)}
 body.bgred .pc.p4{box-shadow:inset 0 0 0 2px #0d2a63,0 2px 8px rgba(0,0,0,.35)}
+.cvpic.c4 .pc{clip-path:none}
+.cvpic.c4 .pc.pc b{left:50%;top:50%}
 .pc.cur{color:var(--glow)}
 .pc b{position:absolute;transform:translate(-50%,-50%);font-weight:inherit;line-height:1}
 .pc.p0 b{left:40%;top:48%} .pc.p1 b{left:58%;top:48%} .pc.p2 b{left:40%;top:46%} .pc.p3 b{left:60%;top:46%} .pc.p4 b{left:50%;top:50%}
@@ -388,8 +390,8 @@ body.portrait #qpanel.cv #qStatus{height:5.6em}
 body.portrait #qpanel.cv.cvrev #qStatus{height:2.9em}   /* công bố: chỉ còn dòng đáp án (bảng điểm đã có ở danh sách phía trên) */
 body.portrait #qpanel.cv #qBody{justify-content:flex-start}
 body:not(.portrait) #qpanel.cv #qMedia{margin-top:18px}   /* máy tính: ô chữ + hình dịch xuống 1 chút */
-body.portrait #qpanel.cv #qMedia{margin-top:auto}
-body.portrait #qpanel.cv #qText{margin-bottom:auto}   /* canh giữa kiểu an toàn: quá cao thì dồn lên đầu thay vì bị cắt hai đầu */
+body.portrait #qpanel.cv #qMedia{margin-top:8px}   /* ô chữ + hình neo cố định từ đầu đến cuối (chủ game yêu cầu 2/12/2026): trước đây canh giữa theo chiều cao câu hỏi nên nhảy lên xuống mỗi khi câu hỏi đổi */
+body.portrait #qpanel.cv #qText{margin-bottom:0}
 body.portrait #qpanel.cv.cvtight .cvi{padding:1px 8px}
 body.portrait #qpanel.cv.cvtight .cva{gap:2px 6px}   /* cả khối ô chữ + câu hỏi/danh sách dịch xuống giữa khoảng trống (chủ game yêu cầu 1/12/2026) */
 body.portrait .cvtop{gap:10px}
@@ -2307,8 +2309,10 @@ function cvGrid(C, canPick) {
 }
 function cvPic(C, all, rev) {
   const open = i => all || (i === 4 ? !!C.center && C.center.st === 2 : C.rows[i].st === 2);
-  return `<div class="cvpic">${C.img ? `<img alt="" src="${MEDIA(C.img)}">` : ""}${[0, 1, 2, 3, 4].map(i => `<span class="pc p${i}${open(i) ? " open" : ""}${(rev && !all && C.cur === i && open(i)) || (all && !(i === 4 ? !!C.center && C.center.st === 2 : C.rows[i].st === 2)) ? " late" : ""}${C.cur === i ? " cur" : ""}"><b>${i === 4 ? "★" : i + 1}</b></span>`).join("")}${C.cur >= 0 && C.cur < 4 && (!open(C.cur) || (rev && !all)) ? `<svg class="cvo${open(C.cur) ? " late" : ""}" viewBox="0 0 300 200" preserveAspectRatio="none"><polygon points="${CVO[C.cur]}"/></svg>` : ""}</div>`;
+  const four = !C.center;   // bộ không có ô trung tâm: 4 mảnh xếp lưới 2x2 (1 2 / 3 4)
+  return `<div class="cvpic${four ? " c4" : ""}">${C.img ? `<img alt="" src="${MEDIA(C.img)}">` : ""}${(four ? [0, 1, 2, 3] : [0, 1, 2, 3, 4]).map(i => `<span class="pc p${i}${open(i) ? " open" : ""}${(rev && !all && C.cur === i && open(i)) || (all && !(i === 4 ? !!C.center && C.center.st === 2 : C.rows[i].st === 2)) ? " late" : ""}${C.cur === i ? " cur" : ""}"><b>${i === 4 ? "★" : i + 1}</b></span>`).join("")}${C.cur >= 0 && C.cur < 4 && (!open(C.cur) || (rev && !all)) ? `<svg class="cvo${open(C.cur) ? " late" : ""}" viewBox="0 0 300 200" preserveAspectRatio="none"><polygon points="${(four ? CVO4 : CVO)[C.cur]}"/></svg>` : ""}</div>`;
 }
+const CVO4 = ["2.2,2.2 147.8,2.2 147.8,97.8 2.2,97.8", "152.2,2.2 297.8,2.2 297.8,97.8 152.2,97.8", "2.2,102.2 147.8,102.2 147.8,197.8 2.2,197.8", "152.2,102.2 297.8,102.2 297.8,197.8 152.2,197.8"];   // viền vàng của lưới 2x2
 const CVO = ["2.2,2.2 147.8,2.2 147.8,53.8 87.8,53.8 87.8,97.8 2.2,97.8","152.2,2.2 297.8,2.2 297.8,97.8 215.2,97.8 215.2,53.8 152.2,53.8","2.2,102.2 87.8,102.2 87.8,148.2 147.8,148.2 147.8,197.8 2.2,197.8","215.2,102.2 297.8,102.2 297.8,197.8 152.2,197.8 152.2,148.2 215.2,148.2"];   // phần nhìn thấy của 4 miếng (khối giữa đè lên): viền vàng ôm đúng hình này
 // ô chữ vừa bề ngang khung: tính cỡ ô theo hàng dài nhất
 function cvFit() {
@@ -2319,10 +2323,18 @@ function cvFit() {
   const bx = Math.max(12, Math.min(PORTRAIT ? 24 : 32, Math.floor((W - (mx - 1) * gap) / mx)));
   let b2 = bx; $("#qMedia").style.setProperty("--bx", b2 + "px");
   if (PORTRAIT) {   // khung thấp (máy ngắn): thu ô chữ rồi thu danh sách kết quả cho vừa, không để bị cắt
-    const qb = $("#qBody"), qp = $("#qpanel"); qp.classList.remove("cvtight");
-    const over = () => qb.scrollHeight > qb.clientHeight + 1;
-    while (over() && b2 > 14) { b2 -= 2; $("#qMedia").style.setProperty("--bx", b2 + "px"); }
-    if (over()) qp.classList.add("cvtight");
+    const qb = $("#qBody"), qp = $("#qpanel"), C = V.cv, key = C.len + "|" + C.qmax + "|" + mx + "|" + innerWidth + "x" + innerHeight;
+    // cỡ ô chữ + chế độ gọn quyết định MỘT LẦN cho cả bộ (đo với câu dài nhất) rồi giữ nguyên: ô chữ và hình không đổi cỡ/vị trí khi câu hỏi đổi (chủ game yêu cầu 2/12/2026)
+    if (!cvFit.k || cvFit.k !== key) {
+      const t = $("#qText"), keep = t ? t.innerHTML : "", keepCls = t ? t.className : "";
+      if (t && C.qmax && !/cv_(intro|end)/.test(V.phase)) { t.className = "q"; t.textContent = "nhà cửa ".repeat(Math.ceil(C.qmax / 8)).slice(0, C.qmax); }
+      qp.classList.remove("cvtight");
+      const over = () => qb.scrollHeight > qb.clientHeight + 1;
+      while (over() && b2 > 18) { b2 -= 2; $("#qMedia").style.setProperty("--bx", b2 + "px"); }
+      cvFit.tight = over(); cvFit.b2 = b2; cvFit.k = key;
+      if (t) { t.innerHTML = keep; t.className = keepCls; }
+    }
+    b2 = cvFit.b2; $("#qMedia").style.setProperty("--bx", b2 + "px"); qp.classList.toggle("cvtight", !!cvFit.tight);
   }
 }
 const cvS = n => Math.min(Math.round(50 * (1 - Math.min(1, Math.max(0, (n - 180) / 40)))), Math.max(0, Math.round(Math.min(450, Math.max(370, innerHeight * .53)) - 385)));   // điện thoại: bớt tới 50px chiều cao khung khi câu hỏi cả bộ ngắn (câu dài nhất ≤180 ký tự, hết bớt ở 220), giữ nguyên với câu dài; chiều cao đứng yên suốt phần thi
