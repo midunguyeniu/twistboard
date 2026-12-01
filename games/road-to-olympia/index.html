@@ -1417,7 +1417,27 @@ function audHtml(src, vol) {
   return `<div class="aud"><span>🔊</span><audio autoplay src="${src}" onloadstart="this.volume=${vol || 1};this.play().catch(()=>this.parentNode.classList.add('blk'))" ontimeupdate="if(this.duration)this.parentNode.querySelector('.abar b').style.width=(this.currentTime/this.duration*100)+'%'" onplay="this.parentNode.classList.remove('blk')"></audio><i class="abar"><b></b></i><span class="ablk" onclick="this.parentNode.querySelector('audio').play()">${tr("aud_tap")}</span></div>`;
 }
 const DATA_BASE = "https://twistboard-olympia.hidden-word-server.workers.dev/";
-const MEDIA = f => DATA_BASE + "m/" + f;
+// Tải trước (chủ game yêu cầu 1/12/2026: câu hình/video/âm thanh phải tải đủ trước khi hiện, không để người chơi thấy khung trắng):
+// lúc hiện tên phần thi, mọi máy tải toàn bộ file của phần đó vào bộ nhớ (blob); MEDIA trả địa chỉ trong bộ nhớ nếu đã có, chưa có thì tải trực tiếp như cũ.
+const BLOB = new Map(), WARM = new Map();
+const MEDIA = f => BLOB.get(f) || (DATA_BASE + "m/" + f);
+function warmOne(f) {
+  if (WARM.has(f)) return WARM.get(f);
+  const p = fetch(DATA_BASE + "m/" + f).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(async b => {
+    const u = URL.createObjectURL(b); BLOB.set(f, u);
+    if (/\.(jpe?g|png|webp)$/i.test(f)) { const im = new Image(); im.src = u; try { await im.decode(); } catch (e) {} }   // giải mã sẵn ảnh
+  }).catch(() => { WARM.delete(f); });   // lỗi mạng: bỏ, lúc hiện sẽ tải trực tiếp
+  WARM.set(f, p); return p;
+}
+const warm = files => Promise.all([...new Set((files || []).filter(Boolean))].map(warmOne));
+// file media của một phần thi (ván đã chọn sẵn mọi câu lúc bắt đầu)
+function partMedia(G, part) {
+  if (part === "kd") return (G.kd.qs || []).map(q => q.m);
+  if (part === "tt") return (G.ttQs || []).map(q => q.img || q.vid);
+  if (part === "vcnv") return G.cvSet ? [G.cvSet.img, ...G.cvSet.rows.map(r => r.m)] : [];
+  if (part === "vd") return G.vdPools ? [...G.vdPools[20], ...G.vdPools[30]].map(q => q.m) : [];
+  return [];
+}
 let BANK = null, bankLoading = null;
 function loadBankScript() {   // mở bằng file:// thì fetch bị chặn: nạp olympia.js bằng thẻ script
   return new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = DATA_BASE + "olympia.js"; sc.onload = () => window.__OLYMPIA ? res(window.__OLYMPIA) : rej(new Error("no data")); sc.onerror = () => rej(new Error("script")); document.head.appendChild(sc); });
@@ -1531,6 +1551,7 @@ function viewFor(me) {
       q: T.tt.q && /tt_(q|rev)/.test(T.phase) ? { t: T.tt.q.t, img: T.tt.q.img, vid: T.tt.q.vid } : null,
       subs: T.tt.subs.map(x => !!x), mine: T.tt.subs[me] ? T.tt.subs[me].txt : null, rev: T.phase === "tt_rev" ? T.tt.rev : null } : null,
     cv: T.cv ? cvView(me) : null, vd: T.vd ? vdView() : null, gid: T.gid,
+    pre: /_intro$/.test(T.phase) ? partMedia(T, T.part).filter(Boolean) : null,   // máy khách tải trước, tải xong báo "ready"
     log: T.log.slice(-90),
     left: HOST.deadline ? Math.max(0, HOST.deadline - now) : 0, total: HOST.total, lead: HOST.lead,
   };
@@ -1618,6 +1639,10 @@ function setDeadline() {
   const key = T.over ? "" : T.phase + ":" + T.k;
   if (key === HOST.dlKey) return;
   HOST.dlKey = key;
+  if (/_intro$/.test(T.phase) && !T.over) {   // tên phần thi: chủ bàn tải trước toàn bộ file của phần, pha chỉ kết thúc khi mọi người tải xong (tối đa WARM_MAX_MS)
+    HOST.ready = new Set(); HOST.warmDone = false; HOST.introAt = performance.now();
+    warm(partMedia(T, T.part)).then(() => { if (HOST.dlKey === key) HOST.warmDone = true; });
+  }
   const ms = key ? phaseMs() : 0;
   HOST.deadline = ms ? performance.now() + ms : 0;
   HOST.total = key ? phaseMs(true) : 0;
@@ -1732,8 +1757,15 @@ function vdBots(k, ph, rnd) {
     job(`va:${k}`, Math.min(VD_SANS * 1000 - 300, botTypeMs(txt, rnd)), () => botSub(k, s, txt));
   }
 }
+const WARM_MAX_MS = 12000;
+function introReady() {
+  if (!HOST.warmDone) return false;
+  if (!MODE || MODE.kind !== "online") return true;
+  return T.seats.every((p, s) => p.kind !== "human" || s === ME || p.away || HOST.ready.has(s));
+}
 function hostTick() {
   if (!T || !HOST.deadline || performance.now() < HOST.deadline) return;
+  if (/_intro$/.test(T.phase) && !introReady() && performance.now() - HOST.introAt < WARM_MAX_MS) { HOST.deadline = performance.now() + 250; return; }   // còn máy chưa tải xong: kéo dài màn tên phần thi
   HOST.deadline = 0;
   onTimeout(T);
   hostUpdate();
@@ -1868,6 +1900,7 @@ function hostData(conn, d) {
   if (d.t === "bye") return hostLost(conn);
   if (!T || d.k !== T.k) return;   // nước của pha cũ: bỏ
   const i = NET.seat[li];   // ghế trên bàn
+  if (d.t === "ready") { if (HOST.ready) HOST.ready.add(i); return; }
   if (d.t === "draft") { actDraft(T, i, d.txt); return; }
   let ok = false;
   if (d.t === "buzz") { ok = actBuzz(T, i, leftMs()); if (ok) sfx("bell"); }
@@ -1977,11 +2010,13 @@ function guestData(d) {
   } else if (d.t === "view" && d.v) {
     $("#mLobby").hidden = true; $("#mNet").hidden = true;
     V = d.v; V.deadlineAt = performance.now() + (V.left || 0); V.recvAt = performance.now(); ME = V.me;
+    if (V.pre && V.k !== preK) { const k = V.k; preK = k; warm(V.pre).then(() => { if (NET.conn) netSend({ t: "ready", k }); }); }
     PENDING = false;
     render();
   } else if (d.t === "err") netFail({ full: "n_err_full", started: "n_err_started", version: "n_err_version", kicked: "n_err_kicked" }[d.code] || "n_err_net", d.code);
   else if (d.t === "bye") netFail("n_err_hostleft");
 }
+let preK = -1;
 /* --- hành động của mình --- */
 let PENDING = false;
 function act(t, payload, fn) {
@@ -2667,13 +2702,25 @@ $("#overNew").onclick = () => {
   const vv = window.visualViewport;
   const fit = () => {
     if (!vv || document.activeElement !== inp) return;   // iOS Safari: bàn phím mở thì innerHeight cũng co lại bằng vv.height (đo trên iPhone thật 1/12/2026: 450/450), nên không dùng 2 số này để đoán có bàn phím
-    const d = document.getElementById("ansBox").getBoundingClientRect().bottom - (vv.offsetTop + vv.height - 12);
-    if (Math.abs(d) > 2) {
-      window.__fits = (window.__fits | 0) + 1;
-      const room = document.documentElement.scrollHeight - innerHeight - scrollY;   // trang không đủ chỗ cuộn xuống (Chrome iPhone: bàn phím che ô gõ, scrollY 0): thêm đệm dưới, bỏ khi cất bàn phím
-      if (d > room) document.body.style.paddingBottom = ((parseFloat(getComputedStyle(document.body).paddingBottom) || 0) + d - room + 2) + "px";
-      window.scrollBy(0, d);
-    }
+    moveBy(document.getElementById("ansBox").getBoundingClientRect().bottom - (vv.offsetTop + vv.height - 12));
+  };
+  const moveBy = d => {
+    if (Math.abs(d) <= 2) return;
+    window.__fits = (window.__fits | 0) + 1;
+    const room = document.documentElement.scrollHeight - innerHeight - scrollY;   // trang không đủ chỗ cuộn xuống (Chrome iPhone: bàn phím che ô gõ, scrollY 0): thêm đệm dưới, bỏ khi cất bàn phím
+    if (d > room) document.body.style.paddingBottom = ((parseFloat(getComputedStyle(document.body).paddingBottom) || 0) + d - room + 40) + "px";
+    window.scrollBy(0, d);
+  };
+  // Đặt trước (chủ game chọn 1/12/2026: iOS tự đẩy trang quá xa rồi cuộn ngược, nhìn giật): nhớ chiều cao bàn phím của máy (kbH, đo lúc bàn phím đã dừng),
+  // lần chạm sau thì cuộn trang tới đúng chỗ ngay lúc chạm, trước khi bàn phím hiện, nên iOS thấy ô gõ đã nằm trên bàn phím và không đẩy nữa.
+  let kbH = 0, h0 = 0;
+  try { kbH = +localStorage.getItem("olympia.kbh") || 0; } catch (e) {}
+  const predict = () => { if (kbH && vv.height > h0 - 100) moveBy(document.getElementById("ansBox").getBoundingClientRect().bottom - (vv.offsetTop + vv.height - kbH - 12)); };
+  let settleT = 0;
+  const settle = () => {   // bàn phím đã dừng: học chiều cao bàn phím, rồi chỉnh nốt nếu còn lệch
+    if (document.activeElement !== inp) return;
+    if (h0 && h0 - vv.height > 100) { kbH = Math.round(h0 - vv.height); try { localStorage.setItem("olympia.kbh", String(kbH)); } catch (e) {} }
+    fit();
   };
   if (vv && /[?&]dbg=1/.test(location.search)) {   // bảng số liệu để chụp màn hình gửi lại khi chỉnh vị trí trên iPhone: mở trang với ?dbg=1
     const o = document.createElement("div");
@@ -2683,13 +2730,14 @@ $("#overNew").onclick = () => {
     ["resize", "scroll"].forEach(ev => { vv.addEventListener(ev, upd); addEventListener(ev, upd); }); inp.addEventListener("focus", upd); setInterval(upd, 400);
   }
   // Chỉnh ngay trong từng khung hình khi iOS đang đẩy trang (không chờ 120 ms như trước: chủ game thấy trang về đúng chỗ rất chậm), chỉ trong 1,5 giây sau khi chạm ô gõ để không giành cuộn với người dùng.
-  let fitUntil = 0, fitRaf = 0;
-  const fitSoon = () => { if (performance.now() > fitUntil || fitRaf) return; fitRaf = requestAnimationFrame(() => { fitRaf = 0; fit(); }); };
-  const fitStart = () => { fitUntil = performance.now() + 1500; fitSoon(); };
+  let fitUntil = 0;
+  const fitSoon = () => { if (performance.now() > fitUntil) return; clearTimeout(settleT); settleT = setTimeout(settle, 150); };
+  const fitStart = () => { fitUntil = performance.now() + 1800; };
   if (vv && (navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches)) {   // Chrome iPhone báo pointer:fine nên cũng xét maxTouchPoints
     vv.addEventListener("resize", fitSoon); vv.addEventListener("scroll", fitSoon); addEventListener("resize", fitSoon);
-    inp.addEventListener("focus", fitStart); inp.addEventListener("touchstart", fitStart, { passive: true });
-    [300, 700, 1200].forEach(ms => inp.addEventListener("focus", () => setTimeout(fit, ms)));   // dự phòng nếu không có sự kiện co giãn
+    inp.addEventListener("touchstart", () => { if (document.activeElement !== inp) h0 = vv.height; fitStart(); }, { passive: true });
+    inp.addEventListener("focus", () => { if (!h0) h0 = vv.height; fitStart(); predict(); [500, 1000].forEach(ms => setTimeout(settle, ms)); });   // dự phòng nếu không có sự kiện co giãn
+    inp.addEventListener("blur", () => { h0 = 0; });
   }
   document.addEventListener("touchstart", e => { t0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.target } : null; }, { passive: true });
   document.addEventListener("touchend", e => {
