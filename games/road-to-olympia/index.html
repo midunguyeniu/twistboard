@@ -76,6 +76,19 @@ button{font-family:inherit;transition:transform .12s ease-out,background-color .
 #qpanel{border-radius:16px;box-shadow:var(--tb-shadow);background:linear-gradient(160deg,var(--sky),var(--sky-3));color:#fff;padding:14px 18px 16px;height:380px;display:flex;flex-direction:column;gap:10px;position:relative}
 #qhead{display:flex;align-items:center;gap:10px;font-weight:900;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:#cfe0ff}
 #qhead b{color:var(--glow)}
+/* màn giới thiệu từng phần: ảnh tiêu đề của chương trình phủ kín khung, bỏ hết chữ */
+#qpanel.pintro-m #qText .cnt,#qpanel.pintro-m #qText .sub{display:none}
+#qpanel.pintro-m.cv #qBody{justify-content:center}
+.pno{display:none}
+#qpanel.pintro-m .pno{display:block;color:#fff;font-weight:900;font-size:19px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+html body #qpanel.pintro-m #qText .big{font-size:46px}
+html body #qpanel.pintro{background:var(--pi) center/cover,#2a0a16}
+#qpanel.pintro #qhead,#qpanel.pintro #qBody,#qpanel.pintro #qStatus{visibility:hidden}
+#qpanel:is(.pintro,.pintro-m) #qtrow{visibility:hidden}
+/* máy tính: khung câu hỏi cao bằng nhau ở mọi vòng (554px (560 thì các vòng có hàng nút chuông tràn 6px ở màn Full HD; Tăng tốc không bị thu nhỏ ảnh/video, thanh trạng thái thu gọn bù lại)); câu hỏi nằm sát trên, chỗ thừa nằm dưới câu hỏi, trên thanh trạng thái (chủ game yêu cầu 1/12/2026) */
+body:not(.portrait) #qpanel{height:554px}
+body:not(.portrait) #qpanel #qBody:has(#qText.q){justify-content:flex-start}
+#qpanel.pintro.pi-kd{--pi:url(khoidong.webp)} #qpanel.pintro.pi-cv{--pi:url(vuotchuongngaivat.webp)} #qpanel.pintro.pi-tt{--pi:url(tangtoc.webp)} #qpanel.pintro.pi-vd{--pi:url(vedich.webp)}
 #qRound{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #qNum{flex:none;white-space:nowrap}
 #qhead .sp{flex:1}
@@ -93,15 +106,15 @@ button{font-family:inherit;transition:transform .12s ease-out,background-color .
 body.portrait #qpanel.tall{height:480px}
 #qText.ov{max-width:none;width:100%}
 .ovl{list-style:none;margin:16px auto 0;padding:0;max-width:430px;display:flex;flex-direction:column;gap:7px;text-align:left}
-.ovl li{display:grid;grid-template-columns:28px 40px 1fr auto;align-items:center;gap:8px;padding:7px 14px;border-radius:12px;background:rgba(255,255,255,.1)}
-.ovl li.me{background:rgba(255,200,61,.2);box-shadow:inset 0 0 0 2px #ffc83d}
+.ovl li{display:grid;grid-template-columns:28px 40px 1fr auto;align-items:center;gap:8px;padding:7px 14px;border-radius:12px;background:rgba(0,0,0,.55)}
+.ovl li.me{background:linear-gradient(rgba(255,200,61,.2),rgba(255,200,61,.2)),rgba(0,0,0,.55);box-shadow:inset 0 0 0 2px #ffc83d}
 .ovl .plc{font-family:var(--tb-font-brand);font-size:22px;color:var(--glow);text-align:center}
 .ovl .nm{font-weight:900;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ovl b{font-family:var(--tb-font-brand);font-size:24px;color:#fff}
 #qText .sub{display:block;font-size:14px;font-weight:700;color:#cfe0ff;margin-top:6px}
 #qMedia :is(img,video){max-width:100%;max-height:170px;border-radius:10px;display:block;background:#fff}
 #qpanel.tt{height:560px}
-#qpanel.tt #qStatus{height:5.4em}
+#qpanel.tt #qStatus{height:3.5em}
 /* Tăng tốc: ảnh/video chiếm hết phần trống của khung */
 #qpanel.tt #qBody{padding-top:0;gap:0;justify-content:stretch}
 #qpanel.tt #qText:empty{display:none}
@@ -111,9 +124,9 @@ body.portrait #qpanel.tall{height:480px}
 #qpanel.tt #qMedia{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:stretch}
 .ttwrap{flex:1;min-width:0;display:flex;align-items:stretch;justify-content:center}
 .ttimg{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center}
-.ttres{flex:0 0 auto;width:0;margin-left:0;overflow:hidden;opacity:0;display:flex;flex-direction:column;justify-content:center;gap:8px;transition:width .35s ease,margin-left .35s ease,opacity .3s ease}
+.ttres{flex:0 0 auto;width:0;margin-left:0;overflow:hidden;opacity:0;display:flex;flex-direction:column;justify-content:center;gap:6px;transition:width .35s ease,margin-left .35s ease,opacity .3s ease}
 .ttwrap.rev .ttres{width:350px;margin-left:22px;opacity:1}
-.ttr{flex:none;display:grid;grid-template-columns:132px 1fr 52px;align-items:center;gap:6px;min-height:58px;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.1);opacity:0;transform:translateX(26px);animation:ttin .25s ease forwards;animation-delay:calc(.35s + var(--i) * .4s)}
+.ttr{flex:none;display:grid;grid-template-columns:132px 1fr 52px;align-items:center;gap:6px;min-height:46px;padding:2px 10px;border-radius:10px;background:rgba(255,255,255,.1);opacity:0;transform:translateX(26px);animation:ttin .25s ease forwards;animation-delay:calc(.35s + var(--i) * .4s)}
 .ttr.bad{animation:ttin .25s ease forwards,ttgrey .4s ease forwards;animation-delay:calc(.35s + var(--i) * .4s),3s}
 .ttn{font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tta{font-weight:900;font-size:18px;line-height:1.2;color:#ffc83d;text-align:center;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -122,6 +135,8 @@ body.portrait #qpanel.tall{height:480px}
 @keyframes ttgrey{to{opacity:.38;filter:grayscale(1)}}
 @keyframes ttfade{from{opacity:0}to{opacity:1}}
 #qpanel.ttrev #qStatus>*{opacity:0;animation:ttfade .4s ease 3s forwards}
+body.portrait #qpanel.ttrev #qStatus>*{opacity:1;animation:none}
+body.portrait #qpanel.ttrev .ttm .mr{opacity:0;animation:ttfade .4s ease 1.2s forwards}
 #qpanel.tt #qMedia :is(img,video){max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;min-height:0}
 /* dấu đúng / sai cạnh câu trả lời được công bố: tròn xanh lá ✓, tròn đỏ ✗ (chủ game yêu cầu 1/12/2026) */
 .mk{display:inline-block;margin:0 1px 0 5px;font-size:.92em;line-height:1;font-style:normal;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
@@ -154,8 +169,9 @@ body.portrait .ansgo .kbd{display:none}
 #ansIn:disabled{border-color:var(--line);background:var(--field);color:var(--muted)}
 #ansIn::placeholder{font-size:15px;font-weight:700;color:var(--muted)}
 /* hàng nút: bấm chuông (sau này: chọn Ngôi sao hy vọng) */
-#ctrl{display:flex;flex-direction:column;align-items:center;gap:12px;min-height:70px;justify-content:center}
-.bell{width:min(320px,100%);padding:14px 20px;border-radius:999px;border:none;background:var(--pl,var(--bad));color:#fff;font-family:var(--tb-font-brand);font-size:22px;font-weight:800;letter-spacing:.04em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 5px 0 var(--pk,#9e2219)}
+#ctrl{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;min-height:70px;justify-content:center}   /* nút chọn hàng ngang (VCNV) cùng hàng với nút đoán chướng ngại vật; gợi ý phím xuống dòng dưới */
+#ctrl .kbd{flex-basis:100%;text-align:center}
+.bell{flex:0 1 320px;min-width:min(200px,100%);padding:14px 20px;border-radius:999px;border:none;background:var(--pl,var(--bad));color:#fff;font-family:var(--tb-font-brand);font-size:22px;font-weight:800;letter-spacing:.04em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 5px 0 var(--pk,#9e2219)}
 .bell:hover:not(.off){filter:brightness(1.06)}
 .bell:active:not(.off){transform:translateY(3px);box-shadow:0 2px 0 var(--pk,#9e2219)}
 .bell.off{background:#c9cdd6;box-shadow:0 5px 0 #a7acb8;cursor:not-allowed}
@@ -198,7 +214,7 @@ body.portrait .ansgo .kbd{display:none}
 #segParts button{min-width:0;flex:1 1 calc(25% - 8px);line-height:1.25}
 #segParts button small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
 #segParts button:disabled{opacity:.5;cursor:not-allowed}
-@media (max-width:720px){#segParts button{flex:1 1 calc(50% - 8px)}}
+@media (max-width:720px){#segParts button{flex:1 1 calc(50% - 8px);white-space:nowrap;padding-left:4px;padding-right:4px;font-size:clamp(11px,3.6vw,15px)}}
 .field{width:100%;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:15px}
 .netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
 .netrow .seg{flex:2 1 240px}
@@ -245,10 +261,12 @@ body.portrait #qStatus .youtag{display:inline}
 body.portrait #qpanel{padding:10px 12px 10px;gap:8px;height:clamp(240px,33svh,300px)}
 body.portrait #qText{font-size:18px}
 body.portrait #qMedia :is(img,video){max-height:150px}
-body.portrait #qpanel.tt{height:clamp(350px,50svh,450px)}
-body.portrait #qpanel.tt #qStatus{height:5.2em}
+body.portrait #qpanel.tt{height:clamp(350px,calc(51svh - 10px),450px)}
+body.portrait #qpanel.tt #qStatus{justify-content:center;padding:2px 0 0;height:calc(2.9em - 10px)}
+body.portrait #qStatus .ttm{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:0 4px}
+body.portrait #qStatus .ttm .mr{display:flex;align-items:center;gap:5px;white-space:nowrap}
 body.portrait #qpanel.tt #qText.tqt{font-size:17px;padding-bottom:6px}
-body.portrait #qpanel.tt #qMedia :is(img,video){max-height:100%}
+body.portrait #qpanel.tt #qMedia :is(img,video){max-height:100%;width:100%;height:100%;object-fit:contain}
 body.portrait #qStatus{font-size:13.5px;height:4.2em;line-height:1.4;justify-content:flex-end;padding-bottom:2px}
 body.portrait #qStatus .tx{font-size:15px}
 body.portrait #qStatus .tts{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;width:100%;max-width:340px;margin:0 auto}
@@ -260,7 +278,7 @@ body.portrait .hb{padding:10px 12px;font-size:15px}
 
 /* ---------- VƯỢT CHƯỚNG NGẠI VẬT: ô chữ 4 hàng ngang + hình 5 miếng ghép, câu hỏi bên dưới ---------- */
 #qpanel.cv{height:490px}
-#qpanel.cv #qBody{padding-top:4px;gap:10px}
+#qpanel.cv #qBody{padding-top:4px;gap:10px;justify-content:flex-start}
 #qpanel.cv #qMedia{order:-1;width:100%;flex:none}
 #qpanel.cv #qText{font-size:20px}
 #qpanel.cv #qText .big{font-size:1.7em}
@@ -286,21 +304,32 @@ body.portrait .hb{padding:10px 12px;font-size:15px}
 .cvr.ctr.cur .cl{box-shadow:inset 0 0 0 2px var(--glow)}
 .cvr.ctr.bad .cl{opacity:.5}
 /* hình 5 miếng: chưa có ảnh thì nền vàng cam, miếng mở thì lộ nền (có ảnh thì lộ ảnh) */
-.cvpic{position:relative;width:250px;aspect-ratio:3/2;border-radius:10px;overflow:hidden;flex:none;background:linear-gradient(135deg,#ffe9a8,#f7b733 55%,#e8892b);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.cvpic{position:relative;width:250px;aspect-ratio:3/2;border-radius:0;overflow:hidden;flex:none;background:linear-gradient(135deg,#ffe9a8,#f7b733 55%,#e8892b);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
 .cvpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pc{position:absolute;display:grid;place-items:center;font-family:var(--tb-font-brand);font-weight:800;font-size:26px;color:#cfe0ff;background:linear-gradient(160deg,#2c63c9,#173f8c);box-shadow:inset 0 0 0 1.5px #0d2a63;transition:opacity .7s ease,transform .7s ease}
-.pc.p0{left:0;top:0;width:50%;height:50%} .pc.p1{right:0;top:0;width:50%;height:50%}
-.pc.p2{left:0;bottom:0;width:50%;height:50%} .pc.p3{right:0;bottom:0;width:50%;height:50%}
-.pc.p4{left:28%;top:25%;width:44%;height:50%;z-index:2;border-radius:6px;box-shadow:inset 0 0 0 2px #0d2a63,0 2px 8px rgba(0,0,0,.35)}
-.pc.cur{color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow)}
+.pc{position:absolute;display:grid;place-items:center;font-family:var(--tb-font-brand);font-weight:800;font-size:26px;color:#ffd9e0;background:linear-gradient(160deg,#b52a47,#5e0f25);box-shadow:inset 0 0 0 1.5px #3a0817;transition:opacity .7s ease,transform .7s ease}
+body.bgred .pc{color:#cfe0ff;background:linear-gradient(160deg,#2c63c9,#173f8c);box-shadow:inset 0 0 0 1.5px #0d2a63}
+.pc.p0{left:0;top:0;width:50%;height:50%;clip-path:polygon(0 0,100% 0,100% 58%,62% 58%,62% 100%,0 100%)} .pc.p1{right:0;top:0;width:50%;height:50%;clip-path:polygon(0 0,100% 0,100% 100%,40% 100%,40% 58%,0 58%)}
+.pc.p2{left:0;bottom:0;width:50%;height:50%;clip-path:polygon(0 0,62% 0,62% 42%,100% 42%,100% 100%,0 100%)} .pc.p3{right:0;bottom:0;width:50%;height:50%;clip-path:polygon(40% 0,100% 0,100% 100%,0 100%,0 42%,40% 42%)}
+.pc.p4{left:30%;top:28%;width:41%;height:45%;z-index:2;border-radius:0;box-shadow:inset 0 0 0 2px #3a0817,0 2px 8px rgba(0,0,0,.35)}
+body.bgred .pc.p4{box-shadow:inset 0 0 0 2px #0d2a63,0 2px 8px rgba(0,0,0,.35)}
+.pc.cur{color:var(--glow)}
+.pc b{position:absolute;transform:translate(-50%,-50%);font-weight:inherit;line-height:1}
+.pc.p0 b{left:40%;top:48%} .pc.p1 b{left:58%;top:48%} .pc.p2 b{left:40%;top:46%} .pc.p3 b{left:60%;top:46%} .pc.p4 b{left:50%;top:50%}
+.cvo{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:hidden}
+/* công bố đáp án xong 2,5 giây mới mở miếng ghép (chủ game yêu cầu 1/12/2026) */
+.pc.open.late{opacity:1;transform:none;animation:pcopen .7s ease 2.5s forwards}
+.cvo.late{animation:pcfade .3s ease 2.5s forwards}
+@keyframes pcopen{to{opacity:0;transform:scale(.9)}}
+@keyframes pcfade{to{opacity:0}}
+.cvo polygon{fill:none;stroke:var(--glow);stroke-width:3;stroke-linejoin:round}
 .pc.open{opacity:0;transform:scale(.9)}
 /* đáp án từng người sau mỗi hàng ngang */
 .cva{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;width:min(580px,100%);margin:0 auto;font-size:16px}
 .cvi .mk{margin:0}
-.cvi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;border-radius:9px;background:rgba(255,255,255,.08);min-width:0;opacity:.75}
+.cvi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;border-radius:9px;background:rgba(0,0,0,.55);min-width:0;opacity:.9}
 .cvi .pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;flex:none;max-width:48%}
 .cvi b{margin-left:auto;color:#ffc83d;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.cvi.ok{opacity:1;background:rgba(126,240,166,.16);box-shadow:inset 0 0 0 1.5px #7ef0a6}
+.cvi.ok{opacity:1;background:linear-gradient(rgba(126,240,166,.16),rgba(126,240,166,.16)),rgba(0,0,0,.55);box-shadow:inset 0 0 0 1.5px #7ef0a6}
 .cvi.ok b{color:#7ef0a6}
 .cvi.out b{color:#aebfe6;font-weight:700}
 .cvp{font-size:20px;font-weight:800;color:#fff}
@@ -318,15 +347,10 @@ body.portrait .hb{padding:10px 12px;font-size:15px}
 .vdpk button:disabled:not(.on){opacity:.45}
 #qhead b.star,#qText .big.star{color:var(--glow)}
 /* nền Đỏ (PREFS.bg = "red", mặc định): ảnh bg.webp phủ đen, ô chữ / miếng hình VCNV đổi sang tông đỏ cho hợp */
-body.bgred #qpanel{background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),var(--qbg,url(bg.webp)) center/cover,#2a0a16}
+body.bgred #qpanel{background:linear-gradient(rgba(0,0,0,var(--qov,.5)),rgba(0,0,0,var(--qov,.5))),var(--qbg,url(bg.webp)) center/cover,#2a0a16}
 body.bgred .cvr .bx i,body.bgred .cvr.ctr .cl{background:rgba(20,0,8,.7)}
 body.bgred .cvr.ok .bx i,body.bgred .cvr.ctr.ok .cl{background:#c8324f;box-shadow:inset 0 0 0 1.5px #ffb3c1}
 body.bgred .cvr.end:not(.ok) .bx i{color:#e6b3bd}
-body.bgred .pc{color:#ffd9e0;background:linear-gradient(160deg,#b52a47,#5e0f25);box-shadow:inset 0 0 0 1.5px #3a0817}
-body.bgred .pc.p4{box-shadow:inset 0 0 0 2px #3a0817,0 2px 8px rgba(0,0,0,.35)}
-body.bgred .pc.cur{color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow)}
-body.bgred #qpanel:is(.vd,.kd) #qBody{background:rgba(0,0,0,.62);border-radius:12px;padding:12px 16px}
-body.portrait.bgred #qpanel:is(.vd,.kd) #qBody{padding:8px 8px}
 body.bgred .vdpk .sl>span{color:#ffd9e0}
 body.bgred .cvi.out b,body.bgred #qStatus .zero{color:#e6b3bd}
 body.bgred #qhead,body.bgred #qText .sub{color:#ffd9e0}
@@ -339,7 +363,7 @@ body.bgred #qhead,body.bgred #qText .sub{color:#ffd9e0}
 .cx:empty{display:none}
 .cx .hb{min-width:96px}
 .cx .hb:disabled{opacity:.3}
-body.portrait #qpanel.cv{height:clamp(370px,53svh,450px);gap:7px}
+body.portrait #qpanel.cv{height:calc(clamp(370px,53svh,450px) - var(--cvs,0px));gap:7px}
 body.portrait #qpanel.cv #qBody{gap:7px}
 body.portrait #qpanel.cv #qText{font-size:16px}
 body.portrait #qpanel.cv #qStatus{height:5.6em}
@@ -424,14 +448,11 @@ body.portrait .cx .hb{min-width:64px}
         <div class="seg" id="segNet"><button data-v="create" data-i18n="m_create"></button><button data-v="join" data-i18n="m_join"></button></div>
         <input class="field" id="joinCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">
       </div>
-      <p class="note" data-i18n="m_net_note"></p>
     </div>
     <h3 data-i18n="m_diff"></h3>
     <div class="seg lvsel" id="segDiff"><button data-v="easy" data-i18n="lv_easy"></button><button data-v="medium" data-i18n="lv_medium"></button><button data-v="hard" data-i18n="lv_hard"></button></div>
-    <p class="note" id="diffNote"></p>
     <h3 data-i18n="m_parts"></h3>
     <div class="seg" id="segParts"></div>
-    <p class="note" data-i18n="m_parts_note"></p>
     <h3 data-i18n="m_bg"></h3>
     <div class="seg" id="segBg"><button data-v="red" data-i18n="bg_red"></button><button data-v="blue" data-i18n="bg_blue"></button></div>
     <p class="note" id="modeMsg"></p>
@@ -529,7 +550,7 @@ const I18N = {
     r_h_tt: "Tăng tốc", r_tt1: "4 câu hình ảnh hoặc đoạn băng (tắt tiếng), thời gian lần lượt 25 / 25 / 35 / 35 giây. Cả bàn cùng gõ đáp án.",
     r_tt2: "Gửi đúng <b>nhanh nhất +40</b>, thứ hai +30, thứ ba +20, thứ tư +10. Gửi là chốt, không sửa được; gửi sai không bị trừ điểm; chữ gõ dở mà chưa gửi thì không tính. Không có hòa: ai gửi trước thì xếp trên.",
     r_tt3: "Dấu phẩy và khoảng trắng không quan trọng (\"6, 5\" = \"65\"). Câu ghép cặp gõ liền các chữ cái theo thứ tự số, ví dụ \"CDBA\" hay \"C D B A\" đều được.",
-    intro_kd: "Khởi động", intro_round: "Lượt {0}", intro_n: "{0} câu hỏi", intro_sub: "Câu hỏi chung cho cả 4 người. Bấm chuông nhanh nhất để giành quyền trả lời.",
+    part_no: "Vòng {0}", intro_kd: "Khởi động", intro_round: "Lượt {0}", intro_n: "{0} câu hỏi", intro_sub: "Câu hỏi chung cho cả 4 người. Bấm chuông nhanh nhất để giành quyền trả lời.",
     t_buzz: "Bấm chuông", t_away: "AI Bot thay",
     b_bell: "Bấm chuông", kbd_bell: "Phím <kbd>Space</kbd>", kbd_ans: "Phím <kbd>Enter</kbd>", b_answer: "Trả lời", ans_ph: "Gõ đáp án rồi bấm Enter", ans_ph_t: "Gõ đáp án rồi bấm Trả lời", ans_wait: "Bấm chuông để giành quyền trả lời", ans_other: "{0} đang trả lời...", ans_idle: "Ô nhập đáp án",
     w_ans: "{0} đang trả lời...", w_ans_me: "{0} cần gõ đáp án (đúng dấu tiếng Việt)", w_lock_k: "Bấm <b>Enter</b> để chốt", w_lock_t: "Bấm <b>Trả lời</b> để chốt",
@@ -570,7 +591,7 @@ const I18N = {
     r_h_cv: "Vượt chướng ngại vật",
     r_cv1: "4 hàng ngang và ô trung tâm là 5 miếng ghép che một hình. <b>Chướng ngại vật</b> là từ khoá cần đoán; số chữ cái của từng hàng và của chướng ngại vật hiện sẵn.",
     r_cv2: "Lần lượt từng người (từ ghế đầu) chọn một hàng ngang trong 10 giây. Cả bàn cùng gõ đáp án trong <b>15 giây</b>, gửi là chốt; ai đúng <b>+10</b> và miếng ghép được mở. Không ai đúng thì miếng giữ nguyên, đáp án hàng đó chưa công bố.",
-    r_cv3: "Bấm chuông đoán chướng ngại vật <b>bất cứ lúc nào</b> (đồng hồ dừng, gõ trong 5-6 giây). Đúng được <b>60</b> điểm khi mới chọn 1 hàng, 50 / 40 / 30 điểm sau 2 / 3 / 4 hàng, 20 điểm sau ô trung tâm, và phần thi kết thúc. Sai thì <b>bị loại</b> khỏi phần này (giữ điểm đã có).",
+    r_cv3: "Bấm chuông đoán chướng ngại vật <b>bất cứ lúc nào</b> (đồng hồ dừng, gõ trong 8-17 giây tùy số chữ cái). Đúng được <b>60</b> điểm khi mới chọn 1 hàng, 50 / 40 / 30 điểm sau 2 / 3 / 4 hàng, 20 điểm sau ô trung tâm, và phần thi kết thúc. Sai thì <b>bị loại</b> khỏi phần này (giữ điểm đã có).",
     r_cv4: "Hết 4 hàng mà chưa ai đoán ra: câu hỏi ô trung tâm (15 giây cộng thời gian đọc, đúng +10), rồi 15 giây cuối cả bàn cùng đoán, ai gửi đúng trước được 20 điểm (bộ đề không có ô trung tâm thì 30). Vẫn không ai đoán ra thì công bố đáp án, không ai có điểm.",
     // Về đích
     intro_vd_n: "4 lượt · mỗi người 3 câu", intro_vd_sub: "Mỗi người chọn gói 3 câu, mỗi câu 20 hoặc 30 điểm. Trả lời sai thì người khác được bấm chuông giành quyền.",
@@ -615,12 +636,12 @@ const I18N = {
     n_err_lost: "Lost connection to the host. Press Rejoin to take your seat back.", n_err_code: "Enter the 5-character room code.", n_err_data: "The host couldn't load the questions.",
     p_idle: "Press <b>New game</b> to start.", round: "Round {0}/{1}", qn: "Question {0}/{1}",
     sec_n: "{0} seconds", t_sent: "Sent", ans_sent: "Answer sent", intro_tt_n: "{0} questions", intro_tt_sub: "Everyone answers at once. The faster you send a right answer, the more points: 40 / 30 / 20 / 10.",
-    tt_hint_k: "Type the answer and press Enter to send. Sending is final.", tt_hint_t: "Type the answer and tap Answer to send. Sending is final.", tt_sent: "You sent: {0}", tt_none: "Nobody got it right", tt_wrong: "wrong",
+    tt_hint_k: "Type the answer and press Enter to send. Sending is final.", tt_hint_t: "Type, then tap Answer. Final once sent.", tt_sent: "You sent: {0}", tt_none: "Nobody got it right", tt_wrong: "wrong",
     l_tt: "Acceleration", l_ttq: "Acceleration · question {0}",
     r_h_tt: "Acceleration", r_tt1: "4 picture or video questions (muted) with 25 / 25 / 35 / 35 seconds. Everyone types an answer at the same time.",
     r_tt2: "The <b>fastest right answer scores +40</b>, then +30, +20, +10. Sending is final; a wrong answer costs nothing; text you typed but didn't send doesn't count. No ties: whoever sent first ranks higher.",
     r_tt3: "Commas and spaces don't matter (\"6, 5\" = \"65\"). For matching questions type the letters in number order, e.g. \"CDBA\" or \"C D B A\".",
-    intro_kd: "Warm-up", intro_round: "Round {0}", intro_n: "{0} questions", intro_sub: "Shared questions for all 4 players. Buzz first to win the right to answer.",
+    part_no: "Part {0}", intro_kd: "Warm-up", intro_round: "Round {0}", intro_n: "{0} questions", intro_sub: "Shared questions for all 4 players. Buzz first to win the right to answer.",
     t_buzz: "Buzzed", t_away: "AI Bot playing",
     b_bell: "Buzz", kbd_bell: "<kbd>Space</kbd> key", kbd_ans: "<kbd>Enter</kbd> key", b_answer: "Answer", ans_ph: "Type the answer, press Enter", ans_ph_t: "Type the answer, tap Answer", ans_wait: "Buzz to win the right to answer", ans_other: "{0} is answering...", ans_idle: "Answer box",
     w_ans: "{0} is answering...", w_ans_me: "{0}, type the answer (Vietnamese accents count)", w_lock_k: "Press <b>Enter</b> to lock in", w_lock_t: "Tap <b>Answer</b> to lock in",
@@ -661,7 +682,7 @@ const I18N = {
     r_h_cv: "Obstacle",
     r_cv1: "4 rows and a centre square are the 5 pieces covering a picture. The <b>keyword</b> is what you must guess; the letter counts of each row and of the keyword are shown.",
     r_cv2: "Players take turns (from the first seat) picking a row within 10 seconds. Everyone types an answer within <b>15 seconds</b>; sending is final. Each right answer scores <b>+10</b> and opens that piece. If nobody gets it, the piece stays covered and the row's answer isn't revealed.",
-    r_cv3: "Buzz to guess the keyword <b>at any time</b> (the clock stops; you have 5-6 seconds to type). Right: <b>60</b> points after 1 row, 50 / 40 / 30 after 2 / 3 / 4 rows, 20 after the centre, and the round ends. Wrong: you're <b>out</b> of this round (you keep your points).",
+    r_cv3: "Buzz to guess the keyword <b>at any time</b> (the clock stops; 8-17 seconds to type, depending on the length). Right: <b>60</b> points after 1 row, 50 / 40 / 30 after 2 / 3 / 4 rows, 20 after the centre, and the round ends. Wrong: you're <b>out</b> of this round (you keep your points).",
     r_cv4: "If 4 rows pass without a solve: the centre question (15 seconds plus reading time, right +10), then a final 15 seconds where everyone guesses; the first right answer scores 20 (30 if the set has no centre question). If still nobody, the keyword is revealed and nobody scores.",
     // Finish
     intro_vd_n: "4 turns · 3 questions each", intro_vd_sub: "Each player picks 3 questions worth 20 or 30 points. A wrong answer lets the others buzz to steal.",
@@ -721,6 +742,7 @@ function sfx(name, delay = 0) {
    Pha: kd_intro (giới thiệu lượt) → kd_q (câu hiện, chờ chuông KD_Q giây) → kd_ans (người bấm gõ đáp án KD_ANS giây)
         → kd_rev (công bố) → câu tiếp, đủ câu thì kd_break → lượt sau; hết 3 lượt: over (các phần sau đang làm).
    Câu không ai bấm chuông vẫn tính vào số câu của lượt. Thời gian chờ do chủ bàn giữ (lớp HOST). */
+const ttSecOf = (G, qi) => { const q = G && G.tt && G.tt.q; return q && q.vd ? q.vd : TT_SEC[Math.max(0, qi)]; };   // câu video: độ dài video cũng là giờ trả lời (chủ game chốt 1/12/2026)
 const TT_SEC = [25, 25, 35, 35], TT_PTS = [40, 30, 20, 10];   // Tăng tốc: giờ từng câu, điểm theo thứ tự gửi đúng
 const NSEAT = 4, KD_QN = [6, 6, 9], KD_Q = 10, KD_ANS = 10, KD_PTS = 10, KD_PEN = 5;
 
@@ -767,8 +789,13 @@ function eqWords(aw, tw, nospace) {
    bắt đầu bằng "*" thì các phần gõ thứ tự nào cũng được. Người chơi ngăn các phần bằng dấu phẩy, chấm phẩy hoặc "và". */
 function gradeParts(txt, alt) {
   const unordered = alt[0] === "*", parts = alt.replace(/^\*/, "").split(" ; ").map(p => p.split("|").map(ansWords));
-  const us = String(txt).split(/\s*[,;]\s*|\s+và\s+/i).map(ansWords).filter(w => w.length);
-  if (us.length !== parts.length) return false;
+  let us = String(txt).split(/\s*[,;]\s*|\s+và\s+/i).map(ansWords).filter(w => w.length);
+  if (us.length !== parts.length) {   // không dấu ngăn: "C H S O" (cách nhau bằng dấu cách) hoặc "CHSO" (viết liền, mỗi chữ một phần); từng phần vẫn phải khớp
+    const w = ansWords(txt);
+    if (w.length === parts.length) us = w.map(x => [x]);
+    else if (w.length === 1 && w[0].length === parts.length && /^\p{L}+$/u.test(w[0])) us = [...w[0]].map(c => [c]);
+    else return false;
+  }
   const ok = (u, p) => p.some(aw => eqWords(aw, u));
   if (!unordered) return us.every((u, i) => ok(u, parts[i]));
   const used = new Array(parts.length).fill(false);
@@ -905,6 +932,7 @@ function ttEnd(G) {
   return true;
 }
 const clean = (t, n) => String(t == null ? "" : t).replace(/\s+/g, " ").trim().slice(0, n);
+const cvRowSec = q => (q && q.m && /.mp3$/i.test(q.m) ? 23 : CV_ROW);   // hàng ngang có nhạc: 23 giây, tính từ đầu bài nhạc (chủ game chốt 1/12/2026)
 const readBonus = q => Math.round(10 + 10 * Math.min(1, Math.max(0, (String(q || "").length - 80) / 220)));   // giây đọc đề cộng thêm: câu ≤80 ký tự +10, ≥300 ký tự +20
 
 /* ---------- VƯỢT CHƯỚNG NGẠI VẬT ----------
@@ -913,12 +941,13 @@ const readBonus = q => Math.round(10 + 10 * Math.min(1, Math.max(0, (String(q ||
         → cv_q (cả bàn gõ CV_ROW giây, gửi là chốt; đúng +10; có người đúng thì mở miếng) → cv_rev → cv_pick ...
         hết 4 hàng: cv_cq (ô trung tâm, CV_ROW giây + thời gian đọc) → cv_crev → cv_last (CV_LAST giây cả bàn đoán CNV, ai gửi đúng trước được điểm) → cv_end.
    Lượt chọn hàng: mỗi người 1 lần, từ ghế 0; người bị loại bỏ qua; hết vòng mà còn hàng thì quay lại từ đầu.
-   Bấm chuông đoán CNV ở CV_BUZZ_PH: đồng hồ dừng (giữ giờ còn lại), cv_buzz gõ 5-6 giây. Đúng: CV_PTS theo số hàng đã chọn
+   Bấm chuông đoán CNV ở CV_BUZZ_PH: đồng hồ dừng (giữ giờ còn lại; đoán sai thì người còn lại gõ tiếp với giờ còn lại +2 giây), cv_buzz gõ 8/12/15/17 giây theo số chữ (≤6/≤15/≤20/>20). Đúng: CV_PTS theo số hàng đã chọn
    (sau ô trung tâm 20), hết phần. Sai: bị loại (không gõ hàng ngang, không bấm chuông, không chọn hàng, giữ điểm), pha cũ chạy tiếp với giờ còn lại.
    Trạng thái hàng st[]: 0 chưa chọn, 1 đang hỏi, 2 có người đúng (mở miếng), 3 không ai đúng. Ô trung tâm cst cùng quy ước. */
 const CV_PICK = 10, CV_ROW = 15, CV_LAST = 15, CV_PTS = [60, 60, 50, 40, 30], CV_PTS_C = 20, CV_ROW_PTS = 10;
+const CV_RESUME_MS = 2000;
 const CV_BUZZ_PH = ["cv_pick", "cv_q", "cv_rev", "cv_cq", "cv_crev"];
-const cvBuzzMs = len => (len > 10 ? 6 : 5) * 1000;
+const cvBuzzMs = len => (len <= 6 ? 8 : len <= 15 ? 12 : len <= 20 ? 15 : 17) * 1000;   // giờ gõ đáp án CNV theo số chữ cái (chủ game chốt 1/12/2026)
 // Từ hàng ngang lưu viết hoa liền (KÍNHTRỌNG): người chơi gõ có cách hoặc không ("kính trọng"), vẫn bắt đúng dấu.
 // Cắt đáp án theo độ dài từng chữ người chơi gõ rồi so từng âm tiết (dấu đặt ở đâu cũng được, như grade).
 function rowGrade(txt, alts) {
@@ -1041,7 +1070,7 @@ function cvAnswer(G, s, txt) {
   const w = { s, txt };
   if (R.phase === "cv_pick" && C.out[C.picker]) cvNextPick(G);   // người đang chọn hàng bị loại: lượt chọn sang người kế
   else if ((R.phase === "cv_q" || R.phase === "cv_cq") && cvAllIn(C)) cvEndQ(G);   // những người còn lại đã gửi hết
-  else { setPhase(G, R.phase); C.hold = R.left; C.holdK = G.k; }
+  else { setPhase(G, R.phase); C.hold = R.left + (R.phase === "cv_q" || R.phase === "cv_cq" ? CV_RESUME_MS : 0); C.holdK = G.k; }   // người bấm chuông đoán sai: những người còn lại gõ tiếp, giờ còn lại +2 giây
   C.wrong = { ...w, k: G.k };   // dòng "X đoán ...: sai, bị loại" hiện suốt pha kế tiếp
   return true;
 }
@@ -1250,7 +1279,7 @@ function botPlan(G, s, level, rng) {
 // hoặc không gửi, hoặc gửi bừa. Trả về {at (ms), ok} hoặc null.
 const TT_BOT = { know: { easy: .4, medium: .6, hard: .8 }, frac: { easy: [.5, .95], medium: [.35, .8], hard: [.2, .65] }, blind: .45 };
 function ttBotPlan(G, level, rng) {
-  const sec = TT_SEC[G.tt.qi] * 1000, f = TT_BOT.frac[level];
+  const sec = ttSecOf(G, G.tt.qi) * 1000, f = TT_BOT.frac[level];
   if (rng() < TT_BOT.know[level]) return { at: sec * (f[0] + rng() * (f[1] - f[0])), ok: true };
   if (rng() < TT_BOT.blind) return { at: sec * (.7 + rng() * .25), ok: false };
   return null;
@@ -1415,7 +1444,7 @@ function pickTt() {
   const set = pickMix(BANK.tt, 1, PREFS.diff)[0];
   // đáp án chữ của các bộ khác: máy dùng khi trả lời sai câu đáp án là chữ (Ngựa, Sông Hương...)
   const dec = shuffle(BANK.tt.filter(x => x !== set).flatMap(x => x.qs.map(q => String(q.a[0]))).filter(a => /\p{Ll}/u.test(a) && a.length <= 30)).slice(0, 30);
-  return set.qs.map(q => ({ t: q.t || "", img: q.img || null, vid: q.vid || null, a: q.a, u: !!q.u, dec }));
+  return set.qs.map(q => ({ t: q.t || "", img: q.img || null, vid: q.vid || null, vd: q.vd || 0, a: q.a, u: !!q.u, dec }));
 }
 // Vượt chướng ngại vật: 1 bộ nguyên của một trận (4 hàng + ô trung tâm nếu có), chọn theo bảng độ khó;
 // kèm từ hàng ngang / CNV của các bộ khác để máy trả lời sai cho giống thật
@@ -1423,7 +1452,7 @@ function pickCnv() {
   if (!BANK.cnv || !BANK.cnv.length) return null;
   const set = pickMix(BANK.cnv, 1, PREFS.diff)[0], others = BANK.cnv.filter(c => c !== set);
   return {
-    rows: set.rows.map(r => ({ len: r.len, q: r.q, a: r.a, m: r.m || null })), center: set.center ? { q: set.center.q, a: set.center.a } : null,
+    rows: set.rows.map(r => ({ len: r.len, q: r.q, a: r.a, m: r.m || null, md: r.md || 0 })), center: set.center ? { q: set.center.q, a: set.center.a } : null,
     a: set.a, len: set.len, img: set.img || null,
     dec: { rows: shuffle(others.flatMap(c => c.rows.map(r => r.a[0]))).slice(0, 60), cnv: shuffle(others.map(c => c.a[0])) },
   };
@@ -1437,7 +1466,7 @@ function pickVd() {
 // câu Khởi động cho 1 ván: 6 + 6 + 9 = 21 câu (lấy 24 cho chắc), bỏ câu có file nhạc/video
 function pickKd() {
   const pool = BANK.kd.filter(q => !q.m || /.(jpg|png)$/i.test(q.m));
-  return pickMix(pool, 24, PREFS.diff).map(q => ({ q: q.q, a: q.a, w: q.w || null, m: q.m || null }));
+  return pickMix(pool, 24, PREFS.diff).map(q => ({ q: q.q, a: q.a, w: q.w || null, m: q.m || null, md: q.md || 0 }));
 }
 
 /* ============================================================
@@ -1485,12 +1514,12 @@ function viewFor(me) {
     score: T.score.slice(), phase: T.phase, part: T.part, parts: T.parts, over: T.over,
     kd: { round: K.round, qr: K.qr, n: K.n, buzz: K.buzz, rev: T.phase === "kd_rev" ? K.rev : null,
       q: K.q && /kd_(q|ans|rev)/.test(T.phase) ? { q: K.q.q, m: K.q.m } : null },
-    tt: T.tt ? { qi: T.tt.qi, n: T.tt.qi + 1, total: T.tt.qs.length, sec: TT_SEC[Math.max(0, T.tt.qi)],
+    tt: T.tt ? { qi: T.tt.qi, n: T.tt.qi + 1, total: T.tt.qs.length, sec: ttSecOf(T, T.tt.qi),
       q: T.tt.q && /tt_(q|rev)/.test(T.phase) ? { t: T.tt.q.t, img: T.tt.q.img, vid: T.tt.q.vid } : null,
       subs: T.tt.subs.map(x => !!x), mine: T.tt.subs[me] ? T.tt.subs[me].txt : null, rev: T.phase === "tt_rev" ? T.tt.rev : null } : null,
     cv: T.cv ? cvView(me) : null, vd: T.vd ? vdView() : null, gid: T.gid,
     log: T.log.slice(-90),
-    left: HOST.deadline ? Math.max(0, HOST.deadline - now) : 0, total: HOST.total,
+    left: HOST.deadline ? Math.max(0, HOST.deadline - now) : 0, total: HOST.total, lead: HOST.lead,
   };
 }
 
@@ -1501,7 +1530,7 @@ function cvView(me) {
   return {
     rows: C.rows.map((r, i) => ({ len: r.len, st: C.st[i], a: C.st[i] === 2 || end ? r.a[0] : null })),
     center: C.center ? { st: C.cst, a: C.cst === 2 || end ? C.center.a[0] : null } : null,
-    len: C.len, img: C.img, chosen: C.chosen, cur: C.cur, picker: C.picker, out: C.out.slice(), buzz: C.buzz, pts: cvPts(C),
+    len: C.len, qmax: Math.max(...C.rows.map(r => (r.q || "").length), C.center ? C.center.q.length : 0), img: C.img, chosen: C.chosen, cur: C.cur, picker: C.picker, out: C.out.slice(), buzz: C.buzz, pts: cvPts(C),
     q: q ? { q: q.q, m: q.m || null, len: q.len || 0 } : null,
     subs: C.subs.map(x => !!x), mine: C.subs[me] ? C.subs[me].txt : null,
     rev: /^cv_c?rev$/.test(ph) ? C.rev : null, end: end ? C.end : null,
@@ -1523,7 +1552,7 @@ function vdView() {
    ============================================================ */
 const TT_REV_MS = 7000, INTRO_MS = 3200, BREAK_MS = 3500, REV_OK_MS = 2300, REV_BAD_MS = 3200, REV_NONE_MS = 2600, NET_GRACE = 350;
 const CV_INTRO_MS = 4200, CV_REV_MS = 4500, CV_END_MS = 6500, VD_TURN_MS = 3000, VD_REV_OK_MS = 3800, VD_REV_MS = 5000;
-const HOST = { deadline: 0, dlKey: "", total: 0, jobs: new Map(), seq: 0, qStart: 0, plans: {}, bot: { row: {}, roll: {}, plan: {}, ok: {}, last: {}, steal: {} } };
+const HOST = { deadline: 0, dlKey: "", total: 0, lead: 0, jobs: new Map(), seq: 0, qStart: 0, plans: {}, bot: { row: {}, roll: {}, plan: {}, ok: {}, last: {}, steal: {} } };
 const botSeat = s => T.seats[s].kind === "bot" || T.seats[s].away;
 const botLevel = s => T.seats[s].kind === "bot" ? T.seats[s].level : "medium";
 function job(key, ms, fn) { if (HOST.jobs.has(key)) return; HOST.jobs.set(key, setTimeout(() => { HOST.jobs.delete(key); fn(); }, ms)); }
@@ -1544,7 +1573,7 @@ function phaseMs(nominal) {   // nominal: giờ đủ của pha (vẽ thanh gi�
   if (ph === "kd_q") return KD_Q * 1000;
   if (ph === "kd_ans") return ansMs(K.q) + (MODE.kind === "online" && !botSeat(K.buzz) && K.buzz !== ME ? NET_GRACE : 0);
   if (ph === "tt_intro") return INTRO_MS;
-  if (ph === "tt_q") return TT_SEC[T.tt.qi] * 1000 + (MODE.kind === "online" ? NET_GRACE : 0);
+  if (ph === "tt_q") return ttSecOf(T, T.tt.qi) * 1000 + (MODE.kind === "online" ? NET_GRACE : 0);
   if (ph === "tt_rev") return TT_REV_MS;
   if (ph === "kd_rev") return !K.rev || K.rev.s < 0 ? REV_NONE_MS : K.rev.ok ? REV_OK_MS : REV_BAD_MS;
   const on = MODE.kind === "online", far = s => on && s >= 0 && !botSeat(s) && s !== ME ? NET_GRACE : 0;   // người ở máy khác: bù mạng
@@ -1553,7 +1582,7 @@ function phaseMs(nominal) {   // nominal: giờ đủ của pha (vẽ thanh gi�
     if (!nominal && C.hold != null && C.holdK === T.k) return Math.max(1500, C.hold);   // chạy tiếp sau khi có người đoán CNV sai
     if (ph === "cv_intro") return CV_INTRO_MS;
     if (ph === "cv_pick") return CV_PICK * 1000 + far(C.picker);
-    if (ph === "cv_q") return CV_ROW * 1000 + (on ? NET_GRACE : 0);
+    if (ph === "cv_q") return cvRowSec(cvQ(C)) * 1000 + (on ? NET_GRACE : 0);
     if (ph === "cv_cq") return (CV_ROW + readBonus(C.center.q)) * 1000 + (on ? NET_GRACE : 0);
     if (ph === "cv_buzz") return cvBuzzMs(C.len) + far(C.buzz);
     if (ph === "cv_rev" || ph === "cv_crev") return CV_REV_MS;
@@ -2057,9 +2086,12 @@ function renderPlayers() {
   if (el._sig === sig) return;
   const prev = FX.scores; FX.scores = V.score.slice();
   el._sig = sig;
+  (FX.scT || []).forEach(clearTimeout); FX.scT = [];
+  const RV = V.phase === "tt_rev" && V.tt && V.tt.rev ? V.tt.rev.res.filter(x => x.ok) : null;
   el.innerHTML = V.seats.map((p, s) => {
     let buzz = /kd_(ans|rev)/.test(V.phase) && V.kd.buzz === s;
     const d = prev && V.score[s] !== prev[s] ? V.score[s] - prev[s] : 0;
+    const ri = RV ? RV.findIndex(x => x.s === s) : -1, dl = ri >= 0 && d > 0 ? (PORTRAIT ? 1000 : 400) + ri * 1000 : 0;   // người đúng thứ i: điểm hiện sau 0,4 + i giây
     const ph = V.phase, C = V.cv, D = V.vd;
     let tk = "", out = false, star = "";
     if (buzz && ph === "kd_ans") tk = "t_buzz";
@@ -2077,16 +2109,18 @@ function renderPlayers() {
       star = `<span class="stc${D.starUsed[s] ? D.star && D.owner === s ? " on" : " used" : ""}">★</span>`;
     }
     const tag = p.away ? `<span class="tag">${tr("t_away")}</span>` : tk ? `<span class="tag${tk === "t_out" ? "" : " bz"}">${tr(tk)}</span>` : "";
-    return `<div class="pl c${s}${s === ME ? " me" : ""}${buzz ? " buzz" : ""}${out ? " out" : ""}">${star}<div class="nm">${labelOf(s)}</div><div class="sc"><span class="scw">${V.score[s]}${d ? `<span class="dpt ${d > 0 ? "up" : "dn"}">${d > 0 ? "+" + d : "−" + -d}</span>` : ""}</span></div>${tag}</div>`;
+    return `<div class="pl c${s}${s === ME ? " me" : ""}${buzz ? " buzz" : ""}${out ? " out" : ""}">${star}<div class="nm">${labelOf(s)}</div><div class="sc"><span class="scw">${dl ? `<span class="scv" data-to="${V.score[s]}" data-at="${dl}">${V.score[s] - d}</span>` : V.score[s]}${d ? `<span class="dpt ${d > 0 ? "up" : "dn"}"${dl ? ` style="animation-delay:${dl}ms;animation-fill-mode:both"` : ""}>${d > 0 ? "+" + d : "−" + -d}</span>` : ""}</span></div>${tag}</div>`;
   }).join("");
+  el.querySelectorAll(".scv").forEach(n => FX.scT.push(setTimeout(() => { n.textContent = n.dataset.to; }, +n.dataset.at)));
 }
 // nền Đỏ: mỗi phần thi random 1 trong 3 ảnh (bg, bg2, bg3), tính một lần cho mỗi (ván, phần)
+const BGDARK = [.5, .74, .5];   // độ đen phủ lên từng nền (bg2 nhiều ô sáng nên phủ đậm hơn)
 const BGS = ["bg.webp", "bg2.webp", "bg3.webp"], BGPICK = {};
 function pickBg() {
   if (!V || !V.part) return;
   const key = (V.gid || "") + "|" + V.part;
   if (!(key in BGPICK)) BGPICK[key] = Math.floor(Math.random() * BGS.length);
-  document.body.style.setProperty("--qbg", `url(${BGS[BGPICK[key]]})`);
+  document.body.style.setProperty("--qbg", `url(${BGS[BGPICK[key]]})`); document.body.style.setProperty("--qov", BGDARK[BGPICK[key]]);
 }
 function renderQ() {
   pickBg();
@@ -2098,6 +2132,7 @@ function renderQ() {
   qp.classList.toggle("cv", /^cv_/.test(V.phase));
   qp.classList.toggle("vd", /^vd_/.test(V.phase));
   qp.classList.toggle("kd", /^kd_/.test(V.phase));
+  { const m = /^(kd|cv|tt|vd)_intro$/.exec(V.phase); for (const p of ["kd", "cv", "tt", "vd"]) qp.classList.toggle("pi-" + p, !!m && m[1] === p); qp.classList.toggle("pintro", !!m && !PORTRAIT); qp.classList.toggle("pintro-m", !!m && PORTRAIT); }   // điện thoại: không dùng ảnh, chỉ hiện tên vòng
   qp.classList.toggle("tall", V.phase === "over");   // bảng điểm cuối ván cần khung cao hơn
   // "ttrev" (dòng công bố Tăng tốc hiện sau 3 giây) phải gỡ khi rời Tăng tốc: trước đây còn dính sang Về đích,
   // mọi dòng thông báo ở Về đích bị ẩn 3 giây đầu, thông báo trả lời đúng chỉ còn thấy ~0,8 giây (chủ game báo 1/12/2026)
@@ -2109,7 +2144,7 @@ function renderQ() {
   setH($("#qNum"), K.q ? qnH(K.qr, KD_QN[K.round]) : "");
   if (V.phase === "kd_intro" || V.phase === "kd_break") {
     t.className = "";
-    setH(t, `<span class="big">${tr("intro_round", K.round + 1)}</span><span class="cnt">${tr("intro_n", KD_QN[K.round])}</span><span class="sub">${tr("intro_sub")}</span>`);
+    setH(t, (V.phase === "kd_intro" ? `<span class="pno">${tr("part_no", 1)}</span><span class="big">${tr("part_kd")}</span>` : `<span class="big">${tr("intro_round", K.round + 1)}</span>`) + `<span class="cnt">${tr("intro_n", KD_QN[K.round])}</span><span class="sub">${tr("intro_sub")}</span>`);
     setH(m, "");
   } else if (K.q) {
     const L = K.q.q.length;
@@ -2145,22 +2180,30 @@ function renderQtt(t, m) {
   setH($("#qNum"), ph === "tt_intro" ? "" : qnH(T.n, T.total));
   if (ph === "tt_intro") {
     t.className = "";
-    setH(t, `<span class="big">${tr("part_tt")}</span><span class="cnt">${tr("intro_tt_n", T.total)}</span><span class="sub">${tr("intro_tt_sub")}</span>`);
+    setH(t, `<span class="pno">${tr("part_no", 3)}</span><span class="big">${tr("part_tt")}</span><span class="cnt">${tr("intro_tt_n", T.total)}</span><span class="sub">${tr("intro_tt_sub")}</span>`);
     setH(m, "");
   } else {
     const q = T.q;
     t.className = "tqt"; setH(t, q && q.t ? escH(q.t) : "");
     const u = q ? MEDIA(q.img || q.vid) : "";
-    const media = q.vid ? `<video src="${u}" autoplay muted loop playsinline onloadeddata="fitQ()"></video>` : `<img alt="" src="${u}" onload="fitQ()">`;
+    const media = q.vid ? `<video src="${u}" autoplay muted playsinline onloadeddata="fitQ()"></video>` : `<img alt="" src="${u}" onload="fitQ()">`;
     setH(m, !q ? "" : `<div class="ttwrap"><div class="ttimg">${media}</div><div class="ttres" id="ttRes"></div></div>`);
   }
   // máy tính: hết giờ thì ảnh dịch trái, bảng thứ tự gửi hiện từng dòng, rồi mới hiện đáp án (chủ game yêu cầu 1/12/2026)
   const showRes = ph === "tt_rev" && !PORTRAIT && T.rev;
-  $("#qpanel").classList.toggle("ttrev", !!(ph === "tt_rev" && !PORTRAIT));
+  $("#qpanel").classList.toggle("ttrev", ph === "tt_rev");
   const wrap = m.querySelector(".ttwrap"), rb = $("#ttRes");
+  if (ph === "tt_rev") {   // công bố: video dừng ở khung cuối (chủ game yêu cầu 1/12/2026)
+    const v = m.querySelector("video");
+    if (v && !v._held) {
+      v._held = 1; v.pause();
+      const toEnd = () => { try { if (isFinite(v.duration)) v.currentTime = Math.max(0, v.duration - 0.04); } catch (e) {} };
+      if (v.readyState >= 1) toEnd(); else v.addEventListener("loadedmetadata", toEnd, { once: true });
+    }
+  }
   if (wrap && rb) {
     wrap.classList.toggle("rev", !!showRes);
-    setH(rb, showRes ? T.rev.res.slice().sort((a, b) => (a.at - b.at) || (a.s - b.s)).concat([0, 1, 2, 3].filter(q => !T.rev.res.some(x => x.s === q)).map(q => ({ s: q, txt: "", ok: false, at: null }))).map((x, i) => `<div class="ttr${x.ok ? "" : " bad"}" style="--i:${i}"><span class="ttn pn c${x.s}">${labelOf(x.s)}</span><span class="tta">${escH(x.txt)}${mk(x.ok)}</span><span class="ttt">${x.at == null ? "" : (x.at / 1000).toFixed(2)}</span></div>`).join("") : "");
+    setH(rb, showRes ? T.rev.res.slice().sort((a, b) => (a.at - b.at) || (a.s - b.s)).concat([0, 1, 2, 3].filter(q => !T.rev.res.some(x => x.s === q)).map(q => ({ s: q, txt: "", ok: false, at: null }))).map((x, i) => `<div class="ttr${x.ok ? "" : " bad"}" style="--i:${i}"><span class="ttn pn c${x.s}">${labelOf(x.s)}</span><span class="tta">${escH(x.txt)}</span><span class="ttt">${x.at == null ? "" : (x.at / 1000).toFixed(2)}</span></div>`).join("") : "");
   }
   let st = "";
   if (ph === "tt_q") st = T.mine ? `<div>${tr("tt_sent", `<span class="tx">${escH(T.mine)}</span>`)}</div>` : `<div>${tr(PORTRAIT ? "tt_hint_t" : "tt_hint_k")}</div>`;
@@ -2169,7 +2212,7 @@ function renderQtt(t, m) {
     // đủ 4 người: đúng thì +điểm (theo thứ tự gửi), còn lại +0 (chủ game yêu cầu 1/12/2026); điện thoại xếp 2x2
     const order = good.map(x => x.s).concat([0, 1, 2, 3].filter(s => !pts.has(s)));
     const line = order.map(s => `<span class="tti"><span class="pn c${s}">${labelOf(s)}</span>${mk(pts.has(s))}<span class="${pts.has(s) ? "ok" : "zero"}">+${pts.get(s) || 0}</span></span>`).join("");
-    st = `<div class="ans">${tr("r_ans", `<b class="aok">${escH(R.ans)}</b>`)}</div><div class="tts">${line}</div>`;
+    st = PORTRAIT ? `<div class="ttm"><span class="aa">${tr("r_ans", `<b class="aok">${escH(R.ans)}</b>`)}</span><span class="mr"><span class="pn c${ME}">${labelOf(ME)}</span>${mk(pts.has(ME))}<span class="${pts.has(ME) ? "ok" : "zero"}">+${pts.get(ME) || 0}</span></span></div>` : `<div class="ans">${tr("r_ans", `<b class="aok">${escH(R.ans)}</b>`)}</div><div class="tts">${line}</div>`;
   }
   setH($("#qStatus"), st);
   const fk = t._h + "|" + m._h + "|" + PORTRAIT + "|" + innerWidth;
@@ -2187,10 +2230,11 @@ function cvGrid(C, canPick) {
   const c = C.center;
   return rows + (c ? `<div class="cvr ctr${C.cur === 4 ? " cur" : ""}${c.st === 2 ? " ok" : c.st === 3 ? " bad" : ""}"><span class="no">★</span><span class="cl">${c.a ? escH(c.a) : tr("cv_center")}</span></div>` : "");
 }
-function cvPic(C, all) {
+function cvPic(C, all, rev) {
   const open = i => all || (i === 4 ? !!C.center && C.center.st === 2 : C.rows[i].st === 2);
-  return `<div class="cvpic">${C.img ? `<img alt="" src="${MEDIA(C.img)}">` : ""}${[0, 1, 2, 3, 4].map(i => `<span class="pc p${i}${open(i) ? " open" : ""}${C.cur === i ? " cur" : ""}">${i === 4 ? "★" : i + 1}</span>`).join("")}</div>`;
+  return `<div class="cvpic">${C.img ? `<img alt="" src="${MEDIA(C.img)}">` : ""}${[0, 1, 2, 3, 4].map(i => `<span class="pc p${i}${open(i) ? " open" : ""}${(rev && !all && C.cur === i && open(i)) || (all && !(i === 4 ? !!C.center && C.center.st === 2 : C.rows[i].st === 2)) ? " late" : ""}${C.cur === i ? " cur" : ""}"><b>${i === 4 ? "★" : i + 1}</b></span>`).join("")}${C.cur >= 0 && C.cur < 4 && (!open(C.cur) || (rev && !all)) ? `<svg class="cvo${open(C.cur) ? " late" : ""}" viewBox="0 0 300 200" preserveAspectRatio="none"><polygon points="${CVO[C.cur]}"/></svg>` : ""}</div>`;
 }
+const CVO = ["2.2,2.2 147.8,2.2 147.8,53.8 87.8,53.8 87.8,97.8 2.2,97.8","152.2,2.2 297.8,2.2 297.8,97.8 215.2,97.8 215.2,53.8 152.2,53.8","2.2,102.2 87.8,102.2 87.8,148.2 147.8,148.2 147.8,197.8 2.2,197.8","215.2,102.2 297.8,102.2 297.8,197.8 152.2,197.8 152.2,148.2 215.2,148.2"];   // phần nhìn thấy của 4 miếng (khối giữa đè lên): viền vàng ôm đúng hình này
 // ô chữ vừa bề ngang khung: tính cỡ ô theo hàng dài nhất
 function cvFit() {
   const g = $("#qMedia .cvg"), pic = $("#qMedia .cvpic");
@@ -2200,8 +2244,10 @@ function cvFit() {
   const bx = Math.max(12, Math.min(PORTRAIT ? 24 : 32, Math.floor((W - (mx - 1) * gap) / mx)));
   $("#qMedia").style.setProperty("--bx", bx + "px");
 }
+const cvS = n => Math.min(Math.round(50 * (1 - Math.min(1, Math.max(0, (n - 180) / 40)))), Math.max(0, Math.round(Math.min(450, Math.max(370, innerHeight * .53)) - 385)));   // điện thoại: bớt tới 50px chiều cao khung khi câu hỏi cả bộ ngắn (câu dài nhất ≤180 ký tự, hết bớt ở 220), giữ nguyên với câu dài; chiều cao đứng yên suốt phần thi
 function renderQcv(t, m) {
   const C = V.cv, ph = V.phase;
+  if (PORTRAIT && C.qmax) $("#qpanel").style.setProperty("--cvs", cvS(C.qmax) + "px"); else $("#qpanel").style.removeProperty("--cvs");
   // điện thoại: đầu khung gọn 1 dòng (số chữ cái từng hàng đã thấy trong ô chữ)
   setH($("#qRound"), PORTRAIT ? `<b>${tr("cv_kw", C.len)}</b>` : `${tr("part_vcnv")} · <b>${tr("cv_kw", C.len)}</b>`);
   setH($("#qNum"), ph === "cv_last" ? tr("pts_n", C.pts) : C.q ? (C.cur === 4 ? tr("cv_center") : PORTRAIT ? tr("cv_row", C.cur + 1) : tr("cv_rowlen", C.cur + 1, C.rows[C.cur].len)) : "");
@@ -2209,13 +2255,13 @@ function renderQcv(t, m) {
   const wrong = C.wrong ? `<div>${C.wrong.txt ? tr("cv_wrong", pName(C.wrong.s), pTxt(C.wrong.txt)) : tr("cv_wrong0", pName(C.wrong.s))}${mk(false)}</div>` : "";
   if (ph === "cv_intro") {
     t.className = "";
-    setH(t, `<span class="big">${tr("part_vcnv")}</span><span class="cnt">${tr("cv_kw_n", C.len)}</span><span class="sub">${tr("intro_cv_sub")}</span>`);
+    setH(t, `<span class="pno">${tr("part_no", 2)}</span><span class="big">${tr("part_vcnv")}</span><span class="cnt">${tr("cv_kw_n", C.len)}</span><span class="sub">${tr("intro_cv_sub")}</span>`);
     setH(m, "");
   } else {
     const canPick = ph === "cv_pick" && C.picker === ME && !PENDING;
-    const au = C.q && C.q.m && /^cv_(q|buzz)$/.test(ph) && /\.mp3$/i.test(C.q.m) ? `<audio controls autoplay src="${MEDIA(C.q.m)}"></audio>` : "";
-    setH(m, `<div class="cvtop"><div class="cvg">${cvGrid(C, canPick)}</div>${cvPic(C, ph === "cv_end")}</div>${au}`);
-    if (ph === "cv_pick" || (ph === "cv_buzz" && !C.q)) {
+    const au = C.q && C.q.m && /^cv_(q|buzz)$/.test(ph) && /\.mp3$/i.test(C.q.m) ? `<audio controls autoplay onloadstart="this.volume=.5" src="${MEDIA(C.q.m)}"></audio>` : "";   // nhạc VCNV mặc định 50% âm lượng
+    setH(m, `<div class="cvtop"><div class="cvg">${cvGrid(C, canPick)}</div>${cvPic(C, ph === "cv_end", /^cv_c?rev$/.test(ph))}</div>${au}`);
+    if (ph === "cv_pick" || ph === "cv_buzz") {
       t.className = "";
       setH(t, `<span class="cvp">${ph === "cv_buzz" ? tr("cv_buzz_o", pName(C.buzz)) : C.picker === ME ? tr("cv_pick_me_s", CV_PICK) : tr("cv_pick_o", pName(C.picker))}</span>`);
     } else if (ph === "cv_rev" || ph === "cv_crev") {
@@ -2261,7 +2307,7 @@ function renderQvd(t, m) {
   const lock = tr(PORTRAIT ? "w_lock_t" : "w_lock_k");
   if (ph === "vd_intro") {
     t.className = "";
-    setH(t, `<span class="big">${tr("part_vd")}</span><span class="cnt">${tr("intro_vd_n")}</span><span class="sub">${tr("intro_vd_sub")}</span>`);
+    setH(t, `<span class="pno">${tr("part_no", 4)}</span><span class="big">${tr("part_vd")}</span><span class="cnt">${tr("intro_vd_n")}</span><span class="sub">${tr("intro_vd_sub")}</span>`);
   } else if (ph === "vd_turn") {
     t.className = "";
     setH(t, `<span class="big">${tr("intro_round", D.ti + 1)}</span><span class="cnt">${pName(o)}</span><span class="sub">${tr(D.ti ? "vd_turn_sub2" : "vd_turn_sub")}</span>`);
@@ -2337,6 +2383,7 @@ function ansState() {
   return { ctx: g + ph, mine: false, ph: "" };
 }
 function renderAns() {
+  $("#ansBox").style.display = V && V.phase === "over" ? "none" : "";
   const inp = $("#ansIn"), go = $("#ansGo"), a = ansState();
   const open = (a.mine && !PENDING) || !!a.hold;
   if (!open && document.activeElement === inp) inp.blur();   // người khác giành chuông: cất bàn phím
@@ -2410,11 +2457,13 @@ function updateTimers() {
   if (!V) { qb.firstChild.style.transform = "scaleX(0)"; rc.textContent = ""; return; }
   const now = performance.now(), K = V.kd;
   // thanh giờ ở đáy + số giây bên phải: đồng hồ chờ chuông / gõ đáp án
-  const dl = deadlineAt(), total = isHost() ? HOST.total : V.total;
-  const show = TIMED.includes(V.phase) && dl && total;
-  const f = show ? Math.max(0, Math.min(1, (dl - now) / total)) : 0;
-  rc.textContent = show ? Math.ceil(Math.max(0, dl - now) / 1000) : "";
+  const dl0 = deadlineAt(), lead = (isHost() ? HOST.lead : V.lead) || 0, total = (isHost() ? HOST.total : V.total) - lead;
+  const show = TIMED.includes(V.phase) && dl0 && total > 0;
+  const rem = show ? Math.max(0, Math.min(total, dl0 - now)) : 0;   // đang phát nhạc thì giữ đầy, nhạc hết mới đếm ngược
+  const f = show ? rem / total : 0;
+  rc.textContent = show ? Math.ceil(rem / 1000) : "";
   qb.firstChild.style.transform = `scaleX(${f})`;
+  qb.firstChild.style.background = show ? `hsl(${Math.round(120 * Math.min(1, Math.max(0, (f - .13) / .74)))} 78% 50%)` : "";   // xanh lá thuần 13% đầu, đỏ thuần 13% cuối, giữa chuyển dần qua vàng (chủ game yêu cầu 1/12/2026)
   qb.classList.toggle("ans", /^(kd_ans|cv_buzz|vd_sans)$/.test(V.phase));
   qb.classList.toggle("low", show && f < .3);
 }
@@ -2442,7 +2491,6 @@ function syncModeUI() {
   $$("#segVs button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.vs));
   $("#botLvs").innerHTML = PREFS.bots.map((lv, i) => `<div class="botrow"><span class="bn">${tr("bot_n", i + 1)}</span><div class="seg lvsel" data-bot="${i}">${LEVELS.map(v => `<button data-v="${v}" class="${v === lv ? "on" : ""}">${tr("lv_" + v)}</button>`).join("")}</div></div>`).join("");
   $$("#segDiff button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.diff));
-  $("#diffNote").textContent = tr("dn_" + PREFS.diff);
   $("#segParts").innerHTML = PARTS.map(p => { const ready = PART_READY.includes(p); return `<button data-v="${p}" class="${ready && PREFS.parts.includes(p) ? "on" : ""}" ${ready ? "" : "disabled"}>${tr("part_" + p)}${ready ? "" : `<small>${tr("soon")}</small>`}</button>`; }).join("");
   $$("#segNet button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.net));
   $$("#segBg button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.bg));
