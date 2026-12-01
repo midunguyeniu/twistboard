@@ -326,7 +326,7 @@
     },
     {
       // dev: đang làm, dữ liệu câu hỏi chưa lên máy chủ: trang chủ trên mạng chưa hiện game này
-      id: "road-to-olympia", dev: true, status: "live", path: "games/road-to-olympia/", thumb: "assets/thumbs/road-to-olympia.jpg",
+      id: "road-to-olympia", status: "live", path: "games/road-to-olympia/", thumb: "assets/thumbs/road-to-olympia.jpg",
       srcShort: { vi: "Câu hỏi từ wiki Olympia trên Fandom", en: "Questions from the Olympia Fandom wiki" },
       name: { vi: "Đường lên đỉnh Olympia", en: "Road to Olympia" },
       meta: { vi: "Đấu AI · Online 4 người", en: "vs AI · Online 4 players" },

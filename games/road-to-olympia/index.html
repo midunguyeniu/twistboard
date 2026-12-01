@@ -1403,7 +1403,7 @@ function vdBotSteal(G, level, rng) {
    tools/olympia/export.mjs tạo olympia.json + thư mục m/ (ảnh, nhạc). Thử ở máy thì đọc thẳng tools/olympia/public/;
    lên mạng thì đọc từ máy chủ riêng (chưa làm, xem tools/notes/olympia.md).
    ============================================================ */
-const DATA_BASE = "data/";
+const DATA_BASE = "https://twistboard-olympia.hidden-word-server.workers.dev/";
 const MEDIA = f => DATA_BASE + "m/" + f;
 let BANK = null, bankLoading = null;
 function loadBankScript() {   // mở bằng file:// thì fetch bị chặn: nạp olympia.js bằng thẻ script
