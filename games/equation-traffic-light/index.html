@@ -511,6 +511,7 @@ function enumerateAll() {
    Mọi mức không đoán lại lượt đã thử.
    - easy: chỉ nhớ ô xanh và ký hiệu vắng, bỏ qua đèn vàng. ~6 lượt. */
 const GROUP_W = [0.65, 0.15, 0.20];
+const MACH_EXP = 4;   // số mũ lớn nhất của đề do máy ra
 const ENG = { n: 0, codes: null, w: null, groups: null, byExp: null };
 const P3 = [1, 3, 9, 27, 81, 243, 729, 2187, 6561];
 function engineInit() {
@@ -518,11 +519,18 @@ function engineInit() {
   const t0 = Date.now(), { list, grp } = enumerateAll(), n = list.length;
   const codes = new Uint8Array(n * LEN), cnt = [0, 0, 0];
   for (let j = 0; j < n; j++) { const s = list[j]; for (let i = 0; i < LEN; i++) codes[j * LEN + i] = symCode(s[i]); cnt[grp[j]]++; }
-  // nhóm có ^: chọn số mũ trước (mỗi số mũ 0-9 cơ hội ngang nhau), rồi chọn đều trong số mũ đó; không thì mũ 0/1 chiếm ~2/3 đề (chủ game duyệt 30/11/2026)
-  const w = new Float64Array(n), groups = [[], [], []], byExp = Array.from({ length: 10 }, () => []);
-  for (let j = 0; j < n; j++) { groups[grp[j]].push(j); if (grp[j] === 1) byExp[+list[j][list[j].indexOf("^") + 1]].push(j); }
+  // Đề do máy ra chỉ có số mũ ≤ MACH_EXP (chủ game chọn 30/11/2026; luật vẫn cho 0-9 với đề người chơi tự viết khi online).
+  // Phép mũ cao hơn có trọng số 0: không được chọn làm đề, AI (chỉ đoán đề do máy ra) cũng không xét.
+  // Nhóm có ^: chọn số mũ trước (mỗi số mũ cơ hội ngang nhau), rồi chọn đều trong số mũ đó (chủ game duyệt 30/11/2026)
+  const expOf = s => { const k = s.indexOf("^"); return k < 0 ? -1 : +s[k + 1]; };
+  const w = new Float64Array(n), groups = [[], [], []], byExp = Array.from({ length: MACH_EXP + 1 }, () => []), cm = [0, 0, 0];
+  for (let j = 0; j < n; j++) {
+    const e = expOf(list[j]); if (e > MACH_EXP) continue;
+    groups[grp[j]].push(j); cm[grp[j]]++;
+    if (grp[j] === 1) byExp[e].push(j);
+  }
   const expL = byExp.filter(b => b.length);
-  for (let j = 0; j < n; j++) if (grp[j] !== 1) w[j] = GROUP_W[grp[j]] / cnt[grp[j]];
+  for (const g of [0, 2]) for (const j of groups[g]) w[j] = GROUP_W[g] / cm[g];
   for (const b of expL) for (const j of b) w[j] = GROUP_W[1] / expL.length / b.length;
   Object.assign(ENG, { n, codes, w, groups: groups.map(g => Int32Array.from(g)), byExp: expL.map(b => Int32Array.from(b)) });
   return { n, ms: Date.now() - t0 };
@@ -587,12 +595,12 @@ function enginePick(level, hist, rnd) {
   const cands = [];
   if (level === "hard") {
     const H = hist.map(([g, f]) => [strCodes(g), fbStrIdx(f)]);
-    for (let j = 0; j < ENG.n; j++) { let ok = true; for (const [gc, c] of H) if (fbIdx(gc, j) !== c) { ok = false; break; } if (ok) cands.push(j); }
+    for (let j = 0; j < ENG.n; j++) { if (!ENG.w[j]) continue; let ok = true; for (const [gc, c] of H) if (fbIdx(gc, j) !== c) { ok = false; break; } if (ok) cands.push(j); }
     if (!cands.length) return engineAnswer(rnd);
     return engStr(entropyPick(cands, rnd));
   }
   const K = knowledge(hist, level === "medium"), tried = new Set(hist.map(h => h[0]));   // không đoán lại lượt đã thử
-  for (let j = 0; j < ENG.n; j++) if (fitsK(j, K) && !tried.has(engStr(j))) cands.push(j);
+  for (let j = 0; j < ENG.n; j++) if (ENG.w[j] && fitsK(j, K) && !tried.has(engStr(j))) cands.push(j);
   if (!cands.length) return engineAnswer(rnd);
   return engStr(wpick(cands, rnd));
 }
@@ -659,7 +667,7 @@ vi: {
   lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
   lvn_easy: "Chỉ để ý đèn xanh và đèn đỏ, hay quên đèn vàng. Thường cần 4-8 lượt, thỉnh thoảng không giải ra.",
   lvn_medium: "Dùng đủ cả ba màu đèn nhưng suy luận chưa thật kỹ. Thường cần 3-5 lượt.",
-  lvn_hard: "Xét hết 442.485 phép tính hợp lệ, chọn lượt đoán loại được nhiều nhất. Thường giải trong 3-4 lượt.",
+  lvn_hard: "Xét hết 440.483 phép tính có thể làm đề, chọn lượt đoán loại được nhiều nhất. Thường giải trong 3-4 lượt.",
   you: "Bạn", ai: "AI", opp: "Đối thủ", who_ai: "AI", who_opp: "Đối thủ",
   ps_idle: "Chưa bắt đầu", ps_write: "Đang viết phép tính…", ps_locked: "Đã khoá phép tính",
   ps_turn: "Lượt {0}/10", ps_solved: "Đã giải ra ở lượt {0} · {1}", ps_full: "Hết 10 lượt", ps_time: "Hết giờ sau {0} lượt", ps_unsolved: "Chưa giải ra · {0} lượt", ps_gave: "Đã bỏ cuộc sau {0} lượt",
@@ -740,7 +748,7 @@ en: {
   lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
   lvn_easy: "Only pays attention to green and red lights and tends to forget yellows. Usually needs 4-8 guesses and sometimes fails.",
   lvn_medium: "Uses all three colours but doesn't reason very carefully. Usually needs 3-5 guesses.",
-  lvn_hard: "Checks all 442,485 valid equations and picks the guess that rules out the most. Usually solves it in 3-4.",
+  lvn_hard: "Checks all 440,483 possible equations and picks the guess that rules out the most. Usually solves it in 3-4.",
   you: "You", ai: "AI", opp: "Opponent", who_ai: "The AI", who_opp: "Your opponent",
   ps_idle: "Not started", ps_write: "Writing an equation…", ps_locked: "Equation locked",
   ps_turn: "Guess {0}/10", ps_solved: "Solved on guess {0} · {1}", ps_full: "Out of guesses", ps_time: "Out of time after {0} guesses", ps_unsolved: "Not solved · {0} guesses", ps_gave: "Gave up after {0} guesses",

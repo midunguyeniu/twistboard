@@ -324,7 +324,17 @@
       tagline: { vi: "Gợi ý đủ gần mà không lộ từ, đoán từ đối thủ qua % giống", en: "Hint close without giving it away; guess theirs from similarity" },
       tags: ["puzzle", "online", "ai"], aliases: ["hidden word","doan tu an","tu an","doan tu","word","goi y","semantle","devils plan","do tri","puzzle"],
     },
+    {
+      // dev: đang làm, dữ liệu câu hỏi chưa lên máy chủ: trang chủ trên mạng chưa hiện game này
+      id: "road-to-olympia", dev: true, status: "live", path: "games/road-to-olympia/", thumb: "assets/thumbs/road-to-olympia.jpg",
+      srcShort: { vi: "Câu hỏi từ wiki Olympia trên Fandom", en: "Questions from the Olympia Fandom wiki" },
+      name: { vi: "Đường lên đỉnh Olympia", en: "Road to Olympia" },
+      meta: { vi: "Đấu AI · Online 4 người", en: "vs AI · Online 4 players" },
+      tagline: { vi: "Bấm chuông giành quyền trả lời, leo lên đỉnh Olympia", en: "Buzz first, answer right, climb to the summit" },
+      tags: ["puzzle", "online", "ai"], aliases: ["duong len dinh olympia","olympia","road to olympia","do vui","doan chu","kien thuc","quiz","trivia","bam chuong","puzzle"],
+    },
   ];
+  const DEV_HOST = location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const CATS = [
     { id: "all", fill: "blue", icon: "grid" },
     { id: "caro", icon: "xo", ic: "ic-blue" },
@@ -670,11 +680,12 @@
       const q = fold(homeState.q);
       const match = g => (homeState.cat === "all" || g.tags.includes(homeState.cat)) &&
         (!q || [g.name.vi, g.name.en, ...g.aliases].some(s => fold(s).includes(q)));
-      const list = GAMES.filter(match);
+      const SHOWN = GAMES.filter(g => !g.dev || DEV_HOST);   // dev: true = game đang làm, chỉ hiện khi chạy ở máy (localhost/file)
+      const list = SHOWN.filter(match);
       const catX = (main.querySelector(".tb-cats") || {}).scrollLeft || 0;   // giữ vị trí cuộn ngang của thanh danh mục (điện thoại) khi vẽ lại
       main.innerHTML = `
         <nav class="tb-card tb-cats" aria-label="categories">${CATS.map(c => {
-          const n = c.id === "all" ? GAMES.length : GAMES.filter(g => g.tags.includes(c.id)).length;
+          const n = c.id === "all" ? SHOWN.length : SHOWN.filter(g => g.tags.includes(c.id)).length;
           return `<button type="button" class="tb-chip${homeState.cat === c.id ? " on" : ""}" data-cat="${c.id}"><span class="ic ${c.ic || ""}">${ICON[c.icon]}</span>${c.id === "all" ? `<span class="lg">${t("cat_all")}</span><span class="sm">${t("cat_all_s")}</span>` : t("cat_" + c.id)}<span class="n">${n}</span></button>`;
         }).join("")}</nav>
         <section class="tb-section">
