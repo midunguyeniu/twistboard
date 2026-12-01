@@ -2630,7 +2630,7 @@ $("#overNew").onclick = () => {
 // iPhone: ô <input> làm hiện thanh ^ v ✓ phía trên bàn phím (chủ game muốn bỏ, 1/12/2026). Trên iOS đổi ô gõ thành vùng soạn thảo (contenteditable)
 // thì thanh này không hiện. Giả lập .value / .disabled / .placeholder để phần còn lại của game không phải đổi; máy khác giữ <input>. ?ce=1 để thử trên máy tính.
 (function () {
-  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) || /[?&]ce=1/.test(location.search);
+  const ios = /[?&]ce=1/.test(location.search);   // đã thử trên iPhone thật (1/12/2026): thanh ^ v ✓ vẫn hiện, nên tắt; chỉ còn bật bằng ?ce=1
   const el = document.getElementById("ansIn"); if (!ios || !el) return;
   const d = document.createElement("div");
   d.id = "ansIn"; d.className = "ce"; d.contentEditable = "false";
@@ -2648,6 +2648,29 @@ $("#overNew").onclick = () => {
   d.addEventListener("beforeinput", e => { if (e.inputType === "insertParagraph" || e.inputType === "insertLineBreak") { e.preventDefault(); doSubmit(); } });
   d.addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData.getData("text/plain") || "").replace(/\s+/g, " ")); });
   el.replaceWith(d);
+})();
+// Điện thoại: chạm ô gõ thì nhớ vị trí cuộn; chạm ra ngoài (không phải kéo cuộn) thì cất bàn phím và cuộn về đúng chỗ cũ (chủ game yêu cầu 1/12/2026).
+// iOS không tự cất bàn phím khi chạm ra ngoài ô, và có lúc không trả lại vị trí cuộn.
+(function () {
+  const inp = document.getElementById("ansIn"); if (!inp) return;
+  let saveY = null, t0 = null;
+  const remember = () => { if (saveY === null) saveY = window.scrollY; };
+  inp.addEventListener("touchstart", remember, { passive: true });
+  inp.addEventListener("focus", () => setTimeout(remember, 0));
+  inp.addEventListener("blur", () => {
+    if (saveY === null) return;
+    const y = saveY; saveY = null;
+    [60, 350].forEach(ms => setTimeout(() => { if (document.activeElement !== inp && Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); }, ms));
+  });
+  document.addEventListener("touchstart", e => { t0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.target } : null; }, { passive: true });
+  document.addEventListener("touchend", e => {
+    const s = t0; t0 = null;
+    if (!s || document.activeElement !== inp) return;
+    const c = e.changedTouches[0];
+    if (Math.abs(c.clientX - s.x) > 10 || Math.abs(c.clientY - s.y) > 10) return;   // kéo cuộn: giữ bàn phím
+    if (s.t.closest && s.t.closest("#ansBox, #ctrl")) return;   // ô gõ, nút Trả lời, chuông
+    inp.blur();
+  }, { passive: true });
 })();
 $("#ansIn").oninput = e => doDraft(e.target.value);
 $("#ansIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); doSubmit(); } };
