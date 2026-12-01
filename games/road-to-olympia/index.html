@@ -2659,7 +2659,7 @@ $("#overNew").onclick = () => {
   inp.addEventListener("focus", () => setTimeout(remember, 0));
   inp.addEventListener("blur", () => {
     if (saveY === null) return;
-    const y = saveY; saveY = null;
+    const y = saveY; saveY = null; document.body.style.paddingBottom = "";
     [60, 350].forEach(ms => setTimeout(() => { if (document.activeElement !== inp && Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); }, ms));
   });
   // bàn phím mở: iOS đẩy trang lên dư (hở khoảng trống giữa ô gõ và bàn phím, câu hỏi bị trượt khỏi màn, chủ game báo 1/12/2026).
@@ -2668,7 +2668,12 @@ $("#overNew").onclick = () => {
   const fit = () => {
     if (!vv || document.activeElement !== inp) return;   // iOS Safari: bàn phím mở thì innerHeight cũng co lại bằng vv.height (đo trên iPhone thật 1/12/2026: 450/450), nên không dùng 2 số này để đoán có bàn phím
     const d = document.getElementById("ansBox").getBoundingClientRect().bottom - (vv.offsetTop + vv.height - 12);
-    if (Math.abs(d) > 2) { window.__fits = (window.__fits | 0) + 1; window.scrollBy(0, d); }
+    if (Math.abs(d) > 2) {
+      window.__fits = (window.__fits | 0) + 1;
+      const room = document.documentElement.scrollHeight - innerHeight - scrollY;   // trang không đủ chỗ cuộn xuống (Chrome iPhone: bàn phím che ô gõ, scrollY 0): thêm đệm dưới, bỏ khi cất bàn phím
+      if (d > room) document.body.style.paddingBottom = ((parseFloat(getComputedStyle(document.body).paddingBottom) || 0) + d - room + 2) + "px";
+      window.scrollBy(0, d);
+    }
   };
   if (vv && /[?&]dbg=1/.test(location.search)) {   // bảng số liệu để chụp màn hình gửi lại khi chỉnh vị trí trên iPhone: mở trang với ?dbg=1
     const o = document.createElement("div");
@@ -2677,11 +2682,14 @@ $("#overNew").onclick = () => {
     const upd = () => { o.style.transform = `translate(${Math.round(vv.offsetLeft)}px,${Math.round(vv.offsetTop)}px)`; const b = document.getElementById("ansBox").getBoundingClientRect(); o.textContent = `vv.h ${Math.round(vv.height)} vv.top ${Math.round(vv.offsetTop)}\ninnerH ${innerHeight} scrollY ${Math.round(scrollY)}\nbox.bottom ${Math.round(b.bottom)} focus ${document.activeElement === inp}\nd ${Math.round(b.bottom - (vv.offsetTop + vv.height - 12))} lần chỉnh ${window.__fits | 0}`; };
     ["resize", "scroll"].forEach(ev => { vv.addEventListener(ev, upd); addEventListener(ev, upd); }); inp.addEventListener("focus", upd); setInterval(upd, 400);
   }
-  let fitT = 0;
-  const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fit, 120); };
-  if (vv && matchMedia("(pointer:coarse)").matches) {
-    vv.addEventListener("resize", fitSoon); addEventListener("resize", fitSoon);
-    inp.addEventListener("focus", () => [250, 600, 1100].forEach(ms => setTimeout(fit, ms)));
+  // Chỉnh ngay trong từng khung hình khi iOS đang đẩy trang (không chờ 120 ms như trước: chủ game thấy trang về đúng chỗ rất chậm), chỉ trong 1,5 giây sau khi chạm ô gõ để không giành cuộn với người dùng.
+  let fitUntil = 0, fitRaf = 0;
+  const fitSoon = () => { if (performance.now() > fitUntil || fitRaf) return; fitRaf = requestAnimationFrame(() => { fitRaf = 0; fit(); }); };
+  const fitStart = () => { fitUntil = performance.now() + 1500; fitSoon(); };
+  if (vv && (navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches)) {   // Chrome iPhone báo pointer:fine nên cũng xét maxTouchPoints
+    vv.addEventListener("resize", fitSoon); vv.addEventListener("scroll", fitSoon); addEventListener("resize", fitSoon);
+    inp.addEventListener("focus", fitStart); inp.addEventListener("touchstart", fitStart, { passive: true });
+    [300, 700, 1200].forEach(ms => inp.addEventListener("focus", () => setTimeout(fit, ms)));   // dự phòng nếu không có sự kiện co giãn
   }
   document.addEventListener("touchstart", e => { t0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.target } : null; }, { passive: true });
   document.addEventListener("touchend", e => {
@@ -2721,7 +2729,11 @@ document.addEventListener("keydown", e => {
   else if (V.phase === "cv_pick" && V.cv.picker === ME && /^[1-4]$/.test(e.key)) doPick(+e.key - 1);
 });
 let fitT = 0;
-window.addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => { fit(); $("#ctrl")._sig = null; render(); }, 80); });
+let rzW = innerWidth;
+window.addEventListener("resize", () => {
+  if (innerWidth === rzW && document.activeElement && document.activeElement.id === "ansIn") return;   // bàn phím mở/đóng chỉ đổi chiều cao: không vẽ lại cả màn (vẽ lại làm trang nhảy vị trí)
+  rzW = innerWidth; clearTimeout(fitT); fitT = setTimeout(() => { fit(); $("#ctrl")._sig = null; render(); }, 80);
+});
 window.addEventListener("beforeunload", () => { if (NET.role) netClose(true); });
 
 window.game = { pickMix, tierOf, get T() { return T; }, get V() { return V; }, get MODE() { return MODE; }, NET, HOST, startBotGame, viewFor, hostUpdate, loadBank, rules: { kdBuzz, kdSubmit, kdNoBuzz, grade, normAns, rowGrade, actBuzz, actSubmit, cvPick, vdPkg, vdStar, onTimeout } };
