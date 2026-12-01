@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<html lang="vi" data-tb-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đường lên đỉnh Olympia · Twistboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Twistboard">
+<link rel="stylesheet" href="../../assets/platform.css">
+<script src="../../assets/platform.js"></script>
+<style>
+:root{
+  --bg:var(--tb-bg); --panel:var(--tb-surface); --line:var(--tb-border); --text:var(--tb-text); --muted:var(--tb-muted);
+  --btn:#fff; --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
+  /* sân khấu đố vui: xanh dương đậm, chữ trắng; điểm nhấn vàng */
+  --sky:#1d4fa8; --sky-2:#163d86; --sky-3:#0f2d66; --ink:#13213d; --glow:#ffd54a;
+  --ok:#2e8b4a; --bad:#d33c32;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--tb-font);min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;transition:transform .12s ease-out,background-color .15s,filter .15s,opacity .15s}
+#app{max-width:1200px;margin:0 auto;padding:14px 14px 6px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{margin:0;font-family:var(--tb-font-brand);font-size:26px;line-height:1.1}
+.brand span{color:var(--muted);font-size:13.5px;font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--btn);color:var(--text);border:1.5px solid var(--btn-line);border-radius:10px;padding:8px 15px;font-size:14px;font-weight:800;cursor:pointer}
+.btn:hover{background:var(--btn-hover)}
+.btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.btn.primary{background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent}
+.btn.primary:hover{background:var(--tb-primary-hover)}
+
+.note{color:var(--muted);font-size:12.5px}
+
+/* ---------- BÀN CHƠI: xếp dọc (4 người → câu hỏi → ô đáp án → nút) ---------- */
+#app{max-width:860px}
+#stage{display:flex;flex-direction:column;gap:12px;user-select:none;-webkit-user-select:none}
+/* 4 người dàn hàng ngang: chỉ tên + điểm */
+#players{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pl{position:relative;padding:9px 8px 7px;border-radius:14px;background:var(--panel);border:2px solid var(--line);box-shadow:var(--tb-shadow);text-align:center;min-width:0;transition:border-color .2s,box-shadow .2s,background-color .2s}
+.pl .nm{font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.pl .sc{font-family:var(--tb-font-brand);font-weight:800;font-size:32px;line-height:1.05;font-variant-numeric:tabular-nums}
+.pl.me{background:#fffbea;border-color:#f0d27a}
+.pl.buzz{border-color:var(--pl);box-shadow:0 0 0 3px var(--pa);background:var(--pt)}
+/* +10 / −5 bay lên ngay bên phải số điểm */
+.pl .scw{position:relative;display:inline-block}
+.pl .dpt{position:absolute;left:100%;top:50%;margin-left:5px;margin-top:-11px;font-family:var(--tb-font-brand);font-weight:800;font-size:20px;line-height:1;white-space:nowrap;pointer-events:none;animation:dpt 1.8s ease-out forwards;text-shadow:0 1px 0 #fff}
+.pl .dpt.up{color:var(--ok)} .pl .dpt.dn{color:var(--bad)}
+@keyframes dpt{0%{opacity:0;transform:translateY(6px) scale(.6)}15%{opacity:1;transform:translateY(-4px) scale(1.15)}30%{transform:translateY(-4px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+.pl .tag{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);font-size:10.5px;font-weight:900;padding:1px 8px;border-radius:999px;white-space:nowrap;background:#1d2330;color:#fff;z-index:2}
+.pl .tag.bz{background:var(--pl);color:#fff}
+.av{--av:30px;width:var(--av);height:var(--av);flex:none;position:relative}
+.av .bot{position:absolute;right:-5px;bottom:-4px;width:14px;height:14px;border-radius:50%;background:#1d2330;display:grid;place-items:center}
+.av .bot svg{width:9px;height:9px;color:#fff}
+.av .bot.lv-easy{background:#e8b000} .av .bot.lv-medium{background:#3d8bff} .av .bot.lv-hard{background:#d9362b}
+.youtag{font-weight:700;opacity:.6;white-space:nowrap}
+/* mỗi ghế một màu: --pl trên nền sáng (thẻ người chơi), --pd trên nền xanh đậm (dòng trạng thái) */
+/* --pk: bóng đậm dưới nút chuông, --pa: vòng sáng quanh thẻ người bấm chuông, --pt: nền thẻ lúc bấm chuông */
+.c0{--pl:#2a52d4;--pd:#93b2ff;--pk:#1b3a9c;--pa:rgba(42,82,212,.32);--pt:#e6edff}
+.c1{--pl:#c92f8c;--pd:#ff8fd0;--pk:#8e1f62;--pa:rgba(201,47,140,.32);--pt:#fde7f3}
+.c2{--pl:#0a86b8;--pd:#5fe0ff;--pk:#065c80;--pa:rgba(10,134,184,.32);--pt:#e2f3fb}
+.c3{--pl:#7a4bd6;--pd:#c7a4ff;--pk:#54309c;--pa:rgba(122,75,214,.32);--pt:#efe8fc}
+.pl{border-top:5px solid var(--pl)}
+.pl.me:not(.buzz){border-top-color:var(--pl)}
+.pl .nm{color:var(--pl)}
+.pn{color:var(--pd);font-weight:900}
+.pn .youtag{opacity:.75}
+.tx{color:var(--glow);font-weight:900;font-size:18px}
+
+/* màn câu hỏi */
+#qpanel{border-radius:16px;box-shadow:var(--tb-shadow);background:linear-gradient(160deg,var(--sky),var(--sky-3));color:#fff;padding:14px 18px 16px;height:380px;display:flex;flex-direction:column;gap:10px;position:relative}
+#qhead{display:flex;align-items:center;gap:10px;font-weight:900;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:#cfe0ff}
+#qhead b{color:var(--glow)}
+#qRound{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qNum{flex:none;white-space:nowrap}
+#qhead .sp{flex:1}
+#qtrow{display:flex;align-items:center;gap:10px;flex:none;height:22px}
+#qtrow .bar{flex:1}
+#rclock{font-family:var(--tb-font-brand);font-size:20px;font-weight:800;line-height:1;color:#fff;font-variant-numeric:tabular-nums;min-width:24px;text-align:right}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--glow);border-radius:999px;transform-origin:left;transition:transform .1s linear}
+#qBody{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center;min-height:0;overflow:hidden;padding-top:12px}
+#qText{font-size:22px;font-weight:800;line-height:1.4;max-width:860px;text-wrap:pretty}
+#qText .big{font-family:var(--tb-font-brand);font-size:40px;line-height:1.1;color:var(--glow)}
+#qText .big{display:block}
+#qText .cnt{display:block;font-family:var(--tb-font-brand);font-size:22px;line-height:1.2;color:#fff;margin-top:2px}
+#qpanel.tall{height:540px}
+body.portrait #qpanel.tall{height:480px}
+#qText.ov{max-width:none;width:100%}
+.ovl{list-style:none;margin:16px auto 0;padding:0;max-width:430px;display:flex;flex-direction:column;gap:7px;text-align:left}
+.ovl li{display:grid;grid-template-columns:28px 40px 1fr auto;align-items:center;gap:8px;padding:7px 14px;border-radius:12px;background:rgba(255,255,255,.1)}
+.ovl li.me{background:rgba(255,200,61,.2);box-shadow:inset 0 0 0 2px #ffc83d}
+.ovl .plc{font-family:var(--tb-font-brand);font-size:22px;color:var(--glow);text-align:center}
+.ovl .nm{font-weight:900;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovl b{font-family:var(--tb-font-brand);font-size:24px;color:#fff}
+#qText .sub{display:block;font-size:14px;font-weight:700;color:#cfe0ff;margin-top:6px}
+#qMedia :is(img,video){max-width:100%;max-height:170px;border-radius:10px;display:block;background:#fff}
+#qpanel.tt{height:560px}
+#qpanel.tt #qStatus{height:5.4em}
+/* Tăng tốc: ảnh/video chiếm hết phần trống của khung */
+#qpanel.tt #qBody{padding-top:0;gap:0;justify-content:stretch}
+#qpanel.tt #qText:empty{display:none}
+#qpanel.tt #qText:not(.tqt){margin:auto}
+#qpanel.tt #qMedia:empty{display:none}
+#qpanel.tt #qText.tqt{flex:none;font-size:24px;line-height:1.3;max-width:none;padding:2px 6px 10px;min-height:2.6em;display:flex;align-items:center;justify-content:center}
+#qpanel.tt #qMedia{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:stretch}
+.ttwrap{flex:1;min-width:0;display:flex;align-items:stretch;justify-content:center}
+.ttimg{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center}
+.ttres{flex:0 0 auto;width:0;margin-left:0;overflow:hidden;opacity:0;display:flex;flex-direction:column;justify-content:center;gap:8px;transition:width .35s ease,margin-left .35s ease,opacity .3s ease}
+.ttwrap.rev .ttres{width:350px;margin-left:22px;opacity:1}
+.ttr{flex:none;display:grid;grid-template-columns:132px 1fr 52px;align-items:center;gap:6px;min-height:58px;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.1);opacity:0;transform:translateX(26px);animation:ttin .25s ease forwards;animation-delay:calc(.35s + var(--i) * .4s)}
+.ttr.bad{animation:ttin .25s ease forwards,ttgrey .4s ease forwards;animation-delay:calc(.35s + var(--i) * .4s),3s}
+.ttn{font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tta{font-weight:900;font-size:18px;line-height:1.2;color:#ffc83d;text-align:center;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ttt{font-weight:900;font-size:17px;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+@keyframes ttin{to{opacity:1;transform:none}}
+@keyframes ttgrey{to{opacity:.38;filter:grayscale(1)}}
+@keyframes ttfade{from{opacity:0}to{opacity:1}}
+#qpanel.ttrev #qStatus>*{opacity:0;animation:ttfade .4s ease 3s forwards}
+#qpanel.tt #qMedia :is(img,video){max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;min-height:0}
+/* dấu đúng / sai cạnh câu trả lời được công bố: tròn xanh lá ✓, tròn đỏ ✗ (chủ game yêu cầu 1/12/2026) */
+.mk{display:inline-block;margin:0 1px 0 5px;font-size:.92em;line-height:1;font-style:normal;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.tta .mk{opacity:0;animation:ttfade .3s ease 3s forwards}
+#qStatus .wr{font-size:13px;font-weight:700;color:#ffb3aa}
+#ctrl.empty{min-height:0}
+#qMedia audio{width:min(360px,100%)}
+#qTimer{height:8px}
+#qTimer.ans i{background:#7ef0a6}
+#qTimer.low i{background:#ff7a6b}
+
+/* dòng trạng thái dưới câu hỏi: ai đang trả lời, kết quả, đáp án */
+#qStatus{flex:none;height:3em;display:flex;flex-direction:column;justify-content:center;overflow:hidden;text-align:center;font-weight:800;font-size:15.5px;line-height:1.45;color:#dfe9ff}
+#qStatus .tts{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px}
+#qStatus .zero{color:#aebfe6}
+#qStatus .ok{color:#7ef0a6} #qStatus .bad{color:#ff7b70}
+#qStatus .ans b{color:var(--glow);font-size:18px}
+#qStatus .ans b.aok{color:#ff9a3c}
+#qStatus .ans .ok,#qStatus .ans .bad{font-size:17px;font-weight:900;margin-left:4px}
+/* ô nhập đáp án */
+#ansBox{display:flex;gap:8px}
+#ansIn{flex:1;min-width:0;font:inherit;font-size:20px;font-weight:800;padding:11px 14px;border-radius:12px;border:2.5px solid var(--tb-orange);background:#fff;color:var(--text);outline:none;user-select:text;-webkit-user-select:text}
+/* "Phím Enter" dưới nút Trả lời (máy tính), giống "Phím Space" dưới chuông */
+.ansgo{position:relative;display:flex}
+.ansgo .hb{flex:1}
+.ansgo .kbd{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;line-height:1;font-size:11px}
+.ansgo .kbd kbd{padding:0 5px}
+
+body.portrait .ansgo .kbd{display:none}
+#ansIn:disabled{border-color:var(--line);background:var(--field);color:var(--muted)}
+#ansIn::placeholder{font-size:15px;font-weight:700;color:var(--muted)}
+/* hàng nút: bấm chuông (sau này: chọn Ngôi sao hy vọng) */
+#ctrl{display:flex;flex-direction:column;align-items:center;gap:12px;min-height:70px;justify-content:center}
+.bell{width:min(320px,100%);padding:14px 20px;border-radius:999px;border:none;background:var(--pl,var(--bad));color:#fff;font-family:var(--tb-font-brand);font-size:22px;font-weight:800;letter-spacing:.04em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 5px 0 var(--pk,#9e2219)}
+.bell:hover:not(.off){filter:brightness(1.06)}
+.bell:active:not(.off){transform:translateY(3px);box-shadow:0 2px 0 var(--pk,#9e2219)}
+.bell.off{background:#c9cdd6;box-shadow:0 5px 0 #a7acb8;cursor:not-allowed}
+.bell svg{width:26px;height:26px}
+.kbd{font-size:11.5px;font-weight:800;color:var(--muted)}
+.kbd kbd{font-family:inherit;margin:0 2px;padding:1px 6px;border-radius:6px;border:1.5px solid var(--btn-line);background:#fff}
+.hb{padding:11px 18px;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;border:2.5px solid var(--tb-orange);background:var(--tb-orange);color:#fff;font-family:var(--tb-font-brand);letter-spacing:.02em}
+.hb.ghost{background:#fff;color:#e07a00}
+.hb:hover:not(:disabled){filter:brightness(1.05)}
+.hb:disabled{opacity:.35;cursor:not-allowed}
+.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ---------- MODAL ---------- */
+.modal{position:fixed;inset:0;background:rgba(20,25,40,.5);display:grid;place-items:center;z-index:50;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:20px 24px;box-shadow:var(--tb-shadow-lg);position:relative}
+.card h2{margin:0 0 10px;font-family:var(--tb-font-brand);font-size:26px;line-height:1.15}
+.card h3{margin:16px 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.card p,.card li{font-size:14.5px;line-height:1.55}
+.card ul{margin:6px 0;padding-left:20px}
+.card .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;align-items:center}
+.credit{margin-right:auto}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;background:var(--btn);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-weight:800;cursor:pointer}
+.seg button:hover{background:var(--btn-hover)}
+.seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
+.seg.small button{min-width:0;padding:7px 8px}
+:is(.lvsel,#segBotLv) button{letter-spacing:-1px;white-space:nowrap;min-width:0}
+:is(.lvsel,#segBotLv) button[data-v="easy"]{border-color:#ffd24a}
+:is(.lvsel,#segBotLv) button[data-v="medium"]{border-color:#3d8bff}
+:is(.lvsel,#segBotLv) button[data-v="hard"]{border-color:#e5453b}
+:is(.lvsel,#segBotLv) button.on[data-v="easy"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+:is(.lvsel,#segBotLv) button.on[data-v="medium"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
+:is(.lvsel,#segBotLv) button.on[data-v="hard"]{background:#e5453b;border-color:#e5453b;color:#fff}
+/* mỗi AI Bot một dòng chọn mức */
+.botrow{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.botrow .bn{flex:0 0 72px;font-weight:900;font-size:14px;white-space:nowrap}
+.botrow .seg{flex:1;flex-wrap:nowrap}
+.botrow .seg button{padding:8px 6px}
+/* phần thi: chọn nhiều; phần chưa làm thì mờ */
+#segParts button{min-width:0;flex:1 1 calc(25% - 8px);line-height:1.25}
+#segParts button small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+#segParts button:disabled{opacity:.5;cursor:not-allowed}
+@media (max-width:720px){#segParts button{flex:1 1 calc(50% - 8px)}}
+.field{width:100%;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:15px}
+.netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.netrow .seg{flex:2 1 240px}
+#joinCode{flex:1 1 140px;min-width:0;letter-spacing:.2em;text-transform:uppercase;text-align:center;font-size:18px}
+#joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
+.netcode{font-family:var(--tb-font-brand);font-size:42px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--gold-ink);margin:2px 0 8px;user-select:all;text-align:center}
+.netlink{display:flex;gap:8px}
+.netlink input{flex:1;min-width:0;background:var(--field);color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px}
+#mLobby .card{max-width:520px}
+.lseats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lseats li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:var(--field);border:1px solid var(--line);min-height:44px}
+.lseats li .av{--av:30px}
+.lseats li .av .bot{width:15px;height:15px}
+.lseats li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lseats li small{color:var(--muted);font-weight:800;font-size:12px}
+.lseats li button{border:none;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
+.lseats li button.lv{border:1.5px solid var(--btn-line);background:#fff;border-radius:8px;font-size:12px;padding:3px 9px;font-weight:800;cursor:pointer;color:var(--text);line-height:1.3}
+.lseats li.empty{justify-content:center;color:var(--muted);font-size:13px;border-style:dashed;background:none}
+.addbot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.addbot .seg{flex:1}
+#addBot:disabled,#segBotLv button:disabled{opacity:.45;cursor:not-allowed}
+#netMsg,#lobbyMsg{color:var(--muted);margin:12px 0 0;text-align:center}
+.over-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.over-list li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--field);font-weight:800}
+.over-list li .plc{font-family:var(--tb-font-brand);font-size:20px;width:26px;color:var(--gold-ink)}
+.over-list li .av{--av:28px}
+.over-list li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.over-list li b{font-family:var(--tb-font-brand);font-size:19px}
+.over-list li.me{background:#fffbea;border:1.5px solid var(--gold)}
+
+body.portrait #app{padding:8px 8px 24px}
+body.portrait .brand{display:none}
+body.portrait .top{margin-bottom:8px}
+body.portrait .actions{width:100%}
+body.portrait .actions .btn{padding:7px 11px;font-size:13px}
+body.portrait #stage{gap:10px}
+body.portrait #players{gap:5px}
+body.portrait .pl{padding:7px 4px 5px;border-radius:12px}
+body.portrait .pl .nm{font-size:12px}
+body.portrait .pl .sc{font-size:25px}
+body.portrait .pl .dpt{font-size:16px;margin-left:3px;margin-top:-9px}
+body.portrait .youtag{display:none}
+body.portrait #qStatus .youtag{display:inline}
+body.portrait #qpanel{padding:10px 12px 10px;gap:8px;height:clamp(240px,33svh,300px)}
+body.portrait #qText{font-size:18px}
+body.portrait #qMedia :is(img,video){max-height:150px}
+body.portrait #qpanel.tt{height:clamp(350px,50svh,450px)}
+body.portrait #qpanel.tt #qStatus{height:5.2em}
+body.portrait #qpanel.tt #qText.tqt{font-size:17px;padding-bottom:6px}
+body.portrait #qpanel.tt #qMedia :is(img,video){max-height:100%}
+body.portrait #qStatus{font-size:13.5px;height:4.2em;line-height:1.4;justify-content:flex-end;padding-bottom:2px}
+body.portrait #qStatus .tx{font-size:15px}
+body.portrait #qStatus .tts{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;width:100%;max-width:340px;margin:0 auto}
+body.portrait #qStatus .tti{text-align:center;white-space:nowrap}
+body.portrait #qStatus .ans b{font-size:15.5px}
+body.portrait #qStatus .ans .ok,body.portrait #qStatus .ans .bad{font-size:15px}
+body.portrait #ansIn{font-size:18px;padding:10px 10px}
+body.portrait .hb{padding:10px 12px;font-size:15px}
+
+/* ---------- VƯỢT CHƯỚNG NGẠI VẬT: ô chữ 4 hàng ngang + hình 5 miếng ghép, câu hỏi bên dưới ---------- */
+#qpanel.cv{height:490px}
+#qpanel.cv #qBody{padding-top:4px;gap:10px}
+#qpanel.cv #qMedia{order:-1;width:100%;flex:none}
+#qpanel.cv #qText{font-size:20px}
+#qpanel.cv #qText .big{font-size:1.7em}
+#qText.wide{width:100%}
+#qpanel.cv #qMedia audio{display:block;margin:8px auto 0}
+.cvtop{display:flex;align-items:center;justify-content:center;gap:22px}
+.cvg{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cvr{display:flex;align-items:center;gap:8px;padding:2px 6px 2px 2px;border-radius:9px;transition:background-color .2s}
+.cvr .no{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-family:var(--tb-font-brand);font-weight:800;font-size:15px;color:#fff}
+.cvr .bx{display:flex;gap:3px}
+.cvr .bx i{width:var(--bx,30px);height:var(--bx,30px);border-radius:5px;background:#0c2659;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:calc(var(--bx,30px) * .58);line-height:1;color:#fff}
+.cvr.cur .no{background:var(--glow);color:var(--ink)}
+.cvr.cur .bx i{box-shadow:inset 0 0 0 2px var(--glow)}
+.cvr.ok .bx i{background:#2d6ae0;box-shadow:inset 0 0 0 1.5px #9dbdff}
+.cvr.bad .bx i{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12)}
+.cvr.bad .no{opacity:.45}
+.cvr.end:not(.ok) .bx i{color:#9fb3da}
+.cvr.can{cursor:pointer;background:rgba(255,255,255,.08)}
+.cvr.can:hover{background:rgba(255,255,255,.18)}
+.cvr.can .no{background:var(--glow);color:var(--ink)}
+.cvr.ctr .cl{padding:3px 12px;border-radius:999px;background:#0c2659;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);font-weight:900;font-size:14px;white-space:nowrap}
+.cvr.ctr.ok .cl{background:#2d6ae0}
+.cvr.ctr.cur .cl{box-shadow:inset 0 0 0 2px var(--glow)}
+.cvr.ctr.bad .cl{opacity:.5}
+/* hình 5 miếng: chưa có ảnh thì nền vàng cam, miếng mở thì lộ nền (có ảnh thì lộ ảnh) */
+.cvpic{position:relative;width:250px;aspect-ratio:3/2;border-radius:10px;overflow:hidden;flex:none;background:linear-gradient(135deg,#ffe9a8,#f7b733 55%,#e8892b);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.cvpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pc{position:absolute;display:grid;place-items:center;font-family:var(--tb-font-brand);font-weight:800;font-size:26px;color:#cfe0ff;background:linear-gradient(160deg,#2c63c9,#173f8c);box-shadow:inset 0 0 0 1.5px #0d2a63;transition:opacity .7s ease,transform .7s ease}
+.pc.p0{left:0;top:0;width:50%;height:50%} .pc.p1{right:0;top:0;width:50%;height:50%}
+.pc.p2{left:0;bottom:0;width:50%;height:50%} .pc.p3{right:0;bottom:0;width:50%;height:50%}
+.pc.p4{left:28%;top:25%;width:44%;height:50%;z-index:2;border-radius:6px;box-shadow:inset 0 0 0 2px #0d2a63,0 2px 8px rgba(0,0,0,.35)}
+.pc.cur{color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow)}
+.pc.open{opacity:0;transform:scale(.9)}
+/* đáp án từng người sau mỗi hàng ngang */
+.cva{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;width:min(580px,100%);margin:0 auto;font-size:16px}
+.cvi .mk{margin:0}
+.cvi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;border-radius:9px;background:rgba(255,255,255,.08);min-width:0;opacity:.75}
+.cvi .pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;flex:none;max-width:48%}
+.cvi b{margin-left:auto;color:#ffc83d;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cvi.ok{opacity:1;background:rgba(126,240,166,.16);box-shadow:inset 0 0 0 1.5px #7ef0a6}
+.cvi.ok b{color:#7ef0a6}
+.cvi.out b{color:#aebfe6;font-weight:700}
+.cvp{font-size:20px;font-weight:800;color:#fff}
+.pl.out{opacity:.55;filter:grayscale(.7)}
+/* ---------- VỀ ĐÍCH ---------- */
+#qpanel.vd{height:420px}
+#qpanel.vd #qStatus{height:4.4em}
+.vdpk{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.vdpk .sl{display:flex;flex-direction:column;align-items:center;gap:7px;background:rgba(255,255,255,.08);border-radius:12px;padding:9px 12px}
+.vdpk .sl>span{font-size:12px;font-weight:900;color:#cfe0ff;text-transform:uppercase;letter-spacing:.08em}
+.vdpk .tg{display:flex;gap:6px}
+.vdpk button{border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-family:var(--tb-font-brand);font-weight:800;font-size:20px;border-radius:10px;padding:4px 14px;cursor:pointer;min-width:56px}
+.vdpk button.on{background:var(--glow);border-color:var(--glow);color:var(--ink)}
+.vdpk button:disabled{cursor:default}
+.vdpk button:disabled:not(.on){opacity:.45}
+#qhead b.star,#qText .big.star{color:var(--glow)}
+/* nền Đỏ (PREFS.bg = "red", mặc định): ảnh bg.webp phủ đen, ô chữ / miếng hình VCNV đổi sang tông đỏ cho hợp */
+body.bgred #qpanel{background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),var(--qbg,url(bg.webp)) center/cover,#2a0a16}
+body.bgred .cvr .bx i,body.bgred .cvr.ctr .cl{background:rgba(20,0,8,.7)}
+body.bgred .cvr.ok .bx i,body.bgred .cvr.ctr.ok .cl{background:#c8324f;box-shadow:inset 0 0 0 1.5px #ffb3c1}
+body.bgred .cvr.end:not(.ok) .bx i{color:#e6b3bd}
+body.bgred .pc{color:#ffd9e0;background:linear-gradient(160deg,#b52a47,#5e0f25);box-shadow:inset 0 0 0 1.5px #3a0817}
+body.bgred .pc.p4{box-shadow:inset 0 0 0 2px #3a0817,0 2px 8px rgba(0,0,0,.35)}
+body.bgred .pc.cur{color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow)}
+body.bgred #qpanel:is(.vd,.kd) #qBody{background:rgba(0,0,0,.62);border-radius:12px;padding:12px 16px}
+body.portrait.bgred #qpanel:is(.vd,.kd) #qBody{padding:8px 8px}
+body.bgred .vdpk .sl>span{color:#ffd9e0}
+body.bgred .cvi.out b,body.bgred #qStatus .zero{color:#e6b3bd}
+body.bgred #qhead,body.bgred #qText .sub{color:#ffd9e0}
+.pl .stc{position:absolute;bottom:7px;right:8px;font-size:15px;line-height:1;color:#f5b62c}
+.pl .stc.used{color:#cfd3dc}
+.pl .stc.on{text-shadow:0 0 6px rgba(245,182,44,.9)}
+.hb.star{background:#f5b62c;border-color:#f5b62c;color:#3a2600}
+/* nút thêm phía trên chuông: chọn hàng ngang, chốt gói, ngôi sao */
+.cx{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.cx:empty{display:none}
+.cx .hb{min-width:96px}
+.cx .hb:disabled{opacity:.3}
+body.portrait #qpanel.cv{height:clamp(370px,53svh,450px);gap:7px}
+body.portrait #qpanel.cv #qBody{gap:7px}
+body.portrait #qpanel.cv #qText{font-size:16px}
+body.portrait #qpanel.cv #qStatus{height:5.6em}
+body.portrait .cvtop{gap:10px}
+body.portrait .cvg{gap:4px}
+body.portrait .cvr{gap:5px;padding:1px 3px 1px 1px}
+body.portrait .cvr .no{width:20px;height:20px;font-size:12px}
+body.portrait .cvr .bx{gap:2px}
+body.portrait .cvr .bx i{border-radius:4px}
+body.portrait .cvr.ctr .cl{font-size:12px;padding:2px 9px}
+body.portrait .cvpic{width:min(100px,27vw)}
+body.portrait .pc{font-size:16px}
+body.portrait .cva{font-size:13.5px;gap:4px 6px}
+body.portrait .cvi{padding:4px 8px;gap:6px}
+body.portrait .cvi .pn{font-size:12px}
+body.portrait .cvp{font-size:16px}
+body.portrait #qpanel.vd{height:clamp(330px,48svh,420px)}
+body.portrait .pl .stc{bottom:5px;right:5px;font-size:12px}
+body.portrait #qpanel.vd #qStatus{height:5.6em}
+body.portrait .vdpk{gap:6px;margin-top:10px}
+body.portrait .vdpk .sl{padding:7px 7px;gap:5px}
+body.portrait .vdpk button{font-size:17px;padding:3px 8px;min-width:44px}
+body.portrait .cx .hb{min-width:64px}
+</style>
+</head>
+<body>
+<div id="tb-header"></div>
+<script>TB.mountHeader({ page: "game", gameId: "road-to-olympia" });</script>
+<div id="app">
+  <header class="top">
+    <div class="brand"><h1 data-i18n="brand"></h1><span data-i18n="tagline"></span></div>
+    <div class="actions">
+      <button class="btn" id="btnRules" data-i18n="b_rules"></button>
+      <button class="btn primary" id="btnNew" data-i18n="b_new"></button>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="players"></div>
+    <div id="qpanel">
+      <div id="qhead"><span id="qRound"></span><span class="sp"></span><span id="qNum"></span></div>
+      <div id="qBody"><div id="qText"></div><div id="qMedia"></div></div>
+      <div id="qStatus"></div>
+      <div id="qtrow"><div class="bar" id="qTimer"><i></i></div><span id="rclock"></span></div>
+    </div>
+    <div id="ansBox"><input id="ansIn" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" disabled><span class="ansgo"><button class="hb" id="ansGo" data-i18n="b_answer" disabled></button><span class="kbd" data-i18n="kbd_ans"></span></span></div>
+    <div id="ctrl"></div>
+  </main>
+</div>
+
+<div class="modal" id="mRules" hidden>
+  <div class="card">
+    <h2 data-i18n="brand"></h2>
+    <p data-i18n="r_intro"></p>
+    <h3 data-i18n="r_h_kd"></h3>
+    <ul><li data-i18n="r_kd1"></li><li data-i18n="r_kd2"></li><li data-i18n="r_kd3"></li></ul>
+    <h3 data-i18n="r_h_ans"></h3>
+    <ul><li data-i18n="r_ans1"></li><li data-i18n="r_ans2"></li></ul>
+    <h3 data-i18n="r_h_cv"></h3>
+    <ul><li data-i18n="r_cv1"></li><li data-i18n="r_cv2"></li><li data-i18n="r_cv3"></li><li data-i18n="r_cv4"></li></ul>
+    <h3 data-i18n="r_h_tt"></h3>
+    <ul><li data-i18n="r_tt1"></li><li data-i18n="r_tt2"></li><li data-i18n="r_tt3"></li></ul>
+    <h3 data-i18n="r_h_vd"></h3>
+    <ul><li data-i18n="r_vd1"></li><li data-i18n="r_vd2"></li><li data-i18n="r_vd3"></li><li data-i18n="r_vd4"></li></ul>
+    <h3 data-i18n="r_h_next"></h3>
+    <ul><li data-i18n="r_next"></li><li data-i18n="r_time"></li><li data-i18n="r_ai"></li></ul>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_src"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
+  </div>
+</div>
+
+<div class="modal" id="mMode" hidden>
+  <div class="card">
+    <h2 data-i18n="m_title"></h2>
+    <h3 data-i18n="m_vs"></h3>
+    <div class="seg" id="segVs"><button data-v="bot" data-i18n="m_bot"></button><button data-v="online" data-i18n="m_online"></button></div>
+    <div id="botOpts">
+      <h3 data-i18n="m_level"></h3>
+      <div id="botLvs"></div>
+    </div>
+    <div id="netOpts">
+      <h3 data-i18n="m_net"></h3>
+      <div class="netrow">
+        <div class="seg" id="segNet"><button data-v="create" data-i18n="m_create"></button><button data-v="join" data-i18n="m_join"></button></div>
+        <input class="field" id="joinCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <p class="note" data-i18n="m_net_note"></p>
+    </div>
+    <h3 data-i18n="m_diff"></h3>
+    <div class="seg lvsel" id="segDiff"><button data-v="easy" data-i18n="lv_easy"></button><button data-v="medium" data-i18n="lv_medium"></button><button data-v="hard" data-i18n="lv_hard"></button></div>
+    <p class="note" id="diffNote"></p>
+    <h3 data-i18n="m_parts"></h3>
+    <div class="seg" id="segParts"></div>
+    <p class="note" data-i18n="m_parts_note"></p>
+    <h3 data-i18n="m_bg"></h3>
+    <div class="seg" id="segBg"><button data-v="red" data-i18n="bg_red"></button><button data-v="blue" data-i18n="bg_blue"></button></div>
+    <p class="note" id="modeMsg"></p>
+    <div class="foot">
+      <button class="btn" id="modeCancel" data-i18n="cancel"></button>
+      <button class="btn primary" id="modeStart" data-i18n="m_start"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mLobby" hidden>
+  <div class="card">
+    <h2 id="lobbyTitle"></h2>
+    <div id="lobbyCode" hidden>
+      <div class="netcode" id="netCode"></div>
+      <div class="netlink"><input id="netLink" readonly><button class="btn" id="netCopy" data-i18n="n_copy"></button></div>
+    </div>
+    <h3 data-i18n="n_seats"></h3>
+    <ul class="lseats" id="lobbySeats"></ul>
+    <div class="addbot" id="lobbyBot" hidden>
+      <div class="seg small" id="segBotLv"><button data-v="easy" data-i18n="lv_easy"></button><button data-v="medium" data-i18n="lv_medium"></button><button data-v="hard" data-i18n="lv_hard"></button></div>
+      <button class="btn" id="addBot" data-i18n="n_addbot"></button>
+    </div>
+    <p id="lobbyMsg"></p>
+    <div class="foot">
+      <button class="btn" id="lobbyLeave" data-i18n="n_leave"></button>
+      <button class="btn primary" id="lobbyStart" hidden></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mNet" hidden>
+  <div class="card" style="max-width:440px;text-align:center">
+    <h2 id="netTitle"></h2>
+    <p id="netMsg"></p>
+    <div class="foot" style="justify-content:center">
+      <button class="btn" id="netRetry" data-i18n="n_retry" hidden></button>
+      <button class="btn primary" id="netClose" data-i18n="ok"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mOver" hidden>
+  <div class="card" style="max-width:440px">
+    <h2 id="overTitle"></h2>
+    <p id="overSub"></p>
+    <ol class="over-list" id="overList"></ol>
+    <div class="foot">
+      <button class="btn" id="overClose" data-i18n="o_view"></button>
+      <button class="btn primary" id="overNew" data-i18n="o_again"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   ĐƯỜNG LÊN ĐỈNH OLYMPIA (road-to-olympia). Khung phòng chờ / online lấy từ Heo Đất (không tự đồng bộ).
+   Bản hiện tại: phần Khởi động. Các phần sau (VCNV, Tăng tốc, Về đích, Câu hỏi phụ) nối vào G.part.
+   Thứ tự: tiện ích, chữ, âm thanh, LUẬT + MÁY (thuần, chạy được bằng Node), dữ liệu câu hỏi,
+   trạng thái chung, chủ bàn, mạng, vẽ, khởi động. Luật chốt: tools/notes/olympia.md
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---------- CHỮ ---------- */
+const I18N = {
+  vi: {
+    title: "Đường lên đỉnh Olympia", brand: "Đường lên đỉnh Olympia", tagline: "Bấm chuông nhanh, trả lời đúng, leo lên đỉnh",
+    b_rules: "Luật chơi", b_new: "Ván mới", ok: "Đã hiểu", cancel: "Quay lại", m_back: "Xem lại Luật chơi",
+    h_log: "Diễn biến", n_you: " (bạn)", def_name: "Người chơi",
+    part_kd: "Khởi động", part_vcnv: "Vượt chướng ngại vật", part_tt: "Tăng tốc", part_vd: "Về đích", soon: "sắp có",
+    m_title: "Chọn cách chơi", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online",
+    m_level: "Mức độ từng AI Bot", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★", bot_n: "AI Bot {0}",
+    m_diff: "Độ khó bộ đề", dn_easy: "Chủ yếu đề Tuần (dễ nhất), có lẫn một ít đề Tháng.", dn_medium: "Chủ yếu đề Tháng, lẫn đề Tuần và một ít đề Quý.", dn_hard: "Chủ yếu đề Quý và Chung kết (khó nhất), lẫn đề Tháng.",
+    m_parts: "Phần thi", m_parts_note: "Chọn một hoặc nhiều phần, chơi lần lượt theo thứ tự.",
+    m_bg: "Nền khung câu hỏi", bg_red: "Đỏ", bg_blue: "Xanh",
+    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu ván mới",
+    m_net_note: "Bàn 4 ghế: 2 đến 4 người chơi, ghế trống có AI Bot ngồi. Bạn bè mở link mời là vào phòng ngay.",
+    m_loading: "Đang tải câu hỏi...", m_load_err: "Không tải được bộ câu hỏi. Kiểm tra mạng rồi thử lại.",
+    n_title_host: "Phòng của bạn", n_title_guest: "Phòng {0}", n_copy: "Sao chép", n_copied: "Đã chép", n_seats: "Người chơi",
+    n_addbot: "Thêm AI Bot", n_leave: "Rời phòng", n_start: "Bắt đầu", n_host: "Chủ phòng", n_human: "Người chơi", n_bot: "AI Bot · {0}", n_lv_tip: "Bấm để đổi mức",
+    n_empty: "Ghế trống", n_wait_host: "Gửi mã hoặc link cho bạn bè. Lúc bắt đầu, ghế còn trống sẽ có AI Bot {0} ngồi.",
+    n_wait_guest: "Chờ chủ phòng bắt đầu...", n_connecting: "Đang tạo phòng...", n_joining: "Đang vào phòng {0}...", n_retry: "Vào lại",
+    n_title_err: "Không kết nối được", n_err_lib: "Không tải được thư viện PeerJS. Kiểm tra mạng rồi thử lại.",
+    n_err_nopeer: "Không tìm thấy phòng {0}. Kiểm tra lại mã.", n_err_net: "Lỗi mạng ({0}).", n_err_full: "Phòng đã đủ 4 người.",
+    n_err_started: "Phòng đang chơi dở, không vào thêm được.", n_err_version: "Hai bên đang dùng phiên bản game khác nhau. Tải lại trang (Ctrl+F5) rồi thử lại.",
+    n_err_timeout: "Chủ phòng không phản hồi.", n_err_kicked: "Chủ phòng đã mời bạn ra khỏi phòng.", n_err_hostleft: "Chủ phòng đã rời đi. Ván dừng tại đây.",
+    n_err_lost: "Mất kết nối với chủ phòng. Bấm Vào lại để lấy lại ghế.", n_err_code: "Nhập mã phòng 5 ký tự.", n_err_data: "Chủ phòng không tải được câu hỏi.",
+    p_idle: "Bấm <b>Ván mới</b> để bắt đầu.", round: "Lượt {0}/{1}", qn: "Câu {0}/{1}",
+    sec_n: "{0} giây", t_sent: "Đã gửi", ans_sent: "Đã gửi đáp án", intro_tt_n: "{0} câu hỏi", intro_tt_sub: "Cả bàn cùng trả lời. Gửi đúng càng nhanh điểm càng cao: 40 / 30 / 20 / 10.",
+    tt_hint_k: "Gõ đáp án rồi bấm Enter để gửi. Gửi là chốt, không sửa được.", tt_hint_t: "Gõ đáp án rồi bấm Trả lời để gửi. Gửi là chốt.", tt_sent: "Bạn đã gửi: {0}", tt_none: "Không ai trả lời đúng", tt_wrong: "sai",
+    l_tt: "Tăng tốc", l_ttq: "Tăng tốc · câu {0}",
+    r_h_tt: "Tăng tốc", r_tt1: "4 câu hình ảnh hoặc đoạn băng (tắt tiếng), thời gian lần lượt 25 / 25 / 35 / 35 giây. Cả bàn cùng gõ đáp án.",
+    r_tt2: "Gửi đúng <b>nhanh nhất +40</b>, thứ hai +30, thứ ba +20, thứ tư +10. Gửi là chốt, không sửa được; gửi sai không bị trừ điểm; chữ gõ dở mà chưa gửi thì không tính. Không có hòa: ai gửi trước thì xếp trên.",
+    r_tt3: "Dấu phẩy và khoảng trắng không quan trọng (\"6, 5\" = \"65\"). Câu ghép cặp gõ liền các chữ cái theo thứ tự số, ví dụ \"CDBA\" hay \"C D B A\" đều được.",
+    intro_kd: "Khởi động", intro_round: "Lượt {0}", intro_n: "{0} câu hỏi", intro_sub: "Câu hỏi chung cho cả 4 người. Bấm chuông nhanh nhất để giành quyền trả lời.",
+    t_buzz: "Bấm chuông", t_away: "AI Bot thay",
+    b_bell: "Bấm chuông", kbd_bell: "Phím <kbd>Space</kbd>", kbd_ans: "Phím <kbd>Enter</kbd>", b_answer: "Trả lời", ans_ph: "Gõ đáp án rồi bấm Enter", ans_ph_t: "Gõ đáp án rồi bấm Trả lời", ans_wait: "Bấm chuông để giành quyền trả lời", ans_other: "{0} đang trả lời...", ans_idle: "Ô nhập đáp án",
+    w_ans: "{0} đang trả lời...", w_ans_me: "{0} cần gõ đáp án (đúng dấu tiếng Việt)", w_lock_k: "Bấm <b>Enter</b> để chốt", w_lock_t: "Bấm <b>Trả lời</b> để chốt",
+    r_said: "{0}: {1}", r_late: "{0} không trả lời kịp", r_none: "Không ai bấm chuông", r_ans: "Đáp án: {0}",
+    w_break: "Hết lượt {0}. Chuẩn bị lượt {1}", w_intro: "Chuẩn bị...", w_over: "Kết thúc",
+    b_again: "Ván mới", b_view: "Xem bảng điểm",
+    h_score: "Điểm", i_mode_bot: "Đấu AI Bot", i_mode_online: "Online · phòng {0}",
+    l_round: "Khởi động · lượt {0}", l_right: "{0}: «{1}» đúng +10", l_wrong: "{0}: «{1}» sai −5", l_empty: "{0} không trả lời kịp −5", l_none: "Câu {0}: không ai bấm chuông",
+    l_away: "{0} mất kết nối, AI Bot chơi thay", l_back: "{0} đã quay lại", l_end: "Hết phần Khởi động",
+    o_win: "Bạn dẫn đầu!", o_lose: "{0} dẫn đầu", o_sub: "Phần thi: {0}.", o_view: "Xem bàn", o_again: "Ván mới", o_wait: "Chờ chủ phòng mở ván mới.",
+    r_intro: "Bốn người thi kiến thức qua 4 phần: Khởi động, Vượt chướng ngại vật, Tăng tốc, Về đích. Chọn phần muốn chơi ở bảng Ván mới.",
+    r_h_kd: "Khởi động",
+    r_kd1: "Có <b>3 lượt</b> câu hỏi chung cho cả 4 người: lượt 1 có 6 câu, lượt 2 có 6 câu, lượt 3 có 9 câu.",
+    r_kd2: "Mỗi câu hiện ra, ai <b>bấm chuông</b> nhanh nhất (trong 10 giây) được quyền trả lời. Không ai bấm thì công bố đáp án rồi sang câu sau (câu đó vẫn tính vào số câu của lượt).",
+    r_kd3: "Đúng <b>+10</b>. Sai hoặc không trả lời kịp <b>−5</b> (điểm không xuống dưới 0) và vẫn được bấm chuông ở câu sau. Sai thì công bố đáp án luôn, người khác không được trả lời lại.",
+    r_h_ans: "Gõ đáp án",
+    r_ans1: "Bấm chuông xong có <b>10 giây</b> để gõ. Bấm Enter để chốt; hết giờ thì lấy chữ đang gõ.",
+    r_ans2: "Không phân biệt hoa thường, khoảng trắng thừa, dấu câu, nhưng phải <b>đúng dấu tiếng Việt</b>. Tên nước ngoài (La Niña, Pokémon) thì gõ không dấu cũng được. Câu có nhiều cách viết thì cách nào cũng được.",
+    r_h_next: "Khác",
+    r_next: "Câu hỏi lấy nguyên văn từ các trận thật (đã bỏ câu tiếng Anh, câu video, câu thời sự và câu đáp án quá dài).",
+    r_time: "Chơi online: ai rớt mạng thì AI Bot chơi thay, mở lại link mời là lấy lại ghế. Bấm chuông online tính theo lúc chủ phòng nhận được, mạng chậm sẽ thiệt một chút.",
+    r_ai: "AI Bot cũng phải đọc câu hỏi rồi mới bấm chuông: ★ đọc chậm và biết ít đáp án, ★★★ đọc nhanh và biết nhiều. Câu càng dài, càng khó thì Bot bấm càng chậm; câu quá dài thì Bot có thể không kịp bấm. Đôi khi Bot đoán bừa và trả lời sai.",
+    r_src: "Câu hỏi từ wiki Đường lên đỉnh Olympia trên Fandom (CC BY-SA)",
+    // Vượt chướng ngại vật
+    intro_cv_sub: "4 hàng ngang và ô trung tâm là 5 miếng ghép của một hình. Đoán ra chướng ngại vật càng sớm điểm càng cao.",
+    cv_kw_n: "Chướng ngại vật có {0} chữ cái", cv_kw: "CNV · {0} chữ cái", cv_center: "Ô trung tâm", cv_row: "Hàng {0}", cv_rowlen: "Hàng {0} · {1} chữ cái", pts_n: "{0} điểm", qn_s: "Câu {0}/{1}", pts_s: "{0} điểm",
+    cv_pick_me: "Bạn chọn hàng ngang: bấm vào một hàng", cv_pick_o: "{0} đang chọn hàng ngang...", cv_pick_me_s: "Chọn một hàng ngang ({0} giây)",
+    cv_bell_hint: "Bấm chuông đoán chướng ngại vật bất cứ lúc nào: đúng <b>+{0}</b>, sai bị loại",
+    cv_hint_k: "Cả bàn cùng gõ. Bấm <b>Enter</b> để gửi, gửi là chốt", cv_hint_t: "Cả bàn cùng gõ. Bấm <b>Trả lời</b> để gửi, gửi là chốt",
+    cv_out_me: "Bạn đã bị loại ở phần này, xem tiếp đến hết phần", cv_wrong: "{0} đoán {1}: sai, bị loại", cv_wrong0: "{0} không đoán kịp: bị loại",
+    cv_buzz_me: "{0} đoán chướng ngại vật: gõ đáp án", cv_buzz_o: "{0} bấm chuông đoán chướng ngại vật!",
+    cv_none: "Không ai đúng, miếng ghép chưa mở", cv_open: "Mở miếng ghép số {0}", cv_open_c: "Mở miếng ghép trung tâm",
+    cv_last_t: "Cơ hội cuối: cả bàn cùng đoán chướng ngại vật", cv_last_s: "Ai gửi đúng trước được <b>{0}</b> điểm. Chỉ gửi được 1 lần",
+    cv_win: "{0} giải được chướng ngại vật", cv_nowin: "Không ai giải được chướng ngại vật",
+    cv_ph_row: "Gõ từ hàng ngang", cv_ph_c: "Gõ đáp án ô trung tâm", cv_ph_kw: "Gõ chướng ngại vật", cv_ph_wait: "Bấm chuông để đoán chướng ngại vật", cv_ph_out: "Bạn đã bị loại",
+    b_kw: "Đoán CNV", t_out: "Bị loại", t_pick: "Chọn hàng", t_turn: "Lượt thi", t_steal: "Giành quyền",
+    l_cv: "Vượt chướng ngại vật", l_cvpick: "{0} chọn hàng {1}", l_cvrow: "Hàng {0}: có người đúng", l_cvrow0: "Hàng {0}: không ai đúng", l_cvout: "{0} đoán sai «{1}», bị loại", l_cvwin: "{0} giải được CNV +{1}", l_cvnone: "Không ai giải được CNV",
+    r_h_cv: "Vượt chướng ngại vật",
+    r_cv1: "4 hàng ngang và ô trung tâm là 5 miếng ghép che một hình. <b>Chướng ngại vật</b> là từ khoá cần đoán; số chữ cái của từng hàng và của chướng ngại vật hiện sẵn.",
+    r_cv2: "Lần lượt từng người (từ ghế đầu) chọn một hàng ngang trong 10 giây. Cả bàn cùng gõ đáp án trong <b>15 giây</b>, gửi là chốt; ai đúng <b>+10</b> và miếng ghép được mở. Không ai đúng thì miếng giữ nguyên, đáp án hàng đó chưa công bố.",
+    r_cv3: "Bấm chuông đoán chướng ngại vật <b>bất cứ lúc nào</b> (đồng hồ dừng, gõ trong 5-6 giây). Đúng được <b>60</b> điểm khi mới chọn 1 hàng, 50 / 40 / 30 điểm sau 2 / 3 / 4 hàng, 20 điểm sau ô trung tâm, và phần thi kết thúc. Sai thì <b>bị loại</b> khỏi phần này (giữ điểm đã có).",
+    r_cv4: "Hết 4 hàng mà chưa ai đoán ra: câu hỏi ô trung tâm (15 giây cộng thời gian đọc, đúng +10), rồi 15 giây cuối cả bàn cùng đoán, ai gửi đúng trước được 20 điểm (bộ đề không có ô trung tâm thì 30). Vẫn không ai đoán ra thì công bố đáp án, không ai có điểm.",
+    // Về đích
+    intro_vd_n: "4 lượt · mỗi người 3 câu", intro_vd_sub: "Mỗi người chọn gói 3 câu, mỗi câu 20 hoặc 30 điểm. Trả lời sai thì người khác được bấm chuông giành quyền.",
+    vd_turn_sub: "Người nhiều điểm nhất thi trước", vd_turn_sub2: "Người nhiều điểm nhất trong số còn lại thi tiếp",
+    vd_pkg_t: "{0} chọn gói câu hỏi", vd_slot: "Câu {0}",
+    vd_pkg_me: "Chọn 20 hoặc 30 điểm cho từng câu (câu 30 khó hơn) rồi bấm <b>Chốt gói</b>", vd_pkg_o: "{0} đang chọn gói câu hỏi...",
+    vd_star_me: "Đặt <b>Ngôi sao hy vọng</b> cho câu này? Đúng được gấp đôi, sai bị trừ {0} điểm. Mỗi người dùng 1 lần.", vd_star_o: "{0} đang cân nhắc Ngôi sao hy vọng...",
+    vd_q_o: "{0} đang trả lời...", vd_steal_hint: "Trả lời sai thì 3 người còn lại có 5 giây bấm chuông giành quyền",
+    vd_own_bad: "{0}: {1}",vd_steal_others: "Các thí sinh khác được bấm chuông giành quyền trả lời", vd_own_late: "{0} không trả lời",
+    vd_steal_go: "Bấm chuông trong 5 giây để giành quyền trả lời!", vd_steal_wait: "Chờ người khác giành quyền...",
+    vd_steal_ans: "{0} giành quyền, đang trả lời...", vd_steal_me: "{0} giành quyền: gõ đáp án, bấm {1} để chốt", vd_steal_said: "{0} giành quyền: {1}", vd_nosteal: "{0} · không ai giành quyền",
+    vd_ph_steal: "Bấm chuông để giành quyền trả lời",
+    b_pkg: "Chốt gói", b_star: "Ngôi sao hy vọng", b_nostar: "Bỏ qua", b_lock: "Chốt", k_enter: "Enter", k_ans: "Trả lời",
+    l_vd: "Về đích", l_vdturn: "Lượt về đích của {0}", l_vdpkg: "{0} chọn gói {1}", l_vdstar: "{0} đặt Ngôi sao hy vọng",
+    r_h_vd: "Về đích",
+    r_vd1: "Lần lượt 4 người, ai nhiều điểm nhất thi trước (bằng điểm thì ghế đầu trước). Mỗi người chọn gói 3 câu, mỗi câu <b>20</b> hoặc <b>30</b> điểm (câu 30 khó hơn).",
+    r_vd2: "Câu 20 điểm có 15 giây, câu 30 điểm có 20 giây, cộng thêm 10-20 giây đọc đề tùy độ dài. Gõ đáp án rồi bấm <b>Chốt</b>; hết giờ thì lấy chữ đang gõ. Đáp án nhiều phần phải đủ các phần, thứ tự nào cũng được.",
+    r_vd3: "Đúng: +điểm câu. Sai hoặc không trả lời: 3 người còn lại có <b>5 giây</b> bấm chuông giành quyền; người nhanh nhất có 10 giây, chỉ gửi 1 lần. Giành quyền đúng: +điểm câu và người thi bị trừ đúng chừng ấy; sai: bị trừ nửa điểm câu.",
+    r_vd4: "<b>Ngôi sao hy vọng</b>: mỗi người 1 lần, đặt trong 3 giây trước mỗi câu. Đúng được gấp đôi; sai bị trừ điểm câu (dù có người giành quyền hay không). Người giành quyền chỉ được điểm gốc.",
+  },
+  en: {
+    title: "Road to Olympia", brand: "Road to Olympia", tagline: "Buzz first, answer right, reach the summit",
+    b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Back", m_back: "Back to the rules",
+    h_log: "Game log", n_you: " (you)", def_name: "Player",
+    part_kd: "Warm-up", part_vcnv: "Obstacle", part_tt: "Acceleration", part_vd: "Finish", soon: "coming soon",
+    m_title: "Choose a mode", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online",
+    m_level: "Each AI Bot's level", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★", bot_n: "AI Bot {0}",
+    m_diff: "Question set difficulty", dn_easy: "Mostly Weekly questions (easiest), with a few Monthly ones.", dn_medium: "Mostly Monthly questions, mixed with Weekly and a few Quarterly ones.", dn_hard: "Mostly Quarterly and Final questions (hardest), mixed with Monthly ones.",
+    m_parts: "Rounds", m_parts_note: "Pick one or more; they're played in order.",
+    m_bg: "Question panel background", bg_red: "Red", bg_blue: "Blue",
+    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start new game",
+    m_net_note: "4 seats: 2 to 4 people, AI Bots fill the empty seats. Friends join straight from the invite link.",
+    m_loading: "Loading questions...", m_load_err: "Couldn't load the questions. Check your connection and try again.",
+    n_title_host: "Your room", n_title_guest: "Room {0}", n_copy: "Copy", n_copied: "Copied", n_seats: "Players",
+    n_addbot: "Add AI Bot", n_leave: "Leave", n_start: "Start", n_host: "Host", n_human: "Player", n_bot: "AI Bot · {0}", n_lv_tip: "Click to change the level",
+    n_empty: "Empty seat", n_wait_host: "Share the code or link. When you start, any empty seat gets a {0} AI Bot.",
+    n_wait_guest: "Waiting for the host to start...", n_connecting: "Creating the room...", n_joining: "Joining room {0}...", n_retry: "Rejoin",
+    n_title_err: "Connection problem", n_err_lib: "Couldn't load PeerJS. Check your connection and try again.",
+    n_err_nopeer: "Room {0} not found. Check the code.", n_err_net: "Network error ({0}).", n_err_full: "The room is full (4 seats).",
+    n_err_started: "That game is already in progress.", n_err_version: "You're on different versions of the game. Reload (Ctrl+F5) and try again.",
+    n_err_timeout: "The host isn't responding.", n_err_kicked: "The host removed you from the room.", n_err_hostleft: "The host left. The game has ended.",
+    n_err_lost: "Lost connection to the host. Press Rejoin to take your seat back.", n_err_code: "Enter the 5-character room code.", n_err_data: "The host couldn't load the questions.",
+    p_idle: "Press <b>New game</b> to start.", round: "Round {0}/{1}", qn: "Question {0}/{1}",
+    sec_n: "{0} seconds", t_sent: "Sent", ans_sent: "Answer sent", intro_tt_n: "{0} questions", intro_tt_sub: "Everyone answers at once. The faster you send a right answer, the more points: 40 / 30 / 20 / 10.",
+    tt_hint_k: "Type the answer and press Enter to send. Sending is final.", tt_hint_t: "Type the answer and tap Answer to send. Sending is final.", tt_sent: "You sent: {0}", tt_none: "Nobody got it right", tt_wrong: "wrong",
+    l_tt: "Acceleration", l_ttq: "Acceleration · question {0}",
+    r_h_tt: "Acceleration", r_tt1: "4 picture or video questions (muted) with 25 / 25 / 35 / 35 seconds. Everyone types an answer at the same time.",
+    r_tt2: "The <b>fastest right answer scores +40</b>, then +30, +20, +10. Sending is final; a wrong answer costs nothing; text you typed but didn't send doesn't count. No ties: whoever sent first ranks higher.",
+    r_tt3: "Commas and spaces don't matter (\"6, 5\" = \"65\"). For matching questions type the letters in number order, e.g. \"CDBA\" or \"C D B A\".",
+    intro_kd: "Warm-up", intro_round: "Round {0}", intro_n: "{0} questions", intro_sub: "Shared questions for all 4 players. Buzz first to win the right to answer.",
+    t_buzz: "Buzzed", t_away: "AI Bot playing",
+    b_bell: "Buzz", kbd_bell: "<kbd>Space</kbd> key", kbd_ans: "<kbd>Enter</kbd> key", b_answer: "Answer", ans_ph: "Type the answer, press Enter", ans_ph_t: "Type the answer, tap Answer", ans_wait: "Buzz to win the right to answer", ans_other: "{0} is answering...", ans_idle: "Answer box",
+    w_ans: "{0} is answering...", w_ans_me: "{0}, type the answer (Vietnamese accents count)", w_lock_k: "Press <b>Enter</b> to lock in", w_lock_t: "Tap <b>Answer</b> to lock in",
+    r_said: "{0}: {1}", r_late: "{0} ran out of time", r_none: "Nobody buzzed", r_ans: "Answer: {0}",
+    w_break: "Round {0} over. Get ready for round {1}", w_intro: "Get ready...", w_over: "Game over",
+    b_again: "New game", b_view: "Standings",
+    h_score: "Score", i_mode_bot: "Vs AI Bots", i_mode_online: "Online · room {0}",
+    l_round: "Warm-up · round {0}", l_right: "{0}: «{1}» right +10", l_wrong: "{0}: «{1}» wrong −5", l_empty: "{0} ran out of time −5", l_none: "Question {0}: nobody buzzed",
+    l_away: "{0} disconnected, an AI Bot took over", l_back: "{0} came back", l_end: "Warm-up over",
+    o_win: "You're in the lead!", o_lose: "{0} leads", o_sub: "Rounds: {0}.", o_view: "View table", o_again: "New game", o_wait: "Waiting for the host to start a new game.",
+    r_intro: "Four players compete over 4 rounds: Warm-up, Obstacle, Acceleration and Finish. Pick the rounds to play in the New game panel. Questions are in Vietnamese.",
+    r_h_kd: "Warm-up",
+    r_kd1: "<b>3 rounds</b> of shared questions for all 4 players: 6 questions in round 1, 6 in round 2 and 9 in round 3.",
+    r_kd2: "Each question appears in full; whoever <b>buzzes</b> first (within 10 seconds) may answer. If nobody buzzes, the answer is revealed and the next question follows (it still counts toward the round).",
+    r_kd3: "Right <b>+10</b>. Wrong or out of time <b>−5</b> (scores never drop below 0), and you may still buzz on the next question. A wrong answer reveals the answer at once; nobody else gets to try.",
+    r_h_ans: "Typing the answer",
+    r_ans1: "After buzzing you have <b>10 seconds</b> to type. Press Enter to lock in; when time runs out, whatever you typed counts.",
+    r_ans2: "Case, extra spaces and punctuation don't matter, but <b>Vietnamese accents do</b>. Foreign names (La Niña, Pokémon) may be typed without accents. When an answer has several accepted spellings, any of them works.",
+    r_h_next: "Other",
+    r_next: "Questions are taken word for word from real matches (English, video, current-affairs and long-answer questions removed).",
+    r_time: "Online: if someone disconnects, an AI Bot plays their seat; reopening the invite link takes it back. Online buzzes count when the host receives them, so a slow connection costs a little.",
+    r_ai: "AI Bots have to read the question before buzzing: ★ reads slowly and knows few answers, ★★★ reads fast and knows many. The longer and harder the question, the later they buzz; on very long ones they may not make it. Now and then they guess and get it wrong.",
+    r_src: "Questions from the Đường lên đỉnh Olympia wiki on Fandom (CC BY-SA)",
+    // Obstacle
+    intro_cv_sub: "4 rows and a centre square are the 5 pieces of a picture. The sooner you guess the keyword, the more it's worth.",
+    cv_kw_n: "The keyword has {0} letters", cv_kw: "Keyword · {0} letters", cv_center: "Centre", cv_row: "Row {0}", cv_rowlen: "Row {0} · {1} letters", pts_n: "{0} points", qn_s: "Q{0}/{1}", pts_s: "{0} pts",
+    cv_pick_me: "Your pick: tap a row", cv_pick_o: "{0} is picking a row...", cv_pick_me_s: "Pick a row ({0} seconds)",
+    cv_bell_hint: "Buzz any time to guess the keyword: right <b>+{0}</b>, wrong and you're out",
+    cv_hint_k: "Everyone types. Press <b>Enter</b> to send; sending is final", cv_hint_t: "Everyone types. Tap <b>Answer</b> to send; sending is final",
+    cv_out_me: "You're out of this round; watch until it ends", cv_wrong: "{0} guessed {1}: wrong, out", cv_wrong0: "{0} ran out of time: out",
+    cv_buzz_me: "{0}, type the keyword", cv_buzz_o: "{0} buzzed to guess the keyword!",
+    cv_none: "Nobody got it; the piece stays covered", cv_open: "Piece {0} opens", cv_open_c: "The centre piece opens",
+    cv_last_t: "Last chance: everyone guesses the keyword", cv_last_s: "First right answer scores <b>{0}</b>. One try only",
+    cv_win: "{0} solved the keyword", cv_nowin: "Nobody solved the keyword",
+    cv_ph_row: "Type the row word", cv_ph_c: "Type the centre answer", cv_ph_kw: "Type the keyword", cv_ph_wait: "Buzz to guess the keyword", cv_ph_out: "You're out",
+    b_kw: "Keyword", t_out: "Out", t_pick: "Picking", t_turn: "On turn", t_steal: "Stealing",
+    l_cv: "Obstacle", l_cvpick: "{0} picked row {1}", l_cvrow: "Row {0}: solved", l_cvrow0: "Row {0}: nobody", l_cvout: "{0} guessed «{1}», out", l_cvwin: "{0} solved the keyword +{1}", l_cvnone: "Nobody solved the keyword",
+    r_h_cv: "Obstacle",
+    r_cv1: "4 rows and a centre square are the 5 pieces covering a picture. The <b>keyword</b> is what you must guess; the letter counts of each row and of the keyword are shown.",
+    r_cv2: "Players take turns (from the first seat) picking a row within 10 seconds. Everyone types an answer within <b>15 seconds</b>; sending is final. Each right answer scores <b>+10</b> and opens that piece. If nobody gets it, the piece stays covered and the row's answer isn't revealed.",
+    r_cv3: "Buzz to guess the keyword <b>at any time</b> (the clock stops; you have 5-6 seconds to type). Right: <b>60</b> points after 1 row, 50 / 40 / 30 after 2 / 3 / 4 rows, 20 after the centre, and the round ends. Wrong: you're <b>out</b> of this round (you keep your points).",
+    r_cv4: "If 4 rows pass without a solve: the centre question (15 seconds plus reading time, right +10), then a final 15 seconds where everyone guesses; the first right answer scores 20 (30 if the set has no centre question). If still nobody, the keyword is revealed and nobody scores.",
+    // Finish
+    intro_vd_n: "4 turns · 3 questions each", intro_vd_sub: "Each player picks 3 questions worth 20 or 30 points. A wrong answer lets the others buzz to steal.",
+    vd_turn_sub: "Highest score goes first", vd_turn_sub2: "Highest score among the rest goes next",
+    vd_pkg_t: "{0} picks a question set", vd_slot: "Q{0}",
+    vd_pkg_me: "Pick 20 or 30 points for each question (30 is harder), then tap <b>Lock in</b>", vd_pkg_o: "{0} is picking the questions...",
+    vd_star_me: "Place your <b>Star of Hope</b> on this question? Right scores double, wrong costs {0} points. Once per player.", vd_star_o: "{0} is deciding on the Star of Hope...",
+    vd_q_o: "{0} is answering...", vd_steal_hint: "A wrong answer gives the other 3 players 5 seconds to buzz and steal",
+    vd_own_bad: "{0}: {1}",vd_steal_others: "The other players can now buzz to steal the question", vd_own_late: "{0} didn't answer",
+    vd_steal_go: "Buzz within 5 seconds to steal!", vd_steal_wait: "Waiting for a steal...",
+    vd_steal_ans: "{0} stole it and is answering...", vd_steal_me: "{0} stole it: type the answer, press {1} to lock in", vd_steal_said: "{0} stole it: {1}", vd_nosteal: "{0} · nobody stole",
+    vd_ph_steal: "Buzz to steal the question",
+    b_pkg: "Lock in", b_star: "Star of Hope", b_nostar: "Skip", b_lock: "Lock in", k_enter: "Enter", k_ans: "Answer",
+    l_vd: "Finish", l_vdturn: "{0}'s finish turn", l_vdpkg: "{0} picked {1}", l_vdstar: "{0} placed the Star of Hope",
+    r_h_vd: "Finish",
+    r_vd1: "4 turns, highest score first (ties: lower seat first). Each player picks 3 questions, each worth <b>20</b> or <b>30</b> points (30 is harder).",
+    r_vd2: "A 20-point question has 15 seconds, a 30-point one 20 seconds, plus 10-20 seconds of reading time depending on length. Type and tap <b>Lock in</b>; when time runs out, whatever you typed counts. Multi-part answers need every part, in any order.",
+    r_vd3: "Right: +the question's points. Wrong or no answer: the other 3 get <b>5 seconds</b> to buzz; the fastest has 10 seconds and one try. A right steal scores the points and the player on turn loses the same; a wrong steal costs half.",
+    r_vd4: "<b>Star of Hope</b>: once per player, placed within 3 seconds before a question. Right doubles the points; wrong costs the question's points (whether or not someone steals). A stealer only scores the base points.",
+  },
+};
+let LANG = (() => { try { const s = localStorage.getItem("lang"); if (s === "vi" || s === "en") return s; } catch (e) {} return (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"; })();
+const tr = (k, ...a) => String(I18N[LANG][k] ?? I18N.vi[k] ?? k).replace(/\{(\d)\}/g, (m, i) => a[i] ?? "");
+
+/* ---------- ÂM THANH (tổng hợp bằng Web Audio) ---------- */
+let AC = null;
+try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+const wakeAC = () => { if (AC && AC.state !== "running") AC.resume().catch(() => {}); };
+for (const ev of ["pointerdown", "keydown", "touchstart"]) addEventListener(ev, wakeAC, { passive: true });
+function tone(freq, start, dur, type = "sine", vol = .16) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq; o.connect(g); g.connect(AC.destination);
+  g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + .01); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.start(start); o.stop(start + dur + .02);
+}
+function sfx(name, delay = 0) {
+  if (!AC) return;
+  try {
+    wakeAC();
+    const t = AC.currentTime + .01 + delay / 1000;
+    if (name === "tick") tone(1500, t, .035, "triangle", .06);
+    else if (name === "bell") { tone(1318, t, .5, "sine", .2); tone(1975, t, .35, "sine", .08); tone(1318, t + .12, .5, "sine", .12); }
+    else if (name === "q") { tone(660, t, .09, "triangle", .1); tone(990, t + .08, .12, "triangle", .1); }
+    else if (name === "right") [523, 659, 784].forEach((f, i) => tone(f, t + i * .08, .2, "triangle", .14));
+    else if (name === "wrong") [300, 220].forEach((f, i) => tone(f, t + i * .14, .26, "sawtooth", .07));
+    else if (name === "none") tone(440, t, .25, "triangle", .08);
+    else if (name === "round") [440, 554, 659, 880].forEach((f, i) => tone(f, t + i * .09, .18, "triangle", .12));
+    else if (name === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .1, .28, "triangle", .18));
+    else if (name === "lose") [392, 330, 262].forEach((f, i) => tone(f, t + i * .14, .3, "triangle", .15));
+  } catch (e) {}
+}
+
+/* RULES-AI-START */
+/* ---------- LUẬT ----------
+   4 ghế cố định (0..3). score[s] không âm. G.k tăng mỗi lần đổi pha (nước gửi kèm k cũ thì bị bỏ).
+   Khởi động (G.kd): 3 lượt chung, mỗi lượt KD_QN câu cố định (6/6/9, chủ game chốt 1/12/2026); kd.qr = số câu đã ra trong lượt.
+   Pha: kd_intro (giới thiệu lượt) → kd_q (câu hiện, chờ chuông KD_Q giây) → kd_ans (người bấm gõ đáp án KD_ANS giây)
+        → kd_rev (công bố) → câu tiếp, đủ câu thì kd_break → lượt sau; hết 3 lượt: over (các phần sau đang làm).
+   Câu không ai bấm chuông vẫn tính vào số câu của lượt. Thời gian chờ do chủ bàn giữ (lớp HOST). */
+const TT_SEC = [25, 25, 35, 35], TT_PTS = [40, 30, 20, 10];   // Tăng tốc: giờ từng câu, điểm theo thứ tự gửi đúng
+const NSEAT = 4, KD_QN = [6, 6, 9], KD_Q = 10, KD_ANS = 10, KD_PTS = 10, KD_PEN = 5;
+
+// Chuẩn hoá đáp án: thường, bỏ dấu câu/khoảng trắng thừa, ghép số "28 000" = "28000",
+// dấu thanh đặt ở đâu cũng như nhau (hoà = hòa, thuý = thúy), "kì" = "kỳ" (y cuối sau phụ âm).
+const TONES = /[̣̀́̃̉]/g;
+function canonSyl(w) {
+  const d = w.normalize("NFD"), t = (d.match(TONES) || [])[0] || "";
+  let base = d.replace(TONES, "").normalize("NFC");
+  base = base.replace(/^([bcdghklmnpqrstvx]+)y$/, "$1i");
+  return base + t;
+}
+// Từ không phải âm tiết tiếng Việt (La Niña, Pokémon, 28000, Prometheus) thì không bắt đúng dấu:
+// so sau khi bỏ hết dấu. Từ tiếng Việt vẫn phải đúng dấu.
+const VN_SYL = /^(ngh|ng|nh|ch|gh|gi|kh|ph|qu|th|tr|[bcdđghklmnprstvx])?[aăâeêioôơuưy]{1,3}(ch|ng|nh|[cmnpt])?$/;
+const foldW = w => w.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+const isVnWord = w => VN_SYL.test(w.normalize("NFD").replace(TONES, "").normalize("NFC"));
+function ansWords(s) {
+  s = String(s || "").normalize("NFKC").normalize("NFC").toLowerCase()   // NFKC: H₂O = H2O, x² = x2
+    // số: 28.000 / 28,000 = 28000 (dấu phân cách nghìn); 2.5 = 2,5 (số thập phân) KHÁC 25; -2 (số âm) KHÁC 2
+    .replace(/(^|[^\d.,])([1-9]\d{0,2}(?:[.,]\d{3})+)(?!\d)/g, (m, p, n) => p + n.replace(/[.,]/g, ""))
+    .replace(/(\d)[.,](?=\d)/g, "$1\u2024")
+    .replace(/(^|\s)[-–−](?=\d)/g, "$1\u2212")
+    .replace(/π/g, " pi ").replace(/√/g, " căn ").replace(/×/g, " x ")
+    .replace(/[“”"'‘’`().,;:!?…«»\[\]]/g, " ").replace(/[-–—\/]/g, " ")
+    .replace(/(\d)(?=\p{L})|(\p{L})(?=\d)/gu, "$1$2 ")   // 5pi = 5 pi (cả hai bên)
+    .replace(/\s+/g, " ").trim();
+  s = s.replace(/(\d) (?=\d)/g, "$1");
+  return s.split(" ").filter(Boolean);
+}
+const normAns = s => ansWords(s).map(canonSyl).join(" ");
+function eqWords(aw, tw, nospace) {
+  if (nospace) {   // Tăng tốc ghép mã: bỏ khoảng trắng
+    const foreign = aw.some(w => !isVnWord(w));
+    const j = ws => ws.map(w => foreign ? foldW(w) : canonSyl(w)).join("");
+    return j(aw) === j(tw);
+  }
+  if (aw.length === tw.length && aw.every((w, i) => isVnWord(w) ? canonSyl(w) === canonSyl(tw[i]) : foldW(w) === foldW(tw[i]))) return true;
+  // khoảng trắng/gạch nối chỉ là cách viết (bi-a = bi a = bia; ba lô = balô): so lại khi dính liền
+  const allForeign = aw.every(w => !isVnWord(w)), j = ws => ws.map(w => allForeign ? foldW(w) : canonSyl(w)).join("");
+  return j(aw) === j(tw);
+}
+/* Đáp án nhiều phần (corrections.json): "a|b ; c|d" = các phần theo đúng thứ tự (a|b là hai cách viết của phần 1);
+   bắt đầu bằng "*" thì các phần gõ thứ tự nào cũng được. Người chơi ngăn các phần bằng dấu phẩy, chấm phẩy hoặc "và". */
+function gradeParts(txt, alt) {
+  const unordered = alt[0] === "*", parts = alt.replace(/^\*/, "").split(" ; ").map(p => p.split("|").map(ansWords));
+  const us = String(txt).split(/\s*[,;]\s*|\s+và\s+/i).map(ansWords).filter(w => w.length);
+  if (us.length !== parts.length) return false;
+  const ok = (u, p) => p.some(aw => eqWords(aw, u));
+  if (!unordered) return us.every((u, i) => ok(u, parts[i]));
+  const used = new Array(parts.length).fill(false);
+  const go = i => { if (i === us.length) return true; for (let k = 0; k < parts.length; k++) if (!used[k] && ok(us[i], parts[k])) { used[k] = true; if (go(i + 1)) return true; used[k] = false; } return false; };
+  return go(0);
+}
+function grade(txt, alts, nospace) {
+  const tw = ansWords(txt);
+  if (!tw.length) return false;
+  return alts.some(a => / ; /.test(a) ? gradeParts(txt, a) : eqWords(ansWords(a), tw, nospace));
+}
+const ansMs = () => KD_ANS * 1000;
+
+function newGame(opt) {
+  return {
+    seats: opt.seats.map(p => ({ ...p, away: false })),
+    score: [0, 0, 0, 0], phase: "kd_intro", parts: opt.parts || ["kd"], pi: 0, part: (opt.parts || ["kd"])[0], k: 0, log: [], over: null,
+    kd: { round: 0, qr: 0, qs: opt.kdQs, qi: -1, q: null, buzz: -1, draft: "", rev: null, n: 0 },
+    ttQs: opt.ttQs || [], tt: null,
+    cvSet: opt.cvSet || null, cv: null, vdPools: opt.vdPools || null, vd: null,
+    seed: opt.seed || 1, gid: opt.gid || "g",
+  };
+}
+function logT(G, k, ...a) { G.log.push({ k, a }); if (G.log.length > 250) G.log.shift(); }
+function setPhase(G, ph) { G.phase = ph; G.k++; }
+function addScore(G, s, d) { const before = G.score[s]; G.score[s] = Math.max(0, before + d); return G.score[s] - before; }
+function kdStart(G) { logT(G, "l_round", 1); setPhase(G, "kd_intro"); }
+function kdNext(G) {
+  const K = G.kd;
+  if (K.qr >= KD_QN[K.round]) return kdEndRound(G);
+  K.qi++;
+  if (K.qi >= K.qs.length) return kdEndRound(G);   // hết câu dự trữ (không xảy ra khi đủ câu)
+  K.q = K.qs[K.qi]; K.buzz = -1; K.draft = ""; K.rev = null; K.n++; K.qr++;
+  setPhase(G, "kd_q");
+  return true;
+}
+function kdBuzz(G, s) {
+  const K = G.kd;
+  if (G.phase !== "kd_q" || s < 0 || s >= NSEAT) return false;
+  K.buzz = s; K.draft = "";
+  setPhase(G, "kd_ans");
+  return true;
+}
+function kdDraft(G, s, txt) {
+  if (G.phase !== "kd_ans" || G.kd.buzz !== s) return false;
+  G.kd.draft = String(txt || "").slice(0, 80);
+  return true;
+}
+function kdSubmit(G, s, txt) {
+  const K = G.kd;
+  if (G.phase !== "kd_ans" || K.buzz !== s) return false;
+  txt = String(txt == null ? K.draft : txt).replace(/\s+/g, " ").trim().slice(0, 80);
+  const ok = grade(txt, K.q.a);
+  const d = addScore(G, s, ok ? KD_PTS : -KD_PEN);
+  K.rev = { s, txt, ok, d, ans: K.q.a[0] };
+  if (ok) logT(G, "l_right", s, txt); else if (txt) logT(G, "l_wrong", s, txt); else logT(G, "l_empty", s);
+  setPhase(G, "kd_rev");
+  return true;
+}
+function kdNoBuzz(G) {
+  const K = G.kd;
+  if (G.phase !== "kd_q") return false;
+  K.rev = { s: -1, ans: K.q.a[0] };
+  logT(G, "l_none", K.n);
+  setPhase(G, "kd_rev");
+  return true;
+}
+function kdEndRound(G) {
+  const K = G.kd;
+  K.round++; K.q = null; K.rev = null; K.buzz = -1; K.qr = 0;
+  if (K.round >= KD_QN.length) { logT(G, "l_end"); return nextPart(G); }
+  logT(G, "l_round", K.round + 1);
+  setPhase(G, "kd_break");
+  return true;
+}
+function afterWait(G) {   // hết thời gian chờ của pha không có người chơi (giới thiệu, công bố)
+  if (G.phase === "kd_intro" || G.phase === "kd_break" || G.phase === "kd_rev") return kdNext(G);
+  if (G.phase === "tt_intro" || G.phase === "tt_rev") return ttNext(G);
+  if (G.phase === "cv_intro" || G.phase === "cv_rev") return cvNextPick(G);
+  if (G.phase === "cv_crev") return cvLastStart(G);
+  if (G.phase === "cv_end") return nextPart(G);
+  if (G.phase === "vd_intro") return vdNextTurn(G);
+  if (G.phase === "vd_turn") { setPhase(G, "vd_pkg"); return true; }
+  if (G.phase === "vd_rev") return vdNextQ(G);
+  return false;
+}
+
+/* ---------- TĂNG TỐC ----------
+   4 câu (ảnh/đoạn băng) 20/20/30/30 giây, cả bàn cùng gõ, gửi là chốt (không sửa, sai không bị trừ).
+   Hết giờ hoặc cả 4 đã gửi thì công bố: người gửi ĐÚNG trước +40, thứ hai +30, thứ ba +20, thứ tư +10 (không hoà: ai tới chủ bàn trước
+   hạng trên; chữ gõ dở chưa gửi không tính). Chấm: bỏ dấu phẩy/khoảng trắng ("6, 5" = "65", "C D B A" = "CDBA"); câu chọn nhóm (u) đúng mọi thứ tự.
+   Pha: tt_intro → tt_q → tt_rev → câu sau … hết 4 câu thì sang phần kế. */
+function ttGrade(txt, q) {
+  const prep = x => String(x).replace(/[.,;]/g, " ");   // Tăng tốc: dấu phẩy/chấm không quan trọng ("6, 5" = "65")
+  if (q.u) { const key = x => [...ansWords(prep(x)).join("")].sort().join(""), t = key(txt); return !!t && q.a.some(a => key(a) === t); }
+  return grade(prep(txt), q.a.map(prep), true);
+}
+function ttStart(G) {
+  if (!G.ttQs.length) return nextPart(G);
+  G.tt = { qi: -1, qs: G.ttQs, q: null, subs: [null, null, null, null], rev: null };
+  logT(G, "l_tt");
+  setPhase(G, "tt_intro");
+  return true;
+}
+function ttNext(G) {
+  const T = G.tt;
+  T.qi++;
+  if (T.qi >= T.qs.length) { T.q = null; T.rev = null; return nextPart(G); }
+  T.q = T.qs[T.qi]; T.subs = [null, null, null, null]; T.rev = null;
+  setPhase(G, "tt_q");
+  return true;
+}
+function ttSubmit(G, s, txt, elapsed) {
+  const T = G.tt;
+  if (G.phase !== "tt_q" || s < 0 || s >= NSEAT || T.subs[s]) return false;
+  txt = String(txt || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  if (!txt) return false;
+  T.subs[s] = { txt, at: Math.max(0, elapsed || 0), ok: ttGrade(txt, T.q) };
+  if (T.subs.every(Boolean)) ttEnd(G);
+  return true;
+}
+function ttEnd(G) {
+  const T = G.tt;
+  if (G.phase !== "tt_q") return false;
+  const order = [0, 1, 2, 3].filter(s => T.subs[s]).sort((a, b) => (T.subs[b].ok - T.subs[a].ok) || T.subs[a].at - T.subs[b].at || a - b);
+  let rank = 0;
+  const res = order.map(s => {
+    const x = T.subs[s], d = x.ok ? addScore(G, s, TT_PTS[rank++] || 0) : 0;
+    return { s, txt: x.txt, ok: x.ok, d, at: x.at };
+  });
+  T.rev = { ans: T.q.a[0], res };
+  logT(G, "l_ttq", T.qi + 1);
+  setPhase(G, "tt_rev");
+  return true;
+}
+const clean = (t, n) => String(t == null ? "" : t).replace(/\s+/g, " ").trim().slice(0, n);
+const readBonus = q => Math.round(10 + 10 * Math.min(1, Math.max(0, (String(q || "").length - 80) / 220)));   // giây đọc đề cộng thêm: câu ≤80 ký tự +10, ≥300 ký tự +20
+
+/* ---------- VƯỢT CHƯỚNG NGẠI VẬT ----------
+   4 hàng ngang (số chữ cái hiện sẵn) + ô trung tâm = 5 miếng ghép của một hình; chướng ngại vật (CNV) là từ khoá.
+   Pha: cv_intro → cv_pick (người tới lượt chọn hàng, CV_PICK giây; không chọn thì lấy hàng số nhỏ nhất)
+        → cv_q (cả bàn gõ CV_ROW giây, gửi là chốt; đúng +10; có người đúng thì mở miếng) → cv_rev → cv_pick ...
+        hết 4 hàng: cv_cq (ô trung tâm, CV_ROW giây + thời gian đọc) → cv_crev → cv_last (CV_LAST giây cả bàn đoán CNV, ai gửi đúng trước được điểm) → cv_end.
+   Lượt chọn hàng: mỗi người 1 lần, từ ghế 0; người bị loại bỏ qua; hết vòng mà còn hàng thì quay lại từ đầu.
+   Bấm chuông đoán CNV ở CV_BUZZ_PH: đồng hồ dừng (giữ giờ còn lại), cv_buzz gõ 5-6 giây. Đúng: CV_PTS theo số hàng đã chọn
+   (sau ô trung tâm 20), hết phần. Sai: bị loại (không gõ hàng ngang, không bấm chuông, không chọn hàng, giữ điểm), pha cũ chạy tiếp với giờ còn lại.
+   Trạng thái hàng st[]: 0 chưa chọn, 1 đang hỏi, 2 có người đúng (mở miếng), 3 không ai đúng. Ô trung tâm cst cùng quy ước. */
+const CV_PICK = 10, CV_ROW = 15, CV_LAST = 15, CV_PTS = [60, 60, 50, 40, 30], CV_PTS_C = 20, CV_ROW_PTS = 10;
+const CV_BUZZ_PH = ["cv_pick", "cv_q", "cv_rev", "cv_cq", "cv_crev"];
+const cvBuzzMs = len => (len > 10 ? 6 : 5) * 1000;
+// Từ hàng ngang lưu viết hoa liền (KÍNHTRỌNG): người chơi gõ có cách hoặc không ("kính trọng"), vẫn bắt đúng dấu.
+// Cắt đáp án theo độ dài từng chữ người chơi gõ rồi so từng âm tiết (dấu đặt ở đâu cũng được, như grade).
+function rowGrade(txt, alts) {
+  const tw = ansWords(txt);
+  if (!tw.length) return false;
+  return alts.some(a => {
+    const cs = [...ansWords(a).join("")];
+    if (cs.length !== tw.reduce((n, w) => n + [...w].length, 0)) return false;
+    let i = 0;
+    return tw.every(w => {
+      const n = [...w].length, piece = cs.slice(i, i + n).join(""); i += n;
+      if (isVnWord(w)) return canonSyl(piece) === canonSyl(w);
+      return piece === w || (foldW(piece) === piece && foldW(w) === piece);   // chữ nước ngoài / số: đáp án không dấu thì gõ không dấu cũng được
+    });
+  });
+}
+function cvStart(G) {
+  const S = G.cvSet;
+  if (!S) return nextPart(G);
+  G.cv = {
+    rows: S.rows, center: S.center || null, a: S.a, len: S.len, img: S.img || null, dec: S.dec || { rows: [], cnv: [] },
+    st: [0, 0, 0, 0], cst: 0, chosen: 0, cur: -1, picker: -1, picked: [false, false, false, false], out: [false, false, false, false],
+    subs: [null, null, null, null], buzz: -1, draft: "", resume: null, hold: null, holdK: -1, wrong: null, rev: null, end: null,
+  };
+  logT(G, "l_cv");
+  setPhase(G, "cv_intro");
+  return true;
+}
+const cvQ = C => C.cur === 4 ? C.center : C.cur >= 0 ? C.rows[C.cur] : null;
+const cvPts = C => C.cst ? CV_PTS_C : CV_PTS[Math.min(4, C.chosen)];
+const cvOpened = C => C.st.filter(x => x === 2).length + (C.cst === 2 ? 1 : 0);
+const cvAllIn = C => [0, 1, 2, 3].every(s => C.out[s] || C.subs[s]);
+function cvNextPick(G) {
+  const C = G.cv;
+  C.cur = -1; C.rev = null;
+  if (!C.st.includes(0)) return C.center && C.cst === 0 ? cvCenter(G) : cvLastStart(G);
+  let can = [0, 1, 2, 3].filter(s => !C.out[s] && !C.picked[s]);
+  if (!can.length) { C.picked = [false, false, false, false]; can = [0, 1, 2, 3].filter(s => !C.out[s]); }
+  if (!can.length) return cvEnd(G, -1, "");
+  C.picker = can[0];
+  setPhase(G, "cv_pick");
+  return true;
+}
+function cvPick(G, s, r) {
+  const C = G.cv;
+  if (G.phase !== "cv_pick" || s !== C.picker || !(r >= 0 && r < 4) || C.st[r] !== 0) return false;
+  C.picked[s] = true; C.cur = r; C.st[r] = 1; C.chosen++; C.subs = [null, null, null, null];
+  logT(G, "l_cvpick", s, r + 1);
+  setPhase(G, "cv_q");
+  return true;
+}
+function cvCenter(G) {
+  const C = G.cv;
+  C.cur = 4; C.cst = 1; C.subs = [null, null, null, null];
+  setPhase(G, "cv_cq");
+  return true;
+}
+function cvSub(G, s, txt) {
+  const C = G.cv;
+  if ((G.phase !== "cv_q" && G.phase !== "cv_cq") || !(s >= 0 && s < NSEAT) || C.out[s] || C.subs[s]) return false;
+  txt = clean(txt, 40);
+  if (!txt) return false;
+  const q = cvQ(C);
+  C.subs[s] = { txt, ok: C.cur === 4 ? grade(txt, q.a) : rowGrade(txt, q.a) };
+  if (cvAllIn(C)) cvEndQ(G);
+  return true;
+}
+function cvEndQ(G) {
+  const C = G.cv;
+  if (G.phase !== "cv_q" && G.phase !== "cv_cq") return false;
+  const res = [0, 1, 2, 3].map(s => { const x = C.subs[s], ok = !!(x && x.ok); return { s, txt: x ? x.txt : "", ok, d: ok ? addScore(G, s, CV_ROW_PTS) : 0, out: C.out[s] }; });
+  const any = res.some(x => x.ok), q = cvQ(C);
+  if (C.cur === 4) C.cst = any ? 2 : 3; else C.st[C.cur] = any ? 2 : 3;
+  C.rev = { cur: C.cur, res, ans: any ? q.a[0] : null };   // không ai đúng thì chưa công bố đáp án hàng đó
+  logT(G, any ? "l_cvrow" : "l_cvrow0", C.cur + 1);
+  setPhase(G, C.cur === 4 ? "cv_crev" : "cv_rev");
+  return true;
+}
+function cvLastStart(G) {
+  const C = G.cv;
+  C.cur = -1; C.rev = null; C.subs = [null, null, null, null];
+  if (C.out.every(Boolean)) return cvEnd(G, -1, "");
+  setPhase(G, "cv_last");
+  return true;
+}
+function cvLastSub(G, s, txt) {
+  const C = G.cv;
+  if (G.phase !== "cv_last" || !(s >= 0 && s < NSEAT) || C.out[s] || C.subs[s]) return false;
+  txt = clean(txt, 80);
+  if (!txt) return false;
+  const ok = grade(txt, C.a);
+  C.subs[s] = { txt, ok };
+  if (ok) return cvEnd(G, s, txt);
+  if (cvAllIn(C)) cvEnd(G, -1, "");
+  return true;
+}
+function cvBuzz(G, s, left) {
+  const C = G.cv;
+  if (!C || !CV_BUZZ_PH.includes(G.phase) || !(s >= 0 && s < NSEAT) || C.out[s] || C.buzz >= 0) return false;
+  C.resume = { phase: G.phase, left: Math.max(0, left || 0) };
+  C.buzz = s; C.draft = ""; C.wrong = null;
+  setPhase(G, "cv_buzz");
+  return true;
+}
+function cvDraft(G, s, txt) {
+  if (G.phase !== "cv_buzz" || G.cv.buzz !== s) return false;
+  G.cv.draft = String(txt || "").slice(0, 80);
+  return true;
+}
+function cvAnswer(G, s, txt) {
+  const C = G.cv;
+  if (G.phase !== "cv_buzz" || C.buzz !== s) return false;
+  txt = clean(txt == null ? C.draft : txt, 80);
+  C.buzz = -1;
+  if (grade(txt, C.a)) return cvEnd(G, s, txt);
+  C.out[s] = true; C.subs[s] = null;
+  logT(G, "l_cvout", s, txt);
+  const R = C.resume; C.resume = null;
+  if (C.out.every(Boolean)) return cvEnd(G, -1, "");
+  const w = { s, txt };
+  if (R.phase === "cv_pick" && C.out[C.picker]) cvNextPick(G);   // người đang chọn hàng bị loại: lượt chọn sang người kế
+  else if ((R.phase === "cv_q" || R.phase === "cv_cq") && cvAllIn(C)) cvEndQ(G);   // những người còn lại đã gửi hết
+  else { setPhase(G, R.phase); C.hold = R.left; C.holdK = G.k; }
+  C.wrong = { ...w, k: G.k };   // dòng "X đoán ...: sai, bị loại" hiện suốt pha kế tiếp
+  return true;
+}
+function cvEnd(G, s, txt) {
+  const C = G.cv;
+  const pts = s >= 0 ? cvPts(C) : 0, d = s >= 0 ? addScore(G, s, pts) : 0;
+  C.end = { s, txt, pts, d, ans: C.a[0] };
+  C.buzz = -1; C.resume = null; C.hold = null; C.cur = -1; C.rev = null;
+  if (s >= 0) logT(G, "l_cvwin", s, pts); else logT(G, "l_cvnone");
+  setPhase(G, "cv_end");
+  return true;
+}
+
+/* ---------- VỀ ĐÍCH ----------
+   4 lượt; người nhiều điểm nhất trong số chưa thi đi trước (bằng điểm: ghế nhỏ trước), tính lại sau mỗi lượt.
+   Pha: vd_intro → vd_turn → vd_pkg (chọn gói 3 câu 20/30, VD_PKG giây; hết giờ lấy lựa chọn đang có, mặc định 20-20-20)
+        → mỗi câu: vd_star (VD_STAR giây đặt Ngôi sao hy vọng, ai dùng rồi thì bỏ qua) → vd_q (người thi gõ, VD_SEC + thời gian đọc;
+        Chốt = chấm luôn, hết giờ lấy chữ đang gõ) → đúng: vd_rev; sai: vd_steal (VD_STEAL giây người khác bấm chuông)
+        → vd_sans (người bấm nhanh nhất gõ VD_SANS giây, chỉ gửi 1 lần; hết giờ lấy chữ đang gõ) → vd_rev.
+   Điểm: người thi đúng +điểm câu (sao: ×2). Giành quyền đúng: +điểm câu, người thi −điểm câu. Giành quyền sai: −nửa điểm câu.
+   Người thi có sao mà sai: −điểm câu (một lần, dù có ai giành quyền hay không). Điểm không xuống dưới 0. */
+const VD_SEC = { 20: 15, 30: 20 }, VD_PKG = 15, VD_STAR = 3, VD_STEAL = 5, VD_SANS = 10, VD_QN = 3;
+function vdStart(G) {
+  const P = G.vdPools;
+  if (!P || !(P[20].length + P[30].length)) return nextPart(G);
+  G.vd = {
+    pools: { 20: P[20].slice(), 30: P[30].slice() }, done: [], ti: -1, owner: -1, pkg: null, pkgDraft: [20, 20, 20], qi: -1, pts: 0, q: null,
+    star: false, starUsed: [false, false, false, false], draft: "", own: null, steal: -1, sdraft: "", sres: null, rev: null,
+  };
+  logT(G, "l_vd");
+  setPhase(G, "vd_intro");
+  return true;
+}
+function vdNextTurn(G) {
+  const D = G.vd, left = [0, 1, 2, 3].filter(s => !D.done.includes(s));
+  D.q = null; D.rev = null; D.own = null; D.steal = -1; D.star = false;
+  if (!left.length) return nextPart(G);
+  D.owner = left.sort((a, b) => G.score[b] - G.score[a] || a - b)[0];
+  D.ti++; D.pkg = null; D.pkgDraft = [20, 20, 20]; D.qi = -1;
+  logT(G, "l_vdturn", D.owner);
+  setPhase(G, "vd_turn");
+  return true;
+}
+const okPkg = p => Array.isArray(p) && p.length === VD_QN && p.every(x => x === 20 || x === 30);
+function vdPkg(G, s, p, done) {
+  const D = G.vd;
+  if (G.phase !== "vd_pkg" || s !== D.owner || !okPkg(p)) return false;
+  D.pkgDraft = p.slice();
+  if (done) vdLockPkg(G);
+  return true;
+}
+function vdLockPkg(G) {
+  const D = G.vd;
+  if (G.phase !== "vd_pkg") return false;
+  D.pkg = D.pkgDraft.slice();
+  logT(G, "l_vdpkg", D.owner, D.pkg.join("-"));
+  return vdNextQ(G);
+}
+function vdNextQ(G) {
+  const D = G.vd;
+  D.qi++;
+  D.star = false; D.draft = ""; D.own = null; D.steal = -1; D.sdraft = ""; D.sres = null; D.rev = null;
+  if (D.qi >= VD_QN) { D.done.push(D.owner); return vdNextTurn(G); }
+  D.pts = D.pkg[D.qi];
+  D.q = D.pools[D.pts].pop() || D.pools[D.pts === 20 ? 30 : 20].pop() || null;   // hết câu mức này thì lấy mức kia (không xảy ra khi đủ câu)
+  if (!D.q) { D.done.push(D.owner); return vdNextTurn(G); }
+  setPhase(G, D.starUsed[D.owner] ? "vd_q" : "vd_star");
+  return true;
+}
+function vdStar(G, s, on) {
+  const D = G.vd;
+  if (G.phase !== "vd_star" || s !== D.owner || D.starUsed[s]) return false;
+  if (on) { D.star = true; D.starUsed[s] = true; logT(G, "l_vdstar", s); }
+  setPhase(G, "vd_q");
+  return true;
+}
+function vdDraft(G, s, txt) {
+  const D = G.vd;
+  if (G.phase === "vd_q" && s === D.owner) { D.draft = String(txt || "").slice(0, 80); return true; }
+  if (G.phase === "vd_sans" && s === D.steal) { D.sdraft = String(txt || "").slice(0, 80); return true; }
+  return false;
+}
+function vdAnswer(G, s, txt) {
+  const D = G.vd;
+  if (G.phase !== "vd_q" || s !== D.owner) return false;
+  txt = clean(txt == null ? D.draft : txt, 80);
+  const ok = grade(txt, D.q.a);
+  D.own = { s, txt, ok, d: 0 };
+  if (ok) { D.own.d = addScore(G, s, D.star ? D.pts * 2 : D.pts); return vdReveal(G); }
+  setPhase(G, "vd_steal");
+  return true;
+}
+function vdStealBuzz(G, s) {
+  const D = G.vd;
+  if (G.phase !== "vd_steal" || !(s >= 0 && s < NSEAT) || s === D.owner) return false;
+  D.steal = s; D.sdraft = "";
+  setPhase(G, "vd_sans");
+  return true;
+}
+function vdStealAnswer(G, s, txt) {
+  const D = G.vd;
+  if (G.phase !== "vd_sans" || s !== D.steal) return false;
+  txt = clean(txt == null ? D.sdraft : txt, 80);
+  const ok = grade(txt, D.q.a);
+  D.sres = { s, txt, ok, d: addScore(G, s, ok ? D.pts : -D.pts / 2) };
+  if (ok || D.star) D.own.d = addScore(G, D.owner, -D.pts);
+  return vdReveal(G);
+}
+function vdNoSteal(G) {
+  const D = G.vd;
+  if (G.phase !== "vd_steal") return false;
+  if (D.star) D.own.d = addScore(G, D.owner, -D.pts);
+  return vdReveal(G);
+}
+function vdReveal(G) {
+  const D = G.vd;
+  D.rev = { ans: D.q.a[0], own: D.own, steal: D.sres, star: D.star, pts: D.pts };
+  setPhase(G, "vd_rev");
+  return true;
+}
+
+/* ---------- HÀNH ĐỘNG CHUNG (chủ bàn gọi cho mọi ghế: người, khách online, máy) ---------- */
+function actBuzz(G, s, left) {
+  if (G.phase === "kd_q") return kdBuzz(G, s);
+  if (G.phase === "vd_steal") return vdStealBuzz(G, s);
+  return cvBuzz(G, s, left);
+}
+function actDraft(G, s, txt) {
+  if (G.phase === "kd_ans") return kdDraft(G, s, txt);
+  if (G.phase === "cv_buzz") return cvDraft(G, s, txt);
+  if (G.phase === "vd_q" || G.phase === "vd_sans") return vdDraft(G, s, txt);
+  return false;
+}
+function actSubmit(G, s, txt, elapsed) {
+  switch (G.phase) {
+    case "kd_ans": return kdSubmit(G, s, txt);
+    case "tt_q": return ttSubmit(G, s, txt, elapsed);
+    case "cv_q": case "cv_cq": return cvSub(G, s, txt);
+    case "cv_buzz": return cvAnswer(G, s, txt);
+    case "cv_last": return cvLastSub(G, s, txt);
+    case "vd_q": return vdAnswer(G, s, txt);
+    case "vd_sans": return vdStealAnswer(G, s, txt);
+  }
+  return false;
+}
+// hết giờ của pha hiện tại
+function onTimeout(G) {
+  switch (G.phase) {
+    case "kd_q": return kdNoBuzz(G);
+    case "kd_ans": return kdSubmit(G, G.kd.buzz, null);
+    case "tt_q": return ttEnd(G);
+    case "cv_pick": return cvPick(G, G.cv.picker, G.cv.st.indexOf(0));
+    case "cv_q": case "cv_cq": return cvEndQ(G);
+    case "cv_buzz": return cvAnswer(G, G.cv.buzz, null);
+    case "cv_last": return cvEnd(G, -1, "");
+    case "vd_pkg": return vdLockPkg(G);
+    case "vd_star": return vdStar(G, G.vd.owner, false);
+    case "vd_q": return vdAnswer(G, G.vd.owner, null);
+    case "vd_steal": return vdNoSteal(G);
+    case "vd_sans": return vdStealAnswer(G, G.vd.steal, null);
+  }
+  return afterWait(G);
+}
+
+// phần thi: chạy lần lượt G.parts (kd, vcnv, tt, vd); hết phần cuối thì kết thúc.
+function startPart(G) {
+  G.part = G.parts[G.pi];
+  if (G.part === "kd") return kdStart(G);
+  if (G.part === "vcnv") return cvStart(G);
+  if (G.part === "tt") return ttStart(G);
+  if (G.part === "vd") return vdStart(G);
+  return nextPart(G);
+}
+function nextPart(G) {
+  G.pi++;
+  if (G.pi >= G.parts.length) return endGame(G);
+  return startPart(G);
+}
+function standings(G) { return [0, 1, 2, 3].sort((a, b) => G.score[b] - G.score[a] || a - b); }
+function endGame(G) { G.over = { score: G.score.slice(), order: standings(G) }; setPhase(G, "over"); return true; }
+
+/* ---------- MÁY ----------
+   Khởi động: mỗi câu máy "biết" đáp án với xác suất KNOW; biết thì bấm chuông sau khi đọc xong câu
+   (READ ký tự/giây + phản xạ), không biết thì thỉnh thoảng bấm đoán bừa (GUESS) và trả lời sai. */
+const BOT = {
+  know: { easy: .32, medium: .5, hard: .68 },
+  read: { easy: 14, medium: 18, hard: 23 },
+  slow: { easy: 1.3, medium: 1, hard: .7 },   // hệ số thời gian nghĩ theo độ khó câu hỏi
+  guess: { easy: .14, medium: .08, hard: .04 },
+};
+function botPlan(G, s, level, rng) {
+  const q = G.kd.q, len = q.q.length + (q.m ? 40 : 0);
+  // đọc xong câu hỏi mới bấm: ★ 14, ★★ 18, ★★★ 23 ký tự/giây (người đọc thường ~15-20)
+  const read = len / BOT.read[level] * 1000;
+  // câu khó (đáp án dài, câu hỏi dài, có số liệu) thì nghĩ lâu hơn; bot mạnh nghĩ nhanh hơn
+  const ans = Math.max(...q.a.map(a => a.length));
+  const d = Math.min(1, Math.max(0, (ans - 6) / 24)) * .6 + Math.min(1, len / 250) * .25 + (/d/.test(q.q) ? .15 : 0);
+  const think = (500 + rng() * 900) + d * (1500 + rng() * 1500) * BOT.slow[level];
+  const at = read + think;
+  if (at > 9600) return null;   // chưa đọc/nghĩ xong thì hết giờ chờ chuông
+  if (rng() < BOT.know[level]) return { at, ok: true };
+  if (rng() < BOT.guess[level]) return { at: Math.min(9600, at + 600 + rng() * 1200), ok: false };
+  return null;
+}
+// Tăng tốc: máy "giải được" với xác suất ttKnow, gửi sau một phần giờ của câu (mạnh hơn thì nhanh hơn); không giải được thì
+// hoặc không gửi, hoặc gửi bừa. Trả về {at (ms), ok} hoặc null.
+const TT_BOT = { know: { easy: .4, medium: .6, hard: .8 }, frac: { easy: [.5, .95], medium: [.35, .8], hard: [.2, .65] }, blind: .45 };
+function ttBotPlan(G, level, rng) {
+  const sec = TT_SEC[G.tt.qi] * 1000, f = TT_BOT.frac[level];
+  if (rng() < TT_BOT.know[level]) return { at: sec * (f[0] + rng() * (f[1] - f[0])), ok: true };
+  if (rng() < TT_BOT.blind) return { at: sec * (.7 + rng() * .25), ok: false };
+  return null;
+}
+// câu trả lời sai của máy: ưu tiên câu sai AI viết sẵn (liên quan câu hỏi), không có thì đáp án câu khác trong pool
+function wrongFor(q, pool, rng, check = grade) {
+  if (q.w && q.w.length) { const ok = q.w.filter(x => !check(x, q.a)); if (ok.length) return ok[Math.floor(rng() * ok.length)]; }
+  for (let i = 0; i < 8 && pool.length; i++) { const o = pool[Math.floor(rng() * pool.length)]; if (o && !check(o, q.a)) return o; }
+  return "";
+}
+/* Tăng tốc: câu trả lời sai của máy bịa từ chính đáp án cho giống người nhầm (chủ game yêu cầu 1/12/2026):
+   - dãy chữ cái (sắp xếp, ghép cặp: ACDBE) → đổi chỗ 1-2 cặp (ADCBE), đôi khi thay 1 chữ; câu chọn nhóm (u) thì thay 1 chữ
+   - 1 chữ cái (A) → chữ khác trong A..E (hoặc tới chữ lớn nhất của đáp án)
+   - dãy số thứ tự (4123) → đổi chỗ; danh sách số ("1, 3, 4, 5") → đổi thứ tự hoặc lệch 1 số; 1 số (285, 31.5) → lệch một chút
+   - chữ (Ngựa, Sông Hương) → đáp án chữ của câu Tăng tốc khác (words) */
+function ttWrong(q, rng, words = []) {
+  const a = String(q.a[0]).trim(), bad = x => !!x && !ttGrade(x, q);
+  const pick = arr => arr[Math.floor(rng() * arr.length)];
+  const swap = x => { const i = Math.floor(rng() * x.length); let j = Math.floor(rng() * x.length); if (i === j) j = (i + 1) % x.length; [x[i], x[j]] = [x[j], x[i]]; return x; };
+  const L = a.replace(/[\s,;.]+/g, "");
+  if (/^[A-Z]+$/.test(L)) {
+    const xs = [...L], top = Math.max(69, ...xs.map(c => c.charCodeAt(0)));
+    const pool = []; for (let c = 65; c <= top; c++) pool.push(String.fromCharCode(c));
+    for (let t = 0; t < 20; t++) {
+      let x = xs.slice();
+      if (x.length === 1) x = [pick(pool.filter(c => c !== L))];
+      else if (q.u || rng() < .25) { const o = pool.filter(c => !x.includes(c)); if (o.length) x[Math.floor(rng() * x.length)] = pick(o); else swap(x); }
+      else { swap(x); if (rng() < .35) swap(x); }
+      const y = x.join(/,/.test(a) ? ", " : "");   // giữ cách viết của đáp án ("A, C")
+      if (bad(y)) return y;
+    }
+  }
+  const NUM = /\d+(?:[.,]\d+)?/g, nums = a.match(NUM);
+  if (nums && !a.replace(NUM, "").replace(/[\s,:;]/g, "")) {   // chỉ có số và dấu ngăn cách
+    const isPerm = s => /^\d{2,9}$/.test(s) && [...s].sort().join("") === [...s].map((_, i) => i + 1).join("");
+    const nudge = s => {
+      const dec = /[.,]/.test(s), sep = s.includes(",") ? "," : ".", v = parseFloat(s.replace(",", ".")), step = dec ? .5 : 1;
+      const d = step * (1 + Math.floor(rng() * Math.max(1, Math.round(Math.abs(v) * .15 / step))));
+      const w = v - d < 0 || rng() < .5 ? v + d : v - d;
+      return dec ? w.toFixed(s.split(/[.,]/)[1].length).replace(".", sep) : String(Math.round(w));
+    };
+    for (let t = 0; t < 20; t++) {
+      let x;
+      if (nums.length === 1 && isPerm(nums[0])) x = swap([...nums[0]]).join("");
+      else if (nums.length > 1 && !a.includes(":") && rng() < .5) { const o = swap(nums.slice()); let i = 0; x = a.replace(NUM, () => o[i++]); }
+      else {   // lệch 1 số; dạng "1: 32, 2: 8" thì chỉ lệch số sau dấu hai chấm
+        const idx = nums.map((_, i) => i).filter(i => !a.includes(":") || i % 2 === 1), j = pick(idx.length ? idx : [0]); let i = 0;
+        x = a.replace(NUM, m => i++ === j ? nudge(m) : m);
+      }
+      const xn = x.match(NUM) || [];
+      if (new Set(nums).size === nums.length && new Set(xn).size !== xn.length) continue;   // không để 2 số trùng nhau ("5, 5")
+      if (bad(x)) return x;
+    }
+  }
+  const nw = a.split(/\s+/).length, ws = words.filter(w => bad(w)), same = ws.filter(w => w.split(/\s+/).length === nw);   // ưu tiên cùng số chữ
+  return same.length ? pick(same) : ws.length ? pick(ws) : "?";
+}
+function botWrong(G, rng) { return wrongFor(G.kd.q, G.kd.qs.filter(x => x !== G.kd.q).map(x => x.a[0]), rng); }
+// thời gian máy gõ xong đáp án: nghĩ rồi gõ 5-7 ký tự/giây (+1 giây, như Khởi động)
+const botTypeMs = (txt, rng) => 1600 + rng() * 600 + txt.length / (5 + rng() * 2) * 1000;
+
+/* Vượt chướng ngại vật: máy biết từ hàng ngang với xác suất row; đoán ra CNV theo số miếng đã mở (kw[mức][số miếng]),
+   mỗi lần mở thêm miếng thì tung lại 1 lần; đoán ra thì bấm chuông lúc công bố hàng / lúc chọn hàng. Đôi khi bấm đoán bừa (bluff) và bị loại. */
+const CV_BOT = {
+  row: { easy: .35, medium: .5, hard: .65 },
+  // 3 máy ★★★ cùng bàn (mọi hàng đều mở): ~10% giải được sau 1 hàng, 30% sau 2, 60% sau 3, 85% sau 4 (trên truyền hình CNV hay được giải ở hàng 3-4)
+  kw: { easy: [0, .01, .03, .07, .12, .2], medium: [0, .02, .055, .12, .2, .32], hard: [0, .035, .08, .17, .28, .42] },
+  bluff: .03,
+};
+function cvBotRow(level, rng) {   // {ok, frac: lúc gửi tính theo phần giờ còn lại} hoặc null (không gửi)
+  if (rng() < CV_BOT.row[level]) return { ok: true, frac: .25 + rng() * .55 };
+  if (rng() < .4) return { ok: false, frac: .55 + rng() * .4 };
+  return null;
+}
+function cvBotKw(C, level, rng, bonus = 0) {
+  const o = cvOpened(C), p = CV_BOT.kw[level][Math.min(5, o + bonus)], r = rng();
+  if (r < p) return { ok: true };
+  if (o > 0 && r < p + CV_BOT.bluff) return { ok: false };
+  return null;
+}
+function cvDecoy(C, q, rng) {   // từ sai cho hàng ngang: ưu tiên từ cùng số chữ cái của bộ đề khác
+  const same = C.dec.rows.filter(x => [...ansWords(x).join("")].length === q.len);
+  return wrongFor({ a: q.a }, same.length ? same : C.dec.rows, rng, rowGrade) || "?";
+}
+function cvDecoyKw(C, rng) {
+  const same = C.dec.cnv.filter(x => Math.abs(x.length - C.a[0].length) <= 4);
+  return wrongFor({ a: C.a }, same.length ? same : C.dec.cnv, rng) || "?";
+}
+/* Về đích: máy biết đáp án theo mức sao và mức điểm câu; người thi đọc xong câu mới trả lời. Giành quyền: biết bằng 70% mức đó.
+   Gói câu: máy mạnh chọn câu 30 nhiều hơn, bị bỏ xa thì liều câu 30, dẫn xa thì chọn an toàn. Ngôi sao: hay đặt ở câu cuối, nhất là khi đang thua. */
+const VD_BOT = { know: { easy: { 20: .35, 30: .22 }, medium: { 20: .5, 30: .35 }, hard: { 20: .65, 30: .5 } }, p30: { easy: .15, medium: .3, hard: .45 } };
+const vdGap = (G, s) => Math.max(...G.score.filter((_, i) => i !== s)) - G.score[s];   // >0: đang thua người dẫn đầu
+function vdBotPkg(G, s, level, rng) {
+  const gap = vdGap(G, s), p = VD_BOT.p30[level] + (gap >= 40 ? .3 : gap > 0 ? .1 : gap <= -60 ? -.15 : 0);
+  return [0, 1, 2].map(() => rng() < p ? 30 : 20);
+}
+function vdBotStar(G, s, level, rng) {
+  const D = G.vd, gap = vdGap(G, s);
+  let p = D.qi === VD_QN - 1 ? .5 : .15;
+  if (gap > 0) p += .2;
+  if (gap <= -60) p -= .2;
+  if (D.pts === 30 && level === "hard") p += .1;
+  return rng() < p;
+}
+function vdBotOwn(G, level, rng) {   // {at (ms), ok} hoặc null (để hết giờ)
+  const D = G.vd, q = D.q, lim = (VD_SEC[D.pts] + readBonus(q.q)) * 1000;
+  const at = Math.min(lim - 900, q.q.length / BOT.read[level] * 1000 + 1500 + rng() * 3500 + (D.pts === 30 ? 1500 : 0));
+  if (rng() < VD_BOT.know[level][D.pts]) return { at, ok: true };
+  if (rng() < .7) return { at: Math.min(lim - 600, at + 1500), ok: false };
+  return null;
+}
+function vdBotSteal(G, level, rng) {
+  if (rng() < VD_BOT.know[level][G.vd.pts] * .7) return { at: 900 + rng() * 2600, ok: true };
+  if (rng() < .05) return { at: 2000 + rng() * 2500, ok: false };
+  return null;
+}
+/* RULES-AI-END */
+
+/* ============================================================
+   DỮ LIỆU CÂU HỎI (chỉ máy giữ luật cần; khách nhận câu hỏi qua mạng)
+   tools/olympia/export.mjs tạo olympia.json + thư mục m/ (ảnh, nhạc). Thử ở máy thì đọc thẳng tools/olympia/public/;
+   lên mạng thì đọc từ máy chủ riêng (chưa làm, xem tools/notes/olympia.md).
+   ============================================================ */
+const DATA_BASE = "data/";
+const MEDIA = f => DATA_BASE + "m/" + f;
+let BANK = null, bankLoading = null;
+function loadBankScript() {   // mở bằng file:// thì fetch bị chặn: nạp olympia.js bằng thẻ script
+  return new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = DATA_BASE + "olympia.js"; sc.onload = () => window.__OLYMPIA ? res(window.__OLYMPIA) : rej(new Error("no data")); sc.onerror = () => rej(new Error("script")); document.head.appendChild(sc); });
+}
+function loadBank() {
+  if (BANK) return Promise.resolve(BANK);
+  return bankLoading || (bankLoading = fetch(DATA_BASE + "olympia.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .catch(() => loadBankScript())
+    .then(j => { BANK = j; return j; }).catch(e => { bankLoading = null; throw e; }));
+}
+function shuffle(a, rng = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+// câu Khởi động cho 1 ván: 6 + 6 + 9 = 21 câu ngẫu nhiên (lấy 24 cho chắc), bỏ câu có file nhạc/video
+/* Độ khó bộ đề (chủ game yêu cầu 1/12/2026): trên truyền hình đề Tuần dễ nhất, Tháng khó hơn, Quý và Chung kết khó nhất.
+   Mỗi câu/bộ đề mang cấp theo trận gốc (slug): có "tuan" → 1, chỉ có "thang" → 2, còn lại (quy, chung-ket) → 3.
+   Độ khó ★ ★★ ★★★ không lọc cứng mà đổi tỉ lệ trộn: mỗi câu được bốc ra là cấp nào theo bảng DIFF_MIX, câu khó vẫn lẫn vào mức cao hơn. */
+const tierOf = s => /tuan/.test(s) ? 1 : /thang/.test(s) ? 2 : 3;
+const DIFF_MIX = { easy: [.8, .2, 0], medium: [.25, .6, .15], hard: [0, .3, .7] };
+function pickMix(arr, n, level, rng = Math.random) {
+  const pools = [[], [], []];
+  for (const x of arr) pools[tierOf(x.s) - 1].push(x);
+  pools.forEach(p => shuffle(p, rng));
+  const w = DIFF_MIX[level] || DIFF_MIX.medium, out = [];
+  while (out.length < n) {
+    // chọn cấp theo trọng số trong các cấp còn câu; hết cấp ưa thích thì lấy cấp gần nhất
+    let live = [0, 1, 2].filter(t => pools[t].length);
+    if (!live.length) break;
+    let tot = live.reduce((a, t) => a + w[t], 0), t;
+    if (tot <= 0) t = live.sort((a, b) => Math.abs(a - 1 - (level === "easy" ? 0 : level === "hard" ? 2 : 1)) - Math.abs(b - 1 - (level === "easy" ? 0 : level === "hard" ? 2 : 1)))[0];
+    else { let r = rng() * tot; t = live.find(x => (r -= w[x]) < 0); if (t == null) t = live[live.length - 1]; }
+    out.push(pools[t].pop());
+  }
+  return out;
+}
+// Tăng tốc: 1 bộ (3-4 câu ảnh/đoạn băng) chọn theo cùng bảng độ khó
+function pickTt() {
+  if (!BANK.tt || !BANK.tt.length) return [];
+  const set = pickMix(BANK.tt, 1, PREFS.diff)[0];
+  // đáp án chữ của các bộ khác: máy dùng khi trả lời sai câu đáp án là chữ (Ngựa, Sông Hương...)
+  const dec = shuffle(BANK.tt.filter(x => x !== set).flatMap(x => x.qs.map(q => String(q.a[0]))).filter(a => /\p{Ll}/u.test(a) && a.length <= 30)).slice(0, 30);
+  return set.qs.map(q => ({ t: q.t || "", img: q.img || null, vid: q.vid || null, a: q.a, u: !!q.u, dec }));
+}
+// Vượt chướng ngại vật: 1 bộ nguyên của một trận (4 hàng + ô trung tâm nếu có), chọn theo bảng độ khó;
+// kèm từ hàng ngang / CNV của các bộ khác để máy trả lời sai cho giống thật
+function pickCnv() {
+  if (!BANK.cnv || !BANK.cnv.length) return null;
+  const set = pickMix(BANK.cnv, 1, PREFS.diff)[0], others = BANK.cnv.filter(c => c !== set);
+  return {
+    rows: set.rows.map(r => ({ len: r.len, q: r.q, a: r.a, m: r.m || null })), center: set.center ? { q: set.center.q, a: set.center.a } : null,
+    a: set.a, len: set.len, img: set.img || null,
+    dec: { rows: shuffle(others.flatMap(c => c.rows.map(r => r.a[0]))).slice(0, 60), cnv: shuffle(others.map(c => c.a[0])) },
+  };
+}
+// Về đích: 12 câu dự trữ mỗi mức 20 / 30 (một ván dùng tối đa 12), bỏ câu nhạc/video
+function pickVd() {
+  const ok = q => !q.m || /\.(jpg|png)$/i.test(q.m);
+  const f = pts => pickMix(((BANK.vd || {})[pts] || []).filter(ok), 12, PREFS.diff).map(q => ({ q: q.q, a: q.a, w: q.w || null, m: q.m || null }));
+  return { 20: f(20), 30: f(30) };
+}
+// câu Khởi động cho 1 ván: 6 + 6 + 9 = 21 câu (lấy 24 cho chắc), bỏ câu có file nhạc/video
+function pickKd() {
+  const pool = BANK.kd.filter(q => !q.m || /.(jpg|png)$/i.test(q.m));
+  return pickMix(pool, 24, PREFS.diff).map(q => ({ q: q.q, a: q.a, w: q.w || null, m: q.m || null }));
+}
+
+/* ============================================================
+   TRẠNG THÁI CHUNG
+   ============================================================ */
+const PREFS_KEY = "olympia.prefs";
+const PREFS = { diff: "medium", bots: ["easy", "easy", "easy"], parts: ["kd", "vcnv", "tt", "vd"], vs: "bot", net: "create", botLv: "medium", id: "" };
+try { Object.assign(PREFS, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) {}
+if (!PREFS.id) PREFS.id = Math.random().toString(36).slice(2, 12);
+const LEVELS = ["easy", "medium", "hard"];
+if (!Array.isArray(PREFS.bots) || PREFS.bots.length !== 3 || !PREFS.bots.every(l => LEVELS.includes(l))) PREFS.bots = ["easy", "easy", "easy"];
+if (PREFS.botsV !== 2) { PREFS.bots = ["easy", "easy", "easy"]; PREFS.botsV = 2; }   // mặc định cả 3 AI Bot ★ (chủ game chốt 1/12/2026); đưa lựa chọn cũ về mặc định mới 1 lần
+delete PREFS.level;
+if (!LEVELS.includes(PREFS.diff)) PREFS.diff = "medium";
+// phần thi: PARTS theo thứ tự; PART_READY = phần đã làm xong (các phần khác hiện "sắp có")
+const PARTS = ["kd", "vcnv", "tt", "vd"], PART_READY = ["kd", "vcnv", "tt", "vd"];
+if (PREFS.partsV !== 2) { PREFS.parts = PARTS.slice(); PREFS.partsV = 2; }   // đủ 4 phần (1/12/2026): bật cả 4 phần một lần cho người đã lưu lựa chọn cũ
+const curParts = () => { const p = PARTS.filter(x => PART_READY.includes(x) && (PREFS.parts || []).includes(x)); return p.length ? p : [PART_READY[0]]; };
+PREFS.parts = curParts();
+if (!LEVELS.includes(PREFS.botLv)) PREFS.botLv = "medium";
+// nền khung câu hỏi: "red" = ảnh bg.webp phủ đen (mặc định, chủ game thử 1/12/2026), "blue" = nền xanh cũ
+if (PREFS.bg !== "red" && PREFS.bg !== "blue") PREFS.bg = "red";
+const applyBg = () => document.body.classList.toggle("bgred", PREFS.bg === "red");
+applyBg();
+const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} };
+savePrefs();
+const BOT_NAMES = ["Euclid", "Hypatia", "Gauss", "Euler", "Noether", "Riemann", "Fermat", "Turing", "Lovelace", "Pascal", "Thế Vinh", "Leibniz", "Galois", "Germain", "Newton", "Kepler", "Curie", "Tesla", "Galileo", "Hilbert", "Cantor", "Boole", "Laplace", "Hopper", "Agnesi", "Khayyam", "Liu Hui", "Seki", "Bảo Châu", "Erdős", "Conway", "Nash", "Abel"];
+const myName = () => (window.TB && TB.getName && TB.getName()) || tr("def_name");
+const myAv = () => (window.TB && TB.getAvatar) ? TB.getAvatar() : 0;
+const recvAv = v => { const a = TB.cleanAv(v); return a === "bot" ? 0 : a; };
+
+let MODE = null;   // {kind: "bot" | "online"}
+let T = null;      // ván: chỉ có ở máy giữ luật
+let V = null;      // góc nhìn của ghế mình
+let ME = 0;
+let PLAYED = false;
+const isHost = () => !!T;
+
+// Góc nhìn: không gửi đáp án trước lúc công bố, không gửi chữ người khác đang gõ.
+function viewFor(me) {
+  const now = performance.now(), K = T.kd;
+  return {
+    me, mode: MODE.kind, code: NET.code, seq: HOST.seq, k: T.k,
+    seats: T.seats.map(p => ({ name: p.name, av: p.av, kind: p.kind, level: p.level, away: !!p.away })),
+    score: T.score.slice(), phase: T.phase, part: T.part, parts: T.parts, over: T.over,
+    kd: { round: K.round, qr: K.qr, n: K.n, buzz: K.buzz, rev: T.phase === "kd_rev" ? K.rev : null,
+      q: K.q && /kd_(q|ans|rev)/.test(T.phase) ? { q: K.q.q, m: K.q.m } : null },
+    tt: T.tt ? { qi: T.tt.qi, n: T.tt.qi + 1, total: T.tt.qs.length, sec: TT_SEC[Math.max(0, T.tt.qi)],
+      q: T.tt.q && /tt_(q|rev)/.test(T.phase) ? { t: T.tt.q.t, img: T.tt.q.img, vid: T.tt.q.vid } : null,
+      subs: T.tt.subs.map(x => !!x), mine: T.tt.subs[me] ? T.tt.subs[me].txt : null, rev: T.phase === "tt_rev" ? T.tt.rev : null } : null,
+    cv: T.cv ? cvView(me) : null, vd: T.vd ? vdView() : null, gid: T.gid,
+    log: T.log.slice(-90),
+    left: HOST.deadline ? Math.max(0, HOST.deadline - now) : 0, total: HOST.total,
+  };
+}
+
+// VCNV: đáp án hàng ngang chỉ gửi khi đã có người đúng (hoặc hết phần), CNV chỉ gửi lúc hết phần
+function cvView(me) {
+  const C = T.cv, ph = T.phase, end = ph === "cv_end";
+  const q = /^cv_(q|cq|rev|crev|buzz)$/.test(ph) ? cvQ(C) : null;
+  return {
+    rows: C.rows.map((r, i) => ({ len: r.len, st: C.st[i], a: C.st[i] === 2 || end ? r.a[0] : null })),
+    center: C.center ? { st: C.cst, a: C.cst === 2 || end ? C.center.a[0] : null } : null,
+    len: C.len, img: C.img, chosen: C.chosen, cur: C.cur, picker: C.picker, out: C.out.slice(), buzz: C.buzz, pts: cvPts(C),
+    q: q ? { q: q.q, m: q.m || null, len: q.len || 0 } : null,
+    subs: C.subs.map(x => !!x), mine: C.subs[me] ? C.subs[me].txt : null,
+    rev: /^cv_c?rev$/.test(ph) ? C.rev : null, end: end ? C.end : null,
+    wrong: C.wrong && C.wrong.k === T.k ? { s: C.wrong.s, txt: C.wrong.txt } : null,
+  };
+}
+// Về đích: chữ người thi đang gõ không gửi cho ai; đáp án chỉ gửi lúc công bố
+function vdView() {
+  const D = T.vd, ph = T.phase;
+  return {
+    ti: D.ti, owner: D.owner, done: D.done.slice(), pkg: D.pkg, pkgDraft: D.pkgDraft, qi: D.qi, pts: D.pts, star: D.star, starUsed: D.starUsed.slice(),
+    q: D.q && /^vd_(q|steal|sans|rev)$/.test(ph) ? { q: D.q.q, m: D.q.m } : null,
+    own: /^vd_(steal|sans|rev)$/.test(ph) ? D.own : null, steal: D.steal, rev: ph === "vd_rev" ? D.rev : null,
+  };
+}
+
+/* ============================================================
+   CHỦ BÀN: chạy luật, máy, đồng hồ (đấu máy, chủ phòng online)
+   ============================================================ */
+const TT_REV_MS = 7000, INTRO_MS = 3200, BREAK_MS = 3500, REV_OK_MS = 2300, REV_BAD_MS = 3200, REV_NONE_MS = 2600, NET_GRACE = 350;
+const CV_INTRO_MS = 4200, CV_REV_MS = 4500, CV_END_MS = 6500, VD_TURN_MS = 3000, VD_REV_OK_MS = 3800, VD_REV_MS = 5000;
+const HOST = { deadline: 0, dlKey: "", total: 0, jobs: new Map(), seq: 0, qStart: 0, plans: {}, bot: { row: {}, roll: {}, plan: {}, ok: {}, last: {}, steal: {} } };
+const botSeat = s => T.seats[s].kind === "bot" || T.seats[s].away;
+const botLevel = s => T.seats[s].kind === "bot" ? T.seats[s].level : "medium";
+function job(key, ms, fn) { if (HOST.jobs.has(key)) return; HOST.jobs.set(key, setTimeout(() => { HOST.jobs.delete(key); fn(); }, ms)); }
+function clearJobs() { for (const t of HOST.jobs.values()) clearTimeout(t); HOST.jobs.clear(); }
+function hostUpdate() {
+  if (!T) return;
+  HOST.seq++;
+  setDeadline();
+  V = viewFor(ME);
+  render();
+  scheduleBots();
+  if (MODE.kind === "online") broadcast();
+}
+function phaseMs(nominal) {   // nominal: giờ đủ của pha (vẽ thanh giờ), bỏ qua giờ còn lại sau khi dừng
+  const ph = T.phase, K = T.kd;
+  if (ph === "kd_intro") return INTRO_MS;
+  if (ph === "kd_break") return BREAK_MS;
+  if (ph === "kd_q") return KD_Q * 1000;
+  if (ph === "kd_ans") return ansMs(K.q) + (MODE.kind === "online" && !botSeat(K.buzz) && K.buzz !== ME ? NET_GRACE : 0);
+  if (ph === "tt_intro") return INTRO_MS;
+  if (ph === "tt_q") return TT_SEC[T.tt.qi] * 1000 + (MODE.kind === "online" ? NET_GRACE : 0);
+  if (ph === "tt_rev") return TT_REV_MS;
+  if (ph === "kd_rev") return !K.rev || K.rev.s < 0 ? REV_NONE_MS : K.rev.ok ? REV_OK_MS : REV_BAD_MS;
+  const on = MODE.kind === "online", far = s => on && s >= 0 && !botSeat(s) && s !== ME ? NET_GRACE : 0;   // người ở máy khác: bù mạng
+  const C = T.cv, D = T.vd;
+  if (C && /^cv_/.test(ph)) {
+    if (!nominal && C.hold != null && C.holdK === T.k) return Math.max(1500, C.hold);   // chạy tiếp sau khi có người đoán CNV sai
+    if (ph === "cv_intro") return CV_INTRO_MS;
+    if (ph === "cv_pick") return CV_PICK * 1000 + far(C.picker);
+    if (ph === "cv_q") return CV_ROW * 1000 + (on ? NET_GRACE : 0);
+    if (ph === "cv_cq") return (CV_ROW + readBonus(C.center.q)) * 1000 + (on ? NET_GRACE : 0);
+    if (ph === "cv_buzz") return cvBuzzMs(C.len) + far(C.buzz);
+    if (ph === "cv_rev" || ph === "cv_crev") return CV_REV_MS;
+    if (ph === "cv_last") return CV_LAST * 1000 + (on ? NET_GRACE : 0);
+    if (ph === "cv_end") return CV_END_MS;
+  }
+  if (D && /^vd_/.test(ph)) {
+    if (ph === "vd_intro") return CV_INTRO_MS;
+    if (ph === "vd_turn") return VD_TURN_MS;
+    if (ph === "vd_pkg") return VD_PKG * 1000 + far(D.owner);
+    if (ph === "vd_star") return VD_STAR * 1000 + far(D.owner);
+    if (ph === "vd_q") return (VD_SEC[D.pts] + readBonus(D.q.q)) * 1000 + far(D.owner);
+    if (ph === "vd_steal") return VD_STEAL * 1000 + (on ? NET_GRACE : 0);
+    if (ph === "vd_sans") return VD_SANS * 1000 + far(D.steal);
+    if (ph === "vd_rev") return D.rev && D.rev.own && D.rev.own.ok ? VD_REV_OK_MS : VD_REV_MS;
+  }
+  return 0;
+}
+function setDeadline() {
+  const key = T.over ? "" : T.phase + ":" + T.k;
+  if (key === HOST.dlKey) return;
+  HOST.dlKey = key;
+  const ms = key ? phaseMs() : 0;
+  HOST.deadline = ms ? performance.now() + ms : 0;
+  HOST.total = key ? phaseMs(true) : 0;
+  if (T.phase === "kd_q" || T.phase === "tt_q") HOST.qStart = performance.now();
+}
+function scheduleBots() {
+  if (!T || T.over) return;
+  const k = T.k, ph = T.phase, rnd = Math.random;
+  if (ph === "kd_q") {
+    HOST.plans = {};
+    for (let s = 0; s < NSEAT; s++) {
+      if (!botSeat(s)) continue;
+      const p = botPlan(T, s, botLevel(s), rnd);
+      if (!p) continue;
+      HOST.plans[s] = p;
+      job(`b:${k}:${s}`, p.at, () => { if (T && T.k === k && kdBuzz(T, s)) { sfx("bell"); hostUpdate(); } });
+    }
+  } else if (ph === "tt_q") {
+    for (let s = 0; s < NSEAT; s++) {
+      if (!botSeat(s) || T.tt.subs[s]) continue;
+      const p = ttBotPlan(T, botLevel(s), rnd);
+      if (!p) continue;
+      const txt = p.ok ? T.tt.q.a[0] : ttWrong(T.tt.q, rnd, T.tt.q.dec || []);
+      job(`t:${k}:${s}`, p.at, () => { if (T && T.k === k && ttSubmit(T, s, txt, performance.now() - HOST.qStart)) hostUpdate(); });
+    }
+  } else if (ph === "kd_ans" && botSeat(T.kd.buzz)) {
+    const s = T.kd.buzz, p = HOST.plans[s] || { ok: false };
+    const lim = ansMs(T.kd.q);
+    const txt = p.ok ? T.kd.q.a[0] : botWrong(T, rnd);
+    // gõ như người: nghĩ 0,6-1,2 giây rồi gõ 5-7 ký tự/giây, cộng thêm 1 giây (chủ game yêu cầu 1/12/2026); dài quá thì nộp sát hết giờ
+    const ms = 1000 + 600 + rnd() * 600 + txt.length / (5 + rnd() * 2) * 1000;
+    job(`a:${k}`, Math.min(lim - 300, ms), () => {
+      if (!T || T.k !== k) return;
+      kdSubmit(T, s, txt);
+      hostUpdate();
+    });
+  } else if (/^cv_/.test(ph)) cvBots(k, ph, rnd);
+  else if (/^vd_/.test(ph)) vdBots(k, ph, rnd);
+}
+const leftMs = () => HOST.deadline ? Math.max(0, HOST.deadline - performance.now()) : 0;
+function botBuzz(s) { if (T && actBuzz(T, s, leftMs())) { sfx("bell"); hostUpdate(); return true; } return false; }
+function botSub(k, s, txt) { if (T && T.k === k && actSubmit(T, s, txt, performance.now() - HOST.qStart)) hostUpdate(); }
+function cvBots(k, ph, rnd) {
+  const C = T.cv, B = HOST.bot, bots = [0, 1, 2, 3].filter(s => botSeat(s) && !C.out[s]);
+  if (ph === "cv_pick" && bots.includes(C.picker)) {
+    const s = C.picker;
+    job(`cp:${k}`, 1300 + rnd() * 1700, () => {
+      if (!T || T.k !== k) return;
+      const free = [0, 1, 2, 3].filter(r => T.cv.st[r] === 0);
+      if (free.length && cvPick(T, s, free[Math.floor(rnd() * free.length)])) hostUpdate();
+    });
+  }
+  if (ph === "cv_q" || ph === "cv_cq") {
+    const q = cvQ(C), rem = leftMs();
+    for (const s of bots) {
+      if (C.subs[s]) continue;
+      const key = C.cur + ":" + s;
+      if (!(key in B.row)) { const p = cvBotRow(botLevel(s), rnd); if (p && !p.ok) p.txt = C.cur === 4 ? wrongFor({ a: q.a }, C.dec.rows, rnd) || "?" : cvDecoy(C, q, rnd); B.row[key] = p; }
+      const p = B.row[key];
+      if (!p) continue;
+      const txt = p.ok ? q.a[0] : p.txt;
+      job(`cr:${k}:${s}`, Math.max(500, rem * p.frac), () => botSub(k, s, txt));
+    }
+  }
+  // lúc công bố hàng / chọn hàng: mỗi khi mở thêm miếng thì máy tung lại 1 lần xem có đoán ra CNV không
+  if (ph === "cv_pick" || ph === "cv_rev" || ph === "cv_crev") {
+    const o = cvOpened(C);
+    for (const s of bots) {
+      if (B.roll[s] !== o) { B.roll[s] = o; const r = cvBotKw(C, botLevel(s), rnd); if (r && !B.plan[s]) B.plan[s] = r; }
+      const p = B.plan[s];
+      if (!p) continue;
+      job(`cz:${k}:${s}`, 900 + rnd() * 2200, () => {
+        if (!T || T.k !== k || T.cv.buzz >= 0 || T.cv.out[s]) return;
+        B.ok[s] = p.ok;
+        if (botBuzz(s)) delete B.plan[s];
+      });
+    }
+  }
+  if (ph === "cv_buzz" && botSeat(C.buzz) && C.buzz in B.ok) {   // người thật rớt mạng lúc đang gõ: để hết giờ, lấy chữ đã gõ
+    const s = C.buzz, txt = B.ok[s] ? C.a[0] : cvDecoyKw(C, rnd);
+    const ms = Math.min(cvBuzzMs(C.len) - 300, 700 + rnd() * 400 + txt.length / (7 + rnd() * 2) * 1000);
+    job(`ca:${k}`, ms, () => botSub(k, s, txt));
+  }
+  if (ph === "cv_last") {
+    for (const s of bots) {
+      if (C.subs[s]) continue;
+      if (!(s in B.last)) {
+        const know = (B.plan[s] && B.plan[s].ok) || rnd() < CV_BOT.kw[botLevel(s)][Math.min(5, cvOpened(C) + 1)];
+        B.last[s] = know ? { ok: true, at: 2500 + rnd() * 8500 } : rnd() < .45 ? { ok: false, at: 8000 + rnd() * 5500, txt: cvDecoyKw(C, rnd) } : null;
+      }
+      const p = B.last[s];
+      if (p) job(`cl:${k}:${s}`, p.at, () => botSub(k, s, p.ok ? C.a[0] : p.txt));
+    }
+  }
+}
+function vdBots(k, ph, rnd) {
+  const D = T.vd, B = HOST.bot, o = D.owner;
+  const pool = () => [...T.vdPools[20], ...T.vdPools[30]].filter(q => q !== D.q).map(q => q.a[0]);
+  if (ph === "vd_pkg" && botSeat(o)) job(`vp:${k}`, 1500 + rnd() * 1800, () => { if (T && T.k === k && vdPkg(T, o, vdBotPkg(T, o, botLevel(o), rnd), true)) hostUpdate(); });
+  else if (ph === "vd_star" && botSeat(o)) job(`vs:${k}`, 800 + rnd() * 900, () => { if (T && T.k === k && vdStar(T, o, vdBotStar(T, o, botLevel(o), rnd))) hostUpdate(); });
+  else if (ph === "vd_q" && botSeat(o)) {
+    const p = vdBotOwn(T, botLevel(o), rnd);
+    if (p) { const txt = p.ok ? D.q.a[0] : wrongFor(D.q, pool(), rnd); job(`vq:${k}`, p.at, () => botSub(k, o, txt)); }
+  } else if (ph === "vd_steal") {
+    for (let s = 0; s < NSEAT; s++) {
+      if (s === o || !botSeat(s)) continue;
+      const p = vdBotSteal(T, botLevel(s), rnd);
+      if (p) job(`vt:${k}:${s}`, p.at, () => { if (T && T.k === k) { B.steal[s] = p.ok; botBuzz(s); } });
+    }
+  } else if (ph === "vd_sans" && botSeat(D.steal) && D.steal in B.steal) {
+    const s = D.steal, txt = B.steal[s] ? D.q.a[0] : wrongFor(D.q, pool(), rnd);
+    job(`va:${k}`, Math.min(VD_SANS * 1000 - 300, botTypeMs(txt, rnd)), () => botSub(k, s, txt));
+  }
+}
+function hostTick() {
+  if (!T || !HOST.deadline || performance.now() < HOST.deadline) return;
+  HOST.deadline = 0;
+  onTimeout(T);
+  hostUpdate();
+}
+setInterval(hostTick, 100);
+function leaveAll() {
+  clearJobs();
+  netClose(true);
+  T = null; V = null; MODE = null;
+  HOST.deadline = 0; HOST.dlKey = "";
+  overKey = ""; resetFx();
+  for (const id of ["#mOver", "#mLobby", "#mNet"]) $(id).hidden = true;
+}
+function newMatch(seats) {
+  const parts = curParts();
+  HOST.bot = { row: {}, roll: {}, plan: {}, ok: {}, last: {}, steal: {} };
+  const g = newGame({ seats, kdQs: pickKd(), ttQs: parts.includes("tt") ? pickTt() : [], cvSet: parts.includes("vcnv") ? pickCnv() : null, vdPools: parts.includes("vd") ? pickVd() : null, parts, gid: Math.random().toString(36).slice(2, 8) });
+  startPart(g);
+  return g;
+}
+async function startBotGame() {
+  try { await loadBank(); } catch (e) { $("#modeMsg").textContent = tr("m_load_err"); openMode(); return; }
+  leaveAll();
+  PLAYED = true;
+  MODE = { kind: "bot" };
+  const lv = PREFS.bots;   // AI Bot 1, 2, 3 theo mức đã chọn
+  const names = shuffle(BOT_NAMES.slice()).slice(0, 3);
+  // chỗ ngồi xáo ngẫu nhiên mỗi ván (chủ game yêu cầu 1/12/2026: mình không luôn ở ghế 1)
+  const seats = shuffle([{ name: myName(), av: myAv(), kind: "human", level: "medium" }].concat(names.map((n, i) => ({ name: n, av: "bot", kind: "bot", level: lv[i] }))));
+  T = newMatch(seats);
+  ME = seats.findIndex(p => p.kind === "human");
+  hostUpdate();
+}
+
+/* ============================================================
+   CHƠI ONLINE (PeerJS). Chủ phòng giữ luật + đáp án, gửi mỗi khách góc nhìn ghế đó ("view").
+   Khách gửi: buzz {k}, draft {k, txt}, sub {k, txt}, pick {k, r} (chọn hàng ngang), pkg {k, p, done} (gói Về đích), star {k, on}, bye, ping, hello.
+   ============================================================ */
+const NET_PROTO = 1;
+const PEER_SRC = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+const PEER_SRI = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
+const PEER_PREFIX = "olympia-";
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_LEN = 5;
+const NET = { role: null, peer: null, conn: null, code: "", gen: 0, lobby: [], seat: [0, 1, 2, 3], started: false, got: false, lobbyView: null, seen: 0 };
+const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
+const newCode = () => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
+const inviteLink = code => location.href.split("#")[0] + "#room=" + code;
+const sendTo = (conn, d) => { if (conn && conn.open) try { conn.send(d); } catch (e) {} };
+const netSend = d => sendTo(NET.conn, d);
+let peerLoading = null;
+function loadPeer() {
+  if (window.Peer) return Promise.resolve();
+  return peerLoading || (peerLoading = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = PEER_SRC; s.integrity = PEER_SRI; s.crossOrigin = "anonymous";
+    s.onload = () => (window.Peer ? ok() : fail());
+    s.onerror = () => { peerLoading = null; s.remove(); fail(); };
+    document.head.appendChild(s);
+  }));
+}
+function netClose(bye) {
+  NET.gen++;
+  if (bye) { if (NET.role === "host") for (const x of NET.lobby) sendTo(x.conn, { t: "bye" }); else netSend({ t: "bye" }); }
+  const peer = NET.peer;
+  NET.peer = NET.conn = null; NET.role = null; NET.code = ""; NET.lobby = []; NET.started = false; NET.got = false; NET.lobbyView = null;
+  if (peer) setTimeout(() => { try { peer.destroy(); } catch (e) {} }, bye ? 400 : 0);
+}
+function netFail(key, arg, retryCode) {
+  const wasGuest = NET.role === "guest";
+  netClose(false);
+  clearJobs(); T = null; V = null; MODE = null;
+  $("#mLobby").hidden = true;
+  $("#netTitle").textContent = tr("n_title_err");
+  $("#netMsg").textContent = tr(key, arg);
+  $("#netRetry").hidden = !(wasGuest && retryCode);
+  $("#netRetry").onclick = () => { $("#mNet").hidden = true; startGuest(retryCode); };
+  $("#mNet").hidden = false;
+  render();
+}
+async function startHost() {
+  try { await loadBank(); } catch (e) { $("#modeMsg").textContent = tr("m_load_err"); openMode(); return; }
+  leaveAll();
+  PLAYED = true;
+  MODE = { kind: "online" };
+  const gen = ++NET.gen;
+  NET.role = "host"; NET.started = false;
+  NET.lobby = [{ id: PREFS.id, name: myName(), av: myAv(), kind: "human", conn: null }];
+  showLobby();
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen === NET.gen) hostOpenPeer(gen, 0);
+}
+function hostOpenPeer(gen, tries) {
+  const code = newCode(), peer = new Peer(PEER_PREFIX + code);
+  NET.peer = peer;
+  peer.on("open", () => { if (gen !== NET.gen) return; NET.code = code; if (!NET.started) showLobby(); else render(); });
+  peer.on("connection", conn => {
+    if (gen !== NET.gen) return;
+    conn.on("data", d => { if (gen === NET.gen) hostData(conn, d); });
+    conn.on("close", () => { if (gen === NET.gen) hostLost(conn); });
+    conn.on("error", () => { if (gen === NET.gen) hostLost(conn); });
+  });
+  peer.on("disconnected", () => { if (gen === NET.gen && !peer.destroyed) setTimeout(() => { if (gen === NET.gen && !peer.destroyed) try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on("error", e => {
+    if (gen !== NET.gen) return;
+    if (e.type === "unavailable-id" && tries < 3) { try { peer.destroy(); } catch (x) {} hostOpenPeer(gen, tries + 1); return; }
+    if (!NET.code) netFail("n_err_net", e.type || String(e)); else console.warn("PeerJS:", e.type, e);
+  });
+}
+function hostData(conn, d) {
+  if (!d || typeof d !== "object") return;
+  const seenAt = NET.lobby.find(x => x.conn === conn);
+  if (seenAt) seenAt.seen = performance.now();
+  if (d.t === "ping") return;
+  if (d.t === "hello") {
+    if (d.v !== NET_PROTO) { sendTo(conn, { t: "err", code: "version" }); setTimeout(() => conn.close(), 400); return; }
+    const id = String(d.id || "").slice(0, 24), name = TB.cleanName(d.name) || tr("def_name"), av = recvAv(d.av);
+    const i = NET.lobby.findIndex((x, k) => k > 0 && x.kind === "human" && x.id === id);
+    if (i > 0) {
+      NET.lobby[i].conn = conn; NET.lobby[i].seen = performance.now();
+      if (!NET.started) { NET.lobby[i].name = name; NET.lobby[i].av = av; lobbyUpdate(); }
+      else if (T) { const st = T.seats[NET.seat[i]]; st.name = name; st.av = av; if (st.away) { st.away = false; logT(T, "l_back", NET.seat[i]); } hostUpdate(); }
+      return;
+    }
+    if (NET.started) { sendTo(conn, { t: "err", code: "started" }); setTimeout(() => conn.close(), 400); return; }
+    if (NET.lobby.length >= NSEAT) { sendTo(conn, { t: "err", code: "full" }); setTimeout(() => conn.close(), 400); return; }
+    NET.lobby.push({ id, name, av, kind: "human", conn, seen: performance.now() });
+    lobbyUpdate();
+    return;
+  }
+  const li = NET.lobby.findIndex(x => x.conn === conn);
+  if (li <= 0) return;
+  if (d.t === "bye") return hostLost(conn);
+  if (!T || d.k !== T.k) return;   // nước của pha cũ: bỏ
+  const i = NET.seat[li];   // ghế trên bàn
+  if (d.t === "draft") { actDraft(T, i, d.txt); return; }
+  let ok = false;
+  if (d.t === "buzz") { ok = actBuzz(T, i, leftMs()); if (ok) sfx("bell"); }
+  else if (d.t === "sub") ok = actSubmit(T, i, String(d.txt || ""), performance.now() - HOST.qStart);
+  else if (d.t === "pick") ok = T.cv ? cvPick(T, i, +d.r) : false;
+  else if (d.t === "star") ok = T.vd ? vdStar(T, i, !!d.on) : false;
+  else if (d.t === "pkg") { ok = T.vd ? vdPkg(T, i, Array.isArray(d.p) ? d.p.map(Number) : null, !!d.done) : false; if (ok && !d.done) { hostUpdate(); return; } }
+  if (ok) hostUpdate(); else sendTo(conn, { t: "view", v: viewFor(i) });
+}
+function hostLost(conn) {
+  const i = NET.lobby.findIndex(x => x.conn === conn);
+  if (i <= 0) return;
+  NET.lobby[i].conn = null;
+  try { conn.close(); } catch (e) {}
+  if (!NET.started) { NET.lobby.splice(i, 1); lobbyUpdate(); }
+  else if (T && !T.seats[NET.seat[i]].away) { T.seats[NET.seat[i]].away = true; logT(T, "l_away", NET.seat[i]); hostUpdate(); }
+}
+function syncMe() {
+  if (NET.role === "host" && NET.lobby[0]) { NET.lobby[0].name = myName(); NET.lobby[0].av = myAv(); }
+  if (T && T.seats[ME]) { T.seats[ME].name = myName(); T.seats[ME].av = myAv(); }
+  if (NET.role === "host" && !NET.started) lobbyUpdate();
+  else if (T) hostUpdate();
+  else if (NET.role === "guest") netSend({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() });
+  render();
+}
+function lobbyUpdate() {
+  showLobby();
+  NET.lobby.forEach((x, i) => { if (i > 0) sendTo(x.conn, { t: "lobby", code: NET.code, seats: lobbySeats(), you: i, botLv: PREFS.botLv }); });
+}
+const lobbySeats = () => NET.lobby.map(x => ({ name: x.name, av: x.av, kind: x.kind, level: x.level || null }));
+function showLobby() {
+  if (NET.role === "host") renderLobby({ code: NET.code, seats: lobbySeats(), you: 0, host: true, botLv: PREFS.botLv });
+  else if (NET.lobbyView) renderLobby({ ...NET.lobbyView, host: false });
+  $("#mLobby").hidden = false;
+}
+function hostStart() {
+  if (NET.role !== "host" || NET.started || !NET.code || !BANK) return;
+  const used = new Set(NET.lobby.map(x => x.name));
+  const free = shuffle(BOT_NAMES.filter(n => !used.has(n)));
+  while (NET.lobby.length < NSEAT) NET.lobby.push({ id: "bot" + Math.random().toString(36).slice(2, 8), name: free.pop() || "AI Bot", av: "bot", kind: "bot", level: PREFS.botLv, conn: null });
+  NET.started = true;
+  $("#mLobby").hidden = true;
+  NET.seat = shuffle([0, 1, 2, 3]);   // chỗ ngồi ngẫu nhiên
+  const seats = [];
+  NET.lobby.forEach((x, i) => { seats[NET.seat[i]] = { name: x.name, av: x.av, kind: x.kind, level: x.kind === "bot" ? x.level || "medium" : "medium", id: x.id }; });
+  T = newMatch(seats);
+  ME = NET.seat[0];
+  hostUpdate();
+}
+function hostToLobby() {
+  clearJobs();
+  NET.started = false; T = null; V = null;
+  NET.lobby = NET.lobby.filter((x, i) => i === 0 || x.kind === "bot" || x.conn);
+  HOST.deadline = 0; HOST.dlKey = ""; resetFx();
+  $("#mOver").hidden = true;
+  lobbyUpdate(); render();
+}
+function broadcast() {
+  NET.lobby.forEach((x, i) => { if (i > 0 && x.conn) sendTo(x.conn, { t: "view", v: viewFor(NET.seat[i]) }); });
+}
+setInterval(() => {
+  const now = performance.now();
+  if (NET.role === "host") NET.lobby.forEach((x, i) => {
+    if (i === 0 || !x.conn) return;
+    if (x.seen && now - x.seen > 10000) hostLost(x.conn); else sendTo(x.conn, { t: "ping" });
+  });
+  else if (NET.role === "guest" && NET.got) {
+    if (now - NET.seen > 12000) netFail("n_err_lost", null, NET.code); else netSend({ t: "ping" });
+  }
+}, 3000);
+async function startGuest(code) {
+  leaveAll();
+  PLAYED = true;
+  MODE = { kind: "online" };
+  const gen = ++NET.gen;
+  NET.role = "guest"; NET.code = code;
+  $("#netTitle").textContent = tr("n_title_guest", code); $("#netMsg").textContent = tr("n_joining", code);
+  $("#netRetry").hidden = true; $("#mNet").hidden = false;
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen !== NET.gen) return;
+  const peer = new Peer(); NET.peer = peer;
+  peer.on("open", () => {
+    if (gen !== NET.gen) return;
+    const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    NET.conn = conn;
+    conn.on("open", () => { if (gen === NET.gen) conn.send({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() }); });
+    conn.on("data", d => { if (gen === NET.gen) guestData(d); });
+    conn.on("close", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
+    conn.on("error", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
+    setTimeout(() => { if (gen === NET.gen && !NET.got) netFail("n_err_timeout", null, code); }, 20000);
+  });
+  peer.on("error", e => {
+    if (gen !== NET.gen) return;
+    if (e.type === "peer-unavailable") netFail("n_err_nopeer", code);
+    else if (!NET.got) netFail("n_err_net", e.type || String(e), code);
+    else console.warn("PeerJS:", e.type, e);
+  });
+}
+function guestData(d) {
+  if (!d || typeof d !== "object") return;
+  NET.got = true; NET.seen = performance.now();
+  if (d.t === "ping") return;
+  if (d.t === "lobby") {
+    NET.lobbyView = { code: NET.code, seats: d.seats, you: d.you, botLv: d.botLv };
+    V = null; $("#mNet").hidden = true; $("#mOver").hidden = true; overKey = ""; resetFx();
+    showLobby(); render();
+  } else if (d.t === "view" && d.v) {
+    $("#mLobby").hidden = true; $("#mNet").hidden = true;
+    V = d.v; V.deadlineAt = performance.now() + (V.left || 0); V.recvAt = performance.now(); ME = V.me;
+    PENDING = false;
+    render();
+  } else if (d.t === "err") netFail({ full: "n_err_full", started: "n_err_started", version: "n_err_version", kicked: "n_err_kicked" }[d.code] || "n_err_net", d.code);
+  else if (d.t === "bye") netFail("n_err_hostleft");
+}
+/* --- hành động của mình --- */
+let PENDING = false;
+function act(t, payload, fn) {
+  if (!V || PENDING) return;
+  if (isHost()) { if (fn()) hostUpdate(); return; }
+  PENDING = true; renderAns(); renderCtrl();
+  netSend(Object.assign({ t, k: V.k }, payload));
+}
+// pha có chuông mình bấm được (chưa xét đang chờ chủ phòng)
+function bellPhase() {
+  if (!V) return false;
+  const ph = V.phase;
+  if (ph === "kd_q") return true;
+  if (V.cv && CV_BUZZ_PH.includes(ph)) return !V.cv.out[ME] && V.cv.buzz < 0;
+  if (ph === "vd_steal") return V.vd.owner !== ME;
+  return false;
+}
+const canBell = () => bellPhase() && !PENDING;
+function doBuzz() {
+  if (!canBell()) return;
+  if (isHost()) { if (actBuzz(T, ME, leftMs())) { sfx("bell"); hostUpdate(); } return; }
+  act("buzz", {}, () => false);
+}
+let draftT = 0;
+// mình là người duy nhất đang gõ (chữ đang gõ được tính lúc hết giờ): gửi chữ cho chủ bàn
+const draftMine = () => !!V && ((V.phase === "kd_ans" && V.kd.buzz === ME) || (V.phase === "cv_buzz" && V.cv.buzz === ME) || (V.phase === "vd_q" && V.vd.owner === ME) || (V.phase === "vd_sans" && V.vd.steal === ME));
+function doDraft(txt) {
+  if (!draftMine()) return;
+  if (isHost()) { actDraft(T, ME, txt); return; }
+  clearTimeout(draftT);
+  const k = V.k;
+  draftT = setTimeout(() => netSend({ t: "draft", k, txt }), 150);
+}
+function doSubmit() {
+  if (!V || PENDING || !ansState().mine) return;
+  const txt = ($("#ansIn") || {}).value || "";
+  if (/^(tt_q|cv_q|cv_cq|cv_last)$/.test(V.phase) && !txt.trim()) return;   // cả bàn cùng gõ: gửi là chốt, ô trống thì không gửi
+  clearTimeout(draftT);
+  act("sub", { txt }, () => actSubmit(T, ME, txt, performance.now() - HOST.qStart));
+}
+function doPick(r) {
+  if (!V || V.phase !== "cv_pick" || V.cv.picker !== ME || V.cv.rows[r].st !== 0) return;
+  act("pick", { r }, () => cvPick(T, ME, r));
+}
+// Về đích: gói câu chọn ở máy mình (PKG), gửi bản nháp cho chủ bàn để người khác thấy và để hết giờ thì lấy lựa chọn đang có
+let PKG = [20, 20, 20], PKGK = "";
+function syncPkg() { const key = V && V.vd ? V.gid + ":" + V.vd.ti : ""; if (key !== PKGK) { PKGK = key; PKG = V && V.vd && V.vd.pkgDraft ? V.vd.pkgDraft.slice() : [20, 20, 20]; } }
+function doPkg(i, v) {
+  if (!V || V.phase !== "vd_pkg" || V.vd.owner !== ME || PENDING) return;
+  PKG[i] = v;
+  if (isHost()) { if (vdPkg(T, ME, PKG, false)) hostUpdate(); }
+  else { netSend({ t: "pkg", k: V.k, p: PKG.slice(), done: false }); render(); }
+}
+function doPkgLock() {
+  if (!V || V.phase !== "vd_pkg" || V.vd.owner !== ME) return;
+  act("pkg", { p: PKG.slice(), done: true }, () => vdPkg(T, ME, PKG, true));
+}
+function doStar(on) {
+  if (!V || V.phase !== "vd_star" || V.vd.owner !== ME) return;
+  act("star", { on }, () => vdStar(T, ME, on));
+}
+
+/* ============================================================
+   VẼ
+   ============================================================ */
+let PORTRAIT = false;
+const BOT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1"/></svg>';
+const BELL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+const avHTML = (av, bot, lv) => `<span class="av">${TB.avatar(bot ? "bot" : av)}${bot ? `<span class="bot${lv ? " lv-" + lv : ""}">${BOT_ICON}</span>` : ""}</span>`;
+const seatLv = s => s.kind === "bot" ? s.level : s.away ? "medium" : null;
+const seatAv = s => avHTML(V.seats[s].av, V.seats[s].kind === "bot", seatLv(V.seats[s]));
+const nameOf = s => V && V.seats[s] ? V.seats[s].name : "?";
+const labelOf = s => s === ME && V && V.seats[s] ? `${escH(V.seats[s].name)}<span class="youtag">${tr("n_you")}</span>` : escH(nameOf(s));
+const pName = s => `<span class="pn c${s}">${labelOf(s)}</span>`;   // tên tô màu riêng của ghế (dòng trạng thái)
+// emoji chuẩn ✅ / ❌ (chủ game yêu cầu 1/12/2026; bản vẽ SVG tròn bị lệch dòng)
+const mk = ok => `<span class="mk ${ok ? "ok" : "bad"}">${ok ? "✅" : "❌"}</span>`;
+const pTxt = t => `<span class="tx">${escH(t)}</span>`;
+// đầu khung câu hỏi trên điện thoại: chữ ngắn cho vừa 1 dòng (tiếng Anh "QUESTION 1/3 · 20 POINTS" bị xuống dòng, chủ game báo 1/12/2026)
+const qnH = (a, b) => tr(PORTRAIT ? "qn_s" : "qn", a, b);
+const setH = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
+
+const FX = { k: -1, phase: "", scores: null };
+let overKey = "";
+function resetFx() { FX.k = -1; FX.phase = ""; FX.scores = null; }
+function sounds() {
+  if (!V || V.k === FX.k) return;
+  const prev = FX.phase; FX.k = V.k; FX.phase = V.phase;
+  if (V.phase === "tt_q") sfx("q");
+  else if (V.phase === "tt_intro") sfx("round");
+  else if (V.phase === "tt_rev") { const r = (V.tt.rev.res || []).find(x => x.s === ME); sfx(!r ? "none" : r.ok ? "right" : "wrong"); }
+  else if (V.phase === "kd_q") sfx("q");
+  else if (V.phase === "kd_ans" && !isHost() && prev === "kd_q") sfx("bell");
+  else if (V.phase === "kd_rev") { const r = V.kd.rev; sfx(!r || r.s < 0 ? "none" : r.ok ? "right" : "wrong"); }
+  else if (V.phase === "kd_intro" || V.phase === "kd_break") sfx("round");
+  else if (V.phase === "cv_intro" || V.phase === "vd_intro" || V.phase === "vd_turn") sfx("round");
+  else if (prev === "cv_buzz" && V.phase !== "cv_end") sfx("wrong");   // đoán CNV sai, bị loại
+  else if (/^(cv_q|cv_cq|cv_last|vd_q)$/.test(V.phase)) sfx("q");
+  else if ((V.phase === "cv_buzz" || V.phase === "vd_sans") && !isHost()) sfx("bell");
+  else if (V.phase === "cv_rev" || V.phase === "cv_crev") { const r = V.cv.rev && V.cv.rev.res.find(x => x.s === ME); sfx(r && r.ok ? "right" : "none"); }
+  else if (V.phase === "cv_end") { const e = V.cv.end; sfx(e.s === ME ? "win" : e.s >= 0 ? "right" : "none"); }
+  else if (V.phase === "vd_star") sfx("tick");
+  else if (V.phase === "vd_steal") sfx("wrong");
+  else if (V.phase === "vd_rev") { const r = V.vd.rev; sfx((r.steal ? r.steal.ok : r.own.ok) ? "right" : "wrong"); }
+}
+function render() {
+  sounds();
+  renderPlayers(); renderQ(); renderAns(); renderCtrl();
+  updateTimers();
+  renderOver();
+}
+function renderPlayers() {
+  const el = $("#players");
+  if (!V) { el._sig = null; el.innerHTML = [0, 1, 2, 3].map(() => `<div class="pl"><div class="nm">&nbsp;</div><div class="sc">0</div></div>`).join(""); return; }
+  const sig = JSON.stringify([V.seats, V.score, V.kd.buzz, V.phase, ME, LANG, V.k, V.tt && V.tt.subs, V.cv && [V.cv.out, V.cv.subs, V.cv.buzz, V.cv.picker], V.vd && [V.vd.owner, V.vd.steal, V.vd.star, V.vd.starUsed]]);
+  if (el._sig === sig) return;
+  const prev = FX.scores; FX.scores = V.score.slice();
+  el._sig = sig;
+  el.innerHTML = V.seats.map((p, s) => {
+    let buzz = /kd_(ans|rev)/.test(V.phase) && V.kd.buzz === s;
+    const d = prev && V.score[s] !== prev[s] ? V.score[s] - prev[s] : 0;
+    const ph = V.phase, C = V.cv, D = V.vd;
+    let tk = "", out = false, star = "";
+    if (buzz && ph === "kd_ans") tk = "t_buzz";
+    else if (ph === "tt_q" && V.tt && V.tt.subs[s]) tk = "t_sent";
+    else if (C && /^cv_/.test(ph) && ph !== "cv_end") {
+      out = C.out[s];
+      if (out) tk = "t_out";
+      else if (ph === "cv_buzz" && C.buzz === s) { tk = "t_buzz"; buzz = true; }
+      else if (/^cv_(q|cq|last)$/.test(ph) && C.subs[s]) tk = "t_sent";
+      else if (ph === "cv_pick" && C.picker === s) { tk = "t_pick"; buzz = true; }
+    } else if (D && /^vd_/.test(ph)) {
+      if (D.steal === s && /^vd_(sans|rev)$/.test(ph)) { tk = "t_steal"; buzz = true; }
+      else if (D.owner === s && ph !== "vd_intro") { tk = "t_turn"; buzz = true; }
+      // Ngôi sao hy vọng: vàng = còn, xám = đã dùng (sáng lên khi đang đặt cho câu này)
+      star = `<span class="stc${D.starUsed[s] ? D.star && D.owner === s ? " on" : " used" : ""}">★</span>`;
+    }
+    const tag = p.away ? `<span class="tag">${tr("t_away")}</span>` : tk ? `<span class="tag${tk === "t_out" ? "" : " bz"}">${tr(tk)}</span>` : "";
+    return `<div class="pl c${s}${s === ME ? " me" : ""}${buzz ? " buzz" : ""}${out ? " out" : ""}">${star}<div class="nm">${labelOf(s)}</div><div class="sc"><span class="scw">${V.score[s]}${d ? `<span class="dpt ${d > 0 ? "up" : "dn"}">${d > 0 ? "+" + d : "−" + -d}</span>` : ""}</span></div>${tag}</div>`;
+  }).join("");
+}
+// nền Đỏ: mỗi phần thi random 1 trong 3 ảnh (bg, bg2, bg3), tính một lần cho mỗi (ván, phần)
+const BGS = ["bg.webp", "bg2.webp", "bg3.webp"], BGPICK = {};
+function pickBg() {
+  if (!V || !V.part) return;
+  const key = (V.gid || "") + "|" + V.part;
+  if (!(key in BGPICK)) BGPICK[key] = Math.floor(Math.random() * BGS.length);
+  document.body.style.setProperty("--qbg", `url(${BGS[BGPICK[key]]})`);
+}
+function renderQ() {
+  pickBg();
+  const t = $("#qText"), m = $("#qMedia");
+  if (!V) { setH($("#qRound"), ""); setH($("#qNum"), ""); setH(t, `<span class="sub">${tr("p_idle")}</span>`); setH(m, ""); return; }
+  const K = V.kd;
+  const qp = $("#qpanel");
+  qp.classList.toggle("tt", /^tt_/.test(V.phase));
+  qp.classList.toggle("cv", /^cv_/.test(V.phase));
+  qp.classList.toggle("vd", /^vd_/.test(V.phase));
+  qp.classList.toggle("kd", /^kd_/.test(V.phase));
+  qp.classList.toggle("tall", V.phase === "over");   // bảng điểm cuối ván cần khung cao hơn
+  // "ttrev" (dòng công bố Tăng tốc hiện sau 3 giây) phải gỡ khi rời Tăng tốc: trước đây còn dính sang Về đích,
+  // mọi dòng thông báo ở Về đích bị ẩn 3 giây đầu, thông báo trả lời đúng chỉ còn thấy ~0,8 giây (chủ game báo 1/12/2026)
+  if (V.phase !== "tt_rev") qp.classList.remove("ttrev");
+  if (/^tt_/.test(V.phase)) return renderQtt(t, m);
+  if (/^cv_/.test(V.phase) && V.cv) return renderQcv(t, m);
+  if (/^vd_/.test(V.phase) && V.vd) return renderQvd(t, m);
+  setH($("#qRound"), V.phase === "over" ? tr("w_over") : `${tr("part_kd")} · <b>${tr("round", Math.min(K.round + 1, KD_QN.length), KD_QN.length)}</b>`);
+  setH($("#qNum"), K.q ? qnH(K.qr, KD_QN[K.round]) : "");
+  if (V.phase === "kd_intro" || V.phase === "kd_break") {
+    t.className = "";
+    setH(t, `<span class="big">${tr("intro_round", K.round + 1)}</span><span class="cnt">${tr("intro_n", KD_QN[K.round])}</span><span class="sub">${tr("intro_sub")}</span>`);
+    setH(m, "");
+  } else if (K.q) {
+    const L = K.q.q.length;
+    t.className = "q";   // câu hỏi: 1 cỡ chữ, quá số dòng tối đa thì fitQ() thu nhỏ
+    setH(t, escH(K.q.q));
+    const mh = K.q.m ? (/\.mp3$/i.test(K.q.m) ? `<audio controls autoplay src="${MEDIA(K.q.m)}"></audio>` : `<img alt="" src="${MEDIA(K.q.m)}" onload="fitQ()">`) : "";
+    setH(m, mh);
+  } else if (V.phase === "over") {
+    // hết các phần thi (chủ game yêu cầu 1/12/2026): Kết thúc, dòng tên các phần thi, bảng điểm từ cao xuống thấp
+    t.className = "ov";
+    const O = V.over || { order: [0, 1, 2, 3], score: V.score }, ps = (V.parts || []).map(p => tr("part_" + p)).join(" · ");
+    setH(t, `<span class="big">${tr("w_over")}</span>${ps ? `<span class="cnt">${ps}</span>` : ""}<ol class="ovl">${O.order.map((s, i) => `<li class="${s === ME ? "me" : ""}"><span class="plc">${i + 1}</span>${seatAv(s)}<span class="nm pn c${s}">${labelOf(s)}</span><b>${O.score[s]}</b></li>`).join("")}</ol>`);
+    setH(m, "");
+  }
+  else { setH(t, ""); setH(m, ""); }
+  // dòng trạng thái dưới câu hỏi
+  let st = "";
+  if (V.phase === "kd_ans") st = K.buzz === ME ? `<div>${tr("w_ans_me", pName(ME))}</div><div>${tr(PORTRAIT ? "w_lock_t" : "w_lock_k")}</div>` : `<div>${tr("w_ans", pName(K.buzz))}</div>`;   // điện thoại chốt bằng nút Trả lời, máy tính bằng Enter   // bọc div: #qStatus là cột flex, không bọc thì tên và chữ thành 2 dòng
+  else if (V.phase === "kd_rev") {
+    const r = K.rev;
+    const line = !r || r.s < 0 ? tr("r_none") : (r.txt ? tr("r_said", pName(r.s), pTxt(r.txt)) : tr("r_late", pName(r.s))) + mk(r.ok);
+    const d = r && r.s >= 0 && r.d ? ` <span class="${r.d > 0 ? "ok" : "bad"}">${r.d > 0 ? "+" + r.d : "−" + -r.d}</span>` : "";
+    st = `<div>${line}</div><div class="ans">${tr("r_ans", `<b class="${r && r.ok ? "aok" : ""}">${escH(r ? r.ans : "")}</b>`)}${d}</div>`;
+  } else if (V.phase === "kd_break") st = tr("w_break", K.round, K.round + 1);
+  setH($("#qStatus"), st);
+  const fk = t._h + "|" + m._h + "|" + PORTRAIT + "|" + innerWidth;
+  if (t._fk !== fk) { t._fk = fk; fitQ(); }
+}
+// Tăng tốc: ảnh/đoạn băng thay chữ câu hỏi
+function renderQtt(t, m) {
+  const T = V.tt, ph = V.phase;
+  setH($("#qRound"), `${tr("part_tt")} · <b>${tr("sec_n", T.sec)}</b>`);
+  setH($("#qNum"), ph === "tt_intro" ? "" : qnH(T.n, T.total));
+  if (ph === "tt_intro") {
+    t.className = "";
+    setH(t, `<span class="big">${tr("part_tt")}</span><span class="cnt">${tr("intro_tt_n", T.total)}</span><span class="sub">${tr("intro_tt_sub")}</span>`);
+    setH(m, "");
+  } else {
+    const q = T.q;
+    t.className = "tqt"; setH(t, q && q.t ? escH(q.t) : "");
+    const u = q ? MEDIA(q.img || q.vid) : "";
+    const media = q.vid ? `<video src="${u}" autoplay muted loop playsinline onloadeddata="fitQ()"></video>` : `<img alt="" src="${u}" onload="fitQ()">`;
+    setH(m, !q ? "" : `<div class="ttwrap"><div class="ttimg">${media}</div><div class="ttres" id="ttRes"></div></div>`);
+  }
+  // máy tính: hết giờ thì ảnh dịch trái, bảng thứ tự gửi hiện từng dòng, rồi mới hiện đáp án (chủ game yêu cầu 1/12/2026)
+  const showRes = ph === "tt_rev" && !PORTRAIT && T.rev;
+  $("#qpanel").classList.toggle("ttrev", !!(ph === "tt_rev" && !PORTRAIT));
+  const wrap = m.querySelector(".ttwrap"), rb = $("#ttRes");
+  if (wrap && rb) {
+    wrap.classList.toggle("rev", !!showRes);
+    setH(rb, showRes ? T.rev.res.slice().sort((a, b) => (a.at - b.at) || (a.s - b.s)).concat([0, 1, 2, 3].filter(q => !T.rev.res.some(x => x.s === q)).map(q => ({ s: q, txt: "", ok: false, at: null }))).map((x, i) => `<div class="ttr${x.ok ? "" : " bad"}" style="--i:${i}"><span class="ttn pn c${x.s}">${labelOf(x.s)}</span><span class="tta">${escH(x.txt)}${mk(x.ok)}</span><span class="ttt">${x.at == null ? "" : (x.at / 1000).toFixed(2)}</span></div>`).join("") : "");
+  }
+  let st = "";
+  if (ph === "tt_q") st = T.mine ? `<div>${tr("tt_sent", `<span class="tx">${escH(T.mine)}</span>`)}</div>` : `<div>${tr(PORTRAIT ? "tt_hint_t" : "tt_hint_k")}</div>`;
+  else if (ph === "tt_rev") {
+    const R = T.rev, good = R.res.filter(x => x.ok), pts = new Map(good.map(x => [x.s, x.d]));
+    // đủ 4 người: đúng thì +điểm (theo thứ tự gửi), còn lại +0 (chủ game yêu cầu 1/12/2026); điện thoại xếp 2x2
+    const order = good.map(x => x.s).concat([0, 1, 2, 3].filter(s => !pts.has(s)));
+    const line = order.map(s => `<span class="tti"><span class="pn c${s}">${labelOf(s)}</span>${mk(pts.has(s))}<span class="${pts.has(s) ? "ok" : "zero"}">+${pts.get(s) || 0}</span></span>`).join("");
+    st = `<div class="ans">${tr("r_ans", `<b class="aok">${escH(R.ans)}</b>`)}</div><div class="tts">${line}</div>`;
+  }
+  setH($("#qStatus"), st);
+  const fk = t._h + "|" + m._h + "|" + PORTRAIT + "|" + innerWidth;
+  if (t._fk !== fk) { t._fk = fk; fitQ(); }
+}
+const fitKey = (t, m) => { const fk = t._h + "|" + m._h + "|" + PORTRAIT + "|" + innerWidth; if (t._fk !== fk) { t._fk = fk; fitQ(); } };
+const dTxt = d => d > 0 ? `<span class="ok">+${d}</span>` : d < 0 ? `<span class="bad">−${-d}</span>` : `<span class="zero">+0</span>`;
+/* ---------- Vượt chướng ngại vật: ô chữ + hình 5 miếng ở trên, câu hỏi / đáp án từng người ở dưới ---------- */
+function cvGrid(C, canPick) {
+  const rows = C.rows.map((r, i) => {
+    const can = canPick && r.st === 0, L = r.a ? [...r.a.replace(/\s+/g, "").toUpperCase()] : [];
+    const cls = ["cvr", C.cur === i ? "cur" : "", r.st === 2 ? "ok" : r.st === 3 ? "bad" : "", r.a ? "end" : "", can ? "can" : ""].filter(Boolean).join(" ");
+    return `<div class="${cls}"${can ? ` data-row="${i}"` : ""}><span class="no">${i + 1}</span><span class="bx">${Array.from({ length: r.len }, (_, j) => `<i>${escH(L[j] || "")}</i>`).join("")}</span></div>`;
+  }).join("");
+  const c = C.center;
+  return rows + (c ? `<div class="cvr ctr${C.cur === 4 ? " cur" : ""}${c.st === 2 ? " ok" : c.st === 3 ? " bad" : ""}"><span class="no">★</span><span class="cl">${c.a ? escH(c.a) : tr("cv_center")}</span></div>` : "");
+}
+function cvPic(C, all) {
+  const open = i => all || (i === 4 ? !!C.center && C.center.st === 2 : C.rows[i].st === 2);
+  return `<div class="cvpic">${C.img ? `<img alt="" src="${MEDIA(C.img)}">` : ""}${[0, 1, 2, 3, 4].map(i => `<span class="pc p${i}${open(i) ? " open" : ""}${C.cur === i ? " cur" : ""}">${i === 4 ? "★" : i + 1}</span>`).join("")}</div>`;
+}
+// ô chữ vừa bề ngang khung: tính cỡ ô theo hàng dài nhất
+function cvFit() {
+  const g = $("#qMedia .cvg"), pic = $("#qMedia .cvpic");
+  if (!g || !V || !V.cv) return;
+  const mx = Math.max(...V.cv.rows.map(r => r.len)), gap = PORTRAIT ? 2 : 3;
+  const W = $("#qpanel").clientWidth - (PORTRAIT ? 24 : 36) - (pic ? pic.offsetWidth + (PORTRAIT ? 10 : 22) : 0) - (PORTRAIT ? 30 : 42);
+  const bx = Math.max(12, Math.min(PORTRAIT ? 24 : 32, Math.floor((W - (mx - 1) * gap) / mx)));
+  $("#qMedia").style.setProperty("--bx", bx + "px");
+}
+function renderQcv(t, m) {
+  const C = V.cv, ph = V.phase;
+  // điện thoại: đầu khung gọn 1 dòng (số chữ cái từng hàng đã thấy trong ô chữ)
+  setH($("#qRound"), PORTRAIT ? `<b>${tr("cv_kw", C.len)}</b>` : `${tr("part_vcnv")} · <b>${tr("cv_kw", C.len)}</b>`);
+  setH($("#qNum"), ph === "cv_last" ? tr("pts_n", C.pts) : C.q ? (C.cur === 4 ? tr("cv_center") : PORTRAIT ? tr("cv_row", C.cur + 1) : tr("cv_rowlen", C.cur + 1, C.rows[C.cur].len)) : "");
+  let st = "";
+  const wrong = C.wrong ? `<div>${C.wrong.txt ? tr("cv_wrong", pName(C.wrong.s), pTxt(C.wrong.txt)) : tr("cv_wrong0", pName(C.wrong.s))}${mk(false)}</div>` : "";
+  if (ph === "cv_intro") {
+    t.className = "";
+    setH(t, `<span class="big">${tr("part_vcnv")}</span><span class="cnt">${tr("cv_kw_n", C.len)}</span><span class="sub">${tr("intro_cv_sub")}</span>`);
+    setH(m, "");
+  } else {
+    const canPick = ph === "cv_pick" && C.picker === ME && !PENDING;
+    const au = C.q && C.q.m && /^cv_(q|buzz)$/.test(ph) && /\.mp3$/i.test(C.q.m) ? `<audio controls autoplay src="${MEDIA(C.q.m)}"></audio>` : "";
+    setH(m, `<div class="cvtop"><div class="cvg">${cvGrid(C, canPick)}</div>${cvPic(C, ph === "cv_end")}</div>${au}`);
+    if (ph === "cv_pick" || (ph === "cv_buzz" && !C.q)) {
+      t.className = "";
+      setH(t, `<span class="cvp">${ph === "cv_buzz" ? tr("cv_buzz_o", pName(C.buzz)) : C.picker === ME ? tr("cv_pick_me_s", CV_PICK) : tr("cv_pick_o", pName(C.picker))}</span>`);
+    } else if (ph === "cv_rev" || ph === "cv_crev") {
+      t.className = "wide";
+      setH(t, `<div class="cva">${C.rev.res.map(x => `<div class="cvi${x.ok ? " ok" : ""}${x.out ? " out" : ""}"><span class="pn c${x.s}">${labelOf(x.s)}</span><b>${x.out ? tr("t_out") : x.txt ? escH(x.txt) : "—"}</b>${x.out ? "" : mk(x.ok)}</div>`).join("")}</div>`);
+    } else if (ph === "cv_last") {
+      t.className = "";
+      setH(t, `<span class="cvp">${tr("cv_last_t")}</span>`);
+    } else if (ph === "cv_end") {
+      const E = C.end;
+      t.className = "";
+      setH(t, `<span class="big">${escH(E.ans)}</span><span class="sub">${E.s >= 0 ? tr("cv_win", pName(E.s)) + mk(true) + " " + dTxt(E.d) : tr("cv_nowin")}</span>`);
+    } else if (C.q) { t.className = "q"; setH(t, escH(C.q.q)); }
+    else { t.className = ""; setH(t, ""); }
+  }
+  // dòng trạng thái
+  const lock = tr(PORTRAIT ? "w_lock_t" : "w_lock_k");
+  if (ph === "cv_pick") st = wrong + (C.out[ME] ? `<div>${tr("cv_out_me")}</div>` : `<div>${tr("cv_bell_hint", C.pts)}</div>`);
+  else if (ph === "cv_q" || ph === "cv_cq" || ph === "cv_last") {
+    const me = C.out[ME] ? tr("cv_out_me") : C.mine ? tr("tt_sent", pTxt(C.mine)) : ph === "cv_last" ? tr("cv_last_s", C.pts) : tr(PORTRAIT ? "cv_hint_t" : "cv_hint_k");
+    st = wrong + `<div>${me}</div>` + (!wrong && ph !== "cv_last" && !C.out[ME] ? `<div>${tr("cv_bell_hint", C.pts)}</div>` : "");
+  } else if (ph === "cv_buzz") st = C.buzz === ME ? `<div>${tr("cv_buzz_me", pName(ME))}</div><div>${lock}</div>` : `<div>${tr("cv_buzz_o", pName(C.buzz))}</div>`;
+  else if (ph === "cv_rev" || ph === "cv_crev") {
+    const R = C.rev, live = R.res.filter(x => !x.out);
+    st = wrong + `<div class="ans">${R.ans ? tr("r_ans", `<b class="aok">${escH(R.ans)}</b>`) + " · " + (R.cur === 4 ? tr("cv_open_c") : tr("cv_open", R.cur + 1)) : tr("cv_none")}</div>`
+      + (wrong ? "" : `<div class="tts">${live.map(x => `<span class="tti"><span class="pn c${x.s}">${labelOf(x.s)}</span>${mk(x.ok)}${dTxt(x.d)}</span>`).join("")}</div>`);
+  }
+  setH($("#qStatus"), st);
+  cvFit();
+  fitKey(t, m);
+}
+/* ---------- Về đích ---------- */
+function vdPkgHTML(D) {
+  const own = D.owner === ME, P = own ? PKG : D.pkgDraft, can = own && !PENDING && V.phase === "vd_pkg";
+  return `<div class="vdpk">${[0, 1, 2].map(i => `<div class="sl"><span>${tr("vd_slot", i + 1)}</span><div class="tg">${[20, 30].map(v => `<button data-pk="${i}" data-v="${v}" class="${P[i] === v ? "on" : ""}"${can ? "" : " disabled"}>${v}</button>`).join("")}</div></div>`).join("")}</div>`;
+}
+function renderQvd(t, m) {
+  const D = V.vd, ph = V.phase, o = D.owner;
+  syncPkg();
+  setH($("#qRound"), `${tr("part_vd")}${D.ti >= 0 && ph !== "vd_intro" ? ` · <b>${tr("round", D.ti + 1, NSEAT)}</b>` : ""}`);
+  setH($("#qNum"), D.qi >= 0 && !/^vd_(intro|turn|pkg)$/.test(ph) ? `${qnH(D.qi + 1, VD_QN)} · <b>${tr(PORTRAIT ? "pts_s" : "pts_n", D.pts)}</b>${D.star ? ` · <b class="star">★</b>` : ""}` : "");
+  let st = "";
+  const lock = tr(PORTRAIT ? "w_lock_t" : "w_lock_k");
+  if (ph === "vd_intro") {
+    t.className = "";
+    setH(t, `<span class="big">${tr("part_vd")}</span><span class="cnt">${tr("intro_vd_n")}</span><span class="sub">${tr("intro_vd_sub")}</span>`);
+  } else if (ph === "vd_turn") {
+    t.className = "";
+    setH(t, `<span class="big">${tr("intro_round", D.ti + 1)}</span><span class="cnt">${pName(o)}</span><span class="sub">${tr(D.ti ? "vd_turn_sub2" : "vd_turn_sub")}</span>`);
+  } else if (ph === "vd_pkg") {
+    t.className = "";
+    setH(t, `<span class="cnt">${tr("vd_pkg_t", pName(o))}</span>${vdPkgHTML(D)}`);
+    st = `<div>${o === ME ? tr("vd_pkg_me") : tr("vd_pkg_o", pName(o))}</div>`;
+  } else if (ph === "vd_star") {
+    t.className = "";
+    setH(t, `<span class="big">${tr("pts_n", D.pts)}</span><span class="cnt">${tr("qn", D.qi + 1, VD_QN)}</span>`);
+    st = `<div>${o === ME ? tr("vd_star_me", D.pts) : tr("vd_star_o", pName(o))}</div>`;
+  } else if (D.q) {
+    t.className = "q";
+    setH(t, escH(D.q.q));
+  } else { t.className = ""; setH(t, ""); }
+  setH(m, D.q && D.q.m && /^vd_(q|steal|sans|rev)$/.test(ph) ? `<img alt="" src="${MEDIA(D.q.m)}" onload="fitQ()">` : "");
+  const ownLine = () => (D.own && D.own.txt ? tr("vd_own_bad", pName(o), pTxt(D.own.txt)) : tr("vd_own_late", pName(o))) + mk(false);
+  if (ph === "vd_q") st = o === ME ? `<div>${tr("w_ans_me", pName(ME))}</div><div>${lock}</div>` : `<div>${tr("vd_q_o", pName(o))}</div><div>${tr("vd_steal_hint")}</div>`;
+  else if (ph === "vd_steal") st = `<div>${ownLine()}</div><div>${o === ME ? tr("vd_steal_others") : tr("vd_steal_go")}</div>`;
+  else if (ph === "vd_sans") st = `<div>${ownLine()}</div><div>${D.steal === ME ? tr("vd_steal_me", pName(ME), tr(PORTRAIT ? "k_ans" : "k_enter")) : tr("vd_steal_ans", pName(D.steal))}</div>`;
+  else if (ph === "vd_rev") {
+    const R = D.rev, S = R.steal;
+    const line = R.own.ok ? tr("r_said", pName(o), pTxt(R.own.txt)) + mk(true) : S ? tr("vd_steal_said", pName(S.s), pTxt(S.txt)) + mk(S.ok) : tr("vd_nosteal", ownLine());
+    const ds = [[o, R.own.d]].concat(S ? [[S.s, S.d]] : []).filter(x => x[1]).map(([s2, d]) => `<span class="pn c${s2}">${labelOf(s2)}</span> ${dTxt(d)}`).join(" · ");
+    // điện thoại: điểm cộng/trừ đã bay lên trên thẻ người chơi, dòng công bố chỉ còn đáp án cho khỏi tràn
+    st = `<div>${line}</div><div class="ans">${tr("r_ans", `<b class="${R.own.ok || (S && S.ok) ? "aok" : ""}">${escH(R.ans)}</b>`)}${ds && !PORTRAIT ? " · " + ds : ""}</div>`;
+  }
+  setH($("#qStatus"), st);
+  fitKey(t, m);
+}
+// chữ câu hỏi to nhất có thể mà vẫn vừa khung (khung không đổi chiều cao); hết cỡ chữ thì thu ảnh
+function fitQ() {
+  const body = $("#qBody"), t = $("#qText"), img = $("#qMedia > img, #qMedia > video");
+  if ($("#qpanel").classList.contains("tt")) return;   // Tăng tốc: CSS cho ảnh tự co theo khung
+  t.style.fontSize = ""; if (img) img.style.maxHeight = "";
+  // câu hỏi giữ 1 cỡ chữ; dài quá MAX dòng (máy tính 3, điện thoại 4; chủ game chốt 1/12/2026) thì thu nhỏ cho vừa MAX dòng
+  // Về đích câu dài hơn hẳn (trung vị ~180 ký tự) nên cho nhiều dòng hơn: máy tính 5, điện thoại 7
+  const vd = $("#qpanel").classList.contains("vd"), maxL = vd ? (PORTRAIT ? 8 : 5) : PORTRAIT ? 4 : 3, isQ = t.classList.contains("q");
+  let fs = parseFloat(getComputedStyle(t).fontSize);
+  const lines = () => Math.round(t.offsetHeight / (fs * 1.4));
+  while (isQ && lines() > maxL && fs > 12) { fs -= 0.5; t.style.fontSize = fs + "px"; }
+  while (body.scrollHeight > body.clientHeight + 1 && fs > 12) { fs -= 0.5; t.style.fontSize = fs + "px"; }
+  if (img && body.scrollHeight > body.clientHeight + 1) img.style.maxHeight = Math.max(60, body.clientHeight - t.offsetHeight - 14) + "px";
+}
+// ô nhập đáp án: luôn nằm dưới câu hỏi, chỉ mở khi mình giành được quyền trả lời
+// WANT = k của câu mình vừa chạm chuông: ô đáp án mở sẵn + nhận con trỏ ngay trong cú chạm (điện thoại chỉ bật
+// bàn phím khi focus nằm trong cú chạm), giữ mở trong lúc khách online chờ chủ phòng xác nhận.
+let ansK = -1, WANT = -1, STASH = {};
+/* Ô đáp án đang dùng cho việc gì: ctx (đổi việc thì cất chữ đang gõ vào STASH, quay lại việc cũ thì trả lại: vd đang gõ hàng ngang
+   thì người khác bấm chuông đoán CNV, đoán sai xong ô hiện lại chữ mình đang gõ dở), mine = mình gửi được, hold = vừa bấm chuông, chờ xác nhận. */
+function ansState() {
+  if (!V) return { ctx: "", mine: false, ph: tr("ans_idle") };
+  const ph = V.phase, C = V.cv, D = V.vd, K = V.kd, P = tr(PORTRAIT ? "ans_ph_t" : "ans_ph"), g = V.gid + ":";
+  const want = WANT === V.k && bellPhase();
+  if (/^tt_/.test(ph) && V.tt) { const m = ph === "tt_q" && !V.tt.subs[ME]; return { ctx: g + "tt" + V.tt.qi, mine: m, ph: ph !== "tt_q" ? "" : m ? P : tr("ans_sent") }; }
+  if (/^kd_/.test(ph)) { const m = ph === "kd_ans" && K.buzz === ME; return { ctx: g + "kd" + K.n, mine: m, hold: ph === "kd_q" && want, ph: m || want ? P : ph === "kd_ans" ? tr("ans_other", nameOf(K.buzz)) : ph === "kd_q" ? tr("ans_wait") : "" }; }
+  if (/^cv_/.test(ph) && C) {
+    if (C.out[ME]) return { ctx: g + "cvo", mine: false, ph: ph === "cv_end" ? "" : tr("cv_ph_out") };
+    if (ph === "cv_q" || ph === "cv_cq") { const m = !C.subs[ME]; return { ctx: g + "cv" + C.cur, mine: m, ph: m ? tr(ph === "cv_cq" ? "cv_ph_c" : "cv_ph_row") : tr("ans_sent") }; }
+    if (ph === "cv_buzz") { const m = C.buzz === ME; return { ctx: g + "cvb" + V.k, mine: m, ph: m ? tr("cv_ph_kw") : tr("ans_other", nameOf(C.buzz)) }; }
+    if (ph === "cv_last") { const m = !C.subs[ME]; return { ctx: g + "cvl", mine: m, ph: m ? tr("cv_ph_kw") : tr("ans_sent") }; }
+    if (ph === "cv_end") return { ctx: g + "cve", mine: false, ph: "" };
+    return { ctx: g + "cvx", mine: false, hold: want, ph: want ? tr("cv_ph_kw") : CV_BUZZ_PH.includes(ph) ? tr("cv_ph_wait") : "" };
+  }
+  if (/^vd_/.test(ph) && D) {
+    const qk = g + "vd" + D.ti + "." + D.qi;
+    if (ph === "vd_q") { const m = D.owner === ME; return { ctx: qk, mine: m, ph: m ? P : tr("ans_other", nameOf(D.owner)) }; }
+    if (ph === "vd_steal") return { ctx: qk + "s", mine: false, hold: want, ph: D.owner === ME ? "" : want ? P : tr("vd_ph_steal") };
+    if (ph === "vd_sans") { const m = D.steal === ME; return { ctx: qk + "s", mine: m, ph: m ? P : tr("ans_other", nameOf(D.steal)) }; }
+    if (ph === "vd_rev") return { ctx: D.steal >= 0 ? qk + "s" : qk, mine: false, ph: "" };
+    return { ctx: g + "vdx", mine: false, ph: "" };
+  }
+  return { ctx: g + ph, mine: false, ph: "" };
+}
+function renderAns() {
+  const inp = $("#ansIn"), go = $("#ansGo"), a = ansState();
+  const open = (a.mine && !PENDING) || !!a.hold;
+  if (!open && document.activeElement === inp) inp.blur();   // người khác giành chuông: cất bàn phím
+  inp.disabled = !open; go.disabled = !(a.mine && !PENDING);
+  inp.placeholder = a.ph;
+  setH(go, tr(V && V.phase === "vd_q" && V.vd.owner === ME ? "b_lock" : "b_answer"));
+  if (inp._ctx !== a.ctx) {
+    const old = inp._ctx || "", carry = /^bell/.test(old) && (a.mine || a.hold);   // chữ gõ trong lúc chờ chủ phòng xác nhận chuông: giữ lại
+    if (old) STASH[old] = inp.value;
+    inp._ctx = a.ctx;
+    if (!carry) inp.value = STASH[a.ctx] || "";
+    else if (inp.value) doDraft(inp.value);
+  }
+  const k = V ? V.k : -1;
+  if (k === ansK) return;
+  ansK = k;
+  if (open && document.activeElement !== inp) setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }, 30);
+}
+// chạm chuông: mở ô + focus ngay (đồng bộ trong sự kiện chạm), rồi mới bấm chuông
+let bellAt = 0;
+function bellPress() {
+  if (!canBell()) return;
+  bellAt = performance.now();
+  const inp = $("#ansIn");
+  WANT = V.k;
+  if (inp._ctx) STASH[inp._ctx] = inp.value;   // đang gõ hàng ngang dở: cất lại, đoán CNV xong (sai) thì trả
+  inp._ctx = "bell" + V.k;
+  inp.value = ""; inp.disabled = false; inp.placeholder = tr(V.cv && /^cv_/.test(V.phase) ? "cv_ph_kw" : PORTRAIT ? "ans_ph_t" : "ans_ph");
+  try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+  doBuzz();
+  renderAns();
+}
+// hàng nút dưới cùng: bấm chuông
+function renderCtrl() {
+  const el = $("#ctrl");
+  if (!V) { el._sig = null; el._bell = null; el.innerHTML = ""; return; }
+  const ph = V.phase;
+  const sig = [ph, V.k, PENDING, LANG, PORTRAIT, V.part].join("|");
+  if (el._sig === sig) return;
+  el._sig = sig;
+  if (/^tt_/.test(ph)) { el._bell = null; el.innerHTML = ""; el.className = "empty"; return; }   // Tăng tốc không có chuông
+  if (ph === "over") {
+    el._bell = null;
+    el.innerHTML = `<div class="btnrow">${MODE && MODE.kind === "online" && !isHost() ? "" : `<button class="hb" data-b="again">${tr("b_again")}</button>`}<button class="hb ghost" data-b="view">${tr("b_view")}</button></div>`;
+    return;
+  }
+  // nút chuông vẽ 1 lần rồi chỉ đổi class: vẽ lại hoặc gắn disabled ngay lúc chạm thì sự kiện chuột rơi vào phần tử khác,
+  // trình duyệt lấy mất con trỏ khỏi ô đáp án (đã gặp). Khoá bằng class .off + aria-disabled.
+  const cvp = /^cv_/.test(ph), label = cvp ? "b_kw" : "b_bell", key = LANG + PORTRAIT + label;
+  if (el._bell !== key) {
+    el._bell = key;
+    el.innerHTML = `<div class="cx" id="cx"></div><button class="bell" id="bellBtn" data-nofx>${BELL_ICON}${tr(label)}</button>${PORTRAIT ? "" : `<div class="kbd" id="bellKbd">${tr("kbd_bell")}</div>`}`;
+  }
+  // nút thêm: chọn hàng ngang (VCNV), chốt gói / ngôi sao hy vọng (Về đích)
+  let x = "";
+  if (ph === "cv_pick" && V.cv.picker === ME) x = V.cv.rows.map((r, i) => `<button class="hb ghost" data-b="row" data-r="${i}"${r.st !== 0 || PENDING ? " disabled" : ""}>${tr("cv_row", i + 1)}</button>`).join("");
+  else if (ph === "vd_pkg" && V.vd.owner === ME) x = `<button class="hb" data-b="pkg"${PENDING ? " disabled" : ""}>${tr("b_pkg")}</button>`;
+  else if (ph === "vd_star" && V.vd.owner === ME) x = `<button class="hb star" data-b="star"${PENDING ? " disabled" : ""}>★ ${tr("b_star")}</button><button class="hb ghost" data-b="nostar"${PENDING ? " disabled" : ""}>${tr("b_nostar")}</button>`;
+  setH($("#cx"), x);
+  // chuông: ẩn với người đang thi Về đích, người bị loại ở VCNV; khoá ngoài pha bấm được
+  const hide = (/^vd_/.test(ph) && V.vd && V.vd.owner === ME) || (cvp && V.cv && (V.cv.out[ME] || ph === "cv_last" || ph === "cv_end"));
+  const can = canBell(), b = $("#bellBtn"), kb = $("#bellKbd");
+  el.className = "c" + ME;
+  b.hidden = hide; if (kb) kb.hidden = hide;
+  b.classList.toggle("off", !can); b.setAttribute("aria-disabled", String(!can));
+}
+const TIMED = ["kd_q", "kd_ans", "tt_q", "cv_pick", "cv_q", "cv_cq", "cv_buzz", "cv_last", "vd_pkg", "vd_star", "vd_q", "vd_steal", "vd_sans"];
+function deadlineAt() { return isHost() ? HOST.deadline : V && V.left ? V.deadlineAt : 0; }
+function updateTimers() {
+  const qb = $("#qTimer"), rc = $("#rclock");
+  if (!V) { qb.firstChild.style.transform = "scaleX(0)"; rc.textContent = ""; return; }
+  const now = performance.now(), K = V.kd;
+  // thanh giờ ở đáy + số giây bên phải: đồng hồ chờ chuông / gõ đáp án
+  const dl = deadlineAt(), total = isHost() ? HOST.total : V.total;
+  const show = TIMED.includes(V.phase) && dl && total;
+  const f = show ? Math.max(0, Math.min(1, (dl - now) / total)) : 0;
+  rc.textContent = show ? Math.ceil(Math.max(0, dl - now) / 1000) : "";
+  qb.firstChild.style.transform = `scaleX(${f})`;
+  qb.classList.toggle("ans", /^(kd_ans|cv_buzz|vd_sans)$/.test(V.phase));
+  qb.classList.toggle("low", show && f < .3);
+}
+setInterval(() => { if (V) updateTimers(); }, 100);
+function renderOver(force) {
+  if (!V || !V.over || V.phase !== "over") return;
+  const key = "over:" + V.over.score.join(",") + ":" + V.k;
+  if (!force && key === overKey) return;
+  const first = key !== overKey;
+  overKey = key;
+  const O = V.over, win = O.order[0] === ME;
+  $("#overTitle").textContent = win ? tr("o_win") : tr("o_lose", nameOf(O.order[0]));
+  const guest = MODE && MODE.kind === "online" && !isHost();
+  $("#overSub").textContent = tr("o_sub", (V.parts || []).map(p => tr("part_" + p)).join(", ")) + (guest ? " " + tr("o_wait") : "");
+  $("#overList").innerHTML = O.order.map((s, i) => `<li class="${s === ME ? "me" : ""}"><span class="plc">${i + 1}</span>${seatAv(s)}<span class="nm">${labelOf(s)}</span><b>${O.score[s]}</b></li>`).join("");
+  $("#overNew").hidden = guest;
+  const show = () => { if (V && V.over) $("#mOver").hidden = false; };
+  if (first) { setTimeout(show, 1200); sfx(win ? "win" : "lose", 1200); } else show();
+}
+
+/* ============================================================
+   BẢNG CHỌN CHẾ ĐỘ, PHÒNG CHỜ, CHỮ
+   ============================================================ */
+function syncModeUI() {
+  $$("#segVs button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.vs));
+  $("#botLvs").innerHTML = PREFS.bots.map((lv, i) => `<div class="botrow"><span class="bn">${tr("bot_n", i + 1)}</span><div class="seg lvsel" data-bot="${i}">${LEVELS.map(v => `<button data-v="${v}" class="${v === lv ? "on" : ""}">${tr("lv_" + v)}</button>`).join("")}</div></div>`).join("");
+  $$("#segDiff button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.diff));
+  $("#diffNote").textContent = tr("dn_" + PREFS.diff);
+  $("#segParts").innerHTML = PARTS.map(p => { const ready = PART_READY.includes(p); return `<button data-v="${p}" class="${ready && PREFS.parts.includes(p) ? "on" : ""}" ${ready ? "" : "disabled"}>${tr("part_" + p)}${ready ? "" : `<small>${tr("soon")}</small>`}</button>`; }).join("");
+  $$("#segNet button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.net));
+  $$("#segBg button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.bg));
+  $("#botOpts").hidden = PREFS.vs !== "bot";
+  $("#netOpts").hidden = PREFS.vs !== "online";
+  $("#joinCode").hidden = PREFS.net !== "join";
+  $("#modeCancel").textContent = PLAYED || hasStart() ? tr("cancel") : tr("m_back");
+  { const ms = $("#modeStart"), mk = PREFS.vs === "online" ? (PREFS.net === "join" ? "m_join" : "m_create") : "m_start"; ms.dataset.i18n = mk; ms.textContent = tr(mk); }
+}
+const hasStart = () => !!(window.TB && TB.mountStart);
+function openMode() { syncModeUI(); $("#mMode").hidden = false; }
+function modeStart() {
+  savePrefs();
+  $("#modeMsg").textContent = "";
+  if (PREFS.vs === "bot") { $("#mMode").hidden = true; startBotGame(); return; }
+  if (PREFS.net === "create") { $("#mMode").hidden = true; startHost(); return; }
+  const code = normCode($("#joinCode").value);
+  if (code.length !== CODE_LEN) { $("#joinCode").focus(); $("#joinCode").placeholder = tr("n_err_code"); return; }
+  $("#mMode").hidden = true; startGuest(code);
+}
+function renderLobby(L) {
+  $("#lobbyTitle").textContent = L.host ? tr("n_title_host") : tr("n_title_guest", L.code || NET.code);
+  $("#lobbyCode").hidden = !L.code && !L.host;
+  if (!L.code) { $("#netCode").textContent = "·····"; $("#netLink").value = ""; }
+  $("#netCopy").disabled = !L.code;
+  if (L.code) { $("#netCode").textContent = L.code; $("#netLink").value = inviteLink(L.code); }
+  const seats = L.seats || [];
+  let h = seats.map((s, i) => `<li>${avHTML(s.av, s.kind === "bot", s.kind === "bot" ? s.level || "medium" : null)}<b>${escH(s.name)}${i === L.you ? tr("n_you") : ""}</b>
+    ${s.kind === "bot" && L.host ? `<button class="lv" data-lv="${i}" title="${tr("n_lv_tip")}">${tr("n_bot", tr("lv_" + (s.level || "medium")))}</button>` : `<small>${i === 0 ? tr("n_host") : s.kind === "bot" ? tr("n_bot", tr("lv_" + (s.level || "medium"))) : tr("n_human")}</small>`}${L.host && i > 0 ? `<button data-rm="${i}" aria-label="x">×</button>` : ""}</li>`).join("");
+  for (let i = seats.length; i < NSEAT; i++) h += `<li class="empty">${tr("n_empty")}</li>`;
+  $("#lobbySeats").innerHTML = h;
+  $("#lobbyBot").hidden = !L.host;
+  $("#addBot").disabled = seats.length >= NSEAT; $$("#segBotLv button").forEach(b => { b.disabled = false; b.classList.toggle("on", b.dataset.v === PREFS.botLv); });
+  $("#lobbyStart").hidden = !L.host;
+  $("#lobbyStart").disabled = !L.code;
+  $("#lobbyStart").textContent = tr("n_start");
+  $("#lobbyMsg").textContent = L.host ? (L.code ? tr("n_wait_host", tr("lv_" + PREFS.botLv)) : tr("n_connecting")) : tr("n_wait_guest");
+}
+function applyLang() {
+  document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
+  $$("[data-i18n]").forEach(e => { e.innerHTML = tr(e.dataset.i18n); });
+  $("#joinCode").placeholder = tr("m_code_ph");
+  for (const el of [$("#players"), $("#ctrl")]) el._sig = null;
+  for (const el of [$("#qRound"), $("#qNum"), $("#qText"), $("#qMedia"), $("#qStatus"), $("#ansGo")]) el._h = null;
+  $("#ctrl")._bell = null;
+  ansK = -2;
+  if (!$("#mMode").hidden) syncModeUI();
+  if (NET.role && !$("#mLobby").hidden) showLobby();
+  if (V && V.over && !$("#mOver").hidden) renderOver(true);
+  if (window.TB && TB.paintCredits) TB.paintCredits();
+  render();
+}
+function setLang(l) {
+  if (l !== "vi" && l !== "en" || l === LANG) return;   // không xét documentElement.lang: TB.setLang đổi nó trước khi gọi game, game sẽ bỏ qua (đã gặp)
+  LANG = l; try { localStorage.setItem("lang", l); } catch (e) {}
+  applyLang();
+  if (window.TB) TB.setLang(l);
+}
+if (window.TB) TB.onLang(l => setLang(l));
+function fit() {
+  PORTRAIT = innerWidth < 700;
+  document.body.classList.toggle("portrait", PORTRAIT);
+}
+
+/* ============================================================
+   SỰ KIỆN
+   ============================================================ */
+$("#btnNew").onclick = () => openMode();
+$("#btnRules").onclick = () => { $("#mRules").hidden = false; };
+$("#rulesOk").onclick = () => { $("#mRules").hidden = true; if (!PLAYED && !T && !V && !NET.role && !hasStart()) openMode(); };
+$("#segVs").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.vs = b.dataset.v; syncModeUI(); } };
+$("#botLvs").onclick = e => { const b = e.target.closest("button"), row = e.target.closest("[data-bot]"); if (b && row) { PREFS.bots[+row.dataset.bot] = b.dataset.v; savePrefs(); syncModeUI(); } };
+$("#segDiff").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.diff = b.dataset.v; savePrefs(); syncModeUI(); } };
+$("#segParts").onclick = e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const p = b.dataset.v, on = PREFS.parts.includes(p);
+  if (on && PREFS.parts.length === 1) return;   // phải còn ít nhất 1 phần
+  PREFS.parts = on ? PREFS.parts.filter(x => x !== p) : PARTS.filter(x => x === p || PREFS.parts.includes(x));
+  savePrefs(); syncModeUI();
+};
+$("#segBg").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.bg = b.dataset.v; savePrefs(); applyBg(); syncModeUI(); } };
+$("#segNet").onclick =e => { const b = e.target.closest("button"); if (b) { PREFS.net = b.dataset.v; syncModeUI(); if (PREFS.net === "join") $("#joinCode").focus(); } };
+$("#joinCode").oninput = e => { e.target.value = normCode(e.target.value); };
+$("#joinCode").onkeydown = e => { if (e.key === "Enter") modeStart(); };
+$("#modeStart").onclick = modeStart;
+$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!PLAYED) { if (hasStart()) TB.showStart(); else $("#mRules").hidden = false; } };
+$("#netCopy").onclick = () => {
+  const inp = $("#netLink"), done = () => { $("#netCopy").textContent = tr("n_copied"); setTimeout(() => { $("#netCopy").textContent = tr("n_copy"); }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); document.execCommand("copy"); done(); });
+  else { inp.select(); document.execCommand("copy"); done(); }
+};
+$("#segBotLv").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.botLv = b.dataset.v; savePrefs(); if (NET.role === "host") lobbyUpdate(); else showLobby(); } };
+$("#addBot").onclick = () => {
+  if (NET.role !== "host" || NET.started || NET.lobby.length >= NSEAT) return;
+  const used = new Set(NET.lobby.map(x => x.name)), name = shuffle(BOT_NAMES.filter(n => !used.has(n)))[0] || "AI Bot";
+  NET.lobby.push({ id: "bot" + Math.random().toString(36).slice(2, 8), name, av: "bot", kind: "bot", level: PREFS.botLv, conn: null });
+  lobbyUpdate();
+};
+$("#lobbySeats").onclick = e => {
+  const lvb = e.target.closest("[data-lv]");
+  if (lvb && NET.role === "host" && !NET.started) {
+    const x = NET.lobby[+lvb.dataset.lv];
+    if (x && x.kind === "bot") { x.level = LEVELS[(LEVELS.indexOf(x.level || "medium") + 1) % 3]; lobbyUpdate(); }
+    return;
+  }
+  const b = e.target.closest("[data-rm]");
+  if (!b || NET.role !== "host" || NET.started) return;
+  const i = +b.dataset.rm, x = NET.lobby[i];
+  if (!x || i === 0) return;
+  if (x.conn) { const c = x.conn; sendTo(c, { t: "err", code: "kicked" }); setTimeout(() => { try { c.close(); } catch (er) {} }, 400); }
+  NET.lobby.splice(i, 1);
+  lobbyUpdate();
+};
+$("#lobbyStart").onclick = hostStart;
+$("#lobbyLeave").onclick = () => { leaveAll(); render(); openMode(); };
+$("#netClose").onclick = () => { $("#mNet").hidden = true; if (!T && !V) openMode(); };
+$("#overClose").onclick = () => { $("#mOver").hidden = true; };
+$("#overNew").onclick = () => {
+  $("#mOver").hidden = true;
+  if (MODE && MODE.kind === "online" && NET.role === "host") hostToLobby();
+  else if (MODE && MODE.kind === "bot") startBotGame();
+  else openMode();
+};
+$("#ansIn").oninput = e => doDraft(e.target.value);
+$("#ansIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); doSubmit(); } };
+$("#ansGo").onclick = () => doSubmit();
+// chuông bấm ngay lúc chạm xuống (không chờ nhả tay, không qua hiệu ứng nhún 170 ms của nút chung);
+// chặn mousedown để nút không giành con trỏ của ô đáp án
+$("#ctrl").addEventListener("pointerdown", e => { if (e.button === 0 && e.target.closest("#bellBtn")) bellPress(); });
+$("#ctrl").addEventListener("mousedown", e => { if (e.target.closest("#bellBtn")) e.preventDefault(); });
+$("#ctrl").onclick = e => {
+  if (e.target.closest("#bellBtn")) { if (performance.now() - bellAt > 800) bellPress(); return; }
+  const b = e.target.closest("[data-b]");
+  if (!b || b.disabled) return;
+  const w = b.dataset.b;
+  if (w === "again") $("#overNew").click();
+  else if (w === "view") renderOver(true);
+  else if (w === "row") doPick(+b.dataset.r);
+  else if (w === "pkg") doPkgLock();
+  else if (w === "star" || w === "nostar") doStar(w === "star");
+};
+// bấm vào hàng ngang trong ô chữ để chọn; bấm 20/30 để chọn gói Về đích
+$("#qMedia").addEventListener("click", e => { const r = e.target.closest("[data-row]"); if (r) doPick(+r.dataset.row); });
+$("#qText").addEventListener("click", e => { const b = e.target.closest("[data-pk]"); if (b && !b.disabled) doPkg(+b.dataset.pk, +b.dataset.v); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (!$("#mRules").hidden) $("#mRules").hidden = true; else if (!$("#mMode").hidden) $("#modeCancel").click(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || !V || $$(".modal").some(m => !m.hidden) || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if ((e.key === " " || e.code === "Space") && bellPhase()) { e.preventDefault(); bellPress(); }
+  else if (V.phase === "cv_pick" && V.cv.picker === ME && /^[1-4]$/.test(e.key)) doPick(+e.key - 1);
+});
+let fitT = 0;
+window.addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => { fit(); $("#ctrl")._sig = null; render(); }, 80); });
+window.addEventListener("beforeunload", () => { if (NET.role) netClose(true); });
+
+window.game = { pickMix, tierOf, get T() { return T; }, get V() { return V; }, get MODE() { return MODE; }, NET, HOST, startBotGame, viewFor, hostUpdate, loadBank, rules: { kdBuzz, kdSubmit, kdNoBuzz, grade, normAns, rowGrade, actBuzz, actSubmit, cvPick, vdPkg, vdStar, onTimeout } };
+
+/* ---------- KHỞI ĐỘNG ---------- */
+(function init() {
+  if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mLobby": "#lobbyLeave", "#mNet": "#netClose", "#mOver": "#overClose" });
+  fit();
+  applyLang();
+  loadBank().catch(() => {});   // tải trước để bấm Bắt đầu là chơi ngay
+  const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
+  if (window.TB && TB.onUser) TB.onUser(syncMe);
+  if (room.length === CODE_LEN) {
+    PLAYED = true;
+    startGuest(room);
+  } else if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: () => { $("#mRules").hidden = false; } });
+  else $("#mRules").hidden = false;
+  render();
+})();
+</script>
+</body>
+</html>
