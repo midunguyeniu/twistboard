@@ -2666,7 +2666,7 @@ $("#overNew").onclick = () => {
   // Chỉnh lại cho đáy ô gõ nằm sát mép trên của phần còn thấy được (visualViewport), chạy sau khi iOS đẩy xong.
   const vv = window.visualViewport;
   const fit = () => {
-    if (!vv || document.activeElement !== inp || vv.height > innerHeight - 100) return;   // chưa có bàn phím thì thôi
+    if (!vv || document.activeElement !== inp) return;   // iOS Safari: bàn phím mở thì innerHeight cũng co lại bằng vv.height (đo trên iPhone thật 1/12/2026: 450/450), nên không dùng 2 số này để đoán có bàn phím
     const d = document.getElementById("ansBox").getBoundingClientRect().bottom - (vv.offsetTop + vv.height - 12);
     if (Math.abs(d) > 2) { window.__fits = (window.__fits | 0) + 1; window.scrollBy(0, d); }
   };
@@ -2674,14 +2674,14 @@ $("#overNew").onclick = () => {
     const o = document.createElement("div");
     o.style.cssText = "position:fixed;left:4px;top:60px;z-index:999;background:rgba(0,0,0,.8);color:#0f0;font:11px/1.35 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre";
     document.body.appendChild(o);
-    const upd = () => { const b = document.getElementById("ansBox").getBoundingClientRect(); o.textContent = `vv.h ${Math.round(vv.height)} vv.top ${Math.round(vv.offsetTop)}\ninnerH ${innerHeight} scrollY ${Math.round(scrollY)}\nbox.bottom ${Math.round(b.bottom)} focus ${document.activeElement === inp}\nd ${Math.round(b.bottom - (vv.offsetTop + vv.height - 12))} lần chỉnh ${window.__fits | 0}`; };
+    const upd = () => { o.style.transform = `translate(${Math.round(vv.offsetLeft)}px,${Math.round(vv.offsetTop)}px)`; const b = document.getElementById("ansBox").getBoundingClientRect(); o.textContent = `vv.h ${Math.round(vv.height)} vv.top ${Math.round(vv.offsetTop)}\ninnerH ${innerHeight} scrollY ${Math.round(scrollY)}\nbox.bottom ${Math.round(b.bottom)} focus ${document.activeElement === inp}\nd ${Math.round(b.bottom - (vv.offsetTop + vv.height - 12))} lần chỉnh ${window.__fits | 0}`; };
     ["resize", "scroll"].forEach(ev => { vv.addEventListener(ev, upd); addEventListener(ev, upd); }); inp.addEventListener("focus", upd); setInterval(upd, 400);
   }
   let fitT = 0;
   const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fit, 120); };
   if (vv && matchMedia("(pointer:coarse)").matches) {
-    vv.addEventListener("resize", fitSoon);
-    inp.addEventListener("focus", () => [250, 600].forEach(ms => setTimeout(fit, ms)));
+    vv.addEventListener("resize", fitSoon); addEventListener("resize", fitSoon);
+    inp.addEventListener("focus", () => [250, 600, 1100].forEach(ms => setTimeout(fit, ms)));
   }
   document.addEventListener("touchstart", e => { t0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.target } : null; }, { passive: true });
   document.addEventListener("touchend", e => {
