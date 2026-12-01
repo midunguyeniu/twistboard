@@ -2662,6 +2662,20 @@ $("#overNew").onclick = () => {
     const y = saveY; saveY = null;
     [60, 350].forEach(ms => setTimeout(() => { if (document.activeElement !== inp && Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); }, ms));
   });
+  // bàn phím mở: iOS đẩy trang lên dư (hở khoảng trống giữa ô gõ và bàn phím, câu hỏi bị trượt khỏi màn, chủ game báo 1/12/2026).
+  // Chỉnh lại cho đáy ô gõ nằm sát mép trên của phần còn thấy được (visualViewport), chạy sau khi iOS đẩy xong.
+  const vv = window.visualViewport;
+  const fit = () => {
+    if (!vv || document.activeElement !== inp || vv.height > innerHeight - 100) return;   // chưa có bàn phím thì thôi
+    const d = document.getElementById("ansBox").getBoundingClientRect().bottom - (vv.offsetTop + vv.height - 12);
+    if (Math.abs(d) > 2) window.scrollBy(0, d);
+  };
+  let fitT = 0;
+  const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fit, 120); };
+  if (vv && matchMedia("(pointer:coarse)").matches) {
+    vv.addEventListener("resize", fitSoon);
+    inp.addEventListener("focus", () => [250, 600].forEach(ms => setTimeout(fit, ms)));
+  }
   document.addEventListener("touchstart", e => { t0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.target } : null; }, { passive: true });
   document.addEventListener("touchend", e => {
     const s = t0; t0 = null;
