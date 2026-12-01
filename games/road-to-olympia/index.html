@@ -86,7 +86,7 @@ html body #qpanel.pintro-m #qText .big{font-size:46px}
 #qpanel.pintro-m #qhead{position:relative;z-index:1}
 html body #qpanel.pintro{background:var(--pi) center/cover,#2a0a16}
 #qpanel.pintro #qhead,#qpanel.pintro #qBody,#qpanel.pintro #qStatus{visibility:hidden}
-#qpanel:is(.pintro,.pintro-m) #qtrow{visibility:hidden}
+#qpanel:is(.pintro,.pintro-m,.povr) #qtrow{visibility:hidden}   /* kết thúc ván: không hiện thanh thời gian (chủ game yêu cầu 2/12/2026) */
 /* máy tính: khung câu hỏi cao bằng nhau ở mọi vòng (554px (560 thì các vòng có hàng nút chuông tràn 6px ở màn Full HD; Tăng tốc không bị thu nhỏ ảnh/video, thanh trạng thái thu gọn bù lại)); câu hỏi nằm sát trên, chỗ thừa nằm dưới câu hỏi, trên thanh trạng thái (chủ game yêu cầu 1/12/2026) */
 body:not(.portrait) #qpanel{height:554px}
 body:not(.portrait) #qpanel #qBody:has(#qText.q){justify-content:flex-start}
@@ -332,6 +332,7 @@ body.bgred .pc{color:#cfe0ff;background:linear-gradient(160deg,#2c63c9,#173f8c);
 body.bgred .pc.p4{box-shadow:inset 0 0 0 2px #0d2a63,0 2px 8px rgba(0,0,0,.35)}
 .cvpic.c4 .pc{clip-path:none}
 .cvpic.c4 .pc.pc b{left:50%;top:50%}
+.cvr.lock{opacity:.4}
 .pc.cur{color:var(--glow)}
 .pc b{position:absolute;transform:translate(-50%,-50%);font-weight:inherit;line-height:1}
 .pc.p0 b{left:40%;top:48%} .pc.p1 b{left:58%;top:48%} .pc.p2 b{left:40%;top:46%} .pc.p3 b{left:60%;top:46%} .pc.p4 b{left:50%;top:50%}
@@ -998,7 +999,8 @@ function cvStart(G) {
   if (!S) return nextPart(G);
   G.cv = {
     rows: S.rows, center: S.center || null, a: S.a, len: S.len, img: S.img || null, dec: S.dec || { rows: [], cnv: [] },
-    st: [0, 0, 0, 0], cst: 0, chosen: 0, cur: -1, picker: -1, picked: [false, false, false, false], out: [false, false, false, false],
+    st: S.rows.map(r => r.q ? 0 : 4), cst: 0, chosen: 0,   // st 4 = hàng chưa có câu hỏi: khoá, không chọn được
+    cur: -1, picker: -1, picked: [false, false, false, false], out: [false, false, false, false],
     subs: [null, null, null, null], buzz: -1, draft: "", resume: null, hold: null, holdK: -1, wrong: null, rev: null, end: null,
   };
   logT(G, "l_cv");
@@ -2207,7 +2209,7 @@ function renderQ() {
   qp.classList.toggle("cvrev", /^cv_c?rev$/.test(V.phase));
   qp.classList.toggle("vd", /^vd_/.test(V.phase));
   qp.classList.toggle("kd", /^kd_/.test(V.phase));
-  { const m = /^(kd|cv|tt|vd)_intro$/.exec(V.phase); for (const p of ["kd", "cv", "tt", "vd"]) qp.classList.toggle("pi-" + p, !!m && m[1] === p); qp.classList.toggle("pintro", !!m && !PORTRAIT); qp.classList.toggle("pintro-m", !!m && PORTRAIT); }   // điện thoại: không dùng ảnh, chỉ hiện tên vòng
+  { const m = /^(kd|cv|tt|vd)_intro$/.exec(V.phase); for (const p of ["kd", "cv", "tt", "vd"]) qp.classList.toggle("pi-" + p, !!m && m[1] === p); qp.classList.toggle("pintro", !!m && !PORTRAIT); qp.classList.toggle("pintro-m", !!m && PORTRAIT); qp.classList.toggle("povr", V.phase === "over"); }   // điện thoại: không dùng ảnh, chỉ hiện tên vòng
   qp.classList.toggle("tall", V.phase === "over");   // bảng điểm cuối ván cần khung cao hơn
   // "ttrev" (dòng công bố Tăng tốc hiện sau 3 giây) phải gỡ khi rời Tăng tốc: trước đây còn dính sang Về đích,
   // mọi dòng thông báo ở Về đích bị ẩn 3 giây đầu, thông báo trả lời đúng chỉ còn thấy ~0,8 giây (chủ game báo 1/12/2026)
@@ -2301,7 +2303,7 @@ const dTxt = d => d > 0 ? `<span class="ok">+${d}</span>` : d < 0 ? `<span class
 function cvGrid(C, canPick) {
   const rows = C.rows.map((r, i) => {
     const can = canPick && r.st === 0, L = r.a ? [...r.a.replace(/\s+/g, "").toUpperCase()] : [];
-    const cls = ["cvr", C.cur === i ? "cur" : "", r.st === 2 ? "ok" : r.st === 3 ? "bad" : "", r.a ? "end" : "", can ? "can" : ""].filter(Boolean).join(" ");
+    const cls = ["cvr", C.cur === i ? "cur" : "", r.st === 2 ? "ok" : r.st === 3 ? "bad" : r.st === 4 ? "lock" : "", r.a ? "end" : "", can ? "can" : ""].filter(Boolean).join(" ");
     return `<div class="${cls}"${can ? ` data-row="${i}"` : ""}><span class="no">${i + 1}</span><span class="bx">${Array.from({ length: r.len }, (_, j) => `<i>${escH(L[j] || "")}</i>`).join("")}</span></div>`;
   }).join("");
   const c = C.center;
