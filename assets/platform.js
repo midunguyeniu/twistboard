@@ -227,6 +227,13 @@
       tags: ["strategy", "online", "ai", "2p"], aliases: ["bagh chal", "baghchal", "bagh-chal", "tigers and goats", "tiger and goat", "ho va de", "ho de", "con ho", "con de", "nepal", "devils plan", "chien thuat", "strategy"],
     },
     {
+      id: "battleship", status: "live", path: "games/battleship/", thumb: "assets/thumbs/battleship.svg",
+      name: { vi: "Battleship", en: "Battleship" },
+      meta: { vi: "Đấu máy · Online 2 người", en: "Vs AI · Online 2 players" },
+      tagline: { vi: "Giấu 5 tàu, gọi toạ độ để bắn chìm hạm đội đối phương trước", en: "Hide 5 ships, call your shots and sink the enemy fleet first" },
+      tags: ["strategy", "online", "ai", "2p"], aliases: ["battleship", "battle ship", "hai chien", "ban tau", "chien ham", "tau chien", "sink the ship", "naval", "chien thuat", "strategy"],
+    },
+    {
       id: "heavy-13", status: "live", path: "games/heavy-13/", thumb: "assets/thumbs/heavy-13.svg",
       name: { vi: "Heavy 13", en: "Heavy 13" },
       meta: { vi: "Đấu máy · Online 3-6 người", en: "Vs AI · Online 3-6 players" },
@@ -332,6 +339,22 @@
       tagline: { vi: "Mở hết ô an toàn, tránh mìn, có nút gợi ý bóng đèn", en: "Open every safe cell, dodge the mines, light-bulb hints" },
       srcShort: { vi: "Trò Dò mìn cổ điển", en: "Classic Minesweeper" },
       tags: ["puzzle", "single"], aliases: ["minesweeper","classic minesweeper","do min","dò mìn","min","bom","mine","tim min","do mìn co dien","co dien","do tri","puzzle"],
+    },
+    {
+      id: "solitaire", status: "live", path: "games/solitaire/", thumb: "assets/thumbs/solitaire.jpg",
+      name: { vi: "Solitaire", en: "Solitaire" },
+      meta: { vi: "Một mình · Klondike", en: "Solo · Klondike" },
+      tagline: { vi: "Xếp đủ 52 lá lên 4 chồng đích, ván nào cũng thắng được", en: "Build all 52 cards onto the foundations, every deal is winnable" },
+      srcShort: { vi: "Trò Solitaire (Klondike) cổ điển", en: "Classic Solitaire (Klondike)" },
+      tags: ["puzzle", "single"], aliases: ["solitaire","klondike","patience","xep bai","bai solitaire","bai","card","cards","do tri","puzzle"],
+    },
+    {
+      id: "tien-len", status: "live", path: "games/tien-len/", thumb: "assets/thumbs/tien-len.png",
+      name: { vi: "Tiến Lên", en: "Tien Len" },
+      meta: { vi: "Đấu máy · Online 2-4 người", en: "Vs AI · Online 2-4 players" },
+      tagline: { vi: "Đánh hết 13 lá trước, chặt heo, nhiều ván cộng điểm", en: "Shed your 13 cards first, chop 2s, points add up over games" },
+      srcShort: { vi: "Trò Tiến lên miền Nam cổ điển", en: "Classic Tien Len" },
+      tags: ["card", "online", "ai", "multi"], aliases: ["tien len","tien len mien nam","tienlen","tlmn","bai","danh bai","card","cards","chat heo","thoi heo","poker","game bai"],
     },
     {
       // dev: đang làm, dữ liệu câu hỏi chưa lên máy chủ: trang chủ trên mạng chưa hiện game này
@@ -442,7 +465,7 @@
   /* Logo game ở màn bắt đầu (máy tính lẫn điện thoại) rộng đúng bằng ảnh thẻ game ở trang chủ (chủ game yêu cầu 29/11/2026: trước đây logo 150px nhỏ hơn thẻ ~227px).
      Tính theo đúng lưới trang chủ (.tb-main tối đa 1240px, lề 16px, 5/4/3 cột ở >1100/>900/>720px, khe 18px), ghi vào biến CSS --tb-slogo trên <html>. */
   /* Khung "Classic games" bên phải trang chủ (chỉ máy tính, theo khung "Football Fever" của now.gg; chủ game yêu cầu 2/12/2026). Không có điểm đánh giá thật nên chip dưới tên ghi danh mục. */
-  const CLASSIC = ["road-to-olympia", "original-chess", "chinese-chess", "texas-holdem", "tower-of-hanoi", "minesweeper"];
+  const CLASSIC = ["road-to-olympia", "original-chess", "chinese-chess", "texas-holdem", "tower-of-hanoi", "minesweeper", "solitaire", "tien-len"];
   function classicAside() {
     const rows = CLASSIC.map(id => {
       const g = GAMES.find(x => x.id === id); if (!g) return "";
@@ -450,6 +473,14 @@
       return `<a class="tb-gcard tb-arow" href="${link(g.path)}" data-id="${g.id}" title="${esc(L(g.meta))}"><span class="art"><img src="${ROOT}${g.thumb}" alt="" loading="lazy" draggable="false"></span><span class="txt"><b>${esc(L(g.name))}</b>${tag ? `<i class="tb-atag">${t("cat_" + tag)}</i>` : ""}</span></a>`;
     }).join("");
     return `<aside class="tb-aside" aria-label="${esc(t("classic_t"))}"><div class="tb-aglow"><i class="o"></i><i class="b"></i><i class="p"></i></div><div class="tb-ah"><h3>${t("classic_t")}</h3></div><div class="tb-al">${rows}</div></aside>`;
+  }
+  function classicCarousel() {   // điện thoại (≤720px): khung Classic Games dạng băng chuyền như Football Fever của now.gg (chủ game yêu cầu 2/12/2026)
+    const slides = CLASSIC.map(id => {
+      const g = GAMES.find(x => x.id === id); if (!g) return "";
+      const tag = g.tags.find(x => ["chess", "caro", "puzzle", "card", "strategy"].includes(x));
+      return `<a class="tb-gcard tb-cslide" href="${link(g.path)}" data-id="${g.id}" title="${esc(L(g.meta))}"><span class="art"><img src="${ROOT}${g.thumb}" alt="" loading="lazy" draggable="false"></span><span class="txt"><b>${esc(L(g.name))}</b>${tag ? `<i class="tb-atag">${t("cat_" + tag)}</i>` : ""}</span></a>`;
+    }).filter(Boolean);
+    return `<section class="tb-section tb-cm" aria-label="${esc(t("classic_t"))}"><div class="tb-cmbox"><div class="tb-aglow"><i class="o"></i><i class="b"></i><i class="p"></i></div><div class="tb-cmh"><h3>${t("classic_t")}</h3></div><div class="tb-cmtrack">${slides.join("")}</div><div class="tb-cmdots">${slides.map((_, i) => `<i${i ? "" : " class=\"on\""}></i>`).join("")}</div></div></section>`;
   }
   function setStartLogo() {
     // bề ngang khung trang (documentElement.clientWidth, không dùng innerWidth: điện thoại lúc trang game đang dựng innerWidth có lúc ra 508px ở khổ 390px, logo to quá, đã gặp ở 4 game cờ).
@@ -764,6 +795,7 @@
               <span class="txt"><b>${esc(L(g.name))}</b></span>
             </a>`).join("")}</div>
         </section>` : ""}
+        ${homeState.cat === "all" && !q ? classicCarousel() : ""}
         <section class="tb-section tb-explore">
           <div class="tb-head"><h2>${t("explore")}</h2></div>
           <nav class="tb-cats" aria-label="categories">${CATS.filter(c => c.id !== "all").map(c => `<button type="button" class="tb-cat${homeState.cat === c.id ? " on" : ""}" data-cat="${c.id}"><span class="ic">${CATICON[c.id]}</span><span class="nm">${t("cat_" + c.id)}</span></button>`).join("")}</nav>
@@ -777,6 +809,19 @@
             </a>`).join("")}</div>
           ${list.length ? "" : `<p class="tb-empty">${q ? esc(t("empty", homeState.q)) : t("empty_cat")}</p>`}
         </section></div>${classicAside()}`;
+      const cmt = main.querySelector(".tb-cmtrack");
+      if (cmt) {   // chấm tròn theo vị trí cuộn (lá rộng hẹp khác nhau): lá có đầu gần mép trái nhất; cuộn tới đáy thì chấm cuối; bấm chấm thì cuộn tới lá đó
+        const sl = [...cmt.querySelectorAll(".tb-cslide")], dots = [...main.querySelectorAll(".tb-cmdots i")];
+        const padL = parseFloat(getComputedStyle(cmt).paddingLeft) || 0;
+        const sync = () => {
+          let k = 0;
+          if (cmt.scrollLeft >= cmt.scrollWidth - cmt.clientWidth - 2) k = sl.length - 1;
+          else { let best = 1e9; sl.forEach((e, i) => { const d = Math.abs(e.offsetLeft - padL - cmt.scrollLeft); if (d < best) { best = d; k = i; } }); }
+          dots.forEach((d, i) => d.classList.toggle("on", i === k));
+        };
+        cmt.addEventListener("scroll", sync, { passive: true });
+        dots.forEach((d, i) => d.addEventListener("click", () => cmt.scrollTo({ left: sl[i].offsetLeft - padL, behavior: "smooth" })));
+      }
       homeState.setCat = c => { homeState.cat = c; draw(); window.scrollTo(0, 0); };
       main.querySelectorAll(".tb-cat").forEach(b => b.addEventListener("click", () => { homeState.cat = homeState.cat === b.dataset.cat ? "all" : b.dataset.cat; draw(); window.scrollTo(0, 0); }));   // trang ngắn lại (mục Game hay nhất ẩn) mà vẫn cuộn dở thì khung Original Games bị đẩy lệch lên: về đầu trang. Khung dính top:80px = đúng vị trí tự nhiên (thanh 64 + đệm 16), 84px cũ làm nó nhảy 4px lúc trang dài/ngắn   // bấm lại thể loại đang chọn thì về Tất cả
     };
@@ -1589,7 +1634,9 @@
     let src = "grid"; try { src = sessionStorage.getItem("tb.zsrc") || "grid"; } catch (e) {}   // thẻ đã bấm nằm ở lưới hay ở khung Classic games bên phải: thu về đúng thẻ đó (chủ game yêu cầu 2/12/2026)
     const seen = el => el && el.getClientRects().length > 0;
     const inAside = src === "aside" ? document.querySelector(`.tb-aside a.tb-gcard[data-id="${gid}"]`) : null;
-    const z = zoomEl(gid), a = (seen(inAside) && inAside) || document.querySelector(`.tb-grid a.tb-gcard[data-id="${gid}"]`) || document.querySelector(`a.tb-gcard[data-id="${gid}"]`);
+    const inTop = src === "top" ? document.querySelector(`.tb-top a.tb-gcard[data-id="${gid}"]`) : null;
+    const inAll = document.querySelector(`.tb-section:not(.tb-top) .tb-grid a.tb-gcard[data-id="${gid}"]`);   // bấm ở "All games" thì thu về thẻ ở All games, không về nhầm thẻ cùng game ở "Game hay nhất"
+    const z = zoomEl(gid), a = (seen(inAside) && inAside) || (seen(inTop) && inTop) || (seen(inAll) && inAll) || document.querySelector(`.tb-grid a.tb-gcard[data-id="${gid}"]`) || document.querySelector(`a.tb-gcard[data-id="${gid}"]`);
     const end = zoomKill, v = zoomVeil();
     z.getAnimations({ subtree: true }).forEach(x => x.cancel());
     if (v) v.getAnimations().forEach(x => x.cancel());
@@ -1634,7 +1681,7 @@
         return;
       }
       try { sessionStorage.setItem(HOME_POS, JSON.stringify({ y: scrollY, cat: homeState.cat, id: gid })); } catch (err) {}
-      try { try { sessionStorage.setItem("tb.zsrc", a.closest(".tb-aside") ? "aside" : "grid"); } catch (e) {} zoomOpen(a, gid, () => { zoomSet({ id: gid, dir: "in" }); location.href = a.href; }); }
+      try { try { sessionStorage.setItem("tb.zsrc", a.closest(".tb-aside") ? "aside" : a.closest(".tb-top") ? "top" : "grid"); } catch (e) {} zoomOpen(a, gid, () => { zoomSet({ id: gid, dir: "in" }); location.href = a.href; }); }
       catch (err) { console.error(err); location.href = a.href; }
     }, GCARD_MS + 20);
   }, true);

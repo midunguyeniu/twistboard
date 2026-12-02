@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="vi" data-tb-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiến Lên · Twistboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Twistboard">
+<link rel="stylesheet" href="../../assets/platform.css">
+<script src="../../assets/platform.js"></script>
+<script src="engine.js"></script>
+<style>
+:root{
+  --bg:var(--tb-bg); --panel:var(--tb-surface); --line:var(--tb-border); --text:var(--tb-text); --muted:var(--tb-muted);
+  --btn:var(--tb-white); --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
+  --felt:#2e7d5b; --felt2:#24664a; --ok:#2e8b4a; --bad:#d33c32;
+  --cw:80px; --ch:114px; --bh:600px;
+}
+html[data-theme="dark"]{ --felt:#1f5a42; --felt2:#174536; }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--tb-font);min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;transition:transform .12s ease-out,background-color .15s,filter .15s,opacity .15s}
+#app{max-width:1200px;margin:0 auto;padding:14px 14px 8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-family:var(--tb-font-brand);font-size:26px;line-height:1.1}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--btn);color:var(--text);border:1.5px solid var(--btn-line);border-radius:10px;padding:8px 15px;font-size:14px;font-weight:800;cursor:pointer}
+.btn:hover{background:var(--btn-hover)}
+.btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.btn.primary{background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent}
+.btn.primary:hover{background:var(--tb-primary-hover)}
+.note{color:var(--muted);font-size:12.5px}
+#stage{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}
+#side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card2{padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow)}
+html[data-theme="dark"] .card2{background:var(--tb-panel-bg);border-color:var(--tb-panel-line)}
+.h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.h3 span{color:var(--muted);letter-spacing:0;text-transform:none}
+.sb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.sb li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;background:var(--field);font-weight:800;font-size:13.5px}
+.sb li.me{background:#fffbea;border:1px solid var(--gold)}
+html[data-theme="dark"] .sb li.me{background:var(--tb-tint)}
+.sb li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb li b{font-family:var(--tb-font-brand);font-size:17px;min-width:28px;text-align:right}
+.sb li b.neg{color:var(--bad)}
+.sb li small{font-weight:800;color:var(--muted);min-width:26px;text-align:right}
+.sb li small.pos{color:var(--ok)} .sb li small.neg{color:var(--bad)}
+#log{list-style:none;margin:0;padding:0;max-height:210px;overflow:auto;display:flex;flex-direction:column-reverse;gap:3px;font-size:12.5px}
+#log li{padding:3px 6px;border-radius:7px;background:var(--field)}
+#log li.hd{background:none;font-weight:900;color:var(--gold-ink);font-size:11.5px}
+#log li.chop{background:rgba(229,69,59,.14)}
+
+/* ---------- BÀN ---------- */
+#board{position:relative;width:100%;height:var(--bh);border-radius:16px;background:radial-gradient(120% 100% at 50% 0%,var(--felt),var(--felt2));box-shadow:0 14px 34px rgba(20,30,60,.22);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;color:#fff}
+html[data-theme="dark"] #board{box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.pc{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.08);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .24s ease-out,opacity .2s;cursor:pointer;will-change:transform}
+.pc img{width:100%;height:100%;display:block;border-radius:inherit;pointer-events:none;-webkit-user-drag:none}
+.pc.noanim{transition:none!important}
+.pc.off{opacity:0;pointer-events:none}
+.pc.sf-on img{display:none}
+.pc .sf{display:none;position:absolute;inset:0;overflow:hidden;border-radius:inherit;font-family:var(--tb-font),Arial,sans-serif;line-height:1;pointer-events:none}
+body.portrait .pc .sf{display:block}
+body.portrait .pc img{display:none}
+.sf.r{color:#e5322b}.sf.b{color:#1c1f2b}
+.sf .rk{position:absolute;left:7%;top:3%;font-size:calc(var(--cw)*.42);font-weight:800;letter-spacing:-.06em;line-height:1}
+.sf .pp{position:absolute;right:8%;top:5%;font-size:calc(var(--cw)*.34);line-height:1}
+.sf .bg{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:calc(var(--cw)*.72);line-height:1}
+.sf .art{position:absolute;left:14%;right:14%;bottom:7%;height:46%;background-size:210% auto;background-position:50% 50%;background-repeat:no-repeat}
+.pc.mine{cursor:pointer}
+.pc.sel{box-shadow:0 0 0 3px #ffb02e,0 6px 14px rgba(0,0,0,.45)}
+.pc.hint{animation:hintp .8s ease-in-out infinite}
+@keyframes hintp{50%{filter:brightness(1.2)}}
+
+.seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:5px;max-width:42%;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.seat .who{display:flex;align-items:center;gap:7px;background:rgba(0,0,0,.28);border:2px solid transparent;border-radius:999px;padding:3px 10px 3px 4px;font-weight:900;font-size:13.5px;max-width:100%;transition:border-color .2s,box-shadow .2s}
+.seat .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.seat.turn .who{border-color:#ffb02e;box-shadow:0 0 0 3px rgba(255,176,46,.28);animation:actp 1.3s ease-in-out infinite}
+@keyframes actp{50%{box-shadow:0 0 0 6px rgba(255,176,46,.12)}}
+.seat .tag{font-size:11.5px;font-weight:900;padding:1px 9px;border-radius:999px;background:rgba(0,0,0,.4)}
+.seat .tag.pass{background:#6b7280}.seat .tag.done{background:#2e8b4a}.seat .tag.last{background:#d33c32}
+.seat.off{opacity:.55}
+.ofan{display:flex;position:relative;align-items:center}
+.ofan.col{flex-direction:column}
+.ob{flex:none;width:var(--sw);height:var(--sh);border-radius:5px;background:#fff;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.4);position:relative}
+.ob::before{content:"";position:absolute;inset:2px;border-radius:3px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.2) 0 3px,transparent 3px 6px),linear-gradient(160deg,#4a8dff,#2a4fc4)}
+.ofan:not(.col) .ob+.ob{margin-left:calc(var(--sw)*-.62)}
+.ofan.col .ob+.ob{margin-top:calc(var(--sh)*-.8)}
+.cnt{position:absolute;right:-6px;bottom:-6px;min-width:22px;height:22px;border-radius:999px;background:#ff8c00;color:#fff;font-weight:900;font-size:12.5px;display:grid;place-items:center;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.av{--av:26px;width:var(--av);height:var(--av);flex:none;position:relative}
+.av .bot{position:absolute;right:-5px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:#1d2330;display:grid;place-items:center}
+.av .bot svg{width:9px;height:9px;color:#fff}
+.av .bot.lv-easy{background:#e8b000} .av .bot.lv-medium{background:#3d8bff} .av .bot.lv-hard{background:#d9362b}
+.youtag{font-weight:700;opacity:.7;white-space:nowrap}
+
+#prompt{position:absolute;left:12px;right:12px;text-align:center;font-weight:800;font-size:15px;line-height:1.3;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
+#tableTag{position:absolute;text-align:center;font-weight:800;font-size:12.5px;opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap}
+#tlctl{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px}
+.cb{border:0;border-radius:999px;padding:11px 26px;font-weight:900;font-size:16px;color:#fff;cursor:pointer;min-width:118px;font-family:var(--tb-font-brand)}
+.cb.pass{background:#e5322b}.cb.pass:hover{background:#ef4a3f}
+.cb.go{background:#2e9c57}.cb.go:hover{background:#38b366}
+.cb:disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
+.cb.tool{background:rgba(0,0,0,.32);min-width:0;padding:11px 15px;font-size:14px}
+#meBox{display:flex;flex-direction:column;align-items:center;gap:3px}
+#meBox .av{--av:46px}
+#meBox.turn .av{border-radius:50%;box-shadow:0 0 0 3px #ffb02e,0 0 0 7px rgba(255,176,46,.28)}
+#meBox .nmtag{background:#ffd24a;color:#3a2a00;font-weight:900;font-size:12.5px;border-radius:999px;padding:1px 11px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#meBox .tag{font-size:11.5px;font-weight:900;padding:1px 9px;border-radius:999px;background:rgba(0,0,0,.4)}
+#meBox .tag.pass{background:#6b7280}#meBox .tag.done{background:#2e8b4a}
+
+/* ---------- MODAL ---------- */
+.modal{position:fixed;inset:0;background:rgba(20,25,40,.5);display:grid;place-items:center;z-index:50;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:20px 24px;box-shadow:var(--tb-shadow-lg);position:relative}
+.card h2{margin:0 0 10px;font-family:var(--tb-font-brand);font-size:26px;line-height:1.15}
+.card h3{margin:16px 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.card p,.card li{font-size:14.5px;line-height:1.55}
+.card ul{margin:6px 0;padding-left:20px}
+.card .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;align-items:center}
+.credit{margin-right:auto}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;background:var(--btn);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-weight:800;cursor:pointer}
+.seg button:hover{background:var(--btn-hover)}
+.seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
+.seg.small button{min-width:0;padding:7px 8px}
+#segLevel button,#segBotLv button{letter-spacing:-1px;white-space:nowrap;min-width:0}
+:is(#segLevel,#segBotLv) button[data-v="easy"]{border-color:#ffd24a}
+html[data-theme="dark"] :is(#segLevel,#segBotLv) button[data-v="easy"]{border-color:#ff9418}
+:is(#segLevel,#segBotLv) button[data-v="medium"]{border-color:#3d8bff}
+:is(#segLevel,#segBotLv) button[data-v="hard"]{border-color:#e5453b}
+:is(#segLevel,#segBotLv) button.on[data-v="easy"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+html[data-theme="dark"] :is(#segLevel,#segBotLv) button.on[data-v="easy"]{background:#ff9418;border-color:#ff9418;color:#3a2a00}
+:is(#segLevel,#segBotLv) button.on[data-v="medium"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
+:is(#segLevel,#segBotLv) button.on[data-v="hard"]{background:#e5453b;border-color:#e5453b;color:#fff}
+.field{width:100%;background:var(--tb-white);color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:15px}
+.netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.netrow .seg{flex:2 1 240px}
+#joinCode{flex:1 1 140px;min-width:0;letter-spacing:.2em;text-transform:uppercase;text-align:center;font-size:18px}
+#joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
+.netcode{font-family:var(--tb-font-brand);font-size:42px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--gold-ink);margin:2px 0 8px;user-select:all;text-align:center}
+.netlink{display:flex;gap:8px}
+.netlink input{flex:1;min-width:0;background:var(--field);color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px}
+#mLobby .card{max-width:520px}
+.lseats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lseats li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:var(--field);border:1px solid var(--line);min-height:44px}
+.lseats li .av{--av:30px}
+.lseats li .av .bot{width:15px;height:15px}
+.lseats li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lseats li small{color:var(--muted);font-weight:800;font-size:12px}
+.lseats li button{border:none;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
+.lseats li button.lv{border:1.5px solid var(--btn-line);background:var(--tb-white);border-radius:8px;font-size:12px;padding:3px 9px;font-weight:800;cursor:pointer;color:var(--text);line-height:1.3}
+.lseats li.empty{justify-content:center;color:var(--muted);font-size:13px;border-style:dashed;background:none}
+.addbot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.addbot .seg{flex:1}
+#addBot:disabled,#segBotLv button:disabled{opacity:.45;cursor:not-allowed}
+#netMsg,#lobbyMsg{color:var(--muted);margin:12px 0 0;text-align:center}
+.over-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.over-list li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--field);font-weight:800}
+.over-list li .plc{font-family:var(--tb-font-brand);font-size:20px;width:26px;color:var(--gold-ink)}
+.over-list li .av{--av:28px}
+.over-list li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.over-list li .nm small{display:block;font-weight:700;color:var(--muted);font-size:11.5px}
+.over-list li b{font-family:var(--tb-font-brand);font-size:19px}
+.over-list li b.neg{color:var(--bad)}.over-list li b.pos{color:var(--ok)}
+.over-list li.me{background:#fffbea;border:1.5px solid var(--gold)}
+html[data-theme="dark"] .over-list li.me{background:var(--tb-tint)}
+.cmb{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.cmb b{font-weight:800}
+
+@media (max-width:1040px){#stage{grid-template-columns:1fr}#side{display:grid;grid-template-columns:1fr 1fr}#side #sLogC{grid-column:1 / -1}}
+@media (max-width:640px){#side{grid-template-columns:1fr}}
+body.portrait #app{padding:8px 6px 6px}
+body.portrait .brand{display:none}
+body.portrait .actions{width:100%} body.portrait #btnNew{margin-left:auto}
+body.portrait .actions .btn{padding:7px 11px;font-size:13px}
+body.portrait #side{display:none}
+body.portrait .seat .who{font-size:12px;padding:2px 8px 2px 3px}
+body.portrait .seat .youtag{display:none}
+body.portrait .av{--av:22px}
+body.portrait #prompt{font-size:13.5px}
+body.portrait .cb{padding:10px 18px;font-size:15px;min-width:96px}
+body.portrait .cb.tool{padding:10px 12px}
+body.portrait #meBox .av{--av:40px}
+</style>
+</head>
+<body>
+<div id="tb-header"></div>
+<script>TB.mountHeader({ page: "game", gameId: "tien-len" });</script>
+<div id="app">
+  <header class="top">
+    <div class="brand"><h1 data-i18n="brand"></h1></div>
+    <div class="actions">
+      <button class="btn" id="btnRules" data-i18n="b_rules"></button>
+      <button class="btn primary" id="btnNew" data-i18n="b_new"></button>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="board">
+      <div id="prompt"></div>
+      <div id="tableTag"></div>
+      <div id="tlctl">
+        <button class="cb pass" id="bPass" data-i18n="b_pass"></button>
+        <div id="meBox"></div>
+        <button class="cb go" id="bGo" data-i18n="b_go"></button>
+      </div>
+    </div>
+    <aside id="side">
+      <section class="card2" id="sScore"></section>
+      <section class="card2" id="sLogC"><h3 class="h3" data-i18n="h_log"></h3><ol id="log"></ol></section>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="mRules" hidden>
+  <div class="card">
+    <h2 data-i18n="brand"></h2>
+    <p data-i18n="r_intro"></p>
+    <h3 data-i18n="r_h_order"></h3>
+    <ul><li data-i18n="r_order"></li><li data-i18n="r_suit"></li></ul>
+    <h3 data-i18n="r_h_combo"></h3>
+    <ul><li data-i18n="r_c1"></li><li data-i18n="r_c2"></li><li data-i18n="r_c3"></li><li data-i18n="r_c4"></li><li data-i18n="r_c5"></li></ul>
+    <h3 data-i18n="r_h_turn"></h3>
+    <ul><li data-i18n="r_t1"></li><li data-i18n="r_t2"></li><li data-i18n="r_t3"></li><li data-i18n="r_t4"></li></ul>
+    <h3 data-i18n="r_h_chop"></h3>
+    <ul><li data-i18n="r_k1"></li><li data-i18n="r_k2"></li><li data-i18n="r_k3"></li></ul>
+    <h3 data-i18n="r_h_score"></h3>
+    <ul><li data-i18n="r_s1"></li><li data-i18n="r_s2"></li><li data-i18n="r_s3"></li><li data-i18n="r_s4"></li></ul>
+    <h3 data-i18n="r_h_end"></h3>
+    <ul><li data-i18n="r_e1"></li><li data-i18n="r_ai"></li><li data-i18n="r_time"></li></ul>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
+  </div>
+</div>
+
+<div class="modal" id="mMode" hidden>
+  <div class="card">
+    <h2 data-i18n="m_title"></h2>
+    <h3 data-i18n="m_vs"></h3>
+    <div class="seg" id="segVs"><button data-v="bot" data-i18n="m_bot"></button><button data-v="online" data-i18n="m_online"></button></div>
+    <div id="botOpts">
+      <h3 data-i18n="m_count"></h3>
+      <div class="seg" id="segCount"><button data-v="1" data-i18n="m_c1"></button><button data-v="2" data-i18n="m_c2"></button><button data-v="3" data-i18n="m_c3"></button></div>
+      <h3 data-i18n="m_level"></h3>
+      <div class="seg" id="segLevel"><button data-v="easy" data-i18n="lv_easy"></button><button data-v="medium" data-i18n="lv_medium"></button><button data-v="hard" data-i18n="lv_hard"></button></div>
+      <p class="note" id="levelNote"></p>
+    </div>
+    <div id="netOpts">
+      <h3 data-i18n="m_net"></h3>
+      <div class="netrow">
+        <div class="seg" id="segNet"><button data-v="create" data-i18n="m_create"></button><button data-v="join" data-i18n="m_join"></button></div>
+        <input class="field" id="joinCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <p class="note" data-i18n="m_net_note"></p>
+    </div>
+    <div class="foot">
+      <button class="btn" id="modeCancel" data-i18n="cancel"></button>
+      <button class="btn primary" id="modeStart" data-i18n="m_start"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mLobby" hidden>
+  <div class="card">
+    <h2 id="lobbyTitle"></h2>
+    <div id="lobbyCode" hidden>
+      <div class="netcode" id="netCode"></div>
+      <div class="netlink"><input id="netLink" readonly><button class="btn" id="netCopy" data-i18n="n_copy"></button></div>
+    </div>
+    <h3 data-i18n="n_seats"></h3>
+    <ul class="lseats" id="lobbySeats"></ul>
+    <div class="addbot" id="lobbyBot" hidden>
+      <div class="seg small" id="segBotLv"><button data-v="easy" data-i18n="lv_easy"></button><button data-v="medium" data-i18n="lv_medium"></button><button data-v="hard" data-i18n="lv_hard"></button></div>
+      <button class="btn" id="addBot" data-i18n="n_addbot"></button>
+    </div>
+    <p id="lobbyMsg"></p>
+    <div class="foot">
+      <button class="btn" id="lobbyLeave" data-i18n="n_leave"></button>
+      <button class="btn primary" id="lobbyStart" hidden></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mNet" hidden>
+  <div class="card" style="max-width:440px;text-align:center">
+    <h2 id="netTitle"></h2>
+    <p id="netMsg"></p>
+    <div class="foot" style="justify-content:center">
+      <button class="btn" id="netRetry" data-i18n="n_retry" hidden></button>
+      <button class="btn primary" id="netClose" data-i18n="ok"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mOver" hidden>
+  <div class="card" style="max-width:460px">
+    <h2 id="overTitle"></h2>
+    <p id="overSub"></p>
+    <ol class="over-list" id="overList"></ol>
+    <div class="foot">
+      <button class="btn" id="overClose" data-i18n="o_view"></button>
+      <button class="btn primary" id="overNew" data-i18n="o_again"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   TIẾN LÊN MIỀN NAM (khung phòng chờ / online lấy từ Heo Đất; hai file không tự đồng bộ)
+   Luật + máy nằm ở engine.js (có test: tools/test-tien-len.js). File này: chữ, chủ bàn (máy giữ luật), mạng, vẽ, sự kiện.
+   Hình lá bài: dùng chung games/solitaire/cards (CC0, MrEliptik).
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- CHỮ ---------- */
+const I18N = {
+  vi: {
+    title: "Tiến Lên", brand: "Tiến Lên",
+    b_rules: "Luật chơi", b_new: "Ván mới", b_pass: "Bỏ lượt", b_go: "Chơi", b_sort1: "Xếp theo hạng", b_sort2: "Xếp theo chất",
+    ok: "Đã hiểu", cancel: "Quay lại", m_back: "Xem lại Luật chơi", h_log: "Diễn biến", h_score: "Điểm", n_you: " (bạn)", def_name: "Người chơi",
+    m_title: "Chọn cách chơi", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online",
+    m_count: "Số AI Bot cùng bàn", m_c1: "1", m_c2: "2", m_c3: "3",
+    m_level: "Mức độ", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
+    lvn_easy: "AI Bot ★ đánh khá bừa, hay bỏ lượt dù đè được.",
+    lvn_medium: "AI Bot ★★ biết gom bài thành bộ, đè vừa đủ và ép khi bạn sắp hết bài.",
+    lvn_hard: "AI Bot ★★★ đoán bài của bạn từ những lá chưa ra và tính thử nhiều ván trước mỗi nước. Nghĩ lâu hơn một chút.",
+    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu ván mới",
+    m_net_note: "Bàn 2 đến 4 người. Chủ phòng thêm AI Bot vào ghế trống. Bạn bè mở link mời là vào phòng ngay.",
+    n_title_host: "Phòng của bạn", n_title_guest: "Phòng {0}", n_copy: "Sao chép", n_copied: "Đã chép", n_seats: "Người chơi",
+    n_addbot: "Thêm AI Bot", n_leave: "Rời phòng", n_start: "Bắt đầu", n_host: "Chủ phòng", n_human: "Người chơi", n_bot: "AI Bot · {0}", n_lv_tip: "Bấm để đổi mức",
+    n_empty: "Ghế trống", n_wait_host: "Gửi mã hoặc link cho bạn bè, bấm Thêm AI Bot nếu muốn đủ 4 người. Cần ít nhất 2 người để bắt đầu.",
+    n_wait_guest: "Chờ chủ phòng bắt đầu...", n_connecting: "Đang tạo phòng...", n_joining: "Đang vào phòng {0}...", n_retry: "Vào lại",
+    n_title_err: "Không kết nối được", n_err_lib: "Không tải được thư viện PeerJS. Kiểm tra mạng rồi thử lại.",
+    n_err_nopeer: "Không tìm thấy phòng {0}. Kiểm tra lại mã.", n_err_net: "Lỗi mạng ({0}).", n_err_full: "Phòng đã đủ 4 người.",
+    n_err_started: "Phòng đang chơi dở, không vào thêm được.", n_err_version: "Hai bên đang dùng phiên bản game khác nhau. Tải lại trang (Ctrl+F5) rồi thử lại.",
+    n_err_timeout: "Chủ phòng không phản hồi.", n_err_kicked: "Chủ phòng đã mời bạn ra khỏi phòng.", n_err_hostleft: "Chủ phòng đã rời đi. Ván dừng tại đây.",
+    n_err_lost: "Mất kết nối với chủ phòng. Bấm Vào lại để lấy lại ghế.", n_err_code: "Nhập mã phòng 5 ký tự.",
+    p_idle: "Bấm Ván mới để bắt đầu.", p_lobby: "Đang ở phòng chờ.",
+    p_lead_first: "Ván đầu: bạn đi trước, phải đánh bộ có {0}.", p_lead_me: "Đến lượt bạn. Bạn dẫn vòng, đánh bộ bài bất kỳ.",
+    p_turn_me: "Đến lượt bạn. Chọn bài rồi bấm Chơi hoặc Bỏ lượt.", p_lead_other: "{0} dẫn vòng.", p_turn_other: "Chờ {0}...",
+    p_first_other: "Ván đầu: {0} đi trước với {1}.", p_secs: " ({0}s)",
+    p_bad: "Bộ bài này chưa hợp lệ hoặc chưa đè được bài trên bàn.",
+    t_empty: "Bàn trống", t_by: "{0} · {1}",
+    tg_pass: "Bỏ vòng", tg_out: "Hết bài", tg_last: "Bét", tg_1: "Nhất", tg_2: "Nhì", tg_3: "Ba", tg_4: "Bét",
+    ty_s: "lá đơn {0}", ty_p: "đôi {0}", ty_t: "sám {0}", ty_q: "tứ quý {0}", ty_st: "sảnh {0}", ty_dt: "{0} đôi thông {1}",
+    l_play: "{0} đánh {1}", l_pass: "{0} bỏ lượt", l_chop: "{0} chặt {1} của {2} (+{3})", l_round: "Hết vòng, {0} dẫn", l_out: "{0} hết bài, về hạng {1}",
+    l_away: "{0} mất kết nối, AI Bot chơi thay", l_back: "{0} đã quay lại", l_game: "Ván {0}", l_white: "{0} thắng trắng ({1})",
+    w_q3: "tứ quý 3", w_q2: "tứ quý heo", w_dragon: "sảnh rồng", w_pairs6: "6 đôi",
+    o_win: "Bạn về nhất!", o_lose: "{0} về nhất", o_white_me: "Bạn thắng trắng!", o_white: "{0} thắng trắng", o_sub: "Ván {0}. Điểm ván này và điểm cộng dồn:",
+    o_view: "Xem bàn", o_again: "Ván tiếp", o_wait: "Chờ chủ phòng mở ván tiếp.", o_new_scores: "Ván mới tính điểm lại từ đầu.",
+    w_rank: "hạng", w_chop: "chặt heo", w_rot: "thối heo", w_white: "thắng trắng",
+    r_intro: "Mỗi người 13 lá, đánh hết bài trước là thắng. 2 đến 4 người chơi.",
+    r_h_order: "Thứ tự lá bài", r_order: "Từ nhỏ tới lớn: 3 4 5 6 7 8 9 10 J Q K A 2. Lá 2 gọi là heo, lớn nhất.",
+    r_suit: "Cùng hạng thì so chất: ♠ bích < ♣ chuồn < ♦ rô < ♥ cơ.",
+    r_h_combo: "Các bộ bài",
+    r_c1: "Lá đơn, đôi, sám (3 lá cùng hạng), tứ quý (4 lá cùng hạng).",
+    r_c2: "Sảnh: từ 3 lá liên tiếp trở lên (như 5 6 7), không có 2 trong sảnh.",
+    r_c3: "Đôi thông: từ 3 đôi liên tiếp trở lên (như 4-4 5-5 6-6), không có đôi 2.",
+    r_c4: "Đè bộ trên bàn bằng bộ cùng loại, cùng số lá, lá cao nhất lớn hơn (so chất khi cùng hạng).",
+    r_c5: "Sảnh rồng (3 đến A đủ 12 hạng) chỉ có ý nghĩa khi thắng trắng, không đánh được.",
+    r_h_turn: "Lượt chơi",
+    r_t1: "Ván đầu, người giữ lá nhỏ nhất (3♠ nếu chia) đi trước và phải đánh bộ có lá đó. Các ván sau, người về nhất ván trước đi trước.",
+    r_t2: "Tới lượt: đánh một bộ đè được bài trên bàn, hoặc bỏ lượt. Bỏ lượt thì mất quyền đánh tới hết vòng.",
+    r_t3: "Hết vòng khi mọi người còn lại đều bỏ: người đánh sau cùng dẫn vòng mới bằng bộ bất kỳ.",
+    r_t4: "Hết bài thì về hạng nhất, nhì, ba. Người còn lại cuối cùng là bét.",
+    r_h_chop: "Chặt",
+    r_k1: "Tứ quý hoặc 3 đôi thông chặt 1 heo. Tứ quý hoặc 4 đôi thông chặt đôi heo.",
+    r_k2: "4 đôi thông chặt tứ quý. Tứ quý hoặc 4 đôi thông chặt 3 đôi thông. Đôi thông dài hơn chặt đôi thông ngắn hơn.",
+    r_k3: "Chặt có thể chồng lên nhau: bộ chặt mạnh hơn lại đè được bộ chặt trước.",
+    r_h_score: "Tính điểm",
+    r_s1: "Mỗi ván: 4 người nhất +3, nhì +1, ba −1, bét −3 (3 người: +2, 0, −2; 2 người: +1, −1).",
+    r_s2: "Chặt heo: người bị chặt trả cho người chặt, heo đen (♠ ♣) 1 điểm, heo đỏ (♦ ♥) 2 điểm mỗi con.",
+    r_s3: "Thối heo: người bét còn heo trên tay trả cho người nhất, tính như chặt heo.",
+    r_s4: "Thắng trắng ngay khi chia: tứ quý 3, tứ quý heo, sảnh rồng (3 đến A) hoặc 6 đôi. Người thắng +3 điểm mỗi đối thủ, các đối thủ −3 mỗi người, ván kết thúc ngay.",
+    r_h_end: "Nhiều ván",
+    r_e1: "Điểm cộng dồn qua các ván cho tới khi bạn bấm Ván mới (tính lại từ đầu).",
+    r_ai: "Mức AI Bot: ★ đánh bừa, ★★ gom bài và ép khi bạn sắp hết, ★★★ đoán bài và tính thử nhiều ván trước mỗi nước.",
+    r_time: "Chơi online: mỗi lượt 30 giây, hết giờ thì tự bỏ lượt (hoặc đánh lá nhỏ nhất nếu đang dẫn vòng). Mất kết nối 10 giây thì AI Bot chơi thay, vào lại link là lấy lại ghế.",
+    r_inspired: "Trò Tiến lên miền Nam cổ điển · Hình lá bài: MrEliptik (CC0)",
+  },
+  en: {
+    title: "Tien Len", brand: "Tien Len",
+    b_rules: "Rules", b_new: "New game", b_pass: "Pass", b_go: "Play", b_sort1: "Sort by rank", b_sort2: "Sort by suit",
+    ok: "Got it", cancel: "Back", m_back: "Back to Rules", h_log: "Log", h_score: "Score", n_you: " (you)", def_name: "Player",
+    m_title: "Choose how to play", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online",
+    m_count: "AI Bots at the table", m_c1: "1", m_c2: "2", m_c3: "3",
+    m_level: "Difficulty", lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
+    lvn_easy: "★ AI Bots play fairly randomly and often pass even when they can beat you.",
+    lvn_medium: "★★ AI Bots group their cards into sets, beat you just enough and press when you're nearly out.",
+    lvn_hard: "★★★ AI Bots guess your hand from the cards not yet played and try out many games before each move. They think a little longer.",
+    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start new game",
+    m_net_note: "2 to 4 players. The host can add AI Bots to empty seats. Friends join straight from the invite link.",
+    n_title_host: "Your room", n_title_guest: "Room {0}", n_copy: "Copy", n_copied: "Copied", n_seats: "Players",
+    n_addbot: "Add AI Bot", n_leave: "Leave", n_start: "Start", n_host: "Host", n_human: "Player", n_bot: "AI Bot · {0}", n_lv_tip: "Click to change the level",
+    n_empty: "Empty seat", n_wait_host: "Share the code or link, and press Add AI Bot to fill the table. You need at least 2 players to start.",
+    n_wait_guest: "Waiting for the host to start...", n_connecting: "Creating the room...", n_joining: "Joining room {0}...", n_retry: "Rejoin",
+    n_title_err: "Connection problem", n_err_lib: "Couldn't load PeerJS. Check your connection and try again.",
+    n_err_nopeer: "Room {0} not found. Check the code.", n_err_net: "Network error ({0}).", n_err_full: "The room is full (4 seats).",
+    n_err_started: "That game is already in progress.", n_err_version: "You're on different versions of the game. Reload (Ctrl+F5) and try again.",
+    n_err_timeout: "The host isn't responding.", n_err_kicked: "The host removed you from the room.", n_err_hostleft: "The host left. The game has ended.",
+    n_err_lost: "Lost connection to the host. Press Rejoin to take your seat back.", n_err_code: "Enter the 5-character room code.",
+    p_idle: "Press New game to start.", p_lobby: "In the lobby.",
+    p_lead_first: "First game: you go first and must play a set with {0}.", p_lead_me: "Your turn. You lead, play any set.",
+    p_turn_me: "Your turn. Pick cards, then press Play or Pass.", p_lead_other: "{0} leads.", p_turn_other: "Waiting for {0}...",
+    p_first_other: "First game: {0} goes first with {1}.", p_secs: " ({0}s)",
+    p_bad: "That set isn't valid, or it can't beat the cards on the table.",
+    t_empty: "Empty table", t_by: "{0} · {1}",
+    tg_pass: "Passed", tg_out: "Out", tg_last: "Last", tg_1: "1st", tg_2: "2nd", tg_3: "3rd", tg_4: "Last",
+    ty_s: "single {0}", ty_p: "pair of {0}", ty_t: "triple {0}", ty_q: "four of a kind {0}", ty_st: "run {0}", ty_dt: "{0} pairs run {1}",
+    l_play: "{0} played {1}", l_pass: "{0} passed", l_chop: "{0} chopped {1} from {2} (+{3})", l_round: "Round over, {0} leads", l_out: "{0} is out, rank {1}",
+    l_away: "{0} disconnected, an AI Bot took over", l_back: "{0} came back", l_game: "Game {0}", l_white: "{0} won outright ({1})",
+    w_q3: "four 3s", w_q2: "four 2s", w_dragon: "dragon run", w_pairs6: "6 pairs",
+    o_win: "You finished first!", o_lose: "{0} finished first", o_white_me: "You win outright!", o_white: "{0} wins outright", o_sub: "Game {0}. Points this game and running total:",
+    o_view: "View table", o_again: "Next game", o_wait: "Waiting for the host to start the next game.", o_new_scores: "A new game restarts the scores.",
+    w_rank: "rank", w_chop: "chops", w_rot: "stuck 2s", w_white: "outright win",
+    r_intro: "Everyone gets 13 cards, and the first to play them all wins. 2 to 4 players.",
+    r_h_order: "Card order", r_order: "Low to high: 3 4 5 6 7 8 9 10 J Q K A 2. The 2 (called a pig) is the highest.",
+    r_suit: "Same rank: compare suits: ♠ spades < ♣ clubs < ♦ diamonds < ♥ hearts.",
+    r_h_combo: "Sets",
+    r_c1: "Single, pair, triple (3 of a rank), four of a kind (4 of a rank).",
+    r_c2: "Run: 3 or more consecutive cards (like 5 6 7), no 2 inside a run.",
+    r_c3: "Pairs run: 3 or more consecutive pairs (like 4-4 5-5 6-6), no pair of 2s.",
+    r_c4: "Beat the table with the same kind of set and the same number of cards, with a higher top card (suit decides on equal rank).",
+    r_c5: "A dragon run (3 to A, all 12 ranks) only matters as an outright win, it can't be played.",
+    r_h_turn: "Turns",
+    r_t1: "In the first game, whoever holds the lowest card (3♠ if dealt) goes first and must play a set containing it. In later games, last game's winner goes first.",
+    r_t2: "On your turn, play a set that beats the table, or pass. Once you pass you're out until the round ends.",
+    r_t3: "The round ends when everyone else has passed: the last player to play leads a new round with any set.",
+    r_t4: "Play all your cards to finish 1st, 2nd, 3rd. The last player left is last.",
+    r_h_chop: "Chops",
+    r_k1: "Four of a kind or 3 pairs run chops a single 2. Four of a kind or 4 pairs run chops a pair of 2s.",
+    r_k2: "4 pairs run chops four of a kind. Four of a kind or 4 pairs run chops a 3 pairs run. A longer pairs run beats a shorter one.",
+    r_k3: "Chops can stack: a stronger chopping set beats the previous chop.",
+    r_h_score: "Scoring",
+    r_s1: "Each game: with 4 players 1st +3, 2nd +1, 3rd −1, last −3 (3 players: +2, 0, −2; 2 players: +1, −1).",
+    r_s2: "Chopping 2s: the player chopped pays the chopper, 1 point per black 2 (♠ ♣), 2 points per red 2 (♦ ♥).",
+    r_s3: "Stuck 2s: the last player still holding 2s pays the winner, same rates as chopping.",
+    r_s4: "Outright win on the deal: four 3s, four 2s, a dragon run (3 to A) or 6 pairs. The winner gets +3 from each opponent, each opponent −3, and the game ends at once.",
+    r_h_end: "Many games",
+    r_e1: "Points add up over games until you press New game (scores restart).",
+    r_ai: "AI Bot levels: ★ plays randomly, ★★ groups cards and presses when you're nearly out, ★★★ guesses your hand and tries out many games before each move.",
+    r_time: "Online: 30 seconds per turn; on timeout you pass (or play your lowest card if leading). If someone drops for 10 seconds an AI Bot plays for them, open the link again to get your seat back.",
+    r_inspired: "Classic Tien Len (Vietnamese Southern) card game · Card art: MrEliptik (CC0)",
+  },
+};
+let LANG = "vi";
+try { const s = localStorage.getItem("lang"); LANG = (s === "vi" || s === "en") ? s : ((navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"); } catch (e) { LANG = (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"; }
+const tr = (k, ...a) => String(I18N[LANG][k] ?? I18N.vi[k] ?? k).replace(/\{(\d)\}/g, (m, i) => a[i] ?? "");
+
+/* ---------- ÂM THANH (tổng hợp, không có file) ---------- */
+let AC = null;
+try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+const wakeAC = () => { if (AC && AC.state !== "running") AC.resume().catch(() => {}); };
+for (const ev of ["pointerdown", "keydown", "touchstart"]) addEventListener(ev, wakeAC, { passive: true });
+function tone(freq, start, dur, type = "sine", vol = .16) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq; o.connect(g); g.connect(AC.destination);
+  g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + .01); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.start(start); o.stop(start + dur + .02);
+}
+let lastSfx = {};
+function sfx(name, delay = 0) {
+  if (!AC) return;
+  const now = performance.now();
+  if (!delay && lastSfx[name] && now - lastSfx[name] < 70) return;
+  lastSfx[name] = now;
+  try {
+    wakeAC(); const t = AC.currentTime + .01 + delay / 1000;
+    if (name === "tick") tone(1500, t, .035, "triangle", .07);
+    else if (name === "play") { tone(300, t, .07, "triangle", .14); tone(220, t + .03, .08, "triangle", .1); }
+    else if (name === "pass") tone(260, t, .1, "sine", .08);
+    else if (name === "chop") { tone(160, t, .18, "sawtooth", .12); tone(110, t + .06, .22, "square", .1); }
+    else if (name === "turn") { tone(660, t, .12, "triangle", .14); tone(880, t + .1, .16, "triangle", .14); }
+    else if (name === "deal") for (let i = 0; i < 5; i++) tone(900 + i * 60, t + i * .06, .04, "triangle", .06);
+    else if (name === "bad") { tone(220, t, .12, "square", .05); }
+    else if (name === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .1, .28, "triangle", .18));
+    else if (name === "lose") [392, 330, 262].forEach((f, i) => tone(f, t + i * .14, .3, "triangle", .15));
+  } catch (e) {}
+}
+
+/* ============================================================
+   TRẠNG THÁI CHUNG
+   ============================================================ */
+const PREFS_KEY = "tienlen.prefs";
+const PREFS = { level: "medium", vs: "bot", net: "create", botLv: "medium", count: 3, sort: 1, id: "" };
+try { Object.assign(PREFS, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) {}
+if (!PREFS.id) PREFS.id = Math.random().toString(36).slice(2, 12);
+const LEVELS = ["easy", "medium", "hard"];
+if (!LEVELS.includes(PREFS.level)) PREFS.level = "medium";
+if (!LEVELS.includes(PREFS.botLv)) PREFS.botLv = "medium";
+if (![1, 2, 3].includes(+PREFS.count)) PREFS.count = 3;
+const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} };
+savePrefs();
+const NSEAT = 4;
+const BOT_NAMES = ["Mint", "Rose", "Violet", "Sunny", "Pepper", "Coral", "Indigo", "Amber", "Olive", "Plum", "Cocoa", "Jade", "Ruby", "Pearl", "Maple", "Willow"].filter(n => n.length <= 8);
+const myName = () => (window.TB && TB.getName && TB.getName()) || tr("def_name");
+const myAv = () => (window.TB && TB.getAvatar) ? TB.getAvatar() : 0;
+const recvAv = v => { const a = TB.cleanAv(v); return a === "bot" ? 0 : a; };
+
+let MODE = null;   // {kind: "bot" | "online"}
+let T = null;      // ván: chỉ có ở máy giữ luật (đấu máy, chủ phòng online)
+let V = null;      // góc nhìn của ghế mình
+let ME = 0;
+let PLAYED = false;
+const isHost = () => !!T;
+const SEL = new Set();
+const HOST = { seq: 0, deadline: 0, dlKey: "", total: 0, jobs: new Map(), log: [] };
+const TURN_SECS = 30;
+
+/* nhãn bộ bài */
+const rankName = r => TL.LABEL[r];
+const SUITS = ["♠", "♣", "♦", "♥"];
+const cardTxt = c => rankName(TL.rk(c)) + SUITS[TL.su(c)];
+function comboTxt(cb) {
+  const r = rankName(cb.r);
+  if (cb.type === "st") return tr("ty_st", `${rankName(TL.rk(cb.cards[0]))}→${r}`);
+  if (cb.type === "dt") return tr("ty_dt", cb.len, `${rankName(TL.rk(cb.cards[0]))}→${r}`);
+  return tr("ty_" + cb.type, r);
+}
+const imgId = c => [0, 2, 3, 1][TL.su(c)] * 13 + (TL.rk(c) + 2) % 13;   // id lá trong bộ ảnh Solitaire
+
+function logT(G, key, ...a) { HOST.log.push({ k: key, a }); if (HOST.log.length > 90) HOST.log.shift(); }
+
+/* ---------- góc nhìn của một ghế: chỉ gửi bài của ghế đó, người khác chỉ có số lá ---------- */
+function viewFor(me) {
+  const now = performance.now();
+  return {
+    me, mode: MODE.kind, code: NET.code, seq: HOST.seq, game: T.game, n: T.n,
+    seats: T.seats.map(p => ({ name: p.name, av: p.av, kind: p.kind, level: p.level, away: !!p.away })),
+    mine: T.hands[me].slice(), counts: T.hands.map(h => h.length),
+    table: T.table ? { cards: T.table.combo.cards.slice(), by: T.table.by } : null,
+    passed: T.passed.slice(), done: T.done.slice(), out: T.out.slice(), turn: T.turn, over: T.over, must: T.must,
+    scores: T.scores.slice(), starter: T.starter, last: T.last ? Object.assign({}, T.last) : null,
+    result: T.over && T.result ? { order: T.result.order, delta: T.result.delta, why: T.result.why, white: T.result.white } : null,
+    log: HOST.log.slice(-60),
+    // sau ván: lộ bài còn lại của mọi người
+    reveal: T.over ? T.hands.map(h => h.slice()) : null,
+    left: HOST.deadline ? Math.max(0, HOST.deadline - now) : 0, total: HOST.total,
+  };
+}
+
+/* ============================================================
+   CHỦ BÀN: chạy luật, máy, giờ (đấu máy, chủ phòng online)
+   ============================================================ */
+const botSeat = s => T.seats[s].kind === "bot" || T.seats[s].away;
+function job(key, ms, fn) { if (HOST.jobs.has(key)) return; HOST.jobs.set(key, setTimeout(() => { HOST.jobs.delete(key); fn(); }, ms)); }
+function clearJobs() { for (const t of HOST.jobs.values()) clearTimeout(t); HOST.jobs.clear(); }
+function hostUpdate() {
+  if (!T) return;
+  HOST.seq++;
+  setDeadline();
+  V = viewFor(ME);
+  render();
+  scheduleBots();
+  if (MODE.kind === "online") broadcast();
+}
+function setDeadline() {
+  let key = "";
+  if (MODE.kind === "online" && !T.over) key = T.game + ":" + T.seq + ":" + T.turn;
+  if (key !== HOST.dlKey) { HOST.dlKey = key; HOST.deadline = key ? performance.now() + TURN_SECS * 1000 : 0; HOST.total = TURN_SECS; }
+}
+function afterAction(s, what) {   // ghi nhật ký cho nước vừa đi
+  const L = T.last; if (!L) return;
+}
+function doPlay(s, cards) {
+  const prev = T.table;
+  const hadOut = T.out.length;
+  if (!TL.play(T, s, cards)) return false;
+  const cb = T.table ? T.table.combo : TL.classify(cards);
+  logT(T, "l_play", s, comboTxt(cb));
+  if (T.last && T.last.chop && prev) logT(T, "l_chop", s, comboTxt(prev.combo), prev.by, T.chops[T.chops.length - 1].pts);
+  if (T.out.length > hadOut) logT(T, "l_out", T.out[T.out.length - 1], T.out.length);
+  if (T.last && T.last.kind === "round") logT(T, "l_round", T.turn);
+  return true;
+}
+function doPass(s) {
+  if (!TL.pass(T, s)) return false;
+  logT(T, "l_pass", s);
+  if (T.last && T.last.kind === "round") logT(T, "l_round", T.turn);
+  return true;
+}
+function botAct(s) {
+  const m = TL.botMove(T, s);
+  if (m.pass) { if (!doPass(s)) { /* không bỏ được (đang dẫn vòng): đánh nước nhỏ nhất */ const pl = TL.legal(T.hands[s], T.table, T.must, true).sort((a, b) => a.top - b.top); doPlay(s, pl[0].cards); } }
+  else doPlay(s, m.cards);
+}
+function scheduleBots() {
+  if (!T || T.over) return;
+  const seq = T.seq, s = T.turn;
+  if (botSeat(s)) {
+    const hard = T.seats[s].level === "hard";
+    job(`b:${T.game}:${seq}:${s}`, 900 + Math.random() * 900 + (hard ? 200 : 0), () => { if (!T || T.over || T.turn !== s || T.seq !== seq) return; botAct(s); hostUpdate(); });
+  }
+}
+// hết giờ (chỉ online): người thật bị bỏ lượt, nếu đang dẫn vòng thì đánh bộ nhỏ nhất
+function hostTick() {
+  if (!T || !HOST.deadline || performance.now() < HOST.deadline || T.over) return;
+  HOST.deadline = 0;
+  const s = T.turn;
+  if (T.table) doPass(s); else { const pl = TL.legal(T.hands[s], null, T.must, true).sort((a, b) => a.top - b.top); doPlay(s, pl[0].cards); }
+  hostUpdate();
+}
+setInterval(hostTick, 250);
+function leaveAll() {
+  clearJobs(); netClose(true);
+  T = null; V = null; MODE = null; SEL.clear();
+  HOST.deadline = 0; HOST.dlKey = ""; HOST.log = [];
+  overKey = ""; resetTable();
+  for (const id of ["#mOver", "#mLobby", "#mNet"]) $(id).hidden = true;
+}
+function newMatch(seatList) {
+  T = TL.newGame({ seats: seatList });
+  ME = 0; HOST.log = []; logT(T, "l_game", T.game);
+  if (T.white) logT(T, "l_white", T.white.seat, tr("w_" + T.white.kind));
+  hostUpdate();
+}
+function startBotGame() {
+  leaveAll(); PLAYED = true; MODE = { kind: "bot" };
+  const cnt = +PREFS.count, names = shuffle(BOT_NAMES.slice(), Math.random).slice(0, cnt);
+  const lvs = Array(cnt).fill(PREFS.level);
+  newMatch([{ name: myName(), av: myAv(), kind: "human", level: "medium" }].concat(names.map((n, i) => ({ name: n, av: "bot", kind: "bot", level: lvs[i] }))));
+}
+function nextGameHost() {
+  clearJobs(); $("#mOver").hidden = true; overKey = ""; SEL.clear();
+  TL.nextGame(T); logT(T, "l_game", T.game);
+  if (T.white) logT(T, "l_white", T.white.seat, tr("w_" + T.white.kind));
+  hostUpdate();
+}
+
+/* ============================================================
+   CHƠI ONLINE (PeerJS, WebRTC P2P)
+   Chủ phòng giữ toàn bộ luật, tự chạy máy, rồi gửi cho mỗi khách góc nhìn của ghế đó (tin "view": chỉ bài của khách đó).
+   Khách gửi lên: play {cards, q}, pass {q}, next, bye, ping, hello. Khách rớt mạng thì máy chơi thay (away), mở lại link là lấy lại ghế.
+   ============================================================ */
+const NET_PROTO = 1;
+const PEER_SRC = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+const PEER_SRI = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
+const PEER_PREFIX = "tienlen-";
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_LEN = 5;
+const NET = { role: null, peer: null, conn: null, code: "", gen: 0, lobby: [], started: false, got: false, lobbyView: null, seen: 0 };
+const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
+const newCode = () => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
+const inviteLink = code => location.href.split("#")[0] + "#room=" + code;
+const sendTo = (conn, d) => { if (conn && conn.open) try { conn.send(d); } catch (e) {} };
+const netSend = d => sendTo(NET.conn, d);
+let peerLoading = null;
+function loadPeer() {
+  if (window.Peer) return Promise.resolve();
+  return peerLoading || (peerLoading = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = PEER_SRC; s.integrity = PEER_SRI; s.crossOrigin = "anonymous";
+    s.onload = () => (window.Peer ? ok() : fail());
+    s.onerror = () => { peerLoading = null; s.remove(); fail(); };
+    document.head.appendChild(s);
+  }));
+}
+function netClose(bye) {
+  NET.gen++;
+  if (bye) { if (NET.role === "host") for (const x of NET.lobby) sendTo(x.conn, { t: "bye" }); else netSend({ t: "bye" }); }
+  const peer = NET.peer;
+  NET.peer = NET.conn = null; NET.role = null; NET.code = ""; NET.lobby = []; NET.started = false; NET.got = false; NET.lobbyView = null;
+  if (peer) setTimeout(() => { try { peer.destroy(); } catch (e) {} }, bye ? 400 : 0);
+}
+function netFail(key, arg, retryCode) {
+  const wasGuest = NET.role === "guest";
+  netClose(false);
+  clearJobs(); T = null; V = null; MODE = null;
+  $("#mLobby").hidden = true;
+  $("#netTitle").textContent = tr("n_title_err");
+  $("#netMsg").textContent = tr(key, arg);
+  $("#netRetry").hidden = !(wasGuest && retryCode);
+  $("#netRetry").onclick = () => { $("#mNet").hidden = true; startGuest(retryCode); };
+  $("#mNet").hidden = false;
+  render();
+}
+/* --- chủ phòng --- */
+async function startHost() {
+  leaveAll(); PLAYED = true; MODE = { kind: "online" };
+  const gen = ++NET.gen;
+  NET.role = "host"; NET.started = false;
+  NET.lobby = [{ id: PREFS.id, name: myName(), av: myAv(), kind: "human", conn: null }];
+  showLobby();
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen === NET.gen) hostOpenPeer(gen, 0);
+}
+function hostOpenPeer(gen, tries) {
+  const code = newCode(), peer = new Peer(PEER_PREFIX + code);
+  NET.peer = peer;
+  peer.on("open", () => { if (gen !== NET.gen) return; NET.code = code; if (!NET.started) showLobby(); else render(); });
+  peer.on("connection", conn => {
+    if (gen !== NET.gen) return;
+    conn.on("data", d => { if (gen === NET.gen) hostData(conn, d); });
+    conn.on("close", () => { if (gen === NET.gen) hostLost(conn); });
+    conn.on("error", () => { if (gen === NET.gen) hostLost(conn); });
+  });
+  peer.on("disconnected", () => { if (gen === NET.gen && !peer.destroyed) setTimeout(() => { if (gen === NET.gen && !peer.destroyed) try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on("error", e => {
+    if (gen !== NET.gen) return;
+    if (e.type === "unavailable-id" && tries < 3) { try { peer.destroy(); } catch (x) {} hostOpenPeer(gen, tries + 1); return; }
+    if (!NET.code) netFail("n_err_net", e.type || String(e)); else console.warn("PeerJS:", e.type, e);
+  });
+}
+function hostData(conn, d) {
+  if (!d || typeof d !== "object") return;
+  const seenAt = NET.lobby.find(x => x.conn === conn);
+  if (seenAt) seenAt.seen = performance.now();
+  if (d.t === "ping") return;
+  if (d.t === "hello") {
+    if (d.v !== NET_PROTO) { sendTo(conn, { t: "err", code: "version" }); setTimeout(() => conn.close(), 400); return; }
+    const id = String(d.id || "").slice(0, 24), name = TB.cleanName(d.name) || tr("def_name"), av = recvAv(d.av);
+    const i = NET.lobby.findIndex((x, k) => k > 0 && x.kind === "human" && x.id === id);
+    if (i > 0) {   // người cũ quay lại, hoặc đổi tên/avatar giữa chừng
+      NET.lobby[i].conn = conn; NET.lobby[i].seen = performance.now();
+      if (!NET.started) { NET.lobby[i].name = name; NET.lobby[i].av = av; lobbyUpdate(); }
+      else if (T) { T.seats[i].name = name; T.seats[i].av = av; if (T.seats[i].away) { T.seats[i].away = false; logT(T, "l_back", i); } hostUpdate(); }
+      return;
+    }
+    if (NET.started) { sendTo(conn, { t: "err", code: "started" }); setTimeout(() => conn.close(), 400); return; }
+    if (NET.lobby.length >= NSEAT) { sendTo(conn, { t: "err", code: "full" }); setTimeout(() => conn.close(), 400); return; }
+    NET.lobby.push({ id, name, av, kind: "human", conn, seen: performance.now() });
+    lobbyUpdate();
+    return;
+  }
+  const i = NET.lobby.findIndex(x => x.conn === conn);
+  if (i <= 0) return;
+  if (d.t === "bye") return hostLost(conn);
+  if (!T) return;
+  let ok = false;
+  if (d.t === "next") { if (T.over) return; }
+  else if (d.t === "play" && Array.isArray(d.cards)) ok = T.turn === i && doPlay(i, d.cards.map(Number));
+  else if (d.t === "pass") ok = T.turn === i && doPass(i);
+  if (ok) hostUpdate(); else sendTo(conn, { t: "view", v: viewFor(i) });
+}
+function hostLost(conn) {
+  const i = NET.lobby.findIndex(x => x.conn === conn);
+  if (i <= 0) return;
+  NET.lobby[i].conn = null;
+  try { conn.close(); } catch (e) {}
+  if (!NET.started) { NET.lobby.splice(i, 1); lobbyUpdate(); }
+  else if (T && !T.seats[i].away) { T.seats[i].away = true; logT(T, "l_away", i); hostUpdate(); }
+}
+function syncMe() {
+  if (NET.role === "host" && NET.lobby[0]) { NET.lobby[0].name = myName(); NET.lobby[0].av = myAv(); }
+  if (T && T.seats[0]) { T.seats[0].name = myName(); T.seats[0].av = myAv(); }   // ghế 0 là người của máy này
+  if (NET.role === "host" && !NET.started) lobbyUpdate();
+  else if (T) hostUpdate();
+  else if (NET.role === "guest") netSend({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() });
+  render();
+}
+function lobbyUpdate() {
+  showLobby();
+  NET.lobby.forEach((x, i) => { if (i > 0) sendTo(x.conn, { t: "lobby", code: NET.code, seats: lobbySeats(), you: i, botLv: PREFS.botLv }); });
+}
+const lobbySeats = () => NET.lobby.map(x => ({ name: x.name, av: x.av, kind: x.kind, level: x.level || null }));
+function showLobby() {
+  if (NET.role === "host") renderLobby({ code: NET.code, seats: lobbySeats(), you: 0, host: true, botLv: PREFS.botLv });
+  else if (NET.lobbyView) renderLobby({ ...NET.lobbyView, host: false });
+  $("#mLobby").hidden = false;
+}
+function hostStart() {
+  if (NET.role !== "host" || NET.started || !NET.code || NET.lobby.length < 2) return;
+  NET.started = true;
+  $("#mLobby").hidden = true;
+  newMatch(NET.lobby.map(x => ({ name: x.name, av: x.av, kind: x.kind, level: x.kind === "bot" ? x.level || "medium" : "medium", id: x.id })));
+}
+function hostToLobby() {   // chủ phòng: về phòng chờ để đổi người / chơi lại từ đầu (điểm tính lại)
+  clearJobs();
+  NET.started = false; T = null; V = null; SEL.clear();
+  NET.lobby = NET.lobby.filter((x, i) => i === 0 || x.kind === "bot" || x.conn);
+  HOST.deadline = 0; HOST.dlKey = ""; resetTable();
+  $("#mOver").hidden = true; overKey = "";
+  lobbyUpdate(); render();
+}
+function broadcast() {
+  NET.lobby.forEach((x, i) => { if (i > 0 && x.conn) sendTo(x.conn, { t: "view", v: viewFor(i) }); });
+}
+/* Nhịp tim: hai bên gửi "ping" mỗi 3 giây; im lặng quá 10 giây (chủ phòng) / 12 giây (khách) thì coi như rớt mạng. */
+setInterval(() => {
+  const now = performance.now();
+  if (NET.role === "host") NET.lobby.forEach((x, i) => {
+    if (i === 0 || !x.conn) return;
+    if (x.seen && now - x.seen > 10000) hostLost(x.conn); else sendTo(x.conn, { t: "ping" });
+  });
+  else if (NET.role === "guest" && NET.got) {
+    if (now - NET.seen > 12000) netFail("n_err_lost", null, NET.code); else netSend({ t: "ping" });
+  }
+}, 3000);
+/* --- khách --- */
+async function startGuest(code) {
+  leaveAll(); PLAYED = true; MODE = { kind: "online" };
+  const gen = ++NET.gen;
+  NET.role = "guest"; NET.code = code;
+  $("#netTitle").textContent = tr("n_title_guest", code); $("#netMsg").textContent = tr("n_joining", code);
+  $("#netRetry").hidden = true; $("#mNet").hidden = false;
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen !== NET.gen) return;
+  const peer = new Peer(); NET.peer = peer;
+  peer.on("open", () => {
+    if (gen !== NET.gen) return;
+    const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    NET.conn = conn;
+    conn.on("open", () => { if (gen === NET.gen) conn.send({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() }); });
+    conn.on("data", d => { if (gen === NET.gen) guestData(d); });
+    conn.on("close", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
+    conn.on("error", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
+    setTimeout(() => { if (gen === NET.gen && !NET.got) netFail("n_err_timeout", null, code); }, 20000);
+  });
+  peer.on("error", e => {
+    if (gen !== NET.gen) return;
+    if (e.type === "peer-unavailable") netFail("n_err_nopeer", code);
+    else if (!NET.got) netFail("n_err_net", e.type || String(e), code);
+    else console.warn("PeerJS:", e.type, e);
+  });
+}
+function guestData(d) {
+  if (!d || typeof d !== "object") return;
+  NET.got = true; NET.seen = performance.now();
+  if (d.t === "ping") return;
+  if (d.t === "lobby") {
+    NET.lobbyView = { code: NET.code, seats: d.seats, you: d.you, botLv: d.botLv };
+    V = null; SEL.clear(); $("#mNet").hidden = true; $("#mOver").hidden = true; overKey = ""; resetTable();
+    showLobby(); render();
+  } else if (d.t === "view" && d.v) {
+    $("#mLobby").hidden = true; $("#mNet").hidden = true;
+    V = d.v; V.deadlineAt = performance.now() + (V.left || 0); ME = V.me;
+    PENDING = false;
+    render();
+  } else if (d.t === "err") netFail({ full: "n_err_full", started: "n_err_started", version: "n_err_version", kicked: "n_err_kicked" }[d.code] || "n_err_net", d.code);
+  else if (d.t === "bye") netFail("n_err_hostleft");
+}
+/* --- hành động của mình (máy giữ luật làm luôn, khách gửi cho chủ phòng) --- */
+let PENDING = false;
+function act(t, payload, fn) {
+  if (!V || PENDING) return;
+  if (isHost()) { if (fn()) hostUpdate(); return; }
+  PENDING = true; renderControls();
+  netSend(Object.assign({ t, q: V.seq }, payload));
+}
+function doPlayMine() {
+  if (!V || V.over || V.turn !== ME) return;
+  const cards = [...SEL];
+  if (!playable(cards)) { sfx("bad"); return; }
+  sfx("play");
+  act("play", { cards }, () => { SEL.clear(); return doPlay(ME, cards); });
+  if (!isHost()) SEL.clear();
+}
+function doPassMine() {
+  if (!V || V.over || V.turn !== ME || !V.table) return;
+  SEL.clear();
+  act("pass", {}, () => doPass(ME));
+}
+/* bộ bài đang chọn có đánh được ngay không */
+function playable(cards) {
+  if (!V || V.over || V.turn !== ME || !cards.length) return false;
+  const cb = TL.classify(cards); if (!cb) return false;
+  if (V.table) return TL.beats(TL.classify(V.table.cards), cb);
+  return V.must == null || cb.cards.includes(V.must);
+}
+
+/* ============================================================
+   VẼ
+   ============================================================ */
+let PORTRAIT = false;
+const BOT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1"/></svg>';
+const avHTML = (av, bot, lv) => `<span class="av">${TB.avatar(bot ? "bot" : av)}${bot ? `<span class="bot${lv ? " lv-" + lv : ""}">${BOT_ICON}</span>` : ""}</span>`;
+const seatLv = s => s.kind === "bot" ? s.level : s.away ? "medium" : null;
+const seatAv = s => avHTML(V.seats[s].av, V.seats[s].kind === "bot", seatLv(V.seats[s]));
+const nameOf = s => V && V.seats[s] ? V.seats[s].name : "?";
+const labelOf = s => s === ME && V && V.seats[s] ? `${escH(V.seats[s].name)}<span class="youtag">${tr("n_you")}</span>` : escH(nameOf(s));
+const scoreTxt = x => x > 0 ? "+" + x : x < 0 ? "−" + (-x) : "0";
+
+/* 52 lá bài: dựng một lần, đặt chỗ bằng transform (tự trượt mượt) */
+const board = $("#board"), PC = [];
+function buildCards() {
+  for (let id = 0; id < 52; id++) {
+    const d = document.createElement("div");
+    d.className = "pc off noanim"; d.dataset.id = id;
+    const im = document.createElement("img"); im.src = "../solitaire/cards/" + imgId(id) + ".webp"; im.alt = ""; im.draggable = false; d.appendChild(im);
+    const rk = TL.rk(id), glyph = SUITS[TL.su(id)] + "︎", sf = document.createElement("div");
+    sf.className = "sf " + (TL.isRed(id) ? "r" : "b");
+    sf.innerHTML = `<b class="rk">${rankName(rk)}</b><i class="pp">${glyph}</i>` + (rk >= 8 && rk <= 10 ? `<span class="art" style="background-image:url(../solitaire/cards/${imgId(id)}.webp)"></span>` : `<i class="bg">${glyph}</i>`);
+    d.appendChild(sf); board.appendChild(d); PC.push(d);
+  }
+}
+let L = null;   // bố cục
+function layout() {
+  const W = board.clientWidth, vh = innerHeight, bt = board.getBoundingClientRect().top;
+  const H = Math.max(PORTRAIT ? 420 : 400, vh - bt - 14);
+  board.style.setProperty("--bh", H + "px");
+  // ghế trên + bài giữa bàn + dòng nhắc + tay bài + hàng nút phải xếp vừa chiều cao: ch <= (H - 246) / 1.86
+  const cw = Math.round(Math.max(36, Math.min(PORTRAIT ? W / 6.4 : 104, ((H - (PORTRAIT ? 232 : 246)) / (PORTRAIT ? 1.75 : 1.86)) / 1.4208, (W - 40) / (PORTRAIT ? 6 : 8)))), ch = Math.round(cw * 1.4208);
+  const st = document.documentElement.style; st.setProperty("--cw", cw + "px"); st.setProperty("--ch", ch + "px");
+  const n = V ? V.n : 4;
+  L = { W, H, cw, ch, n, ctlH: PORTRAIT ? 78 : 90 };
+  const sw = Math.round(Math.max(18, Math.min(34, cw * .42))); board.style.setProperty("--sw", sw + "px"); board.style.setProperty("--sh", Math.round(sw * 1.42) + "px");
+  // vị trí: tay mình sát đáy trên hàng nút; bàn giữa; ghế đối thủ quanh
+  L.handY = H - L.ctlH - ch - (PORTRAIT ? 4 : 10);
+  L.topY = PORTRAIT ? 6 : 10;
+  L.chc = ch * (PORTRAIT ? .8 : .86);
+  L.centerY = Math.round(L.topY + 84 + 18 + L.chc / 2);
+  L.promptY = L.handY - (PORTRAIT ? 40 : 34);
+  L.sideY = Math.max(8, Math.min(H * .3, L.handY - 14 - (34 + Math.round(sw * 1.42) * 3.4)));
+}
+const relOf = s => (s - ME + (V ? V.n : 4)) % (V ? V.n : 4);
+function seatSlot(rel, n) {   // vị trí đối thủ: n = 2: trên; n = 3: trái, phải; n = 4: trái, trên, phải
+  if (n === 2) return "top";
+  if (n === 3) return rel === 1 ? "left" : "right";
+  return rel === 1 ? "left" : rel === 2 ? "top" : "right";
+}
+function slotXY(slot) {
+  const W = L.W, H = L.H;
+  if (slot === "top") return { x: W / 2, y: L.topY };
+  if (slot === "left") return { x: PORTRAIT ? 50 : 90, y: L.sideY };
+  if (slot === "right") return { x: W - (PORTRAIT ? 50 : 90), y: L.sideY };
+  return { x: W / 2, y: L.handY + L.ch / 2 };
+}
+let seatEls = [];
+let tblSig = "", lastTableKey = "";
+function resetTable() { tblSig = ""; lastTableKey = ""; PC.forEach(e => { e.classList.add("off", "noanim"); e.classList.remove("sel", "mine"); }); $$(".seat", board).forEach(e => e.remove()); }
+
+function renderSeats() {
+  $$(".seat", board).forEach(e => e.remove());
+  if (!V) return;
+  const n = V.n;
+  for (let s = 0; s < n; s++) {
+    if (s === ME) continue;
+    const slot = seatSlot(relOf(s), n), xy = slotXY(slot), col = slot !== "top";
+    const el = document.createElement("div");
+    const cnt = V.counts[s], turn = V.turn === s && !V.over, passed = V.passed[s] && !V.done[s];
+    const rankI = V.out.indexOf(s);
+    el.className = `seat ${slot}${turn ? " turn" : ""}${V.done[s] ? " off" : ""}`;
+    el.dataset.s = s;
+    const backs = Math.min(cnt, 13);
+    let tag = "";
+    if (V.done[s]) tag = `<span class="tag done">${tr("tg_" + (rankI + 1))}</span>`;
+    else if (passed) tag = `<span class="tag pass">${tr("tg_pass")}</span>`;
+    el.innerHTML = `<div class="who">${seatAv(s)}<b>${labelOf(s)}</b></div>${tag}<div class="ofan${col ? " col" : ""}">${'<i class="ob"></i>'.repeat(backs)}${cnt ? `<span class="cnt">${cnt}</span>` : ""}</div>`;
+    el.style.left = xy.x + "px"; el.style.top = xy.y + "px"; el.style.transform = "translate(-50%,0)";
+    board.appendChild(el);
+  }
+}
+function handOrder() {
+  const h = V.mine.slice();
+  if (PREFS.sort === 2) h.sort((a, b) => TL.su(a) - TL.su(b) || a - b); else h.sort((a, b) => a - b);
+  return h;
+}
+function placeCard(id, x, y, rot, z, extra) {
+  const el = PC[id]; el._x = x; el._y = y;
+  el.style.transform = `translate(${x}px,${y}px) rotate(${rot || 0}deg)`; el.style.zIndex = z;
+  el.classList.remove("off");
+  return el;
+}
+function renderCards() {
+  if (!V || !L) return;
+  const used = new Set();
+  // 1) bài trên bàn
+  const tb = V.table;
+  const tkey = tb ? tb.cards.join(",") + "@" + tb.by + "#" + V.game : "";
+  if (tb) {
+    const n = tb.cards.length, cw = L.cw * (PORTRAIT ? .8 : .86), ch = L.ch * (PORTRAIT ? .8 : .86);
+    const step = Math.min(cw * .5, Math.max(12, (L.W * (PORTRAIT ? .86 : .62) - cw) / Math.max(1, n - 1)));
+    const total = step * (n - 1) + cw, x0 = L.W / 2 - total / 2, y = L.centerY - ch / 2 + 6;
+    const fresh = tkey !== lastTableKey;
+    tb.cards.slice().sort((a, b) => a - b).forEach((id, i) => {
+      const el = PC[id]; used.add(id);
+      el.style.width = cw + "px"; el.style.height = ch + "px";
+      if (fresh && tb.by !== ME) {   // bay từ ghế của người đánh
+        const slot = seatSlot(relOf(tb.by), V.n), xy = slotXY(slot);
+        el.classList.add("noanim"); placeCard(id, xy.x - cw / 2, xy.y, 0, 20 + i); void el.offsetWidth; el.classList.remove("noanim");
+      }
+      placeCard(id, x0 + i * step, y, (i - (n - 1) / 2) * 1.2, 20 + i).classList.remove("sel", "mine");
+    });
+    if (fresh) lastTableKey = tkey;
+  } else lastTableKey = "";
+  // 2) bài của mình
+  const hand = handOrder(), nn = hand.length;
+  const step = Math.min(L.cw * (PORTRAIT ? .52 : .6), nn > 1 ? (L.W - L.cw - (PORTRAIT ? 12 : 60)) / (nn - 1) : 0);
+  const total = step * (nn - 1) + L.cw, x0 = L.W / 2 - total / 2;
+  const arc = PORTRAIT ? .9 : 1.7, drop = PORTRAIT ? .35 : .85, lift = PORTRAIT ? 14 : 22;
+  hand.forEach((id, i) => {
+    const el = PC[id]; used.add(id);
+    el.style.width = L.cw + "px"; el.style.height = L.ch + "px";
+    const d = i - (nn - 1) / 2, sel = SEL.has(id);
+    const y = L.handY + d * d * drop - (sel ? lift : 0);
+    placeCard(id, x0 + i * step, y, d * arc, 30 + i);
+    el.classList.toggle("sel", sel); el.classList.add("mine");
+  });
+  // 3) ván kết thúc: lộ bài còn lại của người khác ở chỗ ghế (chỉ hiện số lá, không lật): bỏ qua
+  PC.forEach((el, id) => { if (!used.has(id)) { el.classList.add("off"); el.classList.remove("sel", "mine"); } });
+}
+function renderControls() {
+  const myTurn = !!V && !V.over && V.turn === ME && !PENDING;
+  const cards = [...SEL];
+  $("#bGo").disabled = !(myTurn && playable(cards));
+  $("#bPass").disabled = !(myTurn && V.table);
+  if (V) {
+    const tagTxt = V.done[ME] ? tr("tg_" + (V.out.indexOf(ME) + 1)) : V.passed[ME] ? tr("tg_pass") : "";
+    $("#meBox").className = V.turn === ME && !V.over ? "turn" : "";
+    $("#meBox").innerHTML = `${avHTML(V.seats[ME].av, false)}<span class="nmtag">${escH(V.seats[ME].name)}</span>${tagTxt ? `<span class="tag ${V.done[ME] ? "done" : "pass"}">${tagTxt}</span>` : ""}`;
+  } else $("#meBox").innerHTML = "";
+  $("#tlctl").style.display = V ? "flex" : "none";
+}
+function layoutBits() {
+  if (!L) return;
+  $("#tlctl").style.bottom = (PORTRAIT ? 8 : 12) + "px";
+  const p = $("#prompt"); p.style.top = (L.promptY) + "px";
+  const tt = $("#tableTag"); tt.style.left = "0"; tt.style.right = "0"; tt.style.top = Math.max(L.centerY - L.chc / 2 - 22, L.topY + 84 + 4) + "px";
+}
+function renderPrompt() {
+  let main = "";
+  if (!V) main = NET.role ? tr("p_lobby") : tr("p_idle");
+  else if (V.over) main = V.result && V.result.white ? tr(V.result.white.seat === ME ? "o_white_me" : "o_white", escH(nameOf(V.result.white.seat))) : tr(V.result.order[0] === ME ? "o_win" : "o_lose", escH(nameOf(V.result.order[0])));
+  else if (V.turn === ME) {
+    if (V.must != null && !V.table) main = tr("p_lead_first", cardTxt(V.must));
+    else main = V.table ? tr("p_turn_me") : tr("p_lead_me");
+    if (!V.table && V.must == null) main = tr("p_lead_me");
+  } else main = V.must != null && !V.table ? tr("p_first_other", escH(nameOf(V.turn)), cardTxt(V.must)) : V.table ? tr("p_turn_other", escH(nameOf(V.turn))) : tr("p_lead_other", escH(nameOf(V.turn)));
+  if (V && !V.over && V.left) main += tr("p_secs", Math.ceil(V.left / 1000));
+  const p = $("#prompt"); if (p._h !== main) { p._h = main; p.innerHTML = main; }
+  const tt = $("#tableTag");
+  const t = V && V.table ? tr("t_by", escH(nameOf(V.table.by)), comboTxt(TL.classify(V.table.cards))) : (V && !V.over ? tr("t_empty") : "");
+  if (tt._h !== t) { tt._h = t; tt.innerHTML = t; }
+}
+function renderSide() {
+  const sc = $("#sScore");
+  if (!V) { sc.innerHTML = ""; $("#log").innerHTML = ""; return; }
+  const order = V.seats.map((_, i) => i).sort((a, b) => V.scores[b] - V.scores[a] || a - b);
+  const dl = V.result ? V.result.delta : null;
+  const h = `<h3 class="h3">${tr("h_score")}<span>${tr("l_game", V.game)}</span></h3><ul class="sb">${order.map(s => `<li class="${s === ME ? "me" : ""}">${seatAv(s)}<span class="nm">${labelOf(s)}</span>${dl ? `<small class="${dl[s] > 0 ? "pos" : dl[s] < 0 ? "neg" : ""}">${scoreTxt(dl[s])}</small>` : ""}<b class="${V.scores[s] < 0 ? "neg" : ""}">${V.scores[s]}</b></li>`).join("")}</ul>`;
+  if (sc._h !== h) { sc._h = h; sc.innerHTML = h; }
+  const lg = V.log.slice(-50).map(e => {
+    const a = e.a;
+    if (e.k === "l_game") return `<li class="hd">${tr("l_game", a[0])}</li>`;
+    if (e.k === "l_play") return `<li>${tr("l_play", escH(nameOf(a[0])), escH(a[1]))}</li>`;
+    if (e.k === "l_pass") return `<li>${tr("l_pass", escH(nameOf(a[0])))}</li>`;
+    if (e.k === "l_chop") return `<li class="chop">${tr("l_chop", escH(nameOf(a[0])), escH(a[1]), escH(nameOf(a[2])), a[3])}</li>`;
+    if (e.k === "l_round") return `<li class="hd">${tr("l_round", escH(nameOf(a[0])))}</li>`;
+    if (e.k === "l_out") return `<li class="hd">${tr("l_out", escH(nameOf(a[0])), a[1])}</li>`;
+    if (e.k === "l_white") return `<li class="chop">${tr("l_white", escH(nameOf(a[0])), a[1])}</li>`;
+    if (e.k === "l_away" || e.k === "l_back") return `<li>${tr(e.k, escH(nameOf(a[0])))}</li>`;
+    return "";
+  }).join("");
+  const lgEl = $("#log"); if (lgEl._h !== lg) { lgEl._h = lg; lgEl.innerHTML = lg; }
+}
+/* ---------- âm thanh / chuyển lượt ---------- */
+let SND = { seq: -1, turn: -1, game: -1, over: false, tbl: "" };
+function sounds() {
+  if (!V) { SND = { seq: -1, turn: -1, game: -1, over: false, tbl: "" }; return; }
+  if (V.game !== SND.game) { SND.game = V.game; SND.over = false; SND.turn = -1; SND.tbl = ""; sfx("deal"); }
+  const tk = V.table ? V.table.cards.join(",") + "@" + V.table.by : "";
+  if (tk && tk !== SND.tbl && V.last && V.last.kind === "play" && V.last.s !== ME) sfx(V.last.chop ? "chop" : "play");
+  else if (!tk && SND.tbl === "" && false) {}
+  if (V.last && V.last.kind === "pass" && V.last.s !== ME && V.seq !== SND.seq && !tk === !SND.tbl) { /* tiếng bỏ lượt nhẹ */ }
+  if (V.turn !== SND.turn && V.turn === ME && !V.over) sfx("turn");
+  if (V.over && !SND.over) { SND.over = true; }
+  SND.tbl = tk; SND.turn = V.turn;
+}
+let TICKER = 0;
+function render() {
+  PORTRAIT = innerWidth < 760;
+  document.body.classList.toggle("portrait", PORTRAIT);
+  layout();
+  // bỏ chọn lá không còn trên tay
+  if (V) for (const id of [...SEL]) if (!V.mine.includes(id) || V.turn !== ME) SEL.delete(id);
+  sounds();
+  renderSeats(); renderCards(); layoutBits(); renderControls(); renderPrompt(); renderSide(); renderOver();
+  clearInterval(TICKER);
+  if (V && V.left && !V.over) TICKER = setInterval(() => { if (!V) return; const left = Math.max(0, V.deadlineAt ? V.deadlineAt - performance.now() : (HOST.deadline ? HOST.deadline - performance.now() : 0)); V.left = left; renderPrompt(); }, 500);
+}
+/* ---------- HẾT VÁN ---------- */
+let overKey = "";
+function renderOver(force) {
+  if (V && !V.over) { if (!$("#mOver").hidden) $("#mOver").hidden = true; overKey = ""; return; }   // sang ván mới: đóng bảng kết quả
+  if (!V || !V.over || !V.result) return;
+  const key = "over:" + V.game + ":" + V.scores.join(",");
+  if (!force && key === overKey) return;
+  const first = key !== overKey; overKey = key;
+  const R = V.result, win = R.order[0] === ME;
+  $("#overTitle").textContent = R.white ? tr(R.white.seat === ME ? "o_white_me" : "o_white", nameOf(R.white.seat)) : tr(win ? "o_win" : "o_lose", nameOf(R.order[0]));
+  const guest = MODE && MODE.kind === "online" && !isHost();
+  $("#overSub").textContent = tr("o_sub", V.game) + (guest ? " " + tr("o_wait") : "");
+  $("#overList").innerHTML = R.order.map((s, i) => {
+    const w = R.why, parts = [];
+    if (w.white[s]) parts.push(`${tr("w_white")} ${scoreTxt(w.white[s])}`);
+    else { parts.push(`${tr("w_rank")} ${scoreTxt(w.rank[s])}`); if (w.chop[s]) parts.push(`${tr("w_chop")} ${scoreTxt(w.chop[s])}`); if (w.rot[s]) parts.push(`${tr("w_rot")} ${scoreTxt(w.rot[s])}`); }
+    return `<li class="${s === ME ? "me" : ""}"><span class="plc">${i + 1}</span>${seatAv(s)}<span class="nm">${labelOf(s)}<small>${parts.join(" · ")}</small></span><b class="${R.delta[s] < 0 ? "neg" : R.delta[s] > 0 ? "pos" : ""}">${scoreTxt(R.delta[s])}</b><b>${V.scores[s]}</b></li>`;
+  }).join("");
+  $("#overNew").hidden = guest;
+  const show = () => { if (V && V.over) $("#mOver").hidden = false; };
+  if (first) { setTimeout(show, 1300); sfx(win ? "win" : "lose", 900); } else show();
+}
+
+/* ============================================================
+   BẢNG CHỌN CHẾ ĐỘ, PHÒNG CHỜ, CHỮ
+   ============================================================ */
+function syncModeUI() {
+  $$("#segVs button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.vs));
+  $$("#segLevel button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.level));
+  $$("#segCount button").forEach(b => b.classList.toggle("on", +b.dataset.v === +PREFS.count));
+  $$("#segNet button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.net));
+  $("#botOpts").hidden = PREFS.vs !== "bot";
+  $("#netOpts").hidden = PREFS.vs !== "online";
+  $("#joinCode").hidden = PREFS.net !== "join";
+  $("#levelNote").textContent = tr("lvn_" + PREFS.level);
+  $("#modeCancel").textContent = PLAYED || hasStart() ? tr("cancel") : tr("m_back");
+  { const ms = $("#modeStart"), mk = PREFS.vs === "online" ? (PREFS.net === "join" ? "m_join" : "m_create") : "m_start"; ms.dataset.i18n = mk; ms.textContent = tr(mk); }
+}
+const hasStart = () => !!(window.TB && TB.mountStart);
+function openMode() { syncModeUI(); $("#mMode").hidden = false; }
+function modeStart() {
+  savePrefs();
+  if (PREFS.vs === "bot") { $("#mMode").hidden = true; startBotGame(); return; }
+  if (PREFS.net === "create") { $("#mMode").hidden = true; startHost(); return; }
+  const code = normCode($("#joinCode").value);
+  if (code.length !== CODE_LEN) { $("#joinCode").focus(); $("#joinCode").placeholder = tr("n_err_code"); return; }
+  $("#mMode").hidden = true; startGuest(code);
+}
+function renderLobby(Lb) {
+  $("#lobbyTitle").textContent = Lb.host ? tr("n_title_host") : tr("n_title_guest", Lb.code || NET.code);
+  $("#lobbyCode").hidden = !Lb.code && !Lb.host;
+  if (!Lb.code) { $("#netCode").textContent = "·····"; $("#netLink").value = ""; }
+  $("#netCopy").disabled = !Lb.code;
+  if (Lb.code) { $("#netCode").textContent = Lb.code; $("#netLink").value = inviteLink(Lb.code); }
+  const seats = Lb.seats || [];
+  let h = seats.map((s, i) => `<li>${avHTML(s.av, s.kind === "bot", s.kind === "bot" ? s.level || "medium" : null)}<b>${escH(s.name)}${i === Lb.you ? tr("n_you") : ""}</b>
+    ${s.kind === "bot" && Lb.host ? `<button class="lv" data-lv="${i}" title="${tr("n_lv_tip")}">${tr("n_bot", tr("lv_" + (s.level || "medium")))}</button>` : `<small>${i === 0 ? tr("n_host") : s.kind === "bot" ? tr("n_bot", tr("lv_" + (s.level || "medium"))) : tr("n_human")}</small>`}${Lb.host && i > 0 ? `<button data-rm="${i}" aria-label="x">×</button>` : ""}</li>`).join("");
+  for (let i = seats.length; i < NSEAT; i++) h += `<li class="empty">${tr("n_empty")}</li>`;
+  $("#lobbySeats").innerHTML = h;
+  $("#lobbyBot").hidden = !Lb.host;
+  const full = seats.length >= NSEAT;
+  $("#addBot").disabled = full; $$("#segBotLv button").forEach(b => { b.disabled = false; b.classList.toggle("on", b.dataset.v === PREFS.botLv); });
+  $("#lobbyStart").hidden = !Lb.host;
+  $("#lobbyStart").disabled = !Lb.code || seats.length < 2;
+  $("#lobbyStart").textContent = tr("n_start");
+  $("#lobbyMsg").textContent = Lb.host ? (Lb.code ? tr("n_wait_host") : tr("n_connecting")) : tr("n_wait_guest");
+}
+function applyLang() {
+  document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
+  $$("[data-i18n]").forEach(e => { e.innerHTML = tr(e.dataset.i18n); });
+  $("#joinCode").placeholder = tr("m_code_ph");
+  for (const el of [$("#sScore"), $("#log"), $("#prompt"), $("#tableTag")]) el._h = null;
+  if (!$("#mMode").hidden) syncModeUI();
+  if (NET.role && !$("#mLobby").hidden) showLobby();
+  if (V && V.over && !$("#mOver").hidden) renderOver(true);
+  render();
+}
+function setLang(l) {
+  if (l !== "vi" && l !== "en" || l === LANG && document.documentElement.lang === l) return;
+  LANG = l; try { localStorage.setItem("lang", l); } catch (e) {}
+  applyLang();
+  if (window.TB) TB.setLang(l);
+}
+if (window.TB) TB.onLang(l => setLang(l));
+
+/* ============================================================
+   SỰ KIỆN
+   ============================================================ */
+$("#btnNew").onclick = () => openMode();
+$("#btnRules").onclick = () => { $("#mRules").hidden = false; };
+$("#rulesOk").onclick = () => { $("#mRules").hidden = true; if (!PLAYED && !T && !V && !NET.role && !hasStart()) openMode(); };
+$("#segVs").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.vs = b.dataset.v; syncModeUI(); } };
+$("#segLevel").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.level = b.dataset.v; savePrefs(); syncModeUI(); } };
+$("#segCount").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.count = +b.dataset.v; savePrefs(); syncModeUI(); } };
+$("#segNet").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.net = b.dataset.v; syncModeUI(); if (PREFS.net === "join") $("#joinCode").focus(); } };
+$("#joinCode").oninput = e => { e.target.value = normCode(e.target.value); };
+$("#joinCode").onkeydown = e => { if (e.key === "Enter") modeStart(); };
+$("#modeStart").onclick = modeStart;
+$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!PLAYED) { if (hasStart()) TB.showStart(); else $("#mRules").hidden = false; } };
+$("#netCopy").onclick = () => {
+  const inp = $("#netLink"), done = () => { $("#netCopy").textContent = tr("n_copied"); setTimeout(() => { $("#netCopy").textContent = tr("n_copy"); }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); document.execCommand("copy"); done(); });
+  else { inp.select(); document.execCommand("copy"); done(); }
+};
+$("#segBotLv").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.botLv = b.dataset.v; savePrefs(); if (NET.role === "host") lobbyUpdate(); else showLobby(); } };
+$("#addBot").onclick = () => {
+  if (NET.role !== "host" || NET.started || NET.lobby.length >= NSEAT) return;
+  const used = new Set(NET.lobby.map(x => x.name)), name = shuffle(BOT_NAMES.filter(n => !used.has(n)), Math.random)[0] || "AI Bot";
+  NET.lobby.push({ id: "bot" + Math.random().toString(36).slice(2, 8), name, av: "bot", kind: "bot", level: PREFS.botLv, conn: null });
+  lobbyUpdate();
+};
+$("#lobbySeats").onclick = e => {
+  const lvb = e.target.closest("[data-lv]");
+  if (lvb && NET.role === "host" && !NET.started) {   // bấm nhãn mức của máy: 1 → 2 → 3 sao → 1
+    const x = NET.lobby[+lvb.dataset.lv];
+    if (x && x.kind === "bot") { x.level = LEVELS[(LEVELS.indexOf(x.level || "medium") + 1) % 3]; lobbyUpdate(); }
+    return;
+  }
+  const b = e.target.closest("[data-rm]");
+  if (!b || NET.role !== "host" || NET.started) return;
+  const i = +b.dataset.rm, x = NET.lobby[i];
+  if (!x || i === 0) return;
+  if (x.conn) { const c = x.conn; sendTo(c, { t: "err", code: "kicked" }); setTimeout(() => { try { c.close(); } catch (er) {} }, 400); }
+  NET.lobby.splice(i, 1);
+  lobbyUpdate();
+};
+$("#lobbyStart").onclick = hostStart;
+$("#lobbyLeave").onclick = () => { leaveAll(); render(); openMode(); };
+$("#netClose").onclick = () => { $("#mNet").hidden = true; if (!T && !V) openMode(); };
+$("#overClose").onclick = () => { $("#mOver").hidden = true; };
+$("#overNew").onclick = () => { $("#mOver").hidden = true; if (T) nextGameHost(); };
+// "Ván mới" trên thanh trên: đấu máy mở bảng chọn, online chủ phòng về phòng chờ; trong ván đang chơi thì hỏi qua bảng chế độ như các game khác
+$("#bGo").onclick = doPlayMine;
+$("#bPass").onclick = doPassMine;
+board.addEventListener("click", e => {
+  const pc = e.target.closest(".pc.mine");
+  if (!pc || !V || V.over || PENDING) return;
+  const id = +pc.dataset.id;
+  if (SEL.has(id)) SEL.delete(id); else SEL.add(id);
+  sfx("tick"); renderCards(); renderControls();
+});
+board.addEventListener("dblclick", e => {   // bấm đúp lá = bỏ chọn tất cả
+  if (!e.target.closest(".pc.mine")) { SEL.clear(); renderCards(); renderControls(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (!$("#mRules").hidden) $("#mRules").hidden = true; else if (!$("#mMode").hidden) $("#modeCancel").click(); else if (SEL.size) { SEL.clear(); renderCards(); renderControls(); } return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || !V || $$(".modal").some(m => !m.hidden)) return;
+  if (e.key === "Enter") doPlayMine();
+  else if (e.key === "p" || e.key === "P") doPassMine();
+});
+let fitT = 0;
+window.addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(render, 80); });
+window.addEventListener("beforeunload", () => { if (NET.role) netClose(true); });
+/* nút đổi cách xếp bài: bấm vào tên của mình */
+$("#meBox").onclick = () => { PREFS.sort = PREFS.sort === 2 ? 1 : 2; savePrefs(); renderCards(); };
+
+window.game = { get T() { return T; }, get V() { return V; }, get MODE() { return MODE; }, NET, HOST, SEL, startBotGame, hostUpdate, doPlay, doPass, playable };
+
+/* ---------- KHỞI ĐỘNG ---------- */
+(function init() {
+  if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mLobby": "#lobbyLeave", "#mNet": "#netClose", "#mOver": "#overClose" });
+  buildCards();
+  applyLang();
+  const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
+  if (window.TB && TB.onUser) TB.onUser(syncMe);
+  if (room.length === CODE_LEN) { PLAYED = true; startGuest(room); }
+  else if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: () => { $("#mRules").hidden = false; } });
+  else $("#mRules").hidden = false;
+  render();
+})();
+</script>
+</body>
+</html>

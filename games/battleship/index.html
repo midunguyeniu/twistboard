@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="vi" data-tb-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battleship · Twistboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Twistboard">
+<link rel="stylesheet" href="../../assets/platform.css">
+<script src="../../assets/platform.js"></script>
+<style>
+:root{
+  --S:560px; --M:270px; --LB:24px;
+  --bg:var(--tb-bg); --panel:var(--tb-surface); --line:var(--tb-border); --text:var(--tb-text); --muted:var(--tb-muted);
+  --btn:var(--tb-white); --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
+  --sea1:#2f86e0; --sea2:#1a5cb0;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--tb-font);min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;transition:transform .12s ease-out,background-color .15s,filter .15s,opacity .15s}
+button:active:not(:disabled){transform:scale(.92)}
+#app{width:fit-content;margin:0 auto;padding:14px 12px 16px}
+body.portrait #app{width:100%;padding:8px 8px 24px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-family:var(--tb-font-brand);font-size:26px;line-height:1.1}
+.actions{display:flex;gap:8px}
+.btn{background:var(--btn);color:var(--text);border:1.5px solid var(--btn-line);border-radius:10px;padding:8px 15px;font-size:14px;font-weight:800;cursor:pointer}
+.btn:hover{background:var(--btn-hover)}
+.btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.btn.primary{background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent}
+.btn.primary:hover{background:var(--tb-primary-hover)}
+
+#status{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);margin-bottom:12px;font-size:14px;min-height:42px}
+.mk0{flex:none;width:24px;height:24px;display:inline-grid;place-items:center;color:var(--gold-ink)}
+.mk0 svg{width:100%;height:100%}
+.mk0.think{animation:blink .9s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+#stage{display:flex;gap:20px;align-items:flex-start;justify-content:center}
+#boardWrap{position:relative;flex:none;padding:var(--LB) 0 0 var(--LB)}
+.cols,.rows{position:absolute;display:flex;font-size:12px;font-weight:800;color:var(--muted);user-select:none}
+.cols{left:var(--LB);top:0;width:var(--S);height:var(--LB)}
+.cols span{flex:1;display:grid;place-items:center}
+.rows{left:0;top:var(--LB);height:var(--S);width:var(--LB);flex-direction:column}
+.rows span{flex:1;display:grid;place-items:center}
+.sea{position:relative;width:var(--S);height:var(--S);border-radius:12px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  background:#007bc4 url(sea.jpg) center/cover no-repeat;box-shadow:0 10px 28px rgba(10,40,90,.35),inset 0 0 0 2px rgba(255,255,255,.18)}
+.sea.mini{width:var(--M);height:var(--M);border-radius:9px}
+.sea .water,.sea .layer{position:absolute;inset:0;width:100%;height:100%}
+.sea .layer{pointer-events:none}
+.sea.fire{cursor:crosshair}
+.sh{position:absolute;filter:drop-shadow(0 2px 2px rgba(0,20,60,.4))}
+.sh svg{width:100%;height:100%;display:block;overflow:visible}
+.sh.mine{pointer-events:auto;cursor:grab;touch-action:none}
+.sh.sunk{filter:brightness(.7) saturate(.5) drop-shadow(0 2px 2px rgba(0,20,60,.4))}
+.sh.rev{animation:revIn .6s ease-out}
+.sh.left{opacity:.8}
+@keyframes revIn{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
+.sh.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.mk{position:absolute;width:10%;height:10%;display:grid;place-items:center}
+.mk i{display:block;border-radius:50%}
+.m1 i{width:32%;height:32%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.32)}
+.m2 i,.m3 i{display:block;width:92%;height:92%;border-radius:0;background:none;box-shadow:none;position:relative;filter:drop-shadow(0 0 4px rgba(255,110,20,.8))}
+.m2 i svg,.m3 i svg{width:100%;height:100%;display:block;overflow:visible}
+.m2 .bl1{animation:flk .42s infinite alternate;transform-origin:center}
+.m2 .bl2{animation:flk .31s infinite alternate-reverse;transform-origin:center}
+.m3 i{width:56%;height:56%;filter:none;opacity:.8}
+.m3 .bl1{fill:#5a1a12}.m3 .bl2{fill:#a8321c}.m3 .bl3{fill:#e0702a}
+@keyframes flk{from{transform:scale(.9) rotate(-4deg)}to{transform:scale(1.06) rotate(5deg)}}
+.sp{position:absolute;left:50%;top:50%;width:9%;height:9%;margin:-4.5% 0 0 -4.5%;border-radius:50%;background:#ffd34a;box-shadow:0 0 4px 1px #ff8a1e;opacity:0;animation:spark .6s ease-out forwards}
+@keyframes spark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+.smk{position:absolute;left:50%;top:50%;width:70%;height:70%;margin:-35% 0 0 -35%;border-radius:50%;background:radial-gradient(circle,rgba(40,30,30,.55),rgba(40,30,30,0) 70%);opacity:0;animation:smoke 1.1s .15s ease-out forwards}
+@keyframes smoke{0%{opacity:.8;transform:translateY(0) scale(.5)}100%{opacity:0;transform:translateY(-70%) scale(1.8)}}
+.flash{position:absolute;left:50%;top:50%;width:100%;height:100%;margin:-50% 0 0 -50%;border-radius:50%;background:radial-gradient(circle,#fffbe0 0,rgba(255,200,70,.9) 35%,rgba(255,90,20,0) 70%);opacity:0;animation:flashA .35s ease-out}
+@keyframes flashA{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(2.2)}}
+@keyframes fl{from{transform:scale(.88)}to{transform:scale(1.06)}}
+.mk.new i{animation:drop .45s cubic-bezier(.2,.9,.3,1.3)}
+.m2.new i,.m3.new i{animation:boom .5s ease-out}
+.mk.new::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;border:3px solid rgba(255,255,255,.85);animation:ripple .8s ease-out forwards}
+.m2.new::after,.m3.new::after{display:none}
+@keyframes drop{from{transform:scale(2.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes boom{0%{transform:scale(.2)}55%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes ripple{from{transform:scale(.3);opacity:1}to{transform:scale(3.2);opacity:0}}
+.hov,.aimc,.hint{position:absolute;width:10%;height:10%;pointer-events:none}
+.hov{border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.2);border-radius:4px}
+.aimc{border:3px solid #ffd24a;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.25);animation:aim .8s infinite alternate}
+.aimc::before,.aimc::after{content:"";position:absolute;background:#ffd24a}
+.aimc::before{left:50%;top:-30%;bottom:-30%;width:2px;margin-left:-1px}
+.aimc::after{top:50%;left:-30%;right:-30%;height:2px;margin-top:-1px}
+@keyframes aim{from{transform:scale(.92)}to{transform:scale(1.04)}}
+.lastring{position:absolute;width:10%;height:10%;pointer-events:none;border:2px dashed rgba(255,255,255,.85);border-radius:4px}
+.hint{border-radius:4px;border:2px solid #2ecc71;background:rgba(46,204,113,.35)}
+.hint.bad{border-color:#e5322b;background:rgba(229,50,43,.3)}
+#drag{position:fixed;z-index:90;pointer-events:none;opacity:.92;filter:drop-shadow(0 6px 8px rgba(0,20,60,.45))}
+#drag svg{width:100%;height:100%;display:block;overflow:visible}
+
+.side{width:300px;flex:none;display:flex;flex-direction:column;gap:10px}
+.panel{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;row-gap:8px;padding:10px 12px;border-radius:12px;
+  background:var(--panel);border:2px solid var(--line);box-shadow:var(--tb-shadow);transition:border-color .2s,box-shadow .2s}
+.panel.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,201,40,.35)}
+.pinfo{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.pinfo b{font-size:15px}
+.pinfo b .tb-av{--av:22px;margin-right:6px}
+.pinfo span{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcount{font-family:var(--tb-font-brand);font-size:22px;font-weight:800;color:var(--muted)}
+.pline{grid-column:1/-1;min-height:13px;display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.ps{position:relative;display:block;height:13px;min-width:0}
+.ps svg{width:100%;height:100%;display:block}
+.ps.x{opacity:.3;filter:grayscale(1)}
+.ps.x::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:2px;background:#e5322b;transform:rotate(-12deg)}
+#miniWrap{padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow)}
+#miniWrap h4{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+#miniWrap .sea{margin:0 auto}
+#tray{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow)}
+#tray h4{margin:0 0 4px;font-size:15px;font-family:var(--tb-font-brand)}
+#tray p{margin:0 0 10px;font-size:12.5px;color:var(--muted);line-height:1.4}
+.trow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.tships{flex:none;width:130px;display:flex;align-items:center;gap:8px}
+.tship{flex:none;height:26px;display:flex;align-items:center;cursor:grab;touch-action:none}
+.tship svg{height:100%;display:block;overflow:visible}
+.tship.used{opacity:.3;pointer-events:none}
+.trow .tn{flex:1;font-size:13px;font-weight:800;white-space:nowrap}
+.trow .tl{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.trow.done .tn::after{content:" ✓";color:#1fae4b}
+.tbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tbtns .btn{flex:1 1 auto;padding:9px 10px}
+#goReady{flex:1 1 100%}
+#info{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);font-size:13.5px}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+#info dt{color:var(--muted)} #info dd{margin:0;font-weight:800;text-align:right}
+#feed{margin:10px 0 0;padding:0;list-style:none;font-size:12.5px;display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line);padding-top:8px}
+#feed:empty{display:none}
+#feed li{opacity:.55} #feed li:first-child{opacity:1}
+#feed li.me b{color:#1a7bd8} #feed li.opp b{color:#d9472b}
+
+#gameover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,25,50,.42);z-index:20;animation:fade .3s;border-radius:12px}
+.go-card{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:22px 26px;text-align:center;max-width:92%;box-shadow:var(--tb-shadow-lg);position:relative}
+.go-card h2{margin:0 0 6px;font-family:var(--tb-font-brand);font-size:30px}
+.go-card p{margin:0 0 16px;color:var(--muted)}
+.go-card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#goNet,#goCheat{margin:-8px 0 14px}
+#goNet:empty,#goCheat:empty{display:none}
+#goCheat.bad{color:#e5322b;font-weight:800}
+#goCheat.ok{color:#1fae4b}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.modal{position:fixed;inset:0;background:rgba(20,25,40,.5);display:grid;place-items:center;z-index:50;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:20px 24px;box-shadow:var(--tb-shadow-lg);position:relative}
+.card h2{margin:0 0 10px;font-family:var(--tb-font-brand);font-size:26px;line-height:1.15}
+.card h3{margin:16px 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.card p,.card li{font-size:14.5px;line-height:1.55}
+.card ul{margin:6px 0;padding-left:20px}
+.card .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;align-items:center}
+.card .foot .tb-credit{margin-right:auto}
+.note{color:var(--muted);font-size:12.5px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:110px;background:var(--btn);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-weight:800;cursor:pointer}
+.seg button:hover{background:var(--btn-hover)}
+.seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
+.seg button:disabled{cursor:not-allowed;pointer-events:none}
+#segLevel button{min-width:0;font-size:17px;letter-spacing:.08em}
+#segLevel button[data-v="easy"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+html[data-theme="dark"] #segLevel button[data-v="easy"]{border-color:#ff9418;background:rgba(255,148,24,.2)}
+#segLevel button[data-v="medium"]{border-color:#3d8bff;background:rgba(61,139,255,.16)}
+#segLevel button[data-v="hard"]{border-color:#e5453b;background:rgba(229,69,59,.16)}
+#segLevel button.on[data-v="easy"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+html[data-theme="dark"] #segLevel button.on[data-v="easy"]{background:#ff9418;border-color:#ff9418;color:#3a2a00}
+#segLevel button.on[data-v="medium"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
+#segLevel button.on[data-v="hard"]{background:#e5453b;border-color:#e5453b;color:#fff}
+.off{opacity:.28;filter:grayscale(1)}
+.off .seg button.on{background:var(--btn);color:var(--text);border-color:var(--line);box-shadow:none}
+#levelNote,#ruleNote{min-height:2.8em;line-height:1.4;margin:6px 0 0}
+.netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.netrow .seg{flex:2 1 240px}
+#joinCode{flex:1 1 140px;min-width:0;background:var(--tb-white);color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+#joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
+#joinCode:disabled{opacity:.35}
+@media (max-width:720px){#joinCode:disabled{display:none}}
+#mNet .card{max-width:460px;text-align:center}
+#mNet .foot{justify-content:center}
+.netcode{font-family:var(--tb-font-brand);font-size:46px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--gold-ink);margin:4px 0 12px;user-select:all}
+.netlink{display:flex;gap:8px}
+.netlink input{flex:1;min-width:0;background:var(--field);color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px}
+#netMsg{color:var(--muted);margin:14px 0 0}
+.fleetlist{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.fleetlist div{display:flex;align-items:center;gap:14px;font-size:14px}
+.fleetlist .fs{width:130px;height:26px;display:flex;align-items:center;flex:none}
+.fleetlist .fs svg{height:100%;display:block}
+.fleetlist b{flex:1}
+.fleetlist span.l{color:var(--muted);font-size:13px}
+
+body.portrait .brand{display:none}
+body.portrait .actions{width:100%} body.portrait #btnNew{margin-left:auto}
+body.portrait #status{display:none}
+body.portrait #stage{flex-direction:row;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:10px}
+body.portrait .side{display:contents}
+body.portrait #boardWrap{order:3}
+body.portrait #panel-opp,body.portrait #panel-me{box-sizing:border-box;flex:1 1 calc(50% - 5px);max-width:calc((var(--S) + var(--LB) - 10px) / 2);min-width:0;grid-template-columns:1fr;row-gap:2px;padding:8px 10px}
+body.portrait #panel-opp{order:1}
+body.portrait .panel .pline{display:none}
+body.portrait .panel .pcount{text-align:right;font-size:20px;min-height:26px;line-height:26px}
+body.portrait #panel-me{order:2}
+body.portrait #miniWrap{order:5;width:calc(var(--S) + var(--LB))}
+body.portrait #tray{order:4;width:calc(var(--S) + var(--LB))}
+body.portrait #info{display:none}
+body.portrait .tships{width:120px}
+body.portrait #tray h4,body.portrait #tray>p,body.portrait #trayList,body.portrait #btnClear{display:none}
+body.portrait .tbtns{flex-wrap:nowrap}
+body.portrait .tbtns{margin-top:0}
+body.portrait .tbtns .btn,body.portrait #goReady{flex:1 1 0;min-width:0}
+@media (max-width:600px){.seg button{min-width:0}}
+</style>
+</head>
+<body>
+<div id="tb-header"></div>
+<script>TB.mountHeader({ page: "game", gameId: "battleship" });</script>
+<div id="app">
+  <header class="top">
+    <div class="brand"><h1 data-i18n="brand">Battleship</h1></div>
+    <div class="actions">
+      <button class="btn" id="btnRules" data-i18n="b_rules">Luật chơi</button>
+      <button class="btn primary" id="btnNew" data-i18n="b_new">Ván mới</button>
+    </div>
+  </header>
+  <div id="status"><span class="mk0" id="stMark"></span><span id="statusText"></span></div>
+  <main id="stage">
+    <div id="boardWrap">
+      <div class="cols" id="cols"></div><div class="rows" id="rows"></div>
+      <div class="sea" id="sea"><div class="layer" id="shipsL"></div><div class="layer" id="hintL"></div><div class="layer" id="marksL"></div><div class="layer" id="aimL"></div></div>
+      <div id="gameover" hidden>
+        <div class="go-card">
+          <h2 id="goTitle"></h2>
+          <p id="goSub"></p>
+          <p class="note" id="goCheat"></p>
+          <p class="note" id="goNet"></p>
+          <div class="row">
+            <button class="btn primary" id="goNew" data-i18n="b_new">Ván mới</button>
+            <button class="btn" id="goView" data-i18n="b_view">Xem bàn</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="side">
+      <section class="panel" id="panel-opp"><div class="pinfo"><b></b><span></span></div><div class="pcount"></div><div class="pline"></div></section>
+      <section class="panel" id="panel-me"><div class="pinfo"><b></b><span></span></div><div class="pcount"></div><div class="pline"></div></section>
+      <section id="tray" hidden>
+        <h4 data-i18n="p_title"></h4>
+        <p data-i18n="p_hint"></p>
+        <div id="trayList"></div>
+        <div class="tbtns">
+          <button class="btn" id="btnRandom" data-i18n="p_random"></button>
+          <button class="btn" id="btnClear" data-i18n="p_clear"></button>
+          <button class="btn primary" id="goReady"></button>
+        </div>
+      </section>
+      <section id="miniWrap" hidden>
+        <h4 data-i18n="mini_title"></h4>
+        <div class="sea mini" id="mini"><div class="layer" id="miniShips"></div><div class="layer" id="miniMarks"></div></div>
+      </section>
+      <section id="info"><dl id="infoList"></dl><ul id="feed"></ul></section>
+    </aside>
+  </main>
+</div>
+<div id="drag" hidden></div>
+
+<div class="modal" id="mRules" hidden>
+  <div class="card">
+    <h2 data-i18n="brand">Battleship</h2>
+    <p data-i18n="r_intro"></p>
+    <h3 data-i18n="r_h_fleet"></h3>
+    <div class="fleetlist" id="rulesFleet"></div>
+    <h3 data-i18n="r_h_place"></h3>
+    <ul><li data-i18n="r_place"></li></ul>
+    <h3 data-i18n="r_h_shoot"></h3>
+    <ul><li data-i18n="r_shoot"></li><li data-i18n="r_rule_classic"></li><li data-i18n="r_rule_chain"></li></ul>
+    <h3 data-i18n="r_h_end"></h3>
+    <ul><li data-i18n="r_win"></li></ul>
+    <h3 data-i18n="r_h_opp"></h3>
+    <ul><li data-i18n="r_ai"></li><li data-i18n="r_online"></li></ul>
+    <div class="foot"><div class="tb-fcred"><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
+  </div>
+</div>
+
+<div class="modal" id="mMode" hidden>
+  <div class="card">
+    <h2 data-i18n="m_title"></h2>
+    <h3 data-i18n="m_vs"></h3>
+    <div class="seg" id="segVs"><button data-v="bot" data-i18n="m_bot"></button><button data-v="online" data-i18n="m_online"></button></div>
+    <div id="netOpts">
+      <h3 data-i18n="m_net"></h3>
+      <div class="netrow">
+        <div class="seg" id="segNet"><button data-v="create" data-i18n="m_create"></button><button data-v="join" data-i18n="m_join"></button></div>
+        <input id="joinCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <p class="note" id="netNote"></p>
+    </div>
+    <div id="ruleOpts">
+      <h3 data-i18n="m_rule"></h3>
+      <div class="seg" id="segRule"><button data-v="classic" data-i18n="rule_classic"></button><button data-v="chain" data-i18n="rule_chain"></button></div>
+      <p class="note" id="ruleNote"></p>
+    </div>
+    <div id="levelOpts">
+      <h3 data-i18n="m_level"></h3>
+      <div class="seg" id="segLevel"><button data-v="easy" data-i18n="lv_easy"></button><button data-v="medium" data-i18n="lv_medium"></button><button data-v="hard" data-i18n="lv_hard"></button></div>
+      <p class="note" id="levelNote"></p>
+    </div>
+    <div class="foot">
+      <button class="btn" id="modeCancel" data-i18n="cancel"></button>
+      <button class="btn primary" id="modeStart" data-i18n="m_start"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mNet" hidden>
+  <div class="card">
+    <h2 id="netTitle"></h2>
+    <div id="netCodeBox" hidden>
+      <div class="netcode" id="netCode"></div>
+      <div class="netlink"><input id="netLink" readonly><button class="btn" id="netCopy" data-i18n="n_copy"></button></div>
+    </div>
+    <p id="netMsg"></p>
+    <div class="foot"><button class="btn" id="netCancel" data-i18n="cancel"></button></div>
+  </div>
+</div>
+
+<script id="bsRules">
+"use strict";
+/* RULES-AI-START */
+/* Luật + AI của Battleship, không đụng DOM: chạy trong trang và cắt ra chạy bằng Node (tools/test-battleship.js).
+   Bàn 10x10, ô k = r*10 + c (hàng 0 ở trên). 6 tàu theo id: 0 Tàu sân bay 5, 1 Thiết giáp hạm 4, 2 Tuần dương hạm 3, 3 Tàu ngầm 3, 4 và 5 Khu trục hạm 2.
+   Một tàu đặt trên bàn là p = { id, r, c, h }: (r, c) là ô đầu (trên cùng / bên trái), h = true thì nằm ngang. Tàu được nằm sát nhau, không chồng nhau.
+   Người bị bắn giữ D = newDef(fleet) và trả lời receive(D, k) -> { k, r: 0 trượt | 1 trúng | 2 chìm, ship?, left: số tàu còn sống }.
+   Người bắn giữ K = newK() và học từ câu trả lời bằng learn(K, res). K.shot[k]: 0 chưa bắn, 1 trượt, 2 trúng (tàu chưa chìm), 3 ô của tàu đã chìm. */
+const N = 10, NC = 100;
+const SHIPS = [{ id: 0, len: 5 }, { id: 1, len: 4 }, { id: 2, len: 3 }, { id: 3, len: 3 }, { id: 4, len: 2 }, { id: 5, len: 2 }];
+const cellsOf = p => { const L = SHIPS[p.id].len, out = []; for (let i = 0; i < L; i++) out.push(p.h ? p.r * N + p.c + i : (p.r + i) * N + p.c); return out; };
+const inBounds = p => {
+  if (!p || !Number.isInteger(p.id) || p.id < 0 || p.id >= SHIPS.length || !Number.isInteger(p.r) || !Number.isInteger(p.c) || typeof p.h !== "boolean") return false;
+  const L = SHIPS[p.id].len;
+  return p.r >= 0 && p.c >= 0 && (p.h ? p.c + L <= N && p.r < N : p.r + L <= N && p.c < N);
+};
+function canPlace(fleet, p) {   // p nằm trong bàn và không chồng lên tàu khác trong fleet (tàu cùng id với p bị bỏ qua)
+  if (!inBounds(p)) return false;
+  const occ = new Set();
+  for (const q of fleet) if (q.id !== p.id) for (const k of cellsOf(q)) occ.add(k);
+  return cellsOf(p).every(k => !occ.has(k));
+}
+function randomFleet(rng = Math.random) {
+  for (;;) {
+    const fleet = []; let ok = true;
+    for (const s of SHIPS) {
+      let placed = false;
+      for (let t = 0; t < 200 && !placed; t++) {
+        const p = { id: s.id, r: Math.floor(rng() * N), c: Math.floor(rng() * N), h: rng() < .5, f: rng() < .5 };
+        if (canPlace(fleet, p)) { fleet.push(p); placed = true; }
+      }
+      if (!placed) { ok = false; break; }
+    }
+    if (ok) return fleet;
+  }
+}
+function fleetValid(fleet) {   // đủ 6 tàu, mỗi id một lần, trong bàn, không chồng nhau
+  if (!Array.isArray(fleet) || fleet.length !== SHIPS.length) return false;
+  const seen = new Set(), acc = [];
+  for (const p of fleet) {
+    if (!inBounds(p) || seen.has(p.id) || !canPlace(acc, p)) return false;
+    seen.add(p.id); acc.push(p);
+  }
+  return true;
+}
+const fleetStr = f => [...f].sort((a, b) => a.id - b.id).map(p => p.id + ":" + p.r + "," + p.c + "," + (p.h ? 1 : 0)).join(";");
+const plainShip = p => ({ id: p.id, r: p.r, c: p.c, h: !!p.h, f: !!p.f });   // f = mũi tàu quay ngược (trái/lên): chỉ để vẽ, không ảnh hưởng luật
+const keepsTurn = (rule, r) => rule === "chain" && r > 0;   // luật "trúng thì bắn tiếp": trúng hoặc chìm thì giữ lượt
+
+function newDef(fleet) {
+  const grid = new Int8Array(NC);
+  for (const p of fleet) for (const k of cellsOf(p)) grid[k] = p.id + 1;
+  return { fleet, grid, shot: new Int8Array(NC), hitsLeft: SHIPS.map(s => s.len), afloat: SHIPS.length };
+}
+function receive(D, k) {   // trả về null nếu ô đã bị bắn hoặc k không hợp lệ
+  if (!Number.isInteger(k) || k < 0 || k >= NC || D.shot[k]) return null;
+  const g = D.grid[k];
+  if (!g) { D.shot[k] = 1; return { k, r: 0, left: D.afloat }; }
+  D.shot[k] = 2;
+  const id = g - 1; D.hitsLeft[id]--;
+  if (D.hitsLeft[id] === 0) { D.afloat--; return { k, r: 2, ship: plainShip(D.fleet.find(p => p.id === id)), left: D.afloat }; }
+  return { k, r: 1, left: D.afloat };
+}
+function newK() { return { shot: new Int8Array(NC), afloat: SHIPS.map(s => s.id), sunk: [], shots: 0, hits: 0 }; }
+function resOk(K, res) {   // kiểm câu trả lời nhận từ máy đối thủ trước khi tin
+  if (!res || !Number.isInteger(res.k) || res.k < 0 || res.k >= NC || K.shot[res.k]) return false;
+  if (!(res.r === 0 || res.r === 1 || res.r === 2) || !Number.isInteger(res.left) || res.left < 0 || res.left > SHIPS.length) return false;
+  if (res.r === 2) {
+    const p = res.ship;
+    if (!inBounds(p) || !K.afloat.includes(p.id)) return false;
+    if (!cellsOf(p).every(c => c === res.k || K.shot[c] === 2)) return false;
+    if (!cellsOf(p).includes(res.k)) return false;
+    if (res.left !== K.afloat.length - 1) return false;
+  } else if (res.left !== K.afloat.length) return false;
+  return true;
+}
+function learn(K, res) {
+  K.shots++;
+  if (res.r === 0) { K.shot[res.k] = 1; return; }
+  K.hits++; K.shot[res.k] = 2;
+  if (res.r === 2) {
+    K.sunk.push(plainShip(res.ship)); K.afloat = K.afloat.filter(i => i !== res.ship.id);
+    for (const c of cellsOf(res.ship)) K.shot[c] = 3;
+  }
+}
+function verifyReveal(fleet, replies) {   // bàn đối thủ tiết lộ cuối ván có khớp mọi câu trả lời họ đã báo không
+  if (!fleetValid(fleet)) return false;
+  const D = newDef(fleet);
+  for (const q of replies) {
+    const r = receive(D, q.k);
+    if (!r || r.r !== q.r) return false;
+    if (r.r === 2 && (!q.ship || r.ship.id !== q.ship.id || fleetStr([r.ship]) !== fleetStr([q.ship]))) return false;
+  }
+  return true;
+}
+
+/* ---------- AI: 3 mức ---------- */
+const nbrs = k => { const r = (k / N) | 0, c = k % N, o = []; if (r > 0) o.push(k - N); if (r < N - 1) o.push(k + N); if (c > 0) o.push(k - 1); if (c < N - 1) o.push(k + 1); return o; };
+function aiPick(K, level, rng = Math.random) {
+  const free = [], hits = [];
+  for (let i = 0; i < NC; i++) { if (!K.shot[i]) free.push(i); else if (K.shot[i] === 2) hits.push(i); }
+  const pick = a => a[Math.floor(rng() * a.length)];
+  if (level === "easy") {   // gần như ngẫu nhiên, thỉnh thoảng mới bắn quanh ô vừa trúng
+    if (hits.length && rng() < .5) {
+      const adj = []; for (const h of hits) for (const n of nbrs(h)) if (!K.shot[n]) adj.push(n);
+      if (adj.length) return pick(adj);
+    }
+    return pick(free);
+  }
+  if (level === "medium") {   // dò theo ô cờ vua, trúng thì lần theo đường thẳng rồi tới các ô kề
+    if (hits.length) {
+      const line = [];
+      for (const h of hits) {
+        const r = (h / N) | 0, c = h % N;
+        for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+          const r1 = r + dr, c1 = c + dc;
+          if (r1 < 0 || r1 >= N || c1 < 0 || c1 >= N || K.shot[r1 * N + c1] !== 2) continue;
+          let rr = r1, cc = c1;   // đi hết dãy ô trúng cùng hướng, xem ô kế tiếp có bắn được không
+          while (rr >= 0 && rr < N && cc >= 0 && cc < N && K.shot[rr * N + cc] === 2) { rr += dr; cc += dc; }
+          if (rr >= 0 && rr < N && cc >= 0 && cc < N && K.shot[rr * N + cc] === 0) line.push(rr * N + cc);
+        }
+      }
+      if (line.length) return pick(line);
+      const adj = []; for (const h of hits) for (const n of nbrs(h)) if (!K.shot[n]) adj.push(n);
+      if (adj.length) return pick(adj);
+    }
+    const par = free.filter(k => (((k / N) | 0) + (k % N)) % 2 === 0);
+    return pick(par.length ? par : free);
+  }
+  // mức khó: với mỗi tàu còn sống, đếm mọi chỗ nó còn có thể nằm (không đè ô trượt hay tàu đã chìm); chỗ phủ ô trúng được tính nặng hơn rất nhiều
+  const dens = new Float64Array(NC);
+  for (const id of K.afloat) for (let hz = 0; hz < 2; hz++) for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const p = { id, r, c, h: !!hz }; if (!inBounds(p)) continue;
+    const cs = cellsOf(p); let ok = true, hc = 0;
+    for (const k of cs) { const s = K.shot[k]; if (s === 1 || s === 3) { ok = false; break; } if (s === 2) hc++; }
+    if (!ok) continue;
+    const w = 1 + 25 * hc * hc;
+    for (const k of cs) if (!K.shot[k]) dens[k] += w;
+  }
+  let best = -1, cand = [];
+  for (const k of free) { if (dens[k] > best + 1e-9) { best = dens[k]; cand = [k]; } else if (Math.abs(dens[k] - best) <= 1e-9) cand.push(k); }
+  return pick(cand.length ? cand : free);
+}
+/* RULES-AI-END */
+</script>
+
+<script>
+"use strict";
+/* ============================================================
+   BATTLESHIP (Hải chiến): 2 hạm đội 6 tàu trên bàn 10x10, thay phiên gọi toạ độ để bắn. Bắn chìm hết 6 tàu của đối phương trước là thắng.
+   Đấu AI (3 mức sao) hoặc online 1v1. Hai luật bắn: Cổ điển (mỗi lượt 1 phát) hoặc Trúng thì bắn tiếp.
+   Online: mỗi máy giữ bàn của mình, gửi mã băm (SHA-256) của bàn lúc sẵn sàng, cuối ván mở bàn ra để máy kia đối chiếu mọi câu trả lời.
+   ============================================================ */
+const $ = (s, root = document) => root.querySelector(s);
+const clone = o => JSON.parse(JSON.stringify(o));
+const COARSE = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+
+/* ---------- ĐA NGÔN NGỮ (vi / en) ---------- */
+const I18N = {
+vi: {
+  title: "Battleship", brand: "Battleship",
+  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn", cancel: "Quay lại",
+  sn_0: "Tàu sân bay", sn_1: "Thiết giáp hạm", sn_2: "Tuần dương hạm", sn_3: "Tàu ngầm", sn_4: "Khu trục hạm", sn_5: "Khu trục hạm", t_len: "{0} ô",
+  r_intro: "Hai hạm đội, một đại dương. Mỗi bên giấu 6 tàu trên bàn 10×10 của mình, rồi thay phiên gọi toạ độ để bắn, ví dụ <b>B7</b>. Ai bắn chìm hết hạm đội đối phương trước là thắng.",
+  r_h_fleet: "Hạm đội",
+  r_h_place: "Đặt tàu", r_place: "Kéo từng tàu từ khay lên bàn. Chạm vào tàu đã đặt để xoay, kéo ra ngoài bàn để gỡ xuống. Tàu nằm ngang hoặc dọc, không được chồng lên nhau nhưng được nằm sát nhau. Có nút <b>Xáo ngẫu nhiên</b>.",
+  r_h_shoot: "Bắn", r_shoot: "Bấm vào một ô trên biển của đối phương để bắn. Trượt thì hiện chấm trắng, trúng thì bốc lửa. Bắn trúng hết các ô của một tàu thì tàu chìm và hiện ra. Trên điện thoại: chạm một lần để ngắm, chạm lần nữa để bắn.",
+  r_rule_classic: "<b>Cổ điển</b>: mỗi lượt bắn 1 phát, bắn xong là đổi lượt dù trúng hay trượt.",
+  r_rule_chain: "<b>Trúng thì bắn tiếp</b>: bắn trúng (hoặc làm chìm tàu) thì được bắn thêm, đến khi trượt mới đổi lượt.",
+  r_h_end: "Thắng thua", r_win: "Ai bắn chìm cả 6 tàu của đối phương trước thì thắng.",
+  r_h_opp: "Đối thủ",
+  r_ai: "<b>AI</b> có 3 mức ★ ★★ ★★★ (mức cao biết tính xem ô nào còn có thể có tàu).",
+  r_online: "<b>Chơi online</b>: một người tạo phòng rồi gửi mã 5 ký tự hoặc link mời; chủ phòng chọn luật bắn. Mỗi bên giấu bàn trên máy mình; cuối ván hai máy đối chiếu để chắc không ai gian lận. Chơi lại thì đổi người đi trước.",
+  r_ok: "Đã hiểu", m_back: "Xem lại Luật chơi",
+  m_title: "Ván mới", m_vs: "Đối thủ", m_bot: "Chơi với AI", m_online: "Chơi online",
+  m_net: "Phòng online", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng",
+  m_net_create: "Luật bắn bạn chọn ở dưới áp dụng cho cả hai người.",
+  m_net_join: "Nhập mã phòng bạn bè gửi, hoặc mở thẳng link mời của họ. Chủ phòng chọn luật bắn.",
+  m_rule: "Luật bắn", rule_classic: "Cổ điển", rule_chain: "Trúng thì bắn tiếp",
+  rulen_classic: "Mỗi lượt bắn 1 phát, bắn xong là đổi lượt dù trúng hay trượt.",
+  rulen_chain: "Bắn trúng thì được bắn tiếp, trượt mới đổi lượt. Ván nhanh hơn, nhưng người đi trước có lợi hơn.",
+  rulen_join: "Chủ phòng chọn luật bắn.",
+  m_level: "Độ khó của AI", m_start: "Bắt đầu ván mới", m_forfeit: "Bỏ ván này, chơi ván mới",
+  lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
+  lvn_easy: "Bắn gần như ngẫu nhiên, thỉnh thoảng mới bắn quanh ô vừa trúng.",
+  lvn_medium: "Dò tàu theo ô cờ vua, trúng rồi thì lần theo đường thẳng cho tới khi chìm.",
+  lvn_hard: "Tính xác suất từng ô còn có thể có tàu và biết tàu nào còn sống. Rất khó đánh lừa.",
+  role_you: "BẠN", role_bot: "AI · {0}", role_opp: "ĐỐI THỦ",
+  mini_title: "Hạm đội của bạn",
+  p_title: "Đặt hạm đội", p_hint: "Kéo tàu lên bàn (hoặc chạm vào tàu để đặt nhanh). Chạm tàu đã đặt để xoay, kéo ra ngoài bàn để gỡ.",
+  p_random: "Xáo ngẫu nhiên", p_clear: "Xoá hết", p_go: "Bắt đầu trận", p_ready: "Sẵn sàng", p_wait: "Đã sẵn sàng…",
+  c_left: "{0}/6 tàu",
+  st_notstarted: "<b>Chưa bắt đầu</b> · Bấm <b>Ván mới</b> để chọn chế độ và bắt đầu chơi",
+  st_place: "<b>Đặt hạm đội</b> · Kéo 6 tàu lên bàn rồi bấm <b>{0}</b>",
+  st_place_wait: "<b>Đã sẵn sàng</b> · đang chờ đối thủ đặt xong hạm đội…",
+  st_you: "<b>Lượt bạn</b> · Bấm một ô trên biển đối phương để bắn",
+  st_you_touch: "<b>Lượt bạn</b> · Chạm ô muốn bắn, chạm lần nữa để khai hoả",
+  st_aim: "<b>Ngắm {0}</b> · chạm lần nữa để bắn",
+  st_wait_res: "<b>Đã bắn {0}</b> · đang chờ kết quả…",
+  st_bot: "<b>AI đang nhắm bắn…</b>", st_remote: "<b>Lượt đối thủ</b> · đang chờ đối thủ bắn…",
+  st_win_you: "<b>Bạn thắng!</b> Toàn bộ hạm đội đối phương đã chìm.", st_win_bot: "<b>AI thắng.</b> Hạm đội của bạn đã chìm hết.", st_win_opp: "<b>Đối thủ thắng.</b> Hạm đội của bạn đã chìm hết.",
+  st_left: "<b>Bạn thắng</b> · đối thủ đã rời phòng.", st_aborted: "<b>Ván online đã dừng</b> · mất kết nối hoặc lệch trạng thái.",
+  go_you: "BẠN THẮNG!", go_bot: "AI THẮNG!", go_opp: "ĐỐI THỦ THẮNG!", go_aborted: "VÁN ĐÃ DỪNG",
+  gs_you: "Bạn đã bắn chìm toàn bộ hạm đội đối phương.", gs_lose: "Hạm đội của bạn đã bị bắn chìm hết.",
+  gs_shots: " Bạn bắn {0} phát, trúng {1}.", gs_left: "Đối thủ đã rời phòng.", gs_aborted: "Ván online bị dừng giữa chừng.",
+  go_ver_ok: "Đã đối chiếu: bàn của đối thủ khớp với mọi kết quả họ báo.", go_ver_bad: "Cảnh báo: bàn đối thủ mở ra cuối ván KHÔNG khớp với các kết quả họ đã báo. Có thể họ gian lận.",
+  go_rematch: "Chơi lại", go_rm_wait: "Đã mời chơi lại, đang chờ đối thủ đồng ý…", go_rm_them: "Đối thủ muốn chơi lại! Bấm Chơi lại để bắt đầu (đổi người đi trước).",
+  i_mode: "Chế độ", i_mode_bot: "Đấu AI · {0}", i_mode_online: "Online", i_rule: "Luật bắn", i_shots: "Bạn đã bắn", i_acc: "Tỉ lệ trúng",
+  e_miss: "{0} bắn {1}: trượt", e_hit: "{0} bắn {1}: <b>trúng!</b>", e_sunk: "{0} bắn {1}: <b>chìm {2}!</b>", who_you: "Bạn", who_opp: "Đối thủ", who_bot: "AI",
+  n_title_host: "Phòng của bạn", n_title_join: "Vào phòng", n_title_err: "Không kết nối được",
+  n_connecting: "Đang kết nối…", n_wait: "Gửi mã hoặc link này cho bạn bè. Đang chờ đối thủ vào phòng…",
+  n_joining: "Đang vào phòng {0}…", n_copy: "Chép link", n_copied: "Đã chép!", n_close: "Đóng",
+  n_err_code: "Mã phòng gồm 5 ký tự, bạn kiểm tra lại nhé.",
+  n_err_nopeer: "Không tìm thấy phòng {0}. Mã có thể sai, hoặc chủ phòng đã đóng phòng.",
+  n_err_full: "Phòng này đã đủ 2 người.",
+  n_err_version: "Hai máy đang chạy hai phiên bản game khác nhau. Tải lại trang (Ctrl+F5) ở cả hai máy rồi thử lại.",
+  n_err_timeout: "Chờ quá lâu mà không nối được tới chủ phòng. Mạng của một trong hai bên có thể đang chặn kết nối.",
+  n_err_desync: "Hai máy bị lệch trạng thái ván nên ván online đã dừng.",
+  n_err_net: "Lỗi kết nối ({0}). Thử lại sau ít phút.",
+  n_err_lib: "Không tải được thư viện kết nối PeerJS. Kiểm tra mạng rồi thử lại.",
+},
+en: {
+  title: "Battleship", brand: "Battleship",
+  b_rules: "Rules", b_new: "New game", b_view: "View board", cancel: "Back",
+  sn_0: "Carrier", sn_1: "Battleship", sn_2: "Cruiser", sn_3: "Submarine", sn_4: "Destroyer", sn_5: "Destroyer", t_len: "{0} squares",
+  r_intro: "Two fleets, one ocean. Each captain hides six ships on their own 10×10 grid, then you take turns calling shots like <b>B7</b>. Sink the whole enemy fleet first to win.",
+  r_h_fleet: "The fleet",
+  r_h_place: "Placing ships", r_place: "Drag each ship from the tray onto the grid. Tap a placed ship to rotate it, drag it off the grid to take it back. Ships lie horizontally or vertically and cannot overlap, but may touch. There is a <b>Shuffle</b> button.",
+  r_h_shoot: "Shooting", r_shoot: "Click a square on the enemy waters to fire. A miss leaves a white peg, a hit sets the square on fire. Hit every square of a ship and it sinks and is revealed. On a phone: tap once to aim, tap again to fire.",
+  r_rule_classic: "<b>Classic</b>: one shot per turn; the turn passes after every shot, hit or miss.",
+  r_rule_chain: "<b>Hit and fire again</b>: a hit (or a sinking) earns another shot; the turn passes only after a miss.",
+  r_h_end: "Winning", r_win: "Sink all 6 enemy ships before they sink yours.",
+  r_h_opp: "Opponent",
+  r_ai: "The <b>AI</b> has 3 levels ★ ★★ ★★★ (the top level works out which squares can still hold a ship).",
+  r_online: "<b>Online</b>: one player creates a room and sends the 5-letter code or invite link; the host picks the firing rule. Each side keeps its grid on its own device; at the end the two devices cross-check so nobody can cheat. In a rematch the first shooter swaps.",
+  r_ok: "Got it", m_back: "Back to Rules",
+  m_title: "New Game", m_vs: "Opponent", m_bot: "Play vs AI", m_online: "Play online",
+  m_net: "Online room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code",
+  m_net_create: "The firing rule you pick below applies to both players.",
+  m_net_join: "Enter the room code your friend sent you, or just open their invite link. The host picks the firing rule.",
+  m_rule: "Firing rule", rule_classic: "Classic", rule_chain: "Hit and fire again",
+  rulen_classic: "One shot per turn; the turn passes after every shot, hit or miss.",
+  rulen_chain: "A hit earns another shot; the turn passes only after a miss. Faster games, but moving first helps more.",
+  rulen_join: "The host picks the firing rule.",
+  m_level: "AI difficulty", m_start: "Start new game", m_forfeit: "Abandon this game, start new",
+  lv_easy: "★", lv_medium: "★★", lv_hard: "★★★",
+  lvn_easy: "Fires almost at random and only sometimes shoots around a square it hit.",
+  lvn_medium: "Searches on a checkerboard pattern and, after a hit, follows the line until the ship sinks.",
+  lvn_hard: "Works out the odds for every square and knows which ships are still afloat. Very hard to fool.",
+  role_you: "YOU", role_bot: "AI · {0}", role_opp: "OPPONENT",
+  mini_title: "Your fleet",
+  p_title: "Place your fleet", p_hint: "Drag ships onto the grid (or tap a ship to place it quickly). Tap a placed ship to rotate, drag it off the grid to remove it.",
+  p_random: "Shuffle", p_clear: "Clear", p_go: "Start battle", p_ready: "Ready", p_wait: "Ready…",
+  c_left: "{0}/6 ships",
+  st_notstarted: "<b>Not started</b> · Press <b>New game</b> to choose a mode and start playing",
+  st_place: "<b>Place your fleet</b> · Drag all 6 ships onto the grid, then press <b>{0}</b>",
+  st_place_wait: "<b>Ready</b> · waiting for your opponent to finish placing…",
+  st_you: "<b>Your turn</b> · Click a square on the enemy waters to fire",
+  st_you_touch: "<b>Your turn</b> · Tap a square to aim, tap again to fire",
+  st_aim: "<b>Aiming at {0}</b> · tap again to fire",
+  st_wait_res: "<b>Fired at {0}</b> · waiting for the result…",
+  st_bot: "<b>The AI is taking aim…</b>", st_remote: "<b>Opponent's turn</b> · waiting for their shot…",
+  st_win_you: "<b>You win!</b> The whole enemy fleet is sunk.", st_win_bot: "<b>The AI wins.</b> Your whole fleet is sunk.", st_win_opp: "<b>Your opponent wins.</b> Your whole fleet is sunk.",
+  st_left: "<b>You win</b> · your opponent left the room.", st_aborted: "<b>Online game stopped</b> · connection lost or out of sync.",
+  go_you: "YOU WIN!", go_bot: "AI WINS!", go_opp: "OPPONENT WINS!", go_aborted: "GAME STOPPED",
+  gs_you: "You sank the entire enemy fleet.", gs_lose: "Your whole fleet has been sunk.",
+  gs_shots: " You fired {0} shots, {1} hit.", gs_left: "Your opponent left the room.", gs_aborted: "The online game was stopped midway.",
+  go_ver_ok: "Cross-checked: your opponent's grid matches every result they reported.", go_ver_bad: "Warning: the grid your opponent revealed at the end does NOT match the results they reported. They may have cheated.",
+  go_rematch: "Rematch", go_rm_wait: "Rematch requested, waiting for your opponent…", go_rm_them: "Your opponent wants a rematch! Press Rematch to start (the first shooter swaps).",
+  i_mode: "Mode", i_mode_bot: "Vs AI · {0}", i_mode_online: "Online", i_rule: "Firing rule", i_shots: "Shots fired", i_acc: "Accuracy",
+  e_miss: "{0} fired at {1}: miss", e_hit: "{0} fired at {1}: <b>hit!</b>", e_sunk: "{0} fired at {1}: <b>sunk the {2}!</b>", who_you: "You", who_opp: "Opponent", who_bot: "AI",
+  n_title_host: "Your room", n_title_join: "Joining room", n_title_err: "Could not connect",
+  n_connecting: "Connecting…", n_wait: "Send this code or link to a friend. Waiting for an opponent to join…",
+  n_joining: "Joining room {0}…", n_copy: "Copy link", n_copied: "Copied!", n_close: "Close",
+  n_err_code: "Room codes have 5 characters, please check it again.",
+  n_err_nopeer: "Room {0} was not found. The code may be wrong, or the host has closed the room.",
+  n_err_full: "This room already has 2 players.",
+  n_err_version: "The two devices are running different versions of the game. Reload the page (Ctrl+F5) on both and try again.",
+  n_err_timeout: "Timed out connecting to the host. One of the networks may be blocking the connection.",
+  n_err_desync: "The two devices got out of sync, so the online game was stopped.",
+  n_err_net: "Connection error ({0}). Try again in a few minutes.",
+  n_err_lib: "Could not load the PeerJS connection library. Check your network and try again.",
+}
+};
+let LANG = "vi";
+try { const s = localStorage.getItem("lang"); LANG = (s === "vi" || s === "en") ? s : ((navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"); } catch (e) { LANG = (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"; }
+const tr = (key, ...a) => String((I18N[LANG][key] ?? I18N.vi[key] ?? key)).replace(/\{(\d)\}/g, (m, i) => a[i]);
+
+/* ---------- HÌNH TÀU (SVG tự vẽ, nhìn từ trên xuống, mũi tàu hướng phải) ---------- */
+function shipInner(id, L) {
+  const hull = (f, s, y0 = 14, b = 72, pt = 0) => `<path d="${pt ? `M3 50C9 ${y0 + 12} 24 ${y0 + 2} 50 ${y0}` : `M8 50C8 ${y0 + 8} 22 ${y0} 46 ${y0}`}H${L - b}C${L - b * .42} ${y0 + 2} ${L - b * .1} ${b > 100 ? 40 : 38} ${L - (b > 100 ? 1 : 4)} 50C${L - b * .1} ${b > 100 ? 60 : 62} ${L - b * .42} ${98 - y0} ${L - b} ${100 - y0}${pt ? `H50C24 ${98 - y0} 9 ${88 - y0} 3 50Z` : `H46C22 ${100 - y0} 8 ${92 - y0} 8 50Z`}" fill="${f}" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>`;
+  const turret = (x, r, d = 1, twin = false) => { const bx = d < 0 ? x - Math.round(r * 1.7) : x, bw = Math.round(r * 1.7), th = twin ? 5 : Math.max(6, Math.round(r * .4)), ys = twin ? [50 - 9, 50 + 9 - th] : [50 - th / 2];
+    return ys.map(y => `<rect x="${bx}" y="${y}" width="${bw}" height="${th}" fill="#3a3f48"/>`).join("") + `<circle cx="${x}" cy="50" r="${r}" fill="#667082" stroke="#363d49" stroke-width="3"/><circle cx="${x}" cy="50" r="${Math.round(r / 3)}" fill="#363d49"/>`; };
+  const bridge = (x, w, h) => `<rect x="${x}" y="${50 - h / 2}" width="${w}" height="${h}" rx="7" fill="#f3f5f8" stroke="#555e6d" stroke-width="3"/><rect x="${x + 12}" y="${44}" width="${w - 24}" height="12" rx="3" fill="#2f3a4d"/>`;
+  if (id === 0) {
+    let planes = ""; [92, 168, 244, 320].forEach((x, i) => { const y = i % 2 ? 66 : 34; planes += `<path d="M${x - 15} ${y}h30M${x} ${y - 11}v22" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M${x - 6} ${y - 5}v10" stroke="#fff" stroke-width="3"/>`; });
+    return hull("#3b4350", "#1f242d") + `<rect x="34" y="24" width="${L - 112}" height="52" rx="4" fill="#4c5565"/><path d="M50 50H${L - 100}" stroke="#e9e4b6" stroke-width="3" stroke-dasharray="16 12"/>${planes}`
+      + `<rect x="${L / 2 - 38}" y="62" width="52" height="22" rx="5" fill="#b9bec7" stroke="#4a5362" stroke-width="3"/><circle cx="${L / 2 - 12}" cy="73" r="5" fill="#2d3340"/>`;
+  }
+  if (id === 1) return hull("#a7b0bf", "#555e6d", 5, 150, 1) + `<rect x="34" y="17" width="236" height="66" rx="6" fill="#97a1b1"/>` + turret(73, 19, -1, true) + bridge(96, 54, 46) + bridge(159, 54, 46) + turret(235, 19, 1, true) + turret(290, 19, 1, true);
+  if (id === 2) return hull("#b6bdc9", "#59626f", 14, 130, 1) + `<rect x="32" y="28" width="172" height="44" rx="6" fill="#a4adbb"/>` + turret(73, 12, -1) + bridge(89, 64, 34) + turret(168, 12) + turret(207, 12);
+  if (id === 3) return `<ellipse cx="7" cy="37" rx="4.5" ry="11" fill="#4a5575" stroke="#0f131b" stroke-width="2.5"/><ellipse cx="7" cy="63" rx="4.5" ry="11" fill="#4a5575" stroke="#0f131b" stroke-width="2.5"/><path d="M10 50C10 34 28 28 58 28H${L - 58}C${L - 24} 30 ${L - 8} 42 ${L - 8} 50C${L - 8} 58 ${L - 24} 70 ${L - 58} 72H58C28 72 10 66 10 50Z" fill="#232a39" stroke="#0f131b" stroke-width="4"/><circle cx="10" cy="50" r="4" fill="#2a3140" stroke="#0f131b" stroke-width="2"/>`
+    + `<rect x="${L / 2 - 38}" y="38" width="76" height="24" rx="12" fill="#36405a" stroke="#0f131b" stroke-width="3"/>`;
+  return hull("#bcc3ce", "#5a6370", 16, 105, 1) + `<rect x="26" y="29" width="107" height="42" rx="5" fill="#a9b2bf"/>` + turret(53, 10, -1) + bridge(66, 55, 31) + turret(134, 10);
+}
+function shipSVG(id, h = true, f = false) {
+  const L = SHIPS[id].len * 100;
+  const t = h ? (f ? `translate(${L} 100) rotate(180)` : "") : (f ? `translate(0 ${L}) rotate(-90)` : "translate(100 0) rotate(90)");
+  return `<svg viewBox="0 0 ${h ? L : 100} ${h ? 100 : L}" aria-hidden="true">${t ? `<g transform="${t}">${shipInner(id, L)}</g>` : shipInner(id, L)}</svg>`;
+}
+
+/* ---------- ÂM THANH (Web Audio, tự tổng hợp) ---------- */
+let AC = null;
+try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+function tone(freq, start, dur, type = "sine", vol = .18, to = 0) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, start); if (to) o.frequency.exponentialRampToValueAtTime(to, start + dur);
+  o.connect(g); g.connect(AC.destination);
+  g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + .01); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.start(start); o.stop(start + dur + .02);
+}
+function noise(start, dur, vol, f0, f1) {
+  const n = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = buf; f.type = "lowpass"; f.frequency.setValueAtTime(f0, start); f.frequency.exponentialRampToValueAtTime(f1, start + dur);
+  s.connect(f); f.connect(g); g.connect(AC.destination);
+  g.gain.setValueAtTime(vol, start); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  s.start(start); s.stop(start + dur + .02);
+}
+function sfx(name) {
+  if (!AC) return;
+  try {
+    if (AC.state !== "running") AC.resume().catch(() => {});
+    const t = AC.currentTime + .01;
+    if (name === "fire") { tone(180, t, .16, "triangle", .2, 60); noise(t, .12, .12, 3000, 400); }
+    else if (name === "miss") noise(t + .05, .45, .22, 4500, 600);
+    else if (name === "hit") { noise(t + .03, .5, .3, 2600, 160); tone(110, t + .03, .4, "sawtooth", .16, 45); }
+    else if (name === "sunk") { noise(t + .03, .8, .34, 2400, 120); tone(130, t + .03, .7, "sawtooth", .18, 40); [330, 262, 196, 147].forEach((f, i) => tone(f, t + .5 + i * .13, .25, "triangle", .12)); }
+    else if (name === "place") tone(300, t, .08, "triangle", .15, 220);
+    else if (name === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .11, .3, "triangle", .2));
+    else if (name === "lose") [392, 330, 262, 196].forEach((f, i) => tone(f, t + i * .15, .35, "triangle", .18));
+  } catch (e) {}
+}
+
+/* ---------- CHẾ ĐỘ, CÀI ĐẶT ---------- */
+const LEVELS = ["easy", "medium", "hard"], RULES = ["classic", "chain"];
+const PREFS_KEY = "battleship.prefs";
+let PREFS = { vs: "bot", rule: "classic", level: "easy", net: "create", code: "" };
+try { const s = JSON.parse(localStorage.getItem(PREFS_KEY) || "null"); if (s && typeof s === "object") for (const k of ["vs", "rule", "level"]) if (s[k] !== undefined) PREFS[k] = s[k]; } catch (e) {}
+if (!LEVELS.includes(PREFS.level)) PREFS.level = "easy";
+if (!RULES.includes(PREFS.rule)) PREFS.rule = "classic";
+if (PREFS.vs !== "online") PREFS.vs = "bot";
+function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify({ vs: PREFS.vs, rule: PREFS.rule, level: PREFS.level })); } catch (e) {} }
+let MODE = clone(PREFS);
+
+/* ---------- TRẠNG THÁI ---------- */
+/* phase: "idle" chưa chơi | "place" đang đặt tàu | "battle" đang bắn | "over" xong ván.  turn: "me" | "opp" */
+let phase = "idle", turn = "me", over = null, gameId = 0, overDismissed = false;
+let placed = [];            // tàu mình đã đặt (khi đặt dở thì thiếu)
+let DEF = null;             // bàn của mình khi đã vào trận (người bị bắn)
+let K = newK();             // hiểu biết của mình về biển đối phương
+let BOTDEF = null, BK = null;   // đấu AI: bàn của AI và hiểu biết của AI về bàn mình
+let REPL = [];              // online: các câu trả lời đối thủ báo về phát bắn của mình (để đối chiếu bàn họ mở ra cuối ván)
+let LOG = [];               // nhật ký phát bắn {who:"me"|"opp", k, r, id}
+let ready = { me: false, opp: false };
+let pending = -1;           // online: ô mình vừa bắn, đang chờ kết quả
+let AIM = -1;               // điện thoại: ô đang ngắm
+let oppRevealed = null;     // bàn đối thủ lộ ra cuối ván
+let lastMine = -1, lastTheirs = -1;
+const humanFirst = () => (MODE.vs === "bot" ? true : NET.first === (NET.role === "host" ? "host" : "guest"));
+const isBot = () => MODE.vs === "bot";
+
+/* ---------- KHỞI TẠO VÁN ---------- */
+function newGame(blank) {
+  gameId++; clearTimeout(botTimer);
+  phase = blank ? "idle" : "place"; turn = "me"; over = null; overDismissed = false;
+  placed = []; DEF = null; K = newK(); BOTDEF = BK = null; REPL = []; LOG = []; ready = { me: false, opp: false }; pending = -1; AIM = -1;
+  oppRevealed = null; lastMine = lastTheirs = -1; myCommit = null; drawnLast.sea = drawnLast.mini = -2;
+  if (!blank && isBot()) { BOTDEF = newDef(randomFleet()); BK = newK(); }
+  if (!blank) placed = randomFleet();   // đặt sẵn một đội hình ngẫu nhiên, người chơi tuỳ ý sửa
+  render();
+}
+function startBattle() {
+  DEF = newDef(placed.map(plainShip)); phase = "battle"; AIM = -1;
+  turn = humanFirst() ? "me" : "opp";
+  render(); scheduleBot();
+}
+function readyClick() {
+  if (phase !== "place" || ready.me || placed.length !== SHIPS.length) return;
+  if (isBot()) return startBattle();
+  ready.me = true; render();
+  const fleet = placed.map(plainShip), salt = Array.from(crypto.getRandomValues ? crypto.getRandomValues(new Uint8Array(12)) : [], b => b.toString(16).padStart(2, "0")).join("") || String(Math.random());
+  myCommit = { fleet, salt };
+  commitOf(fleet, salt).then(c => { netSend({ t: "ready", c }); maybeStart(); });
+}
+let myCommit = null, OPPC = null;
+function maybeStart() { if (phase === "place" && ready.me && ready.opp && myCommit) startBattle(); }
+async function commitOf(fleet, salt) {
+  try {
+    if (!(window.crypto && crypto.subtle)) return null;
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(fleetStr(fleet) + "|" + salt));
+    return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) { return null; }
+}
+
+/* ---------- HÀNH ĐỘNG ---------- */
+const cellName = k => "ABCDEFGHIJ"[(k / N) | 0] + (k % N + 1);
+const canFire = () => phase === "battle" && turn === "me" && pending < 0 && !over;
+function fire(k) {
+  if (!canFire() || K.shot[k]) return;
+  AIM = -1; sfx("fire");
+  if (isBot()) { const res = receive(BOTDEF, k); applyMyShot(res); return; }
+  pending = k; netSend({ t: "shot", k }); render();
+}
+function applyMyShot(res) {   // kết quả phát bắn của mình (từ AI hoặc từ tin res)
+  pending = -1; learn(K, res); lastMine = res.k;
+  if (!isBot()) REPL.push({ k: res.k, r: res.r, ship: res.ship ? plainShip(res.ship) : undefined });
+  LOG.unshift({ who: "me", k: res.k, r: res.r, id: res.ship ? res.ship.id : -1 }); LOG.length = Math.min(LOG.length, 5);
+  sfx(res.r === 0 ? "miss" : res.r === 1 ? "hit" : "sunk");
+  if (res.left === 0) return finish("me");
+  if (!keepsTurn(MODE.rule, res.r)) turn = "opp";
+  render(); scheduleBot();
+}
+function applyOppShot(res) {   // phát bắn của đối thủ trúng bàn mình, res là kết quả mình đã tính
+  lastTheirs = res.k;
+  LOG.unshift({ who: "opp", k: res.k, r: res.r, id: res.ship ? res.ship.id : -1 }); LOG.length = Math.min(LOG.length, 5);
+  sfx(res.r === 0 ? "miss" : res.r === 1 ? "hit" : "sunk");
+  if (res.left === 0) return finish("opp");
+  if (!keepsTurn(MODE.rule, res.r)) turn = "me";
+  render(); scheduleBot();
+}
+function finish(winner, extra) {
+  clearTimeout(botTimer);
+  phase = "over"; over = Object.assign({ winner }, extra || {}); AIM = -1; pending = -1;
+  if (isBot()) oppRevealed = BOTDEF.fleet;
+  else if (netOpen() && !extra) netSend({ t: "reveal", fleet: myCommit ? myCommit.fleet : DEF.fleet.map(plainShip), salt: myCommit ? myCommit.salt : "" });
+  render();
+}
+
+/* ---------- AI ---------- */
+let botTimer = null;
+function anyModal() { return [...document.querySelectorAll(".modal")].some(m => !m.hidden); }
+function scheduleBot() {
+  clearTimeout(botTimer);
+  if (!isBot() || phase !== "battle" || turn !== "opp") return;
+  const gid = gameId;
+  const go = () => {
+    if (gid !== gameId || phase !== "battle" || turn !== "opp") return;
+    if (anyModal()) { botTimer = setTimeout(go, 300); return; }
+    const k = aiPick(BK, MODE.level), res = receive(DEF, k);
+    learn(BK, res); applyOppShot(res);
+  };
+  botTimer = setTimeout(go, 1200 + Math.random() * 800);
+}
+
+/* ============================================================
+   CHƠI ONLINE (PeerJS). Tin: hello, start {first, rule}, ready {c}, shot {k}, res {k, r, ship?, left}, reveal {fleet, salt}, rematch, who, bye, err.
+   ============================================================ */
+const NET_PROTO = 2;   // tăng số này mỗi khi đổi luật/giao thức
+const PEER_SRC = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+const PEER_SRI = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
+const PEER_PREFIX = "battleship-";
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_LEN = 5;
+const NET = { peer: null, conn: null, role: null, code: "", playing: false, first: "host", rm: { me: false, them: false }, gen: 0, opp: null };
+const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
+const newCode = () => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
+const netOpen = () => !!(NET.conn && NET.conn.open);
+const netSend = d => { if (netOpen()) NET.conn.send(d); };
+const inviteLink = code => location.href.split("#")[0] + "#room=" + code;
+const meInfo = () => { const m = TB.me(); return { name: m.name, av: m.av }; };
+
+let peerLoading = null;
+function loadPeer() {
+  if (window.Peer) return Promise.resolve();
+  return peerLoading || (peerLoading = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = PEER_SRC; s.integrity = PEER_SRI; s.crossOrigin = "anonymous";
+    s.onload = () => (window.Peer ? ok() : fail());
+    s.onerror = () => { peerLoading = null; s.remove(); fail(); };
+    document.head.appendChild(s);
+  }));
+}
+function showNet(title, msg, opt = {}) {
+  $("#netTitle").textContent = title; $("#netMsg").textContent = msg;
+  $("#netCodeBox").hidden = !opt.code;
+  if (opt.code) { $("#netCode").textContent = opt.code; $("#netLink").value = inviteLink(opt.code); }
+  $("#netCancel").textContent = tr(opt.done ? "n_close" : "cancel");
+  $("#mNet").hidden = false;
+}
+function startOnline() {
+  netClose(true);
+  MODE = clone(modeDraft); $("#mMode").hidden = true; $("#mRules").hidden = true;
+  newGame(true);
+  if (MODE.net === "join") netJoin(MODE.code); else netHost();
+}
+async function netHost(tries = 0) {
+  const gen = ++NET.gen;
+  NET.role = "host";
+  showNet(tr("n_title_host"), tr("n_connecting"));
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen !== NET.gen) return;
+  const code = newCode(), peer = new Peer(PEER_PREFIX + code);
+  NET.peer = peer; NET.code = code;
+  peer.on("open", () => { if (gen === NET.gen) showNet(tr("n_title_host"), tr("n_wait"), { code }); });
+  peer.on("connection", conn => {
+    if (gen !== NET.gen || NET.conn) { conn.on("open", () => { conn.send({ t: "err", code: "full" }); setTimeout(() => conn.close(), 500); }); return; }
+    NET.conn = conn; bindConn(conn, gen);
+  });
+  peer.on("disconnected", () => {
+    if (gen === NET.gen && !NET.playing && !peer.destroyed) setTimeout(() => { if (gen === NET.gen && !peer.destroyed) peer.reconnect(); }, 1500);
+  });
+  peer.on("error", e => {
+    if (gen !== NET.gen) return;
+    if (e.type === "unavailable-id" && tries < 3) { peer.destroy(); NET.peer = null; netHost(tries + 1); return; }
+    netError(e);
+  });
+}
+async function netJoin(code) {
+  const gen = ++NET.gen;
+  NET.role = "guest"; NET.code = code;
+  showNet(tr("n_title_join"), tr("n_joining", code));
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen !== NET.gen) return;
+  const peer = new Peer(); NET.peer = peer;
+  peer.on("open", () => {
+    if (gen !== NET.gen) return;
+    const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    NET.conn = conn; bindConn(conn, gen);
+    setTimeout(() => { if (gen === NET.gen && !NET.playing) netFail("n_err_timeout"); }, 25000);
+  });
+  peer.on("error", e => { if (gen === NET.gen) netError(e); });
+}
+function bindConn(conn, gen) {
+  conn.on("open", () => { if (gen === NET.gen && NET.role === "guest") conn.send({ t: "hello", v: NET_PROTO, ...meInfo() }); });
+  conn.on("data", d => { if (gen === NET.gen) onNetData(d); });
+  conn.on("close", () => { if (gen === NET.gen && NET.conn === conn) onNetLost(); });
+  conn.on("error", () => { if (gen === NET.gen && NET.conn === conn) onNetLost(); });
+}
+function beginOnlineGame() {
+  NET.playing = true; NET.rm = { me: false, them: false }; OPPC = null;
+  for (const id of ["#mNet", "#mMode", "#mRules"]) $(id).hidden = true;
+}
+function hostStartGame(first) {
+  NET.first = first;
+  netSend({ t: "start", v: NET_PROTO, first, rule: MODE.rule, ...meInfo() });
+  beginOnlineGame(); newGame(false);
+}
+function setOpp(d) { NET.opp = { name: TB.cleanName(d && d.name) || tr("who_opp"), av: TB.cleanAv(d && d.av) }; }
+function onNetData(d) {
+  if (!d || typeof d !== "object") return;
+  switch (d.t) {
+    case "hello":
+      if (NET.role !== "host" || NET.playing) return;
+      if (d.v !== NET_PROTO) { netSend({ t: "err", code: "version" }); const c = NET.conn; NET.conn = null; setTimeout(() => c.close(), 500); return; }
+      setOpp(d);
+      return hostStartGame(Math.random() < .5 ? "host" : "guest");
+    case "who": setOpp(d); renderPanels(); return;
+    case "start":
+      if (NET.role !== "guest") return;
+      if (d.v !== NET_PROTO) return netFail("n_err_version");
+      setOpp(d);
+      MODE.rule = RULES.includes(d.rule) ? d.rule : "classic"; NET.first = d.first === "guest" ? "guest" : "host";
+      beginOnlineGame(); newGame(false);
+      return;
+    case "ready":
+      if (phase !== "place" || ready.opp) return;
+      ready.opp = true; OPPC = typeof d.c === "string" ? d.c : null;
+      render(); maybeStart();
+      return;
+    case "shot": {   // đối thủ bắn vào bàn mình
+      if (phase !== "battle" || turn !== "opp" || !DEF) return netDesync();
+      const res = receive(DEF, d.k);
+      if (!res) return netDesync();
+      netSend({ t: "res", ...res });
+      applyOppShot(res);
+      return;
+    }
+    case "res": {   // kết quả phát bắn của mình
+      if (phase !== "battle" || pending < 0 || d.k !== pending || !resOk(K, d)) return netDesync();
+      applyMyShot({ k: d.k, r: d.r, ship: d.r === 2 ? plainShip(d.ship) : undefined, left: d.left });
+      return;
+    }
+    case "reveal":
+      if (phase !== "over" || oppRevealed) return;
+      verifyOpp(d);
+      return;
+    case "rematch":
+      if (phase !== "over" || NET.rm.them) return;
+      NET.rm.them = true;
+      if (NET.role === "host" && NET.rm.me) return hostStartGame(NET.first === "host" ? "guest" : "host");
+      overDismissed = false; render();
+      return;
+    case "bye": return onNetLost();
+    case "err": return netFail(d.code === "full" ? "n_err_full" : d.code === "version" ? "n_err_version" : "n_err_desync");
+  }
+}
+async function verifyOpp(d) {
+  const fleet = Array.isArray(d.fleet) ? d.fleet.map(p => p && { id: p.id, r: p.r, c: p.c, h: p.h, f: !!p.f }) : null;
+  let ok = !!fleet && fleetValid(fleet) && verifyReveal(fleet, REPL);
+  if (ok && OPPC) { const c = await commitOf(fleet, String(d.salt || "")); if (c !== null && c !== OPPC) ok = false; }
+  if (phase !== "over") return;
+  oppRevealed = ok ? fleet : (fleet && fleetValid(fleet) ? fleet : []);
+  over.verified = ok; over.cheat = !ok;
+  render();
+}
+function requestRematch() {
+  if (NET.rm.me) return;
+  NET.rm.me = true; netSend({ t: "rematch" });
+  if (NET.role === "host" && NET.rm.them) return hostStartGame(NET.first === "host" ? "guest" : "host");
+  renderOver();
+}
+function netDesync() { netSend({ t: "err", code: "desync" }); netFail("n_err_desync"); }
+function netError(e) {
+  const type = (e && e.type) || "";
+  if (netOpen()) { console.warn("PeerJS:", type, e); return; }
+  if (type === "peer-unavailable") return netFail("n_err_nopeer", NET.code);
+  netFail("n_err_net", type || String(e));
+}
+function netFail(key, arg) {
+  const midGame = NET.playing && (phase === "place" || phase === "battle");
+  netClose(false);
+  if (midGame) { phase = "over"; over = { winner: null, aborted: true }; pending = -1; render(); }
+  showNet(tr("n_title_err"), tr(key, arg), { done: true });
+}
+function onNetLost() {
+  if (NET.role === "host" && !NET.playing) { NET.conn = null; NET.opp = null; return; }
+  netClose(false);
+  if (phase === "place" || phase === "battle") { phase = "over"; over = { winner: "me", left: true }; pending = -1; }
+  render();
+}
+function netClose(bye) {
+  NET.gen++;
+  if (bye) try { netSend({ t: "bye" }); } catch (e) {}
+  const peer = NET.peer, conn = NET.conn;
+  NET.peer = NET.conn = null; NET.playing = false; NET.rm = { me: false, them: false }; NET.opp = null;
+  if (peer || conn) setTimeout(() => { try { if (conn) conn.close(); } catch (e) {} try { if (peer) peer.destroy(); } catch (e) {} }, bye ? 400 : 0);
+}
+
+/* ---------- VẼ BIỂN ---------- */
+function waterHTML() {
+  let h = '<svg class="water" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">', seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i <= 10; i++) h += `<path d="M${i * 10} 0V100M0 ${i * 10}H100" stroke="rgba(255,255,255,.3)" stroke-width=".25" fill="none"/>`;
+  return h + "</svg>";
+}
+$("#sea").insertAdjacentHTML("afterbegin", waterHTML()); $("#mini").insertAdjacentHTML("afterbegin", waterHTML());
+$("#cols").innerHTML = Array.from({ length: 10 }, (_, i) => `<span>${i + 1}</span>`).join("");
+$("#rows").innerHTML = [..."ABCDEFGHIJ"].map(l => `<span>${l}</span>`).join("");
+
+const shipStyle = p => { const L = SHIPS[p.id].len; return `left:${p.c * 10}%;top:${p.r * 10}%;width:${(p.h ? L : 1) * 10}%;height:${(p.h ? 1 : L) * 10}%`; };
+const shown = { sea: new Set(), mini: new Set() };
+function shipsHTML(list, key) {   // list: [{p, cls}]
+  const prev = shown[key], now = new Set();
+  const h = list.map(s => {
+    now.add(s.p.id + ":" + (s.rev ? 1 : 0));
+    const isNew = s.rev && !prev.has(s.p.id + ":1");
+    return `<div class="sh ${s.cls || ""}${isNew ? " rev" : ""}" data-id="${s.p.id}" style="${shipStyle(s.p)}">${shipSVG(s.p.id, s.p.h, s.p.f)}</div>`;
+  }).join("");
+  shown[key] = now; return h;
+}
+const drawnLast = { sea: -2, mini: -2 };   // phát bắn mới nhất đã vẽ: chỉ phát bắn mới mới có hiệu ứng (vẽ lại không chạy lại hiệu ứng)
+const BLAST = (() => { const P = (n, ro, ri, ph) => { let o = []; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n + ph, r = i % 2 ? ri + ((i * 7) % 5) * 1.6 : ro - ((i * 5) % 4) * 4; o.push((Math.cos(a) * r).toFixed(1) + "," + (Math.sin(a) * r).toFixed(1)); } return o.join(" "); };
+  return `<svg viewBox="-50 -50 100 100"><defs><radialGradient id="bg1"><stop offset="0" stop-color="#ff9a2a"/><stop offset="1" stop-color="#c8200f"/></radialGradient></defs><polygon class="bl1" points="${P(8, 49, 27, .2)}" fill="url(#bg1)"/><polygon class="bl2 bl2f" points="${P(7, 38, 21, .6)}" fill="#ff8a1e"/><polygon class="bl3" points="${P(6, 25, 14, 1)}" fill="#ffd84a"/><circle r="7" fill="#fff6c8"/></svg>`; })();
+const SPARKS = [0, 1, 2, 3, 4, 5, 6].map(i => { const a = i * 0.9 + 0.3, d = 90 + (i % 3) * 25; return `<b class="sp" style="--dx:${(Math.cos(a) * d).toFixed(0)}%;--dy:${(Math.sin(a) * d).toFixed(0)}%"></b>`; }).join("");
+function marksHTML(get, last, key) {
+  let m = ""; const fresh = last !== drawnLast[key]; drawnLast[key] = last;
+  for (let k = 0; k < NC; k++) { const v = get(k); if (v) m += `<div class="mk m${v}${fresh && k === last ? " new" : ""}" style="left:${(k % N) * 10}%;top:${((k / N) | 0) * 10}%">${v >= 2 ? `<i>${BLAST}</i>${fresh && k === last ? `<span class="flash"></span><span class="smk"></span>${SPARKS}` : ""}` : "<i></i>"}</div>`; }
+  return m;
+}
+function renderMain() {
+  const sea = $("#sea"), placing = phase === "place";
+  sea.classList.toggle("fire", canFire());
+  const hint = $("#hintL"); if (!DR) hint.innerHTML = "";
+  if (placing) {
+    $("#shipsL").innerHTML = shipsHTML(placed.map(p => ({ p, cls: ready.me ? "" : "mine" })), "sea");
+    $("#marksL").innerHTML = ""; $("#aimL").innerHTML = ""; return;
+  }
+  if (phase === "idle") { $("#shipsL").innerHTML = ""; $("#marksL").innerHTML = ""; $("#aimL").innerHTML = ""; return; }
+  // trận / hết ván: biển đối phương
+  const list = K.sunk.map(p => ({ p, cls: "sunk", rev: true }));
+  if (phase === "over" && oppRevealed) for (const p of oppRevealed) if (!K.sunk.some(q => q.id === p.id)) list.push({ p, cls: "left", rev: true });
+  $("#shipsL").innerHTML = shipsHTML(list, "sea");
+  $("#marksL").innerHTML = marksHTML(k => K.shot[k], lastMine, "sea");
+  let a = ""; if (AIM >= 0 && canFire()) a = `<div class="aimc" style="left:${(AIM % N) * 10}%;top:${((AIM / N) | 0) * 10}%"></div>`;
+  $("#aimL").innerHTML = a;
+}
+function renderMini() {
+  const show = phase === "battle" || phase === "over";
+  $("#miniWrap").hidden = !show; if (!show) return;
+  const list = (DEF ? DEF.fleet : []).map(p => ({ p, cls: DEF.hitsLeft[p.id] === 0 ? "sunk" : "" }));
+  $("#miniShips").innerHTML = shipsHTML(list, "mini");
+  $("#miniMarks").innerHTML = marksHTML(k => (DEF && DEF.shot[k] ? (DEF.shot[k] === 2 && DEF.hitsLeft[DEF.grid[k] - 1] === 0 ? 3 : DEF.shot[k]) : 0), lastTheirs, "mini");
+}
+
+/* ---------- KHAY TÀU + KÉO THẢ ---------- */
+function renderTray() {
+  const show = phase === "place"; $("#tray").hidden = !show; if (!show) return;
+  const rows = [[0], [1], [2], [3], [4, 5]];   // hai khu trục hạm chung một dòng
+  $("#trayList").innerHTML = rows.map(g => `<div class="trow${g.every(i => placed.some(p => p.id === i)) ? " done" : ""}"><div class="tships">${g.map(i => `<div class="tship${placed.some(p => p.id === i) ? " used" : ""}" data-id="${i}">${shipSVG(i, true)}</div>`).join("")}</div><span class="tn">${tr("sn_" + g[0])}</span><span class="tl">${tr("t_len", SHIPS[g[0]].len)}</span></div>`).join("");
+  const full = placed.length === SHIPS.length;
+  const gr = $("#goReady");
+  gr.textContent = ready.me ? tr("p_wait") : tr(isBot() ? "p_go" : "p_ready");
+  gr.disabled = !full || ready.me;
+  $("#btnRandom").disabled = ready.me; $("#btnClear").disabled = ready.me || !placed.length;
+}
+let DR = null;
+const seaRect = () => $("#sea").getBoundingClientRect();
+function pointerCell(x, y) {
+  const r = seaRect(), c = Math.floor((x - r.left) / r.width * N), rr = Math.floor((y - r.top) / r.height * N);
+  return { r: rr, c, inside: c >= 0 && c < N && rr >= 0 && rr < N };
+}
+function setPlaced(p) { placed = placed.filter(q => q.id !== p.id).concat([p]); sfx("place"); }
+function rotateShip(id) {
+  const p = placed.find(q => q.id === id); if (!p) return;
+  const L = SHIPS[id].len, h = !p.h, fl = p.h ? !!p.f : !p.f;   // phải→xuống→trái→lên→phải
+  const rest = placed.filter(q => q.id !== id);
+  const tries = [];
+  for (let d = 0; d < L; d++) { tries.push({ id, r: h ? p.r : Math.min(p.r, N - 1), c: h ? Math.max(0, p.c - d) : p.c, h }, { id, r: h ? p.r : p.r - d, c: h ? p.c - d : p.c, h }); }
+  for (const t of tries) { const q = { id, r: Math.max(0, t.r), c: Math.max(0, t.c), h, f: fl }; if (canPlace(rest, q)) { setPlaced(q); render(); return; } }
+  const el = document.querySelector(`#shipsL .sh[data-id="${id}"]`);
+  if (el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+}
+function autoPlace(id) {   // chạm vào tàu trong khay: đặt vào chỗ trống đầu tiên
+  for (const h of [true, false]) for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const p = { id, r, c, h, f: false }; if (canPlace(placed, p)) { setPlaced(p); render(); return; } }
+}
+document.addEventListener("pointerdown", e => {
+  if (phase !== "place" || ready.me || e.button > 0) return;
+  const t = e.target.closest && e.target.closest("#shipsL .sh.mine, .tship"); if (!t) return;
+  const id = +t.dataset.id, from = t.classList.contains("tship") ? "tray" : "board", orig = placed.find(p => p.id === id) || null, L = SHIPS[id].len;
+  let h = true, fl = false, off = Math.floor((L - 1) / 2);
+  if (from === "board") { h = orig.h; fl = !!orig.f; const pc = pointerCell(e.clientX, e.clientY); off = Math.max(0, Math.min(L - 1, h ? pc.c - orig.c : pc.r - orig.r)); }
+  e.preventDefault();
+  DR = { id, h, f: fl, off, from, orig, moved: false, sx: e.clientX, sy: e.clientY, el: t, x: e.clientX, y: e.clientY };
+});
+function dragUpdate() {
+  const d = DR, cp = seaRect().width / N, L = SHIPS[d.id].len, g = $("#drag");
+  g.hidden = false; g.innerHTML = shipSVG(d.id, d.h, d.f);
+  g.style.width = (d.h ? L : 1) * cp + "px"; g.style.height = (d.h ? 1 : L) * cp + "px";
+  g.style.left = d.x - (d.h ? (d.off + .5) * cp : cp / 2) + "px"; g.style.top = d.y - (d.h ? cp / 2 : (d.off + .5) * cp) + "px";
+  const pc = pointerCell(d.x, d.y); d.target = null;
+  let hint = "";
+  if (pc.inside) {
+    const p = { id: d.id, r: d.h ? pc.r : pc.r - d.off, c: d.h ? pc.c - d.off : pc.c, h: d.h, f: d.f };
+    if (inBounds(p)) { const ok = canPlace(placed, p); d.target = ok ? p : null; hint = `<div class="hint${ok ? "" : " bad"}" style="${shipStyle(p)}"></div>`; }
+  }
+  $("#hintL").innerHTML = hint;
+}
+window.addEventListener("pointermove", e => {
+  if (!DR) return;
+  DR.x = e.clientX; DR.y = e.clientY;
+  if (!DR.moved && Math.hypot(e.clientX - DR.sx, e.clientY - DR.sy) > 6) { DR.moved = true; if (DR.from === "board") DR.el.style.opacity = "0"; }
+  if (DR.moved) dragUpdate();
+});
+function dragEnd(cancel) {
+  const d = DR; if (!d) return; DR = null;
+  $("#drag").hidden = true; $("#hintL").innerHTML = "";
+  if (cancel) return render();
+  if (!d.moved) { if (d.from === "board") rotateShip(d.id); else autoPlace(d.id); return; }
+  const pc = pointerCell(d.x, d.y);
+  if (d.target) setPlaced(d.target);
+  else if (d.from === "board" && !pc.inside) placed = placed.filter(q => q.id !== d.id);
+  render();
+}
+window.addEventListener("pointerup", () => dragEnd(false));
+window.addEventListener("pointercancel", () => dragEnd(true));
+window.addEventListener("keydown", e => { if (DR && DR.moved && (e.key === "r" || e.key === "R")) { if (!DR.h) DR.f = !DR.f; DR.h = !DR.h; dragUpdate(); } });
+
+/* ---------- BẮN: bấm ô trên biển đối phương ---------- */
+$("#sea").addEventListener("click", e => {
+  if (!canFire()) return;
+  const pc = pointerCell(e.clientX, e.clientY); if (!pc.inside) return;
+  const k = pc.r * N + pc.c; if (K.shot[k]) return;
+  if (COARSE) { if (AIM === k) fire(k); else { AIM = k; renderMain(); renderStatus(); } }
+  else fire(k);
+});
+$("#sea").addEventListener("pointermove", e => {
+  const hl = $("#hintL"); if (phase !== "battle" || DR) return;
+  if (e.pointerType !== "mouse" || !canFire()) { hl.innerHTML = ""; return; }
+  const pc = pointerCell(e.clientX, e.clientY), k = pc.r * N + pc.c;
+  hl.innerHTML = pc.inside && !K.shot[k] ? `<div class="hov" style="left:${pc.c * 10}%;top:${pc.r * 10}%"></div>` : "";
+});
+$("#sea").addEventListener("pointerleave", () => { if (!DR) $("#hintL").innerHTML = ""; });
+
+/* ---------- KHUNG NGƯỜI CHƠI, TRẠNG THÁI, THÔNG TIN ---------- */
+function sideInfo(who) {
+  if (who === "me") return TB.me();
+  if (isBot()) return { name: "AI", av: "bot" };
+  return NET.opp || { name: tr("who_opp"), av: 0 };
+}
+function renderPanels() {
+  for (const who of ["opp", "me"]) {
+    const el = $("#panel-" + who), info = sideInfo(who);
+    el.querySelector(".pinfo b").innerHTML = TB.avatar(info.av) + TB.esc(info.name);
+    el.querySelector(".pinfo > span").textContent = who === "me" ? tr("role_you") : isBot() ? tr("role_bot", tr("lv_" + MODE.level)) : tr("role_opp");
+    el.classList.toggle("active", phase === "battle" && turn === who);
+    const sunkIds = who === "opp" ? new Set(K.sunk.map(p => p.id)) : new Set(DEF ? DEF.fleet.filter(p => DEF.hitsLeft[p.id] === 0).map(p => p.id) : []);
+    const inGame = phase === "battle" || phase === "over";
+    el.querySelector(".pcount").textContent = inGame ? tr("c_left", SHIPS.length - sunkIds.size) : "";
+    el.querySelector(".pline").innerHTML = inGame ? SHIPS.map(s => `<i class="ps${sunkIds.has(s.id) ? " x" : ""}" style="flex:${s.len} 1 0;max-width:${s.len * 13}px">${shipSVG(s.id, true)}</i>`).join("") : "";
+  }
+}
+const MK_AIM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>';
+function renderStatus() {
+  const mk = $("#stMark"); mk.className = "mk0"; mk.innerHTML = MK_AIM; let h;
+  if (phase === "idle") { h = tr("st_notstarted"); mk.innerHTML = ""; }
+  else if (phase === "place") h = ready.me ? tr("st_place_wait") : tr("st_place", tr(isBot() ? "p_go" : "p_ready"));
+  else if (phase === "battle") {
+    if (turn === "me") h = pending >= 0 ? tr("st_wait_res", cellName(pending)) : AIM >= 0 ? tr("st_aim", cellName(AIM)) : COARSE ? tr("st_you_touch") : tr("st_you");
+    else { h = isBot() ? tr("st_bot") : tr("st_remote"); mk.classList.add("think"); }
+  } else if (over.aborted) h = tr("st_aborted");
+  else if (over.left) h = tr("st_left");
+  else h = over.winner === "me" ? tr("st_win_you") : tr(isBot() ? "st_win_bot" : "st_win_opp");
+  $("#statusText").innerHTML = h;
+}
+function renderInfo() {
+  const acc = K.shots ? Math.round(K.hits / K.shots * 100) + "%" : "–";
+  $("#infoList").innerHTML = `<dt>${tr("i_mode")}</dt><dd>${isBot() ? tr("i_mode_bot", tr("lv_" + MODE.level)) : tr("i_mode_online")}</dd>`
+    + `<dt>${tr("i_rule")}</dt><dd>${tr("rule_" + MODE.rule)}</dd><dt>${tr("i_shots")}</dt><dd>${K.shots}</dd><dt>${tr("i_acc")}</dt><dd>${acc}</dd>`;
+  $("#feed").innerHTML = LOG.map(e => {
+    const who = e.who === "me" ? tr("who_you") : isBot() ? tr("who_bot") : tr("who_opp");
+    return `<li class="${e.who}">${tr(e.r === 0 ? "e_miss" : e.r === 1 ? "e_hit" : "e_sunk", who, cellName(e.k), e.id >= 0 ? tr("sn_" + e.id).toLowerCase() : "")}</li>`;
+  }).join("");
+}
+function renderOver() {
+  const go = $("#gameover");
+  if (phase !== "over" || overDismissed) { go.hidden = true; return; }
+  const won = over.winner === "me";
+  if (go.hidden) sfx(over.aborted ? "lose" : won ? "win" : "lose");
+  go.hidden = false;
+  $("#goTitle").textContent = over.aborted ? tr("go_aborted") : won ? tr("go_you") : tr(isBot() ? "go_bot" : "go_opp");
+  $("#goSub").textContent = over.aborted ? tr("gs_aborted") : over.left ? tr("gs_left") : (won ? tr("gs_you") : tr("gs_lose")) + tr("gs_shots", K.shots, K.hits);
+  const ck = $("#goCheat"); ck.className = "note" + (over.cheat ? " bad" : over.verified ? " ok" : "");
+  ck.textContent = over.cheat ? tr("go_ver_bad") : over.verified ? tr("go_ver_ok") : "";
+  const rematch = !isBot() && netOpen();
+  $("#goNew").textContent = tr(rematch ? "go_rematch" : "b_new");
+  $("#goNew").disabled = rematch && NET.rm.me;
+  $("#goNet").textContent = !rematch ? "" : NET.rm.me ? tr("go_rm_wait") : NET.rm.them ? tr("go_rm_them") : "";
+}
+function render() {
+  document.body.classList.toggle("placing", phase === "place");
+  renderMain(); renderMini(); fitMini(); renderTray(); renderPanels(); renderStatus(); renderInfo(); renderOver();
+}
+
+/* ---------- KÍCH THƯỚC ---------- */
+function fit() {
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight - ((document.getElementById("tb-header") || {}).offsetHeight || 0);
+  const portrait = vw < 860;
+  document.body.classList.toggle("portrait", portrait);
+  const LB = 24;
+  let S2 = portrait ? Math.min(vw - 16 - LB, Math.max(300, vh - 205 - LB)) : Math.min(vw - 24 - LB - 300 - 20, vh - 136 - LB);
+  S2 = Math.floor(Math.max(280, Math.min(S2, 620)));
+  const root = document.documentElement.style;
+  root.setProperty("--S", S2 + "px"); root.setProperty("--LB", LB + "px");
+  root.setProperty("--M", (portrait ? Math.max(200, Math.min(300, Math.floor(S2 * .7))) : 274) + "px");
+  fitMini();
+}
+function fitMini() {   // điện thoại: thu nhỏ bàn "Hạm đội của bạn" cho vừa phần màn còn lại, khỏi phải cuộn
+  if (!document.body.classList.contains("portrait")) return;
+  const bw = $("#boardWrap"); if (!bw) return;
+  const top = bw.getBoundingClientRect().bottom + window.scrollY + 10, S = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--S")) || 300;
+  const M = Math.floor(Math.max(100, Math.min(S * .7, window.innerHeight - top - 74)));
+  document.documentElement.style.setProperty("--M", M + "px");
+}
+
+/* ---------- BẢNG CHỌN CHẾ ĐỘ, LUẬT CHƠI ---------- */
+let modeDraft = null;
+const MODE_SEGS = [["#segVs", "vs"], ["#segNet", "net"], ["#segRule", "rule"], ["#segLevel", "level"]];
+function syncMode() {
+  for (const [id, key] of MODE_SEGS) document.querySelectorAll(id + " button").forEach(b => b.classList.toggle("on", b.dataset.v === modeDraft[key]));
+  const online = modeDraft.vs === "online", join = online && modeDraft.net === "join";
+  $("#netOpts").classList.toggle("off", !online);
+  $("#segNet").querySelectorAll("button").forEach(b => { b.disabled = !online; });
+  $("#joinCode").disabled = !join; $("#joinCode").placeholder = tr("m_code_ph");
+  if (!$("#joinCode").value && modeDraft.code) $("#joinCode").value = modeDraft.code;
+  $("#netNote").textContent = tr(join ? "m_net_join" : "m_net_create");
+  $("#ruleOpts").classList.toggle("off", join);
+  $("#segRule").querySelectorAll("button").forEach(b => { b.disabled = join; });
+  $("#ruleNote").textContent = join ? tr("rulen_join") : tr("rulen_" + modeDraft.rule);
+  $("#levelOpts").classList.toggle("off", online);
+  $("#segLevel").querySelectorAll("button").forEach(b => { b.disabled = online; });
+  $("#levelNote").textContent = tr("lvn_" + modeDraft.level);
+  $("#modeStart").textContent = online ? tr(join ? "m_join" : "m_create") : phase === "place" || phase === "battle" ? tr("m_forfeit") : tr("m_start");
+  document.querySelectorAll("#mMode .off, #mMode .tb-off").forEach(e => e.classList.toggle("tb-off", e.classList.contains("off")));
+}
+const started = () => phase !== "idle";
+function openMode() {
+  modeDraft = clone(PREFS); modeDraft.net = MODE.net || "create"; modeDraft.code = "";
+  syncMode();
+  $("#modeCancel").textContent = started() || (window.TB && TB.showStart) ? tr("cancel") : tr("m_back");
+  $("#mMode").hidden = false;
+}
+let returnToMode = true;
+function openRules() { $("#mRules").hidden = false; }
+function buildRulesFleet() {
+  $("#rulesFleet").innerHTML = SHIPS.map(s => `<div><span class="fs">${shipSVG(s.id, true)}</span><b>${tr("sn_" + s.id)}</b><span class="l">${tr("t_len", s.len)}</span></div>`).join("");
+}
+function applyI18n() {
+  document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
+  document.querySelectorAll("[data-i18n]").forEach(e => { e.innerHTML = tr(e.dataset.i18n); });
+  buildRulesFleet();
+}
+function setLang(l) {
+  LANG = l; try { localStorage.setItem("lang", l); } catch (e) {}
+  if (window.TB) TB.setLang(l);
+  applyI18n(); if (modeDraft && !$("#mMode").hidden) syncMode();
+  render();
+}
+if (window.TB) TB.onLang(l => { if (l !== LANG) setLang(l); });
+
+/* ---------- SỰ KIỆN ---------- */
+for (const [id, key] of MODE_SEGS)
+  document.querySelectorAll(id + " button").forEach(b => b.addEventListener("click", () => {
+    modeDraft[key] = b.dataset.v; syncMode();
+    if (modeDraft.vs === "online" && modeDraft.net === "join" && (key === "net" || key === "vs")) $("#joinCode").focus();
+  }));
+$("#joinCode").addEventListener("input", e => { const v = normCode(e.target.value); if (e.target.value !== v) e.target.value = v; });
+$("#joinCode").addEventListener("keydown", e => { if (e.key === "Enter") $("#modeStart").click(); });
+$("#netCancel").addEventListener("click", () => { netClose(true); $("#mNet").hidden = true; if (!started()) openMode(); });
+$("#netCopy").addEventListener("click", () => {
+  const inp = $("#netLink"), btn = $("#netCopy");
+  const done = () => { btn.textContent = tr("n_copied"); setTimeout(() => { btn.textContent = tr("n_copy"); }, 1500); };
+  const legacy = () => { inp.select(); try { document.execCommand("copy"); done(); } catch (e) {} };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, legacy); else legacy();
+});
+window.addEventListener("pagehide", () => { if (netOpen()) try { NET.conn.send({ t: "bye" }); } catch (e) {} });
+$("#modeCancel").addEventListener("click", () => {
+  $("#mMode").hidden = true;
+  if (!started()) { if (window.TB && TB.showStart) TB.showStart(); else { returnToMode = true; openRules(); } }
+});
+$("#modeStart").addEventListener("click", () => {
+  for (const k of ["vs", "rule", "level"]) if (!(modeDraft.vs === "online" && modeDraft.net === "join" && k === "rule")) PREFS[k] = modeDraft[k];
+  savePrefs();
+  if (modeDraft.vs === "online") {
+    if (modeDraft.net === "join") {
+      modeDraft.code = normCode($("#joinCode").value);
+      if (modeDraft.code.length !== CODE_LEN) { $("#netNote").textContent = tr("n_err_code"); $("#joinCode").focus(); return; }
+    }
+    return startOnline();
+  }
+  netClose(true);
+  MODE = clone(modeDraft); $("#mMode").hidden = true; newGame(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (!$("#mNet").hidden) $("#netCancel").click();
+  else if (!$("#mRules").hidden) $("#rulesOk").click();
+  else if (!$("#mMode").hidden) { if (started()) $("#mMode").hidden = true; }
+  else if (AIM >= 0) { AIM = -1; renderMain(); renderStatus(); }
+});
+$("#btnNew").addEventListener("click", () => {
+  if (!isBot() && netOpen() && phase === "over") { overDismissed = false; return renderOver(); }
+  openMode();
+});
+$("#btnRandom").addEventListener("click", () => { if (phase !== "place" || ready.me) return; placed = randomFleet(); sfx("place"); render(); });
+$("#btnClear").addEventListener("click", () => { if (phase !== "place" || ready.me) return; placed = []; render(); });
+$("#goReady").addEventListener("click", readyClick);
+$("#goNew").addEventListener("click", () => { if (!isBot() && netOpen()) return requestRematch(); openMode(); });
+$("#goView").addEventListener("click", () => { overDismissed = true; renderOver(); });
+$("#btnRules").addEventListener("click", () => { returnToMode = false; openRules(); });
+$("#rulesOk").addEventListener("click", () => { $("#mRules").hidden = true; if (returnToMode) { returnToMode = false; openMode(); } });
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("mousedown", e => {
+  if (e.target !== m || m.id === "mNet" || (m.id === "mMode" && !started())) return;
+  if (m.id === "mRules") return $("#rulesOk").click();
+  m.hidden = true;
+}));
+window.addEventListener("resize", fit);
+
+/* ---------- KHỞI ĐỘNG ---------- */
+(function init() {
+  fit(); applyI18n(); newGame(true);
+  if (window.TB && TB.onUser) TB.onUser(() => { if (netOpen()) netSend({ t: "who", ...meInfo() }); renderPanels(); });
+  const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
+  if (room.length === CODE_LEN) {
+    try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
+    modeDraft = { ...clone(PREFS), vs: "online", net: "join", code: room };
+    startOnline();
+  } else if (window.TB && TB.mountStart) { returnToMode = false; TB.mountStart({ onPlay: openMode, onRules: () => { returnToMode = false; openRules(); } }); }
+  else openRules();
+  if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mNet": "#netCancel", "#gameover": "#goView" });
+  window.game = {   // tiện debug ở console
+    get mode() { return MODE; },
+    get state() { return { phase, turn, over, placed, DEF, K, BOTDEF, BK, LOG, ready, pending }; },
+    fire, startBattle, readyClick, rotateShip, aiPick, receive, newGame,
+  };
+})();
+</script>
+</body>
+</html>
