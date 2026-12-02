@@ -85,8 +85,9 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .fr svg{fill:currentColor}
 .bk{transform:rotateY(180deg);box-shadow:0 3px 8px rgba(0,0,0,.25);
   background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cdefs%3E%3Cpattern id='p' width='7' height='7' patternUnits='userSpaceOnUse'%3E%3Crect width='7' height='7' fill='%236a3fb5'/%3E%3Cpath d='M3.5 0 7 3.5 3.5 7 0 3.5Z' fill='none' stroke='%23fff' stroke-width='.7'/%3E%3Ccircle cx='3.5' cy='3.5' r='1' fill='%23fff'/%3E%3Ccircle cx='0' cy='0' r='.8' fill='%23fff'/%3E%3Ccircle cx='7' cy='0' r='.8' fill='%23fff'/%3E%3Ccircle cx='0' cy='7' r='.8' fill='%23fff'/%3E%3Ccircle cx='7' cy='7' r='.8' fill='%23fff'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='8' y='8' width='84' height='124' rx='2.5' fill='%236a3fb5'/%3E%3Crect x='11' y='11' width='78' height='118' fill='url(%23p)'/%3E%3Crect x='11' y='11' width='78' height='118' fill='none' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M50 40 80 70 50 100 20 70Z' fill='%236a3fb5' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M50 46 74 70 50 94 26 70Z' fill='none' stroke='%23fff' stroke-width='.8'/%3E%3Cpath d='M50 49v-3M50 91v3M29 70h-3M71 70h3' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M50 70L50.00 57.50M50 70L52.87 63.07M50 70L58.84 61.16M50 70L56.93 67.13M50 70L62.50 70.00M50 70L56.93 72.87M50 70L58.84 78.84M50 70L52.87 76.93M50 70L50.00 82.50M50 70L47.13 76.93M50 70L41.16 78.84M50 70L43.07 72.87M50 70L37.50 70.00M50 70L43.07 67.13M50 70L41.16 61.16M50 70L47.13 63.07' stroke='%23fff' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='70' r='3.2' fill='%236a3fb5' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E") center/100% 100% no-repeat;border:1px solid #c9cde0}
-.pc.deal{animation:dealin .38s cubic-bezier(.2,.9,.3,1.2) backwards}
-@keyframes dealin{from{transform:translateY(-26px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.pc.deal{animation:dealfly 520ms cubic-bezier(.2,.8,.3,1) backwards}   /* mỗi lá bay từ giữa bàn về chỗ, trễ riêng từng lá (buildTable) */
+@keyframes dealfly{0%{transform:translate(var(--dx,0),var(--dy,-26px)) scale(.55) rotate(-10deg);opacity:0}8%{opacity:1}100%{transform:none;opacity:1}}
+#grid.idle .pc,#comm.idle .pc{visibility:hidden}   /* chưa bắt đầu ván: chỗ trống, chưa có lá nào */
 .pc.can{cursor:pointer}
 .pc.can:hover{transform:translateY(-5px)}
 .pc.can:hover .bk{box-shadow:0 0 0 3px var(--gold),0 8px 14px rgba(0,0,0,.3)}
@@ -621,13 +622,25 @@ function tone(freq, start, dur, type = "sine", vol = .18) {
   g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + .01); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
   o.start(start); o.stop(start + dur + .02);
 }
+if (AC && window.TB && TB.preloadSfx) TB.preloadSfx(AC, ["hit"]);   // tiếng lá bài dạng file (assets/sfx), chưa nạp xong thì dùng tiếng tổng hợp
+function noise(start, dur, freq, vol) {   // tiếng lá bài trượt (cùng bộ tiếng chia bài với Tiến Lên)
+  const len = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.1; g.gain.value = vol;
+  src.buffer = buf; src.connect(f); f.connect(g); g.connect(AC.destination); src.start(start);
+}
+function dealSound(n, step) {   // mỗi lá chia một tiếng, đúng lúc lá rời giữa bàn
+  if (!AC) return;
+  try { if (AC.state !== "running") AC.resume().catch(() => {}); const t = AC.currentTime + .01; for (let k = 0; k < n; k++) { const at = t + (150 + k * step) / 1000; noise(at, .07, 2600 + Math.random() * 900, .3); noise(at + .045, .05, 4200, .12); } } catch (e) {}
+}
 function sfx(name) {
   if (!AC) return;
   try {
     if (AC.state !== "running") AC.resume().catch(() => {});
     const t = AC.currentTime + .01;
-    if (name === "deal") for (let i = 0; i < 6; i++) tone(900 + i * 40, t + i * .06, .04, "triangle", .06);
-    else if (name === "flip") { tone(420, t, .07, "triangle", .14); tone(640, t + .04, .07, "sine", .08); }
+    if (name === "deal") for (let i = 0; i < 6; i++) tone(900 + i * 40, t + i * .06, .04, "triangle", .06);   // chia bài: giữ tiếng cũ (chủ game yêu cầu 2/12/2026)
+    else if (name === "flip") { if (!(window.TB && TB.playSfx && TB.playSfx(AC, "hit", t))) { tone(420, t, .07, "triangle", .14); tone(640, t + .04, .07, "sine", .08); } }
     else if (name === "pick") { tone(560, t, .08, "triangle", .2); tone(840, t + .05, .1, "sine", .1); }
     else if (name === "reveal") [392, 523, 659].forEach((f, i) => tone(f, t + i * .07, .14, "triangle", .12));
     else if (name === "round") [660, 880].forEach((f, i) => tone(f, t + i * .09, .18, "triangle", .16));
@@ -642,7 +655,8 @@ function sfx(name) {
 /* ---------- CHẾ ĐỘ, CÀI ĐẶT ---------- */
 const MEMO_MS = 30000;   // bản gốc 20 giây, chủ game đổi thành 30
 const PICK_MS = 30000;
-const INTRO_MS = 1100;   // chia bài (úp) trước khi lật ngửa cho nhớ
+const DEAL_STEP = 72, DEAL_FLY = 520;   // chia từng lá (cùng nhịp Tiến Lên): 3 lá chung rồi 16 lá, xong mới lật ngửa
+const INTRO_MS = 150 + 18 * DEAL_STEP + DEAL_FLY + 150;   // chia bài (úp) trước khi lật ngửa cho nhớ
 const NEXT_MS = 8000;    // online: chủ phòng tự sang ván sau chừng này
 const TARGET = 2;        // chạm 2 (chủ game chọn)
 const PRACTICE_DEALS = 10;
@@ -679,7 +693,7 @@ function startDeal(d) {
   Object.assign(G, { d, grid: dc.grid, comm: dc.comm, phase: "intro", left: INTRO_MS, picks: [[], []], res: null, auto: false, pickT: 0, best: null });
   G.ai = MODE.vs === "bot" ? { bel: aiMemory(G.grid, G.comm, MODE.level), at: [2200 + Math.random() * 5500, 0] } : null;
   if (G.ai) G.ai.at[1] = G.ai.at[0] + 1200 + Math.random() * 2600;
-  buildTable(); sfx("deal"); render();
+  buildTable(); dealSound(19, DEAL_STEP); render();
 }
 function enterPick() {
   if (!G || (G.phase !== "memo" && G.phase !== "intro")) return;
@@ -954,13 +968,21 @@ let gridEls = [], commEls = [];
 function cardHTML(c, k, i) {
   const s = c >= 0 ? suitOf(c) : 0;
   const fr = c >= 0 ? `<div class="fr s${s}"><b class="rk">${RN(rankOf(c))}</b><svg class="sm"><use href="#su${s}"/></svg><svg class="bg"><use href="#su${s}"/></svg></div>` : `<div class="fr"></div>`;
-  return `<div class="pc down deal" data-k="${k}" data-i="${i}" style="animation-delay:${(k === "g" ? 3 + i : i) * 28}ms"><div class="in">${fr}<div class="bk"></div></div><i class="tg t0"></i><i class="tg t1"></i></div>`;
+  return `<div class="pc down deal" data-k="${k}" data-i="${i}"><div class="in">${fr}<div class="bk"></div></div><i class="tg t0"></i><i class="tg t1"></i></div>`;
 }
 function buildTable() {
   const grid = G ? G.grid : Array(16).fill(-1), comm = G ? G.comm : [-1, -1, -1];
   $("#comm").innerHTML = `<div class="clab"></div>` + comm.map((c, i) => cardHTML(c, "c", i)).join("");
   $("#grid").innerHTML = grid.map((c, i) => cardHTML(c, "g", i)).join("");
+  $("#grid").classList.toggle("idle", !G); $("#comm").classList.toggle("idle", !G);
   gridEls = [...$("#grid").children]; commEls = [...$("#comm").querySelectorAll(".pc")];
+  // lá bay từ giữa vùng 16 lá: lần lượt 3 lá chung rồi 16 lá theo hàng
+  const gb = $("#grid").getBoundingClientRect(), cx = gb.left + gb.width / 2, cy = gb.top + gb.height / 2;
+  [...commEls, ...gridEls].forEach((e, n) => {
+    const r = e.getBoundingClientRect();
+    e.style.setProperty("--dx", Math.round(cx - (r.left + r.width / 2)) + "px"); e.style.setProperty("--dy", Math.round(cy - (r.top + r.height / 2)) + "px");
+    e.style.animationDelay = (150 + n * DEAL_STEP) + "ms";
+  });
 }
 const myTurn = () => G && G.phase === "pick" && !G.over && G.picks[ME()].length < 2;
 function renderTable() {

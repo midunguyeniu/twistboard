@@ -55,10 +55,10 @@ html[data-theme="dark"] .sb li.me{background:var(--tb-tint)}
 #log li.chop{background:rgba(229,69,59,.14)}
 
 /* ---------- BÀN ---------- */
-#board{position:relative;width:100%;height:var(--bh);border-radius:16px;background:radial-gradient(120% 100% at 50% 0%,var(--felt),var(--felt2));box-shadow:0 14px 34px rgba(20,30,60,.22);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;color:#fff}
+#board{position:relative;isolation:isolate;width:100%;height:var(--bh);border-radius:16px;background:radial-gradient(120% 100% at 50% 0%,var(--felt),var(--felt2));box-shadow:0 14px 34px rgba(20,30,60,.22);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;color:#fff}
 html[data-theme="dark"] #board{box-shadow:0 14px 34px rgba(0,0,0,.5)}
 .pc{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.08);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .24s ease-out,opacity .2s;cursor:pointer;will-change:transform}
-.pc img{width:100%;height:100%;display:block;border-radius:inherit;pointer-events:none;-webkit-user-drag:none}
+.pc img{width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;pointer-events:none;-webkit-user-drag:none}
 .pc.noanim{transition:none!important}
 .pc.off{opacity:0;pointer-events:none}
 .pc.sf-on img{display:none}
@@ -69,8 +69,9 @@ body.portrait .pc img{display:none}
 .sf .rk{position:absolute;left:7%;top:3%;font-size:calc(var(--cw)*.42);font-weight:800;letter-spacing:-.06em;line-height:1}
 .sf .pp{position:absolute;right:8%;top:5%;font-size:calc(var(--cw)*.34);line-height:1}
 .sf .bg{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:calc(var(--cw)*.72);line-height:1}
-.sf .art{position:absolute;left:14%;right:14%;bottom:7%;height:46%;background-size:210% auto;background-position:50% 50%;background-repeat:no-repeat}
+.sf .art{position:absolute;left:24.7%;right:24.7%;bottom:7%;height:66%;background-size:147% 122%;background-position:46.9% 55.6%;background-repeat:no-repeat}   /* J/Q/K điện thoại: khung hình người cắt từ bộ bài mới (cards/<id>.webp) */
 .pc.mine{cursor:pointer}
+.pc.dim{filter:brightness(.7);transition:transform .24s ease-out,opacity .2s,filter .25s}   /* mình đã bỏ vòng: bài trên tay tối nhẹ */
 .pc.sel{box-shadow:0 0 0 3px #ffb02e,0 6px 14px rgba(0,0,0,.45)}
 .pc.hint{animation:hintp .8s ease-in-out infinite}
 @keyframes hintp{50%{filter:brightness(1.2)}}
@@ -83,10 +84,18 @@ body.portrait .pc img{display:none}
 .seat .tag{font-size:11.5px;font-weight:900;padding:1px 9px;border-radius:999px;background:rgba(0,0,0,.4)}
 .seat .tag.pass{background:#6b7280}.seat .tag.done{background:#2e8b4a}.seat .tag.last{background:#d33c32}
 .seat.off{opacity:.55}
+.seat.pass .who,.seat.pass .ofan,#meBox.pass .av,#meBox.pass .nmtag{filter:brightness(.42);transition:filter .25s}   /* bỏ vòng: tối hẳn, chỉ chừa nhãn "Bỏ lượt" sáng bình thường */
 .ofan{display:flex;position:relative;align-items:center}
 .ofan.col{flex-direction:column}
-.ob{flex:none;width:var(--sw);height:var(--sh);border-radius:5px;background:#fff;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.4);position:relative}
-.ob::before{content:"";position:absolute;inset:2px;border-radius:3px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.2) 0 3px,transparent 3px 6px),linear-gradient(160deg,#4a8dff,#2a4fc4)}
+.ob{flex:none;width:var(--sw);height:var(--sh);border-radius:5px;background:#fff url(back.webp) center/100% 100% no-repeat;border:3px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.4);position:relative}
+@keyframes dealob{from{opacity:0}to{opacity:1}}
+.ofan.dealin .ob{animation:dealob .01s linear both;animation-delay:calc(var(--dl)*1ms)}
+.pc.dback::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff url(back.webp) center/100% 100%;border:calc(var(--cw)*.075) solid #fff;box-sizing:border-box;animation:dbackout .01s linear forwards;animation-delay:calc(var(--dl)*1ms + 125ms)}   /* mặt sau biến mất đúng lúc lá lật ngang tới giữa */
+.pc.dback{animation:dflipc .25s ease-in-out forwards;animation-delay:calc(var(--dl)*1ms)}   /* vừa lên tay: lật lá bài lại */
+@keyframes dflipc{0%{transform:var(--t) scaleX(1)}50%{transform:var(--t) scaleX(0)}100%{transform:var(--t) scaleX(1)}}   /* --t = vị trí hiện tại của lá: lật tại chỗ (thuộc tính scale riêng sẽ co về mép trái bàn vì mọi lá đặt ở 0,0) */
+@keyframes dbackout{to{opacity:0}}
+.ofan.dealin .cnt{animation:dealob .2s linear both;animation-delay:calc(var(--dlc)*1ms)}
+.dfly{position:absolute;left:0;top:0;z-index:40;pointer-events:none;transition:transform .52s ease-out}
 .ofan:not(.col) .ob+.ob{margin-left:calc(var(--sw)*-.62)}
 .ofan.col .ob+.ob{margin-top:calc(var(--sh)*-.8)}
 .cnt{position:absolute;right:-6px;bottom:-6px;min-width:22px;height:22px;border-radius:999px;background:#ff8c00;color:#fff;font-weight:900;font-size:12.5px;display:grid;place-items:center;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
@@ -104,11 +113,11 @@ body.portrait .pc img{display:none}
 .cb.go{background:#2e9c57}.cb.go:hover{background:#38b366}
 .cb:disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
 .cb.tool{background:rgba(0,0,0,.32);min-width:0;padding:11px 15px;font-size:14px}
-#meBox{display:flex;flex-direction:column;align-items:center;gap:3px}
+#meBox{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
 #meBox .av{--av:46px}
 #meBox.turn .av{border-radius:50%;box-shadow:0 0 0 3px #ffb02e,0 0 0 7px rgba(255,176,46,.28)}
 #meBox .nmtag{background:#ffd24a;color:#3a2a00;font-weight:900;font-size:12.5px;border-radius:999px;padding:1px 11px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#meBox .tag{font-size:11.5px;font-weight:900;padding:1px 9px;border-radius:999px;background:rgba(0,0,0,.4)}
+#meBox .tag{white-space:nowrap;pointer-events:none;font-size:11.5px;font-weight:900;padding:1px 9px;border-radius:999px;background:rgba(0,0,0,.4)}   /* nổi phía trên avatar: không làm hàng nút xê dịch khi thắng/thua hay bỏ lượt */
 #meBox .tag.pass{background:#6b7280}#meBox .tag.done{background:#2e8b4a}
 
 /* ---------- MODAL ---------- */
@@ -348,10 +357,12 @@ const I18N = {
     tg_pass: "Bỏ vòng", tg_out: "Hết bài", tg_last: "Bét", tg_1: "Nhất", tg_2: "Nhì", tg_3: "Ba", tg_4: "Bét",
     ty_s: "lá đơn {0}", ty_p: "đôi {0}", ty_t: "sám {0}", ty_q: "tứ quý {0}", ty_st: "sảnh {0}", ty_dt: "{0} đôi thông {1}",
     l_play: "{0} đánh {1}", l_pass: "{0} bỏ lượt", l_chop: "{0} chặt {1} của {2} (+{3})", l_round: "Hết vòng, {0} dẫn", l_out: "{0} hết bài, về hạng {1}",
-    l_away: "{0} mất kết nối, AI Bot chơi thay", l_back: "{0} đã quay lại", l_game: "Ván {0}", l_white: "{0} thắng trắng ({1})",
+    l_away: "{0} mất kết nối, AI Bot chơi thay", l_back: "{0} đã quay lại", l_game: "Ván {0}", l_white: "{0} thắng trắng vì có {1}",
     w_q3: "tứ quý 3", w_q2: "tứ quý heo", w_dragon: "sảnh rồng", w_pairs6: "6 đôi",
+    wr_q3: "tứ quý 3 (4 con 3)", wr_q2: "tứ quý heo (4 con 2)", wr_dragon: "sảnh rồng (đủ 12 lá liền từ 3 đến A)", wr_pairs6: "6 đôi",
+    o_white_why: "Vì có {0}.", p_dealing: "Đang chia bài…", t_white: "{0} · thắng trắng vì có {1}",
     o_win: "Bạn về nhất!", o_lose: "{0} về nhất", o_white_me: "Bạn thắng trắng!", o_white: "{0} thắng trắng", o_sub: "Ván {0}. Điểm ván này và điểm cộng dồn:",
-    o_view: "Xem bàn", o_again: "Ván tiếp", o_wait: "Chờ chủ phòng mở ván tiếp.", o_new_scores: "Ván mới tính điểm lại từ đầu.",
+    o_view: "Xem bàn", o_again: "Ván tiếp", o_wait: "Chờ chủ phòng mở ván tiếp.", o_auto: "Tự sang ván tiếp sau {0}s.", o_new_scores: "Ván mới tính điểm lại từ đầu.",
     w_rank: "hạng", w_chop: "chặt heo", w_rot: "thối heo", w_white: "thắng trắng",
     r_intro: "Mỗi người 13 lá, đánh hết bài trước là thắng. 2 đến 4 người chơi.",
     r_h_order: "Thứ tự lá bài", r_order: "Từ nhỏ tới lớn: 3 4 5 6 7 8 9 10 J Q K A 2. Lá 2 gọi là heo, lớn nhất.",
@@ -412,10 +423,12 @@ const I18N = {
     tg_pass: "Passed", tg_out: "Out", tg_last: "Last", tg_1: "1st", tg_2: "2nd", tg_3: "3rd", tg_4: "Last",
     ty_s: "single {0}", ty_p: "pair of {0}", ty_t: "triple {0}", ty_q: "four of a kind {0}", ty_st: "run {0}", ty_dt: "{0} pairs run {1}",
     l_play: "{0} played {1}", l_pass: "{0} passed", l_chop: "{0} chopped {1} from {2} (+{3})", l_round: "Round over, {0} leads", l_out: "{0} is out, rank {1}",
-    l_away: "{0} disconnected, an AI Bot took over", l_back: "{0} came back", l_game: "Game {0}", l_white: "{0} won outright ({1})",
+    l_away: "{0} disconnected, an AI Bot took over", l_back: "{0} came back", l_game: "Game {0}", l_white: "{0} won outright with {1}",
     w_q3: "four 3s", w_q2: "four 2s", w_dragon: "dragon run", w_pairs6: "6 pairs",
+    wr_q3: "four 3s (four of a kind)", wr_q2: "four 2s (four of a kind)", wr_dragon: "a dragon run (all 12 ranks from 3 to A)", wr_pairs6: "6 pairs",
+    o_white_why: "Reason: {0}.", p_dealing: "Dealing…", t_white: "{0} · outright win with {1}",
     o_win: "You finished first!", o_lose: "{0} finished first", o_white_me: "You win outright!", o_white: "{0} wins outright", o_sub: "Game {0}. Points this game and running total:",
-    o_view: "View table", o_again: "Next game", o_wait: "Waiting for the host to start the next game.", o_new_scores: "A new game restarts the scores.",
+    o_view: "View table", o_again: "Next game", o_wait: "Waiting for the host to start the next game.", o_auto: "Next game starts in {0}s.", o_new_scores: "A new game restarts the scores.",
     w_rank: "rank", w_chop: "chops", w_rot: "stuck 2s", w_white: "outright win",
     r_intro: "Everyone gets 13 cards, and the first to play them all wins. 2 to 4 players.",
     r_h_order: "Card order", r_order: "Low to high: 3 4 5 6 7 8 9 10 J Q K A 2. The 2 (called a pig) is the highest.",
@@ -454,6 +467,7 @@ const tr = (k, ...a) => String(I18N[LANG][k] ?? I18N.vi[k] ?? k).replace(/\{(\d)
 /* ---------- ÂM THANH (tổng hợp, không có file) ---------- */
 let AC = null;
 try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+if (AC && window.TB && TB.preloadSfx) TB.preloadSfx(AC, ["place"]);   // tiếng lá bài dạng file (assets/sfx), chưa nạp xong thì dùng tiếng tổng hợp
 const wakeAC = () => { if (AC && AC.state !== "running") AC.resume().catch(() => {}); };
 for (const ev of ["pointerdown", "keydown", "touchstart"]) addEventListener(ev, wakeAC, { passive: true });
 function tone(freq, start, dur, type = "sine", vol = .16) {
@@ -461,6 +475,17 @@ function tone(freq, start, dur, type = "sine", vol = .16) {
   o.type = type; o.frequency.value = freq; o.connect(g); g.connect(AC.destination);
   g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + .01); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
   o.start(start); o.stop(start + dur + .02);
+}
+function noise(start, dur, freq, vol) {   // tiếng lá bài trượt (cùng bộ tiếng với game poker)
+  const len = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.1; g.gain.value = vol;
+  src.buffer = buf; src.connect(f); f.connect(g); g.connect(AC.destination); src.start(start);
+}
+function dealSound(n) {   // mỗi lá chia một tiếng, đúng lúc lá rời giữa bàn
+  if (!AC) return;
+  try { wakeAC(); const t = AC.currentTime + .01; for (let k = 0; k < n * 13; k++) { const at = t + (150 + k * DEAL_STEP) / 1000; noise(at, .07, 2600 + Math.random() * 900, .3); noise(at + .045, .05, 4200, .12); } } catch (e) {}
 }
 let lastSfx = {};
 function sfx(name, delay = 0) {
@@ -471,7 +496,7 @@ function sfx(name, delay = 0) {
   try {
     wakeAC(); const t = AC.currentTime + .01 + delay / 1000;
     if (name === "tick") tone(1500, t, .035, "triangle", .07);
-    else if (name === "play") { tone(300, t, .07, "triangle", .14); tone(220, t + .03, .08, "triangle", .1); }
+    else if (name === "play") { if (!(window.TB && TB.playSfx && TB.playSfx(AC, "place", t))) { tone(300, t, .07, "triangle", .14); tone(220, t + .03, .08, "triangle", .1); } }
     else if (name === "pass") tone(260, t, .1, "sine", .08);
     else if (name === "chop") { tone(160, t, .18, "sawtooth", .12); tone(110, t + .06, .22, "square", .1); }
     else if (name === "turn") { tone(660, t, .12, "triangle", .14); tone(880, t + .1, .16, "triangle", .14); }
@@ -535,7 +560,7 @@ function viewFor(me) {
     table: T.table ? { cards: T.table.combo.cards.slice(), by: T.table.by } : null,
     passed: T.passed.slice(), done: T.done.slice(), out: T.out.slice(), turn: T.turn, over: T.over, must: T.must,
     scores: T.scores.slice(), starter: T.starter, last: T.last ? Object.assign({}, T.last) : null,
-    result: T.over && T.result ? { order: T.result.order, delta: T.result.delta, why: T.result.why, white: T.result.white } : null,
+    result: T.over && T.result ? { order: T.result.order, delta: T.result.delta, why: T.result.why, white: T.result.white ? Object.assign({}, T.result.white, { cards: T.hands[T.result.white.seat].slice() }) : null } : null,
     log: HOST.log.slice(-60),
     // sau ván: lộ bài còn lại của mọi người
     reveal: T.over ? T.hands.map(h => h.slice()) : null,
@@ -558,10 +583,11 @@ function hostUpdate() {
   scheduleBots();
   if (MODE.kind === "online") broadcast();
 }
+const dealMs = n => 150 + (12 * n + n - 1) * DEAL_STEP + DEAL_FLY + 450 + 400;   // thời gian chia bài; máy chưa đánh trước khi chia xong
 function setDeadline() {
   let key = "";
   if (MODE.kind === "online" && !T.over) key = T.game + ":" + T.seq + ":" + T.turn;
-  if (key !== HOST.dlKey) { HOST.dlKey = key; HOST.deadline = key ? performance.now() + TURN_SECS * 1000 : 0; HOST.total = TURN_SECS; }
+  if (key !== HOST.dlKey) { HOST.dlKey = key; HOST.deadline = key ? performance.now() + TURN_SECS * 1000 + Math.max(0, (HOST.dealUntil || 0) - performance.now()) : 0; HOST.total = TURN_SECS; }
 }
 function afterAction(s, what) {   // ghi nhật ký cho nước vừa đi
   const L = T.last; if (!L) return;
@@ -593,7 +619,7 @@ function scheduleBots() {
   const seq = T.seq, s = T.turn;
   if (botSeat(s)) {
     const hard = T.seats[s].level === "hard";
-    job(`b:${T.game}:${seq}:${s}`, 900 + Math.random() * 900 + (hard ? 200 : 0), () => { if (!T || T.over || T.turn !== s || T.seq !== seq) return; botAct(s); hostUpdate(); });
+    job(`b:${T.game}:${seq}:${s}`, 900 + Math.random() * 900 + (hard ? 200 : 0) + Math.max(0, (HOST.dealUntil || 0) - performance.now()), () => { if (!T || T.over || T.turn !== s || T.seq !== seq) return; botAct(s); hostUpdate(); });
   }
 }
 // hết giờ (chỉ online): người thật bị bỏ lượt, nếu đang dẫn vòng thì đánh bộ nhỏ nhất
@@ -612,10 +638,19 @@ function leaveAll() {
   overKey = ""; resetTable();
   for (const id of ["#mOver", "#mLobby", "#mNet"]) $(id).hidden = true;
 }
+/* chỉ để thử ở máy chủ game: mở trang với ?white=q2 (hoặc q3, dragon, pairs6, thêm &seat=0..3) thì ván nào cũng chia sẵn một tay thắng trắng */
+function forcedRnd(n) {
+  const q = new URLSearchParams(location.search), kind = q.get("white"), seat = q.get("seat");
+  if (!kind || !/^(localhost|127.0.0.1|)$/.test(location.hostname)) return null;
+  const mk = sd => { let a = sd >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  const seats = Array.from({ length: n }, () => ({ name: "x", kind: "bot", level: "easy" }));
+  for (let sd = 1 + Math.floor(Math.random() * 1000); sd < 400000; sd++) { const g = TL.newGame({ seats, rnd: mk(sd) }); if (g.white && g.white.kind === kind && (seat == null || g.white.seat === +seat)) return mk(sd); }
+  return null;
+}
 function newMatch(seatList) {
-  T = TL.newGame({ seats: seatList });
-  ME = 0; HOST.log = []; logT(T, "l_game", T.game);
-  if (T.white) logT(T, "l_white", T.white.seat, tr("w_" + T.white.kind));
+  T = TL.newGame({ seats: seatList, rnd: forcedRnd(seatList.length) || undefined });
+  ME = 0; HOST.log = []; logT(T, "l_game", T.game); HOST.dealUntil = performance.now() + dealMs(T.n);
+  if (T.white) logT(T, "l_white", T.white.seat, tr("wr_" + T.white.kind));
   hostUpdate();
 }
 function startBotGame() {
@@ -626,8 +661,8 @@ function startBotGame() {
 }
 function nextGameHost() {
   clearJobs(); $("#mOver").hidden = true; overKey = ""; SEL.clear();
-  TL.nextGame(T); logT(T, "l_game", T.game);
-  if (T.white) logT(T, "l_white", T.white.seat, tr("w_" + T.white.kind));
+  TL.nextGame(T); logT(T, "l_game", T.game); HOST.dealUntil = performance.now() + dealMs(T.n);
+  if (T.white) logT(T, "l_white", T.white.seat, tr("wr_" + T.white.kind));
   hostUpdate();
 }
 
@@ -879,10 +914,10 @@ function buildCards() {
   for (let id = 0; id < 52; id++) {
     const d = document.createElement("div");
     d.className = "pc off noanim"; d.dataset.id = id;
-    const im = document.createElement("img"); im.src = "../solitaire/cards/" + imgId(id) + ".webp"; im.alt = ""; im.draggable = false; d.appendChild(im);
+    const im = document.createElement("img"); im.src = "cards/" + id + ".webp";   /* mặt trước (chỉ máy tính; điện thoại dùng .sf) */ im.alt = ""; im.draggable = false; d.appendChild(im);
     const rk = TL.rk(id), glyph = SUITS[TL.su(id)] + "︎", sf = document.createElement("div");
     sf.className = "sf " + (TL.isRed(id) ? "r" : "b");
-    sf.innerHTML = `<b class="rk">${rankName(rk)}</b><i class="pp">${glyph}</i>` + (rk >= 8 && rk <= 10 ? `<span class="art" style="background-image:url(../solitaire/cards/${imgId(id)}.webp)"></span>` : `<i class="bg">${glyph}</i>`);
+    sf.innerHTML = `<b class="rk">${rankName(rk)}</b><i class="pp">${glyph}</i>` + `<i class="bg">${glyph}</i>`;
     d.appendChild(sf); board.appendChild(d); PC.push(d);
   }
 }
@@ -892,17 +927,19 @@ function layout() {
   const H = Math.max(PORTRAIT ? 420 : 400, vh - bt - 14);
   board.style.setProperty("--bh", H + "px");
   // ghế trên + bài giữa bàn + dòng nhắc + tay bài + hàng nút phải xếp vừa chiều cao: ch <= (H - 246) / 1.86
-  const cw = Math.round(Math.max(36, Math.min(PORTRAIT ? W / 6.4 : 104, ((H - (PORTRAIT ? 232 : 246)) / (PORTRAIT ? 1.75 : 1.86)) / 1.4208, (W - 40) / (PORTRAIT ? 6 : 8)))), ch = Math.round(cw * 1.4208);
+  const cw = Math.round(Math.max(36, Math.min(PORTRAIT ? W / 6.4 : 104, ((H - (PORTRAIT ? 252 : 266)) / (PORTRAIT ? 1.75 : 1.86)) / 1.4208, (W - 40) / (PORTRAIT ? 6 : 8)))), ch = Math.round(cw * 1.4208);
   const st = document.documentElement.style; st.setProperty("--cw", cw + "px"); st.setProperty("--ch", ch + "px");
   const n = V ? V.n : 4;
-  L = { W, H, cw, ch, n, ctlH: PORTRAIT ? 78 : 90 };
+  L = { W, H, cw, ch, n, ctlH: PORTRAIT ? 98 : 110 };
   const sw = Math.round(Math.max(18, Math.min(34, cw * .42))); board.style.setProperty("--sw", sw + "px"); board.style.setProperty("--sh", Math.round(sw * 1.42) + "px");
   // vị trí: tay mình sát đáy trên hàng nút; bàn giữa; ghế đối thủ quanh
   L.handY = H - L.ctlH - ch - (PORTRAIT ? 4 : 10);
   L.topY = PORTRAIT ? 6 : 10;
   L.chc = ch * (PORTRAIT ? .8 : .86);
-  L.centerY = Math.round(L.topY + 84 + 18 + L.chc / 2);
   L.promptY = L.handY - (PORTRAIT ? 40 : 34);
+  // bài đánh ra nằm giữa bàn: giữa khoảng từ dưới ghế trên tới dòng nhắc (chừa 22px cho dòng "đánh bởi" phía trên bài)
+  const tTop = L.topY + 84 + 18, tBot = L.promptY - 4;
+  L.centerY = Math.round(Math.max(tTop + L.chc / 2, (tTop + 22 + tBot) / 2));
   L.sideY = Math.max(8, Math.min(H * .3, L.handY - 14 - (34 + Math.round(sw * 1.42) * 3.4)));
 }
 const relOf = s => (s - ME + (V ? V.n : 4)) % (V ? V.n : 4);
@@ -922,6 +959,9 @@ let seatEls = [];
 let tblSig = "", lastTableKey = "";
 function resetTable() { tblSig = ""; lastTableKey = ""; PC.forEach(e => { e.classList.add("off", "noanim"); e.classList.remove("sel", "mine"); }); $$(".seat", board).forEach(e => e.remove()); }
 
+/* thắng trắng: chưa chia xong + chưa xếp bài xong thì chưa lộ kết quả ở đâu hết (dòng nhắc, điểm, nhật ký, nhãn hạng) */
+const whiteHidden = () => !!(V && V.over && V.result && V.result.white && (dealing || whiteWait));
+const isDone = s => V.done[s] && !whiteHidden();
 function renderSeats() {
   $$(".seat", board).forEach(e => e.remove());
   if (!V) return;
@@ -930,18 +970,35 @@ function renderSeats() {
     if (s === ME) continue;
     const slot = seatSlot(relOf(s), n), xy = slotXY(slot), col = slot !== "top";
     const el = document.createElement("div");
-    const cnt = V.counts[s], turn = V.turn === s && !V.over, passed = V.passed[s] && !V.done[s];
+    const cnt = V.counts[s], turn = V.turn === s && !V.over && !dealing && !whiteWait, passed = V.passed[s] && !isDone(s);
     const rankI = V.out.indexOf(s);
-    el.className = `seat ${slot}${turn ? " turn" : ""}${V.done[s] ? " off" : ""}`;
+    el.className = `seat ${slot}${turn ? " turn" : ""}${passed ? " pass" : ""}${isDone(s) ? " off" : ""}`;
     el.dataset.s = s;
     const backs = Math.min(cnt, 13);
     let tag = "";
-    if (V.done[s]) tag = `<span class="tag done">${tr("tg_" + (rankI + 1))}</span>`;
-    else if (passed) tag = `<span class="tag pass">${tr("tg_pass")}</span>`;
-    el.innerHTML = `<div class="who">${seatAv(s)}<b>${labelOf(s)}</b></div>${tag}<div class="ofan${col ? " col" : ""}">${'<i class="ob"></i>'.repeat(backs)}${cnt ? `<span class="cnt">${cnt}</span>` : ""}</div>`;
+    if (isDone(s)) tag = `<span class="tag done">${tr("tg_" + (rankI + 1))}</span>`;
+    el.innerHTML = `<div class="who">${seatAv(s)}<b>${labelOf(s)}</b></div>${tag}<div class="ofan${col ? " col" : ""}${dealSeats ? " dealin" : ""}" style="--dlc:${dealMs(V.n)}">${Array.from({ length: backs }, (_, i) => `<i class="ob" style="--dl:${dealDelay(relOf(s), i) + DEAL_FLY}"></i>`).join("")}${cnt ? `<span class="cnt">${cnt}</span>` : ""}</div>`;
     el.style.left = xy.x + "px"; el.style.top = xy.y + "px"; el.style.transform = "translate(-50%,0)";
     board.appendChild(el);
   }
+  if (dealSeats) dealFly();
+  dealSeats = false;
+}
+const DEAL_STEP = 72, DEAL_FLY = 520;
+let dealing = false, dealPerm = [];
+const dealDelay = (rel, j) => 150 + (j * (V ? V.n : 4) + rel) * DEAL_STEP;   // chia vòng tròn: mỗi người một lá rồi sang vòng sau
+function dealFly() {   // lá úp bay từ giữa bàn tới từng ghế đối thủ
+  const br = board.getBoundingClientRect();
+  $$(".dfly", board).forEach(e => e.remove());
+  $$(".seat", board).forEach(seat => {
+    const rel = relOf(+seat.dataset.s);
+    $$(".ob", seat).forEach((ob, j) => {
+      const r = ob.getBoundingClientRect(), c = document.createElement("i"); c.className = "ob dfly";
+      c.style.transform = `translate(${L.W / 2 - r.width / 2}px,${L.centerY - r.height / 2}px)`; c.style.visibility = "hidden"; board.appendChild(c); void c.offsetWidth;
+      c.style.transition = `transform .52s ease-out ${dealDelay(rel, j)}ms, visibility 0s linear ${dealDelay(rel, j)}ms`; c.style.visibility = "visible"; c.style.transform = `translate(${r.left - br.left}px,${r.top - br.top}px)`;
+      setTimeout(() => c.remove(), dealDelay(rel, j) + DEAL_FLY + 80);
+    });
+  });
 }
 function handOrder() {
   const h = V.mine.slice();
@@ -950,21 +1007,26 @@ function handOrder() {
 }
 function placeCard(id, x, y, rot, z, extra) {
   const el = PC[id]; el._x = x; el._y = y;
-  el.style.transform = `translate(${x}px,${y}px) rotate(${rot || 0}deg)`; el.style.zIndex = z;
+  if (el.classList.contains("off")) { el.classList.add("noanim"); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("noanim"))); }   // lá mới hiện thì đặt ngay, từ lần sau mới trượt
+  else el.classList.remove("noanim");
+  el.style.transform = `translate(${x}px,${y}px) rotate(${rot || 0}deg)`; el.style.setProperty("--t", el.style.transform); el.style.zIndex = z;
   el.classList.remove("off");
   return el;
 }
+let handHold = 0, handTimer = 0;
 function renderCards() {
   if (!V || !L) return;
-  const used = new Set();
+  const used = new Set(); let flyOut = false;
   // 1) bài trên bàn
-  const tb = V.table;
+  const wh = V.over && V.result && V.result.white && !dealing && !whiteWait ? V.result.white : null;   // thắng trắng: hạ cả 13 lá xuống bàn
+  const tb = V.table || (wh && wh.cards ? { cards: wh.cards, by: wh.seat } : null);
   const tkey = tb ? tb.cards.join(",") + "@" + tb.by + "#" + V.game : "";
   if (tb) {
     const n = tb.cards.length, cw = L.cw * (PORTRAIT ? .8 : .86), ch = L.ch * (PORTRAIT ? .8 : .86);
     const step = Math.min(cw * .5, Math.max(12, (L.W * (PORTRAIT ? .86 : .62) - cw) / Math.max(1, n - 1)));
     const total = step * (n - 1) + cw, x0 = L.W / 2 - total / 2, y = L.centerY - ch / 2 + 6;
     const fresh = tkey !== lastTableKey;
+    if (fresh && tb.by === ME) { flyOut = true; handHold = Date.now() + 260; }   // bài mình đánh bay ra trước, tay bài thu gọn sau
     tb.cards.slice().sort((a, b) => a - b).forEach((id, i) => {
       const el = PC[id]; used.add(id);
       el.style.width = cw + "px"; el.style.height = ch + "px";
@@ -972,12 +1034,17 @@ function renderCards() {
         const slot = seatSlot(relOf(tb.by), V.n), xy = slotXY(slot);
         el.classList.add("noanim"); placeCard(id, xy.x - cw / 2, xy.y, 0, 20 + i); void el.offsetWidth; el.classList.remove("noanim");
       }
-      placeCard(id, x0 + i * step, y, (i - (n - 1) / 2) * 1.2, 20 + i).classList.remove("sel", "mine");
+      placeCard(id, x0 + i * step, y, (i - (n - 1) / 2) * 1.2, (tb.by === ME ? 60 : 20) + i).classList.remove("sel", "mine", "dim");
     });
     if (fresh) lastTableKey = tkey;
   } else lastTableKey = "";
-  // 2) bài của mình
-  const hand = handOrder(), nn = hand.length;
+  // 2) bài của mình (đang bay ra thì chờ bay xong mới thu gọn)
+  const wait = handHold - Date.now();
+  if (wait > 0) {
+    hold: { PC.forEach((el, id) => { if (!used.has(id) && !V.mine.includes(id)) { el.classList.add("off"); el.classList.remove("sel", "mine", "dim"); } });
+      V.mine.forEach(id => used.add(id)); clearTimeout(handTimer); handTimer = setTimeout(renderCards, wait + 10); return; }
+  }
+  const hand = (dealing ? dealPerm.filter(id => V.mine.includes(id)) : handOrder()).filter(id => !used.has(id)), nn = hand.length;
   const step = Math.min(L.cw * (PORTRAIT ? .52 : .6), nn > 1 ? (L.W - L.cw - (PORTRAIT ? 12 : 60)) / (nn - 1) : 0);
   const total = step * (nn - 1) + L.cw, x0 = L.W / 2 - total / 2;
   const arc = PORTRAIT ? .9 : 1.7, drop = PORTRAIT ? .35 : .85, lift = PORTRAIT ? 14 : 22;
@@ -986,21 +1053,28 @@ function renderCards() {
     el.style.width = L.cw + "px"; el.style.height = L.ch + "px";
     const d = i - (nn - 1) / 2, sel = SEL.has(id);
     const y = L.handY + d * d * drop - (sel ? lift : 0);
+    if (dealHand) {   // chia bài: lá bay từ giữa bàn về tay, lần lượt từng lá
+      el.classList.add("noanim"); el.style.transitionDelay = "0s"; el.style.visibility = "hidden";
+      placeCard(id, L.W / 2 - L.cw / 2, L.centerY - L.ch / 2, 0, 30 + i); el.style.transform += " scale(.5)"; el.classList.add("noanim"); void el.offsetWidth;
+      // --dl = lúc lá hạ cánh + 20ms: lật sau khi đã nằm yên, tại đúng chỗ nó đáp xuống
+      el.classList.remove("noanim"); el.style.transition = `transform .5s ease-out ${dealDelay(0, i)}ms, visibility 0s linear ${dealDelay(0, i)}ms`; el.style.visibility = "visible"; el.style.setProperty("--dl", dealDelay(0, i) + DEAL_FLY); el.classList.remove("dback"); void el.offsetWidth; el.classList.add("dback");
+    }
     placeCard(id, x0 + i * step, y, d * arc, 30 + i);
-    el.classList.toggle("sel", sel); el.classList.add("mine");
+    el.classList.toggle("sel", sel); el.classList.add("mine"); el.classList.toggle("dim", !!V.passed[ME] && !isDone(ME) && !V.over);
   });
+  dealHand = false;
   // 3) ván kết thúc: lộ bài còn lại của người khác ở chỗ ghế (chỉ hiện số lá, không lật): bỏ qua
-  PC.forEach((el, id) => { if (!used.has(id)) { el.classList.add("off"); el.classList.remove("sel", "mine"); } });
+  PC.forEach((el, id) => { if (!used.has(id)) { el.classList.add("off"); el.classList.remove("sel", "mine", "dim"); } });
 }
 function renderControls() {
-  const myTurn = !!V && !V.over && V.turn === ME && !PENDING;
+  const myTurn = !!V && !V.over && V.turn === ME && !PENDING && !dealing && !whiteWait;
   const cards = [...SEL];
   $("#bGo").disabled = !(myTurn && playable(cards));
   $("#bPass").disabled = !(myTurn && V.table);
   if (V) {
-    const tagTxt = V.done[ME] ? tr("tg_" + (V.out.indexOf(ME) + 1)) : V.passed[ME] ? tr("tg_pass") : "";
-    $("#meBox").className = V.turn === ME && !V.over ? "turn" : "";
-    $("#meBox").innerHTML = `${avHTML(V.seats[ME].av, false)}<span class="nmtag">${escH(V.seats[ME].name)}</span>${tagTxt ? `<span class="tag ${V.done[ME] ? "done" : "pass"}">${tagTxt}</span>` : ""}`;
+    const tagTxt = isDone(ME) ? tr("tg_" + (V.out.indexOf(ME) + 1)) : "";
+    $("#meBox").className = V.turn === ME && !V.over && !dealing && !whiteWait ? "turn" : V.passed[ME] && !isDone(ME) ? "pass" : "";
+    $("#meBox").innerHTML = `${avHTML(V.seats[ME].av, false)}<span class="nmtag">${escH(V.seats[ME].name)}</span><span class="tag ${isDone(ME) ? "done" : "pass"}"${tagTxt ? "" : " style=\"visibility:hidden\""}>${tagTxt || "·"}</span>`;   // luôn chừa 1 dòng dưới tên cho nhãn, để hàng nút không xê dịch
   } else $("#meBox").innerHTML = "";
   $("#tlctl").style.display = V ? "flex" : "none";
 }
@@ -1013,7 +1087,8 @@ function layoutBits() {
 function renderPrompt() {
   let main = "";
   if (!V) main = NET.role ? tr("p_lobby") : tr("p_idle");
-  else if (V.over) main = V.result && V.result.white ? tr(V.result.white.seat === ME ? "o_white_me" : "o_white", escH(nameOf(V.result.white.seat))) : tr(V.result.order[0] === ME ? "o_win" : "o_lose", escH(nameOf(V.result.order[0])));
+  else if (dealing || whiteWait) main = tr("p_dealing");   // chia + xếp bài xong mới báo ai đi trước
+  else if (V.over) main = V.result && V.result.white ? tr(V.result.white.seat === ME ? "o_white_me" : "o_white", escH(nameOf(V.result.white.seat))).replace(/[!.]$/, "") + ". " + tr("o_white_why", tr("wr_" + V.result.white.kind)) : tr(V.result.order[0] === ME ? "o_win" : "o_lose", escH(nameOf(V.result.order[0])));
   else if (V.turn === ME) {
     if (V.must != null && !V.table) main = tr("p_lead_first", cardTxt(V.must));
     else main = V.table ? tr("p_turn_me") : tr("p_lead_me");
@@ -1022,15 +1097,16 @@ function renderPrompt() {
   if (V && !V.over && V.left) main += tr("p_secs", Math.ceil(V.left / 1000));
   const p = $("#prompt"); if (p._h !== main) { p._h = main; p.innerHTML = main; }
   const tt = $("#tableTag");
-  const t = V && V.table ? tr("t_by", escH(nameOf(V.table.by)), comboTxt(TL.classify(V.table.cards))) : (V && !V.over ? tr("t_empty") : "");
+  const t = dealing || whiteWait ? "" : V && V.over && V.result && V.result.white ? tr("t_white", escH(nameOf(V.result.white.seat)), tr("wr_" + V.result.white.kind)) : V && V.table ? tr("t_by", escH(nameOf(V.table.by)), comboTxt(TL.classify(V.table.cards))) : "";
   if (tt._h !== t) { tt._h = t; tt.innerHTML = t; }
 }
 function renderSide() {
   const sc = $("#sScore");
   if (!V) { sc.innerHTML = ""; $("#log").innerHTML = ""; return; }
-  const order = V.seats.map((_, i) => i).sort((a, b) => V.scores[b] - V.scores[a] || a - b);
-  const dl = V.result ? V.result.delta : null;
-  const h = `<h3 class="h3">${tr("h_score")}<span>${tr("l_game", V.game)}</span></h3><ul class="sb">${order.map(s => `<li class="${s === ME ? "me" : ""}">${seatAv(s)}<span class="nm">${labelOf(s)}</span>${dl ? `<small class="${dl[s] > 0 ? "pos" : dl[s] < 0 ? "neg" : ""}">${scoreTxt(dl[s])}</small>` : ""}<b class="${V.scores[s] < 0 ? "neg" : ""}">${V.scores[s]}</b></li>`).join("")}</ul>`;
+  const hid = whiteHidden(), sco = hid ? V.scores.map((x, i) => x - V.result.delta[i]) : V.scores;   // chưa lộ thì còn điểm cũ
+  const order = V.seats.map((_, i) => i).sort((a, b) => sco[b] - sco[a] || a - b);
+  const dl = V.result && !hid ? V.result.delta : null;
+  const h = `<h3 class="h3">${tr("h_score")}<span>${tr("l_game", V.game)}</span></h3><ul class="sb">${order.map(s => `<li class="${s === ME ? "me" : ""}">${seatAv(s)}<span class="nm">${labelOf(s)}</span>${dl ? `<small class="${dl[s] > 0 ? "pos" : dl[s] < 0 ? "neg" : ""}">${scoreTxt(dl[s])}</small>` : ""}<b class="${sco[s] < 0 ? "neg" : ""}">${sco[s]}</b></li>`).join("")}</ul>`;
   if (sc._h !== h) { sc._h = h; sc.innerHTML = h; }
   const lg = V.log.slice(-50).map(e => {
     const a = e.a;
@@ -1040,7 +1116,7 @@ function renderSide() {
     if (e.k === "l_chop") return `<li class="chop">${tr("l_chop", escH(nameOf(a[0])), escH(a[1]), escH(nameOf(a[2])), a[3])}</li>`;
     if (e.k === "l_round") return `<li class="hd">${tr("l_round", escH(nameOf(a[0])))}</li>`;
     if (e.k === "l_out") return `<li class="hd">${tr("l_out", escH(nameOf(a[0])), a[1])}</li>`;
-    if (e.k === "l_white") return `<li class="chop">${tr("l_white", escH(nameOf(a[0])), a[1])}</li>`;
+    if (e.k === "l_white") return hid ? "" : `<li class="chop">${tr("l_white", escH(nameOf(a[0])), a[1])}</li>`;
     if (e.k === "l_away" || e.k === "l_back") return `<li>${tr(e.k, escH(nameOf(a[0])))}</li>`;
     return "";
   }).join("");
@@ -1050,7 +1126,7 @@ function renderSide() {
 let SND = { seq: -1, turn: -1, game: -1, over: false, tbl: "" };
 function sounds() {
   if (!V) { SND = { seq: -1, turn: -1, game: -1, over: false, tbl: "" }; return; }
-  if (V.game !== SND.game) { SND.game = V.game; SND.over = false; SND.turn = -1; SND.tbl = ""; sfx("deal"); }
+  if (V.game !== SND.game) { SND.game = V.game; SND.over = false; SND.turn = -1; SND.tbl = ""; }
   const tk = V.table ? V.table.cards.join(",") + "@" + V.table.by : "";
   if (tk && tk !== SND.tbl && V.last && V.last.kind === "play" && V.last.s !== ME) sfx(V.last.chop ? "chop" : "play");
   else if (!tk && SND.tbl === "" && false) {}
@@ -1059,11 +1135,16 @@ function sounds() {
   if (V.over && !SND.over) { SND.over = true; }
   SND.tbl = tk; SND.turn = V.turn;
 }
-let TICKER = 0;
+let TICKER = 0, dealtGame = "", dealSeats = false, dealHand = false, dealTimer = 0, whiteTimer = 0, whiteWait = false;
 function render() {
   PORTRAIT = innerWidth < 760;
   document.body.classList.toggle("portrait", PORTRAIT);
   layout();
+  const dkey = V && !V.table && V.counts.every(c => c === 13) ? V.game + ":" + V.mine.slice().sort((a, b) => a - b).join(",") : "";   // bộ bài mới chia (kể cả bấm Ván mới giữa chừng, số ván vẫn là 1)
+  if (dkey && dkey !== dealtGame) { dealtGame = dkey; {
+    whiteWait = true; dealSound(V.n); dealSeats = dealHand = dealing = true; dealPerm = shuffle(V.mine.slice(), Math.random); clearTimeout(dealTimer); clearTimeout(whiteTimer);   // bài đến tay theo thứ tự lộn xộn, chia xong mới xếp lại từ nhỏ tới lớn
+    dealTimer = setTimeout(() => { dealing = false; PC.forEach(e => { e.style.transitionDelay = ""; e.style.transitionDuration = ""; e.style.transition = ""; e.style.visibility = ""; e.classList.remove("dback"); }); if (V) render(); clearTimeout(whiteTimer); whiteTimer = setTimeout(() => { whiteWait = false; if (V) render(); }, 1000); }, dealDelay(0, 12) + (V.n - 1) * DEAL_STEP + DEAL_FLY + 450);
+  } }
   // bỏ chọn lá không còn trên tay
   if (V) for (const id of [...SEL]) if (!V.mine.includes(id) || V.turn !== ME) SEL.delete(id);
   sounds();
@@ -1072,9 +1153,22 @@ function render() {
   if (V && V.left && !V.over) TICKER = setInterval(() => { if (!V) return; const left = Math.max(0, V.deadlineAt ? V.deadlineAt - performance.now() : (HOST.deadline ? HOST.deadline - performance.now() : 0)); V.left = left; renderPrompt(); }, 500);
 }
 /* ---------- HẾT VÁN ---------- */
-let overKey = "";
+let overKey = "", autoT = 0, autoGame = -1;
+const AUTO_MS = 5000;
+/* online: hết ván 5 giây (tính từ lúc bảng kết quả hiện) thì tự sang ván tiếp; chủ phòng có thể bấm Ván tiếp để qua ngay */
+function autoNext(game) {
+  if (autoGame === game) return; autoGame = game; clearInterval(autoT);
+  const t0 = performance.now() + 1300, host = isHost(), sub = $("#overSub");
+  const base = sub.textContent;
+  autoT = setInterval(() => {
+    if (!V || !V.over || V.game !== game) { clearInterval(autoT); return; }
+    const left = Math.max(0, Math.ceil((t0 + AUTO_MS - performance.now()) / 1000));
+    if (performance.now() >= t0) sub.textContent = base + " " + tr("o_auto", left);
+    if (left <= 0) { clearInterval(autoT); if (host && T && T.over) nextGameHost(); }
+  }, 250);
+}
 function renderOver(force) {
-  if (V && !V.over) { if (!$("#mOver").hidden) $("#mOver").hidden = true; overKey = ""; return; }   // sang ván mới: đóng bảng kết quả
+  if (V && !V.over) { if (!$("#mOver").hidden) $("#mOver").hidden = true; overKey = ""; autoGame = -1; clearInterval(autoT); return; }   // sang ván mới: đóng bảng kết quả
   if (!V || !V.over || !V.result) return;
   const key = "over:" + V.game + ":" + V.scores.join(",");
   if (!force && key === overKey) return;
@@ -1082,7 +1176,8 @@ function renderOver(force) {
   const R = V.result, win = R.order[0] === ME;
   $("#overTitle").textContent = R.white ? tr(R.white.seat === ME ? "o_white_me" : "o_white", nameOf(R.white.seat)) : tr(win ? "o_win" : "o_lose", nameOf(R.order[0]));
   const guest = MODE && MODE.kind === "online" && !isHost();
-  $("#overSub").textContent = tr("o_sub", V.game) + (guest ? " " + tr("o_wait") : "");
+  $("#overSub").textContent = (R.white ? tr("o_white_why", tr("wr_" + R.white.kind)) + " " : "") + tr("o_sub", V.game) + (guest ? " " + tr("o_wait") : "");
+  if (MODE && MODE.kind === "online") autoNext(V.game);
   $("#overList").innerHTML = R.order.map((s, i) => {
     const w = R.why, parts = [];
     if (w.white[s]) parts.push(`${tr("w_white")} ${scoreTxt(w.white[s])}`);
@@ -1091,7 +1186,7 @@ function renderOver(force) {
   }).join("");
   $("#overNew").hidden = guest;
   const show = () => { if (V && V.over) $("#mOver").hidden = false; };
-  if (first) { setTimeout(show, 1300); sfx(win ? "win" : "lose", 900); } else show();
+  if (first) { const dl = R.white ? (dealing ? dealMs(V.n) : 0) + 4500 : 1300; setTimeout(show, dl); sfx(win ? "win" : "lose", dl - 400); } else show();
 }
 
 /* ============================================================
@@ -1207,7 +1302,7 @@ $("#bGo").onclick = doPlayMine;
 $("#bPass").onclick = doPassMine;
 board.addEventListener("click", e => {
   const pc = e.target.closest(".pc.mine");
-  if (!pc || !V || V.over || PENDING) return;
+  if (!pc || !V || V.over || PENDING || dealing || whiteWait) return;
   const id = +pc.dataset.id;
   if (SEL.has(id)) SEL.delete(id); else SEL.add(id);
   sfx("tick"); renderCards(); renderControls();

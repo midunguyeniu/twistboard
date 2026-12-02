@@ -229,7 +229,8 @@ html[data-theme="dark"] .tb-head{border-bottom-color:rgba(255,255,255,.24)}
 .tb-gbrand{display:flex;align-items:center;gap:10px}
 /* logo nhỏ cạnh tên game: bo góc 4px, cùng tỉ lệ với logo màn bắt đầu (16px trên ~150px); tên game trong màn chơi dùng Anton như trang chủ (chủ game yêu cầu 29/11/2026).
    Selector 2 class để thắng .brand h1 / .pk-top h1 riêng của từng game (nạp sau platform.css) */
-.brand.tb-gbrand h1,.tb-gtitle #pkTitle{font-family:"Anton","Oswald","Arial Narrow",Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.3}
+.brand.tb-gbrand h1,.tb-gtitle #pkTitle{font-family:"Be Vietnam Pro",var(--tb-font);font-weight:600;letter-spacing:0;line-height:1.3}   /* 2/12/2026: cùng phông tên game ở trang chủ (trước là Anton) */
+.brand.tb-gbrand > span{display:none}   /* bỏ dòng giới thiệu cạnh tên game (chủ game yêu cầu 2/12/2026, mọi game) */
 .tb-gtitle{display:flex;align-items:center;gap:10px;min-width:0}
 .tb-glogo{width:34px;height:34px;flex:none;align-self:center;border-radius:4px;object-fit:cover;box-shadow:0 1px 3px rgba(20,30,60,.18);user-select:none}
 .tb-rlogo{width:40px;height:40px;flex:none;border-radius:4px;object-fit:cover;box-shadow:0 1px 3px rgba(20,30,60,.18);user-select:none}
@@ -648,9 +649,9 @@ html[data-theme="dark"] .tb-fx-bot{border-top-color:rgba(255,255,255,.14)}
   .tb-cmh h3{margin:0;font-size:16px;font-weight:700;line-height:normal;color:var(--tb-text)}
   .tb-cmtrack{position:relative;z-index:1;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 16px 4px;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain}
   .tb-cmtrack::-webkit-scrollbar{display:none}
-  .tb-cslide{flex:none;width:auto;max-width:none;scroll-snap-align:start;display:flex;flex-direction:row;align-items:center;gap:16px;padding:0;border:0;background:transparent;box-shadow:none;min-width:0}
+  .tb-cslide{flex:none;width:calc((100% + 32px) * .6);max-width:none;box-sizing:border-box;scroll-snap-align:start;display:flex;flex-direction:row;align-items:center;gap:16px;padding:0;border:0;background:transparent;box-shadow:none;min-width:0}
   .tb-cslide .art{flex:none;width:80px;height:80px;aspect-ratio:auto;border-radius:12px}
-  .tb-cslide .txt{flex:none;max-width:140px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  .tb-cslide .txt{flex:1 1 0;max-width:none;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
   .tb-cslide b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:0;font-weight:600;font-size:14px;line-height:21px;color:var(--tb-text)}
   .tb-cmdots{position:relative;z-index:1;display:flex;justify-content:center;gap:16px;padding-top:10px}
   .tb-cmdots i{width:12px;height:12px;border-radius:50%;background:rgba(128,128,128,.45);transition:background .2s;cursor:pointer;position:relative}
@@ -750,11 +751,11 @@ html[data-theme="dark"] .tb-fx-bot{border-top-color:rgba(255,255,255,.14)}
 
 /* ---------- điện thoại: bảng hồ sơ cùng nội dung với máy tính (chủ game yêu cầu 2/12/2026): tên + avatar, thống kê, Recently played, bánh răng Cài đặt ---------- */
 .tb-upanel{--tb-text:#fff;--tb-muted:#bdb5ba;--tb-border:rgba(255,255,255,.14);--tb-border-strong:rgba(255,255,255,.3);--tb-hover:#3b3239;--tb-dpl:rgba(255,255,255,.12);align-items:stretch;padding-top:0}
-.tb-upanel .tb-up-back{align-self:flex-start}
-.tb-upanel .tb-dp-h{margin:0;padding:6px 0 14px;font-size:16px;font-weight:700;border-bottom:1px solid var(--tb-border)}
-.tb-upanel .tb-dp-gear{position:absolute;top:8px;right:12px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer;z-index:2}
+.tb-upanel .tb-up-back{align-self:flex-end}   /* điện thoại: X bên phải, bánh răng bên trái (chủ game đổi chỗ 2/12/2026) */
+.tb-upanel .tb-dp-h{margin:0;padding:14px 0 6px;font-size:16px;font-weight:700;border-top:1px solid var(--tb-border)}   /* đường kẻ nằm TRÊN chữ Hồ sơ/Profile (chủ game đổi 2/12/2026) */
+.tb-upanel .tb-dp-gear{position:absolute;top:8px;left:20px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer;z-index:2}
 .tb-upanel .tb-dp-gear svg{width:22px;height:22px}
-.tb-upanel .tb-dp-me{display:flex;align-items:center;gap:14px;padding:20px 0}
+.tb-upanel .tb-dp-me{display:flex;align-items:center;gap:14px;padding:6px 0 20px}   /* bớt khoảng trống giữa chữ Hồ sơ và avatar (chủ game yêu cầu 2/12/2026) */
 .tb-upanel .tb-dp-av{flex:none;--av:88px;line-height:0}
 .tb-upanel .tb-dp-who{min-width:0;display:flex;flex-direction:column;gap:8px}
 .tb-upanel .tb-dp-who b{font-size:17px;font-weight:700;word-break:break-word}
@@ -782,3 +783,55 @@ html[data-theme="dark"] .tb-fx-bot{border-top-color:rgba(255,255,255,.14)}
 .tb-upanel .tb-dp-back svg{width:16px;height:16px}
 .tb-upanel .tb-dp-grid{display:grid;grid-template-columns:repeat(3,60px);gap:12px 0;justify-content:space-between}
 @media (min-width:721px){.tb-upanel{display:none!important}}
+.tb-upanel .tb-up-close{width:44px;height:56px;margin:0 0 0 -8px;padding:0;justify-content:center}
+.tb-upanel .tb-up-close svg{width:24px;height:24px}
+
+/* ---- Banner đầu trang chủ (máy tính > 720px) ---- */
+.tb-hero{display:none}
+@media (min-width:721px){
+  .tb-hero{display:block;position:relative;height:210px;margin:0 0 26px;border-radius:16px;overflow:hidden;isolation:isolate;color:#fff;
+    background:radial-gradient(60% 120% at 50% 40%,rgba(255,255,255,.1),rgba(255,255,255,0) 70%),linear-gradient(110deg,#2e3fbd 0%,#6030bb 46%,#be3873 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  .tb-hero{cursor:pointer}
+  .tb-hero-bg{position:absolute;inset:0;z-index:0}
+  .tb-hero .hi{position:absolute;color:rgba(255,255,255,.3);transform:translate(0,0) rotate(var(--r,0deg));animation:tb-hfloat 20s ease-in-out infinite alternate;will-change:transform}
+  @keyframes tb-hfloat{to{transform:translate(var(--dx,0),var(--dy,0)) rotate(calc(var(--r,0deg) + 14deg))}}
+  .tb-hero-c{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 24px}
+  .tb-hero-logo{position:relative;top:9px;display:flex;align-items:center;gap:18px;filter:drop-shadow(0 6px 14px rgba(20,10,60,.35))}
+  .tb-hero-logo .tb-mark{width:104px;height:104px;display:block}
+  .tb-hero-logo .tb-word{font-size:78px;line-height:1;display:block}
+  .tb-hero-logo .tb-word svg{display:block;height:1em;width:auto;overflow:visible}
+  .tb-hero-logo .tb-word g{fill:currentColor}
+  .tb-hero p{margin:0;font-size:15px;font-weight:700;color:rgba(255,255,255,.9);text-shadow:0 1px 6px rgba(20,10,60,.4)}
+}
+/* banner đầu trang chủ trên điện thoại (chủ game yêu cầu 2/12/2026): nhỏ hơn máy tính, nằm trên mục Game hay nhất */
+@media (max-width:720px){
+  .tb-hero{display:block;position:relative;height:150px;margin:11px 0 18px;border-radius:14px;overflow:hidden;isolation:isolate;color:#fff;cursor:pointer;
+    background:radial-gradient(60% 120% at 50% 40%,rgba(255,255,255,.1),rgba(255,255,255,0) 70%),linear-gradient(110deg,#2e3fbd 0%,#6030bb 46%,#be3873 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  .tb-hero-bg{position:absolute;inset:0;z-index:0}
+  .tb-hero .hi{position:absolute;color:rgba(255,255,255,.3);transform:translate(0,0) rotate(var(--r,0deg));animation:tb-hfloat 20s ease-in-out infinite alternate;will-change:transform}
+  @keyframes tb-hfloat{to{transform:translate(var(--dx,0),var(--dy,0)) rotate(calc(var(--r,0deg) + 14deg))}}
+  .tb-hero-c{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 16px}
+  .tb-hero-logo{position:relative;top:5px;display:flex;align-items:center;gap:10px;filter:drop-shadow(0 4px 10px rgba(20,10,60,.35))}
+  .tb-hero-logo .tb-mark{width:60px;height:60px;display:block}
+  .tb-hero-logo .tb-word{font-size:45px;line-height:1;display:block}
+  .tb-hero-logo .tb-word svg{display:block;height:1em;width:auto;overflow:visible}
+  .tb-hero-logo .tb-word g{fill:currentColor}
+  .tb-hero p{margin:0;font-size:12px;font-weight:700;color:rgba(255,255,255,.9);text-shadow:0 1px 6px rgba(20,10,60,.4)}
+}
+@media (max-width:380px){ .tb-hero p{font-size:10.5px} .tb-hero-logo .tb-mark{width:52px;height:52px} .tb-hero-logo .tb-word{font-size:39px} }
+/* điện thoại: 11 vật thể nền đặt theo các điểm chủ game đánh dấu (2/12/2026), icon 28px đứng yên, ô sát mép bị cắt còn nửa icon; tâm ô = (left+14, top+14) trong banner 351x150 */
+@media (max-width:720px){
+  .tb-hero .hi{width:28px!important;height:28px!important;--dx:0px!important;--dy:0px!important;animation:none!important;--r:0deg!important}
+  .tb-hero .hi[data-m="-1"]{display:none}
+  .tb-hero .hi[data-m="0"]{left:calc(19.37% - 14px)!important;top:-13px!important}
+  .tb-hero .hi[data-m="1"]{left:calc(44.44% - 14px)!important;top:-3px!important}
+  .tb-hero .hi[data-m="2"]{left:calc(69.80% - 14px)!important;top:-7px!important}
+  .tb-hero .hi[data-m="3"]{left:calc(89.74% - 14px)!important;top:8px!important}
+  .tb-hero .hi[data-m="4"]{left:calc(1.42% - 14px)!important;top:29px!important}
+  .tb-hero .hi[data-m="5"]{left:calc(1.14% - 14px)!important;top:101px!important}
+  .tb-hero .hi[data-m="6"]{left:calc(15.95% - 14px)!important;top:118px!important}
+  .tb-hero .hi[data-m="7"]{left:calc(48.43% - 14px)!important;top:124px!important}
+  .tb-hero .hi[data-m="8"]{left:calc(68.95% - 14px)!important;top:131px!important}
+  .tb-hero .hi[data-m="9"]{left:calc(86.61% - 14px)!important;top:119px!important}
+  .tb-hero .hi[data-m="10"]{left:calc(99.15% - 14px)!important;top:84px!important}
+}

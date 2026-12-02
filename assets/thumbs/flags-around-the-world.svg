@@ -28,11 +28,4 @@
   <g clip-path="url(#c2)"><rect x="-96" y="-72" width="64" height="144" fill="#1f4fa3"/><rect x="-32" y="-72" width="64" height="144" fill="#f6c326"/><rect x="32" y="-72" width="64" height="144" fill="#d23b33"/><rect x="-96" y="-72" width="192" height="144" fill="url(#cloth)"/></g>
   <rect x="-96" y="-72" width="192" height="144" fill="none" stroke="#0e1d3a" stroke-width="3.5"/>
 </g>
-<!-- vòng tròn vẽ tay đánh dấu đã chọn -->
-<path d="M196 122C128 121 84 156 86 210c2 56 54 92 120 90 66-2 110-40 108-94C312 152 266 118 200 124 172 126 150 134 134 146" fill="none" stroke="#ff4a3d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-<!-- nhãn ×3 -->
-<g transform="translate(300 300) rotate(-6)">
-  <rect x="-34" y="-22" width="68" height="44" rx="6" fill="#f6c326" stroke="#0e1d3a" stroke-width="3"/>
-  <text x="0" y="12" text-anchor="middle" font-family="Baloo 2,Nunito,Arial,sans-serif" font-weight="800" font-size="32" fill="#0e1d3a">×3</text>
-</g>
 </svg>

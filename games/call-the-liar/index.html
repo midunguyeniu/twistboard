@@ -259,7 +259,7 @@ body.portrait .mrow{flex-direction:column;align-items:stretch;gap:10px;min-heigh
 .prompt{font-size:14px;line-height:1.45;margin:0}
 .prompt b{font-weight:900}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ctl .btn{flex:1 1 0;min-width:0;padding:11px 10px;font-size:15px}
+.ctl .btn{flex:1 1 0;min-width:0;height:46px;padding:0 10px;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}   /* cao đúng 46px cho mọi nút hành động (Liar! dùng phông + cỡ chữ khác nên trước đây cao hơn Play, chủ game báo 2/12/2026) */
 .ctl .btn.liar{background:var(--liar);color:#fff;border-color:transparent;font-family:var(--tb-font-brand);font-size:17px;letter-spacing:.01em}
 .ctl .btn.liar:hover{background:#bf2a20}
 .ctl .btn.deal{background:var(--devil);color:#fff;border-color:transparent}
@@ -388,6 +388,9 @@ body.portrait .hand .cd{--w:48px}
 body.portrait .hand{gap:6px}
 body.portrait #center{top:36%}
 body.portrait :is(#table[data-n="2"],#table[data-n="3"]) #center:not(.pup):not(.pdown){top:50%}   /* 2-3 người: ghế ở trên, súng nằm dưới bài nhỏ của họ; lá bàn + hộp lật bài xuống giữa bàn cho khỏi chạm súng */
+/* điện thoại: chồng bài úp nằm DƯỚI hộp lá bàn, tâm chồng bài đúng tâm bàn (chủ game yêu cầu 2/12/2026); hộp cao ~ 40px + khe 8px nên đẩy cả khối lên ~29px (đo: tâm chồng bài lệch tâm bàn 5px khi dùng 24px); lúc lật bài (#reveal) giữ chỗ cũ */
+body.portrait .crow{flex-direction:column;gap:8px}
+body.portrait #center.cv,body.portrait :is(#table[data-n="2"],#table[data-n="3"]) #center.cv:not(.pup):not(.pdown){top:calc(50% - 29px)}
 body.portrait .tcard .lab b{font-size:17px}
 body.portrait .tcard .cd{--w:28px}
 body.portrait .pile{width:50px;height:52px}
@@ -795,6 +798,7 @@ const tr = (k, ...a) => { const s = String(I18N[LANG][k] ?? I18N.vi[k] ?? k).rep
 /* ---------- ÂM THANH (tổng hợp bằng Web Audio; chủ game sẽ gửi file tiếng súng thật sau) ---------- */
 let AC = null;
 try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+if (AC && window.TB && TB.preloadSfx) TB.preloadSfx(AC, ["hit", "place"]);   // tiếng lá bài dạng file (assets/sfx), chưa nạp xong thì dùng tiếng tổng hợp
 const wakeAC = () => { if (AC && AC.state !== "running") AC.resume().catch(() => {}); };
 for (const ev of ["pointerdown", "keydown", "touchstart"]) window.addEventListener(ev, wakeAC, { capture: true, passive: true });
 let MASTER = null;
@@ -826,9 +830,9 @@ function sfx(name) {
   try {
     if (AC.state !== "running") AC.resume().catch(() => {});
     const t = AC.currentTime + .01;
-    if (name === "card") noise(t, .09, 3200, .35);
-    else if (name === "deal") { noise(t, .07, 2600 + Math.random() * 900, .3); noise(t + .045, .05, 4200, .12); }
-    else if (name === "flip") { noise(t, .06, 2800, .3); noise(t + .03, .05, 5200, .12); }
+    if (name === "card") { if (!(window.TB && TB.playSfx && TB.playSfx(AC, "place", t))) noise(t, .09, 3200, .35); }
+    else if (name === "deal") { if (!(window.TB && TB.playSfx && TB.playSfx(AC, "place", t))) { noise(t, .07, 2600 + Math.random() * 900, .3); noise(t + .045, .05, 4200, .12); } }
+    else if (name === "flip") { if (!(window.TB && TB.playSfx && TB.playSfx(AC, "hit", t))) { noise(t, .06, 2800, .3); noise(t + .03, .05, 5200, .12); } }
     else if (name === "turn") { tone(660, t, .12, "triangle", .14); tone(880, t + .1, .16, "triangle", .14); }
     else if (name === "slam") { tone(120, t, .22, "sine", .5, 60); noise(t, .12, 380, .7, "lowpass", .8); noise(t, .03, 2400, .25); }   // đập bàn khi bắt nói dối
     else if (name === "swing") { noise(t, .38, 900, .1, "bandpass", .7, 1); tone(240, t, .3, "sine", .03, 180); }   // súng trượt trên bàn, xoay về phía người chơi
@@ -1706,8 +1710,9 @@ function cylSVG(left) {
    Đầu vòng có chia bài mới: từng lá úp bay từ giữa bàn tới ghế, lần lượt theo vòng từ người đi đầu (như Poker Bắn Tỉa).
    Khoá lá: "lần chia:ghế:thứ tự lá lúc chia"; các lá còn lại sau khi đánh vẫn giữ khoá cũ nên không bị chia lại. */
 const DEAL_GAP = 110, DEAL_FLY = 420;
-const dealMs = n => n > 0 ? (n - 1) * DEAL_GAP + DEAL_FLY : 0;
-const DEAL = { key: -1, land: {}, next: 0, end: 0, queue: [] };
+const SORT_PAUSE = 300, SORT_MS = 450;   // chia xong: nghỉ 0,3 giây (>260ms để lá cuối không chạy lại hiệu ứng rơi) rồi bài của mình trượt về đúng chỗ đã xếp 0,45 giây, xong mới bắt đầu vòng (chủ game yêu cầu 2/12/2026)
+const dealMs = n => n > 0 ? (n - 1) * DEAL_GAP + DEAL_FLY + SORT_PAUSE + SORT_MS : 0;
+const DEAL = { key: -1, land: {}, next: 0, end: 0, queue: [], sortAt: 0 };
 const dealWait = () => Math.max(0, DEAL.end - performance.now());
 function dealPlan(groups) {
   const now = performance.now();
@@ -1718,7 +1723,11 @@ function dealPlan(groups) {
     DEAL.land[key] = t + DEAL_FLY; DEAL.queue.push({ key, t }); any = true;
     t += DEAL_GAP;
   }
-  if (any) { DEAL.next = t; DEAL.end = Math.max(DEAL.end, t - DEAL_GAP + DEAL_FLY); }
+  if (any) {
+    DEAL.next = t; DEAL.end = Math.max(DEAL.end, t - DEAL_GAP + DEAL_FLY);
+    DEAL.sortAt = DEAL.end + SORT_PAUSE; DEAL.end = DEAL.sortAt + SORT_MS;   // dealWait() gồm cả lúc xếp bài: máy, đồng hồ, tiếng lượt đều chờ xếp xong
+    const k = DEAL.key; setTimeout(() => { if (DEAL.key === k) render(); }, DEAL.sortAt - now + 30); setTimeout(() => { if (DEAL.key === k) render(); }, DEAL.end - now + 40);
+  }
 }
 function dealStyle(key) {
   const t = key && DEAL.land[key];
@@ -2016,7 +2025,7 @@ function renderTable() {
   if (!V) { resetFx(); seatsEl.innerHTML = ""; renderCenter(); renderGuns(); return; }
   const n = V.seats.length, P = (PORTRAIT ? POS_P : POS_L)[n] || POS_L[4], R = V.R;
   const done = R && R.phase === "done", over = V.over && tlDone();
-  if (R && DEAL.key !== R.dealNo) { DEAL.key = R.dealNo; DEAL.land = {}; DEAL.queue = []; DEAL.next = performance.now() + 250; DEAL.end = 0; }
+  if (R && DEAL.key !== R.dealNo) { DEAL.key = R.dealNo; DEAL.land = {}; DEAL.queue = []; DEAL.next = performance.now() + 250; DEAL.end = 0; DEAL.sortAt = 0; }
   // chia bài mới: từ người đi đầu theo chiều kim đồng hồ, lá 1 mọi người rồi lá 2...
   if (R && R.dealt && !R.pile.length && R.phase === "play") {
     const ord = V.seats.map((s, i) => i).filter(i => !V.seats[i].out).sort((a, b) => ((a - R.starter + n) % n) - ((b - R.starter + n) % n));
@@ -2029,7 +2038,7 @@ function renderTable() {
     const d = (i - ME + n) % n, [x, y, dir] = P[d], cls = ["seat", dir];
     if (i === ME) cls.push("me");
     if (shownOut(i)) cls.push("out");
-    if (R && R.phase === "play" && R.toAct === i) cls.push("turn");
+    if (R && R.phase === "play" && R.toAct === i && dealWait() <= 0) cls.push("turn");
     if (aimable.has(i)) cls.push("aimable");
     if (evNow && evNow.t === i && !evFired(evk)) cls.push("target");
     if (over && V.over.winner === i) cls.push("win");
@@ -2058,7 +2067,7 @@ function renderCenter() {
   if (!V || !V.R) { crow.hidden = true; rv.hidden = true; return; }
   const R = V.R;
   if (R.call && FX.rev) {
-    crow.hidden = true; rv.hidden = false;
+    crow.hidden = true; rv.hidden = false; $("#center").classList.remove("cv");
     const c = R.call, vd = performance.now() >= FX.rev + REVEAL_VD;
     const mini = R.phase === "done" && R.events.length > 0 && !!FX.ev && performance.now() >= FX.ev;
     rv.classList.toggle("mini", mini);
@@ -2091,7 +2100,7 @@ function renderCenter() {
     return;
   }
   rv.hidden = true; rv._sig = null; crow.hidden = false;
-  $("#center").classList.remove("up", "down", "pup", "pdown");
+  $("#center").classList.remove("up", "down", "pup", "pdown"); $("#center").classList.add("cv");
   const tc = $("#tcard"), pile = $("#pile");
   const dvTxt = R.devilOn ? `<em>${tr("tb_devil", tableName(R.table))}</em>` : "";
   setBlock(tc, `${V.roundNo}:${R.table}:${R.devilOn}:${LANG}`, () => `${cardHTML(CARDS.findIndex(c => ctype(c) === R.table && !(c & DEVIL)) >= 0 ? CARDS.findIndex(c => ctype(c) === R.table && !(c & DEVIL)) : 0)}<span class="lab"><small>${tr("tb_table")}</small><b>${tableName(R.table)}</b>${dvTxt}</span>`);
@@ -2117,7 +2126,7 @@ function verdictSub(c) {
 }
 function resetFx() {
   fxReset();
-  DEAL.key = -1; DEAL.land = {}; DEAL.queue = []; DEAL.next = 0; DEAL.end = 0;
+  DEAL.key = -1; DEAL.land = {}; DEAL.queue = []; DEAL.next = 0; DEAL.end = 0; DEAL.sortAt = 0;
   PILEFX.round = -1; PILEFX.n = 0; PILEFX.until = 0;
   const fx = $("#fx"); if (fx) fx.innerHTML = "";
   for (const id of ["#tcard", "#pile", "#reveal"]) { const e = $(id); if (e) e._sig = null; }
@@ -2141,14 +2150,21 @@ function renderMine() {
   const skey = `${V.roundNo}:${R ? R.pile.length : 0}:${myTurn}`;
   if (SEL.key !== skey) { SEL.key = skey; SEL.ids = []; }
   if (R && ph !== "done" && !shownOut(ME) && me.cards && me.cards.length) {   // hết vòng thì ẩn bài, chỗ đó cho bảng kết quả
-    const sorted = me.cards.map((id, k) => ({ id, k })).sort((a, b) => ctype(CARDS[a.id]) - ctype(CARDS[b.id]) || a.id - b.id);
-    setBlock(hand, `h:${R.dealNo}:${R.table}:${me.cards.join(",")}:${SEL.ids.join(",")}:${myTurn}:${LANG}`, () => {
+    const unsorted = performance.now() < DEAL.sortAt;   // đang chia: bài nằm theo thứ tự nhận (trái sang phải), chưa xếp
+    const sorted = me.cards.map((id, k) => ({ id, k })); if (!unsorted) sorted.sort((a, b) => ctype(CARDS[a.id]) - ctype(CARDS[b.id]) || a.id - b.id);
+    const oldPos = {}; if (hand._unsorted && !unsorted) hand.querySelectorAll("[data-dk]").forEach(e => { oldPos[e.dataset.dk] = e.getBoundingClientRect(); });
+    const rebuilt = setBlock(hand, `h:${R.dealNo}:${R.table}:${me.cards.join(",")}:${SEL.ids.join(",")}:${myTurn}:${unsorted ? 1 : 0}:${LANG}`, () => {
       const cards = sorted.map(({ id, k }) => {
         const kd = kindOf(id), tagCls = kd === "t" ? "" : kd === "l" ? " l" : kd === "d" ? " d" : " x";
         return cardHTML(id, { sel: SEL.ids.includes(id), devilOn: kd === "d", dk: `${R.dealNo}:${ME}:${k}`, tag: `<span class="tru${tagCls}">${tr("k_" + kd)}</span>` });
       }).join("");
       return `<div class="hand${myTurn ? "" : " off"}" id="handRow">${cards}</div>`;
     });
+    if (rebuilt && hand._unsorted && !unsorted) hand.querySelectorAll("[data-dk]").forEach(e => {   // trượt từ chỗ cũ về chỗ đã xếp (FLIP)
+      const o = oldPos[e.dataset.dk]; if (!o) return; const n2 = e.getBoundingClientRect(), dx = o.left - n2.left, dy = o.top - n2.top;
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: SORT_MS, easing: "cubic-bezier(.3,.6,.35,1)" });
+    });
+    hand._unsorted = unsorted;
     hand.hidden = false;
   } else { hand.hidden = true; hand._sig = null; }
   // điều khiển

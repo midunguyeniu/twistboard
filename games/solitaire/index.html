@@ -57,7 +57,8 @@ html[data-theme="dark"] #status,html[data-theme="dark"] #info{background:var(--t
 body:not(.portrait) .stat .bst{display:inline}
 
 #boardWrap{position:relative}
-#board{position:relative;width:100%;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,var(--felt),var(--felt2));box-shadow:0 14px 34px rgba(20,30,60,.22);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#board.pre .cd{visibility:hidden}
+#board{position:relative;isolation:isolate;width:100%;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,var(--felt),var(--felt2));box-shadow:0 14px 34px rgba(20,30,60,.22);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html[data-theme="dark"] #board{box-shadow:0 14px 34px rgba(0,0,0,.5)}
 .slot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.08);background:var(--slot);border:2px dashed var(--slot-line);display:grid;place-items:center;color:rgba(255,255,255,.55);font-size:calc(var(--cw)*.5);line-height:1}
 .slot svg{width:46%;height:46%}
@@ -288,10 +289,26 @@ function tone(f, d, type = "sine", vol = .12, delay = 0, slide = 0) {
     o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02);
   } catch (e) {}
 }
+function noise(start, dur, freq, vol) {   // tiếng lá bài trượt (cùng bộ tiếng chia bài với game poker)
+  const len = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.1; g.gain.value = vol;
+  src.buffer = buf; src.connect(f); f.connect(g); g.connect(AC.destination); src.start(start);
+}
+function dealSound(n, step) {   // mỗi lá chia một tiếng, đúng lúc lá rời chồng rút
+  if (!AC) return;
+  try {
+    if (AC.state === "suspended") AC.resume();
+    const t = AC.currentTime + .02;
+    for (let k = 0; k < n; k++) { const at = t + k * step / 1000; noise(at, .07, 2600 + Math.random() * 900, .3); noise(at + .045, .05, 4200, .12); }
+  } catch (e) {}
+}
+if (AC && window.TB && TB.preloadSfx) TB.preloadSfx(AC, ["hit", "place", "take"]);
 const SND = {
-  move: () => tone(420, .06, "triangle", .1, 0, -120),
-  draw: () => tone(640, .05, "square", .04, 0, -200),
-  found: () => { tone(700, .07, "triangle", .1); tone(940, .09, "triangle", .08, .05); },
+  move: () => { if (!(window.TB && TB.playSfx && AC && TB.playSfx(AC, "take"))) tone(420, .06, "triangle", .1, 0, -120); },   // chuyển lá giữa các cột: file take.mp3
+  draw: () => { if (!(window.TB && TB.playSfx && AC && TB.playSfx(AC, "hit"))) tone(640, .05, "square", .04, 0, -200); },   // rút bài từ chồng úp: file hit.mp3
+  found: () => { if (!(window.TB && TB.playSfx && AC && TB.playSfx(AC, "place"))) { tone(700, .07, "triangle", .1); tone(940, .09, "triangle", .08, .05); } },
   hint: () => { tone(880, .12, "sine", .1); tone(1175, .16, "sine", .09, .09); },
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, "triangle", .13, i * .11)),
 };
@@ -299,6 +316,7 @@ const SND = {
 /* ---------- TRẠNG THÁI ---------- */
 const UP = SOL.UP;
 let dealing = false;
+const DEAL_STEP = 44;   // ms giữa 2 lá chia (22 là bản cũ, chủ game cho chậm đi một nửa 2/12/2026)
 let S = null, hist = [], seed = 0, hintsUsed = 0, over = false, busy = false;
 let t0 = 0, elapsed = 0, timerId = 0, started = false, statusKey = "", hintTimer = 0;
 const els = [], LOC = [];
@@ -315,7 +333,7 @@ function buildCards() {
     const rk = SOL.rankOf(id), glyph = ["♠", "♥", "♣", "♦"][SOL.suitOf(id)] + "︎", sf = document.createElement("div");
     sf.className = "sf " + (SOL.isRed(id) ? "r" : "b");
     sf.innerHTML = `<b class="rk">${["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"][rk]}</b><i class="pp">${glyph}</i>` +
-      (rk >= 10 ? `<span class="art" style="background-image:url(cards/${id}.webp)"></span>` : `<i class="bg">${glyph}</i>`);
+      `<i class="bg">${glyph}</i>`;
     d.appendChild(sf); board.appendChild(d); els.push(d);
   }
 }
@@ -384,7 +402,7 @@ function stopTimer() { if (timerId) { clearInterval(timerId); timerId = 0; } }
 
 /* ---------- VÁN MỚI ---------- */
 function setStatus(key) { statusKey = key; $("#status").textContent = key ? tr(key) : ""; }
-function newGame() {
+function newGame(quiet) {
   stopTimer(); clearHint();
   setStatus("st_dealing");
   $("#gameover").hidden = true; busy = true; dealing = true;
@@ -397,18 +415,20 @@ function newGame() {
     // chia bài: mọi lá bắt đầu ở chồng rút rồi bay về chỗ, so le theo thứ tự
     const saveS = S; S = { tab: [[], [], [], [], [], [], []], fnd: [0, 0, 0, 0], stock: [...saveS.tab.flat().map(v => v & 63), ...saveS.stock], waste: [], draw: saveS.draw };
     els.forEach(e => e.classList.add("noanim")); render(); void board.offsetWidth;
+    if (!quiet) board.classList.remove("pre");   // ván đầu: bài chỉ hiện khi chủ game bấm bắt đầu
     S = saveS; els.forEach(e => e.classList.remove("noanim"));
+    if (!quiet) dealSound(28, DEAL_STEP);
     let k = 0;
-    for (let c = 0; c < 7; c++) for (let j = c; j < 7; j++) { const id = S.tab[j][c] & 63; els[id].style.transitionDelay = (k++ * 22) + "ms"; }
+    for (let c = 0; c < 7; c++) for (let j = c; j < 7; j++) { const id = S.tab[j][c] & 63; els[id].style.transitionDelay = (k++ * DEAL_STEP) + "ms"; }
     render();
     k = 0;   // lá bay nằm trên chồng rút, lá chia sau nằm trên lá chia trước; lá ngửa bay úp rồi lật khi tới nơi
     for (let c = 0; c < 7; c++) for (let j = c; j < 7; j++) {
       const v = S.tab[j][c], el = els[v & 63], kk = k++;
       el.style.zIndex = 60 + (27 - kk);   // lúc còn chờ trên chồng: lá chia trước nằm trên cùng, nên lá bay đi từ trên chồng
-      setTimeout(() => { if (S === saveS) el.style.zIndex = 100 + kk; }, kk * 22);   // tới lượt bay thì nổi lên; lá chia sau nằm trên lá chia trước trong cùng cột
-      if (v & UP) { el.classList.add("dn"); setTimeout(() => { if (S === saveS) el.classList.remove("dn"); }, kk * 22 + 190); }
+      setTimeout(() => { if (S === saveS) el.style.zIndex = 100 + kk; }, kk * DEAL_STEP);   // tới lượt bay thì nổi lên; lá chia sau nằm trên lá chia trước trong cùng cột
+      if (v & UP) { el.classList.add("dn"); setTimeout(() => { if (S === saveS) el.classList.remove("dn"); }, kk * DEAL_STEP + 190); }
     }
-    setTimeout(() => { els.forEach(e => { e.style.transitionDelay = ""; }); busy = false; dealing = false; render(); }, 28 * 22 + 300);
+    setTimeout(() => { els.forEach(e => { e.style.transitionDelay = ""; }); busy = false; dealing = false; render(); }, 28 * DEAL_STEP + 300);
     setStatus("st_ready"); renderInfo();
   }, 20);
 }
@@ -603,7 +623,7 @@ if (window.TB) TB.onLang(l => { if (l !== LANG) setLang(l); });
 
 /* ---------- KHỞI ĐỘNG ---------- */
 (function init() {
-  applyI18n(); buildCards(); fit(); newGame();
+  applyI18n(); buildCards(); fit(); board.classList.add("pre"); newGame(true);
   if (window.TB && TB.mountStart) { returnToMode = false; TB.mountStart({ onPlay: openMode, onRules: () => { returnToMode = false; openRules(); } }); }
   else openRules();
   if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#gameover": "#goView" });

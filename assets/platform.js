@@ -56,9 +56,9 @@
   const I18N = {
     vi: {
       home_title: "Twistboard · Game cờ biến thể", search_ph: "Nhập tên game...", search_btn: "Tìm", sov_sugg: "Game gợi ý", cat_all_f: "Tất cả game", fx_games: "Trò chơi", fx_help: "Trợ giúp & hỗ trợ", fx_contact: "Liên hệ", fx_helpc: "Trung tâm trợ giúp", fx_social: "Mạng xã hội", fx_soon: "Sắp có", fx_tag: "Game cờ và trò chơi trí tuệ, chơi ngay trên trình duyệt", fx_copy: "© 2026 Twistboard. Game được làm bởi Gary Duc Nguyen", top_games: "Game hay nhất", explore: "Khám phá theo thể loại", close: "Đóng", credit: "Game được làm bởi Gary Duc Nguyen", src_dp: "Lấy cảm hứng từ The Devil's Plan", st_play: "Chơi game", st_tut: "Hướng dẫn", st_rules: "Luật chơi", st_exit: "Thoát",
-      u_btn: "Tài khoản", u_profile: "Hồ sơ", u_played: "Game đã chơi", u_time: "Tổng thời gian chơi", u_recent: "Game chơi gần đây", u_recent_empty: "Chơi một game để mở phần này", u_lt1: "<1 phút", u_h: "giờ", u_m: "phút", u_name: "Đổi tên", u_av: "Đổi avatar", u_set: "Cài đặt", u_back: "Quay lại", u_save: "Lưu", u_done: "Xong", you: "bạn",
+      u_btn: "Tài khoản", u_profile: "Hồ sơ", u_played: "Game đã chơi", u_time: "Tổng thời gian chơi", u_time_m: "Thời gian chơi", u_recent: "Game chơi gần đây", u_recent_empty: "Chơi một game để mở phần này", u_lt1: "<1 phút", u_h: "giờ", u_m: "phút", u_name: "Đổi tên", u_av: "Đổi avatar", u_set: "Cài đặt", u_back: "Quay lại", u_save: "Lưu", u_done: "Xong", you: "bạn",
       u_name_lbl: "Tên của bạn", u_name_hint: "Tối đa {0} ký tự, hiện cho người chơi khác khi chơi online", u_rand: "Tên ngẫu nhiên",
-      s_dark: "Giao diện tối", s_dark_d: "Đổi nền sang màu tối cho đỡ chói mắt", s_btn: "Tiếng nút", s_btn_d: "Tiếng khi bấm và rê chuột lên nút", s_game: "Tiếng trong game", s_game_d: "Tiếng đi quân, lật bài, chip...", s_vol: "Âm lượng",
+      hero_tag: "Game cờ và bàn chơi biến thể, chơi ngay trên trình duyệt", s_snow: "Tuyết rơi", s_snow_d: "Hiệu ứng tuyết rơi nhè nhẹ ở trang chủ", s_dark: "Giao diện tối", s_dark_d: "Đổi nền sang màu tối cho đỡ chói mắt", s_btn: "Tiếng nút", s_btn_d: "Tiếng khi bấm và rê chuột lên nút", s_game: "Tiếng trong game", s_game_d: "Tiếng đi quân, lật bài, chip...", s_vol: "Âm lượng",
       all_games: "Tất cả game", games_n: "{0} game", empty: "Không tìm thấy game nào khớp với “{0}”.", empty_cat: "Chưa có game nào trong mục này.",
       play: "Chơi ngay", home: "Trang chủ", soon: "Sắp ra mắt", soon_dev: "Game đang được phát triển",
       soon_desc_todo: "Mô tả luật chơi sẽ được cập nhật sớm.", back_home: "Về trang chủ", try_other: "Trong lúc chờ, thử {0}",
@@ -67,9 +67,9 @@
     },
     en: {
       home_title: "Twistboard · Board games with a twist", search_ph: "Search games...", search_btn: "Search", sov_sugg: "Suggested games", cat_all_f: "All Games", fx_games: "Games", fx_help: "Help & Support", fx_contact: "Get in Touch", fx_helpc: "Help center", fx_social: "Social", fx_soon: "Coming soon", fx_tag: "Board and brain games with a twist, right in your browser", fx_copy: "© 2026 Twistboard. Game made by Gary Duc Nguyen", top_games: "Top Games", explore: "Explore by Categories", close: "Close", credit: "Game made by Gary Duc Nguyen", src_dp: "Inspired by The Devil's Plan game", st_play: "Play game", st_tut: "Tutorials", st_rules: "Rules", st_exit: "Exit",
-      u_btn: "Account", u_profile: "Profile", u_played: "Games played", u_time: "Total playtime", u_recent: "Recently played", u_recent_empty: "Play a game to unlock this section", u_lt1: "<1 min", u_h: "h", u_m: "min", u_name: "Change name", u_av: "Change avatar", u_set: "Settings", u_back: "Back", u_save: "Save", u_done: "Done", you: "you",
+      u_btn: "Account", u_profile: "Profile", u_played: "Games played", u_time: "Total playtime", u_time_m: "Playtime", u_recent: "Recently played", u_recent_empty: "Play a game to unlock this section", u_lt1: "<1 min", u_h: "h", u_m: "min", u_name: "Change name", u_av: "Change avatar", u_set: "Settings", u_back: "Back", u_save: "Save", u_done: "Done", you: "you",
       u_name_lbl: "Your name", u_name_hint: "Up to {0} characters, shown to other players online", u_rand: "Random name",
-      s_dark: "Dark mode", s_dark_d: "Switch to a dark theme that is easier on the eyes", s_btn: "Button sounds", s_btn_d: "Sounds when you click or hover over buttons", s_game: "Game sounds", s_game_d: "Moves, cards, chips...", s_vol: "Volume",
+      hero_tag: "Board games with a twist, right in your browser", s_snow: "Snowfall", s_snow_d: "A gentle falling-snow effect on the home page", s_dark: "Dark mode", s_dark_d: "Switch to a dark theme that is easier on the eyes", s_btn: "Button sounds", s_btn_d: "Sounds when you click or hover over buttons", s_game: "Game sounds", s_game_d: "Moves, cards, chips...", s_vol: "Volume",
       all_games: "All games", games_n: "{0} games", empty: "No games match “{0}”.", empty_cat: "No games in this category yet.",
       play: "Play now", home: "Home", soon: "Coming soon", soon_dev: "This game is in development",
       soon_desc_todo: "The rules will be announced soon.", back_home: "Back to home", try_other: "Meanwhile, try {0}",
@@ -349,7 +349,7 @@
       tags: ["puzzle", "single"], aliases: ["solitaire","klondike","patience","xep bai","bai solitaire","bai","card","cards","do tri","puzzle"],
     },
     {
-      id: "tien-len", status: "live", path: "games/tien-len/", thumb: "assets/thumbs/tien-len.png",
+      id: "tien-len", status: "live", path: "games/tien-len/", thumb: "assets/thumbs/tien-len.webp",
       name: { vi: "Tiến Lên", en: "Tien Len" },
       meta: { vi: "Đấu máy · Online 2-4 người", en: "Vs AI · Online 2-4 players" },
       tagline: { vi: "Đánh hết 13 lá trước, chặt heo, nhiều ván cộng điểm", en: "Shed your 13 cards first, chop 2s, points add up over games" },
@@ -473,6 +473,37 @@
       return `<a class="tb-gcard tb-arow" href="${link(g.path)}" data-id="${g.id}" title="${esc(L(g.meta))}"><span class="art"><img src="${ROOT}${g.thumb}" alt="" loading="lazy" draggable="false"></span><span class="txt"><b>${esc(L(g.name))}</b>${tag ? `<i class="tb-atag">${t("cat_" + tag)}</i>` : ""}</span></a>`;
     }).join("");
     return `<aside class="tb-aside" aria-label="${esc(t("classic_t"))}"><div class="tb-aglow"><i class="o"></i><i class="b"></i><i class="p"></i></div><div class="tb-ah"><h3>${t("classic_t")}</h3></div><div class="tb-al">${rows}</div></aside>`;
+  }
+  /* Banner đầu trang chủ (chỉ máy tính > 720px; chủ game yêu cầu 2/12/2026): logo Twistboard ở giữa, phía sau là các vật thể nhỏ của từng game (quân cờ, lá bài, xúc xắc, tàu, cờ...) vẽ nét mờ trôi nhẹ. */
+  const HERO_ICONS = {
+    pawn: '<circle cx="12" cy="6.5" r="3"/><path d="M10.2 9.2 9 13h6l-1.2-3.8M8 13h8M7 21h10M9 21c0-3 .4-5 1-8M15 21c0-3-.4-5-1-8"/>',
+    xq: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.3"/><path d="M9.2 12h5.6M12 9.2v5.6"/>',
+    card: '<rect x="5.5" y="3" width="13" height="18" rx="2"/><path d="M12 8c-2 2.6-4 3.4-4 5.4a2 2 0 0 0 3.2 1.5c-.2 1-.6 1.6-1.2 2h4c-.6-.4-1-1-1.2-2A2 2 0 0 0 16 13.4C16 11.4 14 10.6 12 8z"/>',
+    dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/>',
+    flag: '<path d="M7 21V4M7 4h11l-2.5 3.5L18 11H7"/>',
+    ship: '<path d="M3 15h18l-3 5H6zM8 15v-4h7v4M11.5 11V6.5"/>',
+    hanoi: '<path d="M12 3v15M4 20h16M8 17h8M9.5 14h5M10.8 11h2.4"/>',
+    ttt: '<path d="M9 4v16M15 4v16M4 9h16M4 15h16M5.2 5.2l2.6 2.6M7.8 5.2 5.2 7.8"/><circle cx="18" cy="18" r="1.6"/>',
+    stones: '<circle cx="9" cy="10" r="5"/><circle cx="16" cy="15" r="5"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.4.4.6.8.6 1.2h6c0-.4.2-.8.6-1.2A6 6 0 0 0 12 3z"/>',
+    key: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3.5M15 12v2.5"/>',
+    diamond: '<path d="M12 3l7 9-7 9-7-9z"/>',
+    puzzle: '<rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><path d="M13 16.5h7M16.5 13v7"/>',
+    mine: '<circle cx="12" cy="12" r="5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+    wall: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h9M13 12v8M13 4v5"/>'
+  };
+  // [vật thể, x%, y%, cỡ px, xoay°, trôi x px, trôi y px, giây, trễ giây]
+  const HERO_LAYOUT = [
+    ["pawn", 4, 18, 54, -12, 10, 14, 17, 0], ["card", 13, 62, 64, 14, -12, 10, 21, -4], ["dice", 22, 14, 46, 18, 12, -10, 19, -8], ["bulb", 27, 70, 50, -8, 8, 12, 23, -2],
+    ["ship", 8, 82, 56, 6, 14, -8, 20, -11], ["xq", 33, 34, 40, 0, -8, 12, 18, -6], ["hanoi", 40, 8, 44, -6, 10, 10, 22, -13],
+    ["flag", 60, 78, 46, 8, -10, -10, 18, -3], ["stones", 66, 10, 50, 0, 12, 12, 24, -9], ["key", 74, 62, 52, -22, -14, 8, 21, -5],
+    ["ttt", 82, 14, 56, 10, -10, 14, 19, -1], ["diamond", 91, 56, 46, 12, 8, -12, 17, -12], ["puzzle", 88, 80, 50, -10, -12, -8, 23, -7],
+    ["mine", 49, 84, 38, 0, 10, -8, 20, -10], ["wall", 52, 4, 40, 12, -8, 10, 25, -14], ["card", 96, 22, 44, -16, -6, 12, 22, -15]
+  ];
+  function heroBanner() {
+    const HERO_M = [0, 2, 3, 4, 5, 6, 8, 10, 11, 12, 13];   // 11 vật thể hiện ở điện thoại, mỗi vật một ô cố định (CSS .hi[data-m]), có ô nằm sát mép chỉ hiện nửa icon
+    const ic = HERO_LAYOUT.map(([k, x, y, z, r, dx, dy, d, dl], i) => `<svg class="hi" data-m="${HERO_M.indexOf(i)}" viewBox="0 0 24 24" style="left:${x}%;--mx:${x < 50 ? (x * 0.2).toFixed(1) : (86 + (x - 50) * 0.18).toFixed(1)}%;top:${y}%;width:${z}px;height:${z}px;--r:${r}deg;--dx:${dx}px;--dy:${dy}px;animation-duration:${d}s;animation-delay:${dl}s" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HERO_ICONS[k]}</svg>`).join("");
+    return `<section class="tb-hero" aria-label="Twistboard" role="link" tabindex="0" onclick="location.reload()" onkeydown="if(event.key==='Enter')location.reload()"><div class="tb-hero-bg">${ic}</div><div class="tb-hero-c"><div class="tb-hero-logo">${MARK}${wordmark()}</div><p>${t("hero_tag")}</p></div></section>`;
   }
   function classicCarousel() {   // điện thoại (≤720px): khung Classic Games dạng băng chuyền như Football Fever của now.gg (chủ game yêu cầu 2/12/2026)
     const slides = CLASSIC.map(id => {
@@ -671,8 +702,8 @@
   });
 
   /* Cài đặt âm thanh: btn = tiếng nút (click, rê chuột, bấm thẻ game), game = mọi tiếng trong game, vol = âm lượng chung 0-100 (áp cho cả hai). */
-  let SET = { btn: true, game: true, vol: 100, dark: true };
-  try { const s = JSON.parse(lsGet(SET_KEY) || "null"); if (s) SET = { btn: s.btn !== false, game: s.game !== false, vol: typeof s.vol === "number" && s.vol >= 0 ? Math.min(100, s.vol) : 100, dark: s.dark !== false }; } catch (e) {}
+  let SET = { btn: true, game: true, vol: 100, dark: true, snow: true };
+  try { const s = JSON.parse(lsGet(SET_KEY) || "null"); if (s) SET = { btn: s.btn !== false, game: s.game !== false, vol: typeof s.vol === "number" && s.vol >= 0 ? Math.min(100, s.vol) : 100, dark: s.dark !== false, snow: s.snow !== false }; } catch (e) {}
   /* Giao diện tối: data-theme="dark" trên <html>, đặt ngay lúc nạp (platform.js nằm trong <head>, trước khi body vẽ nên không lóe sáng). Game vẽ canvas/màu bằng JS nghe TB.onTheme(cb) (cb nhận true khi tối). */
   const themeListeners = [];
   function applyTheme() { document.documentElement.setAttribute("data-theme", SET.dark ? "dark" : "light"); try { const m = document.querySelector("meta[name=theme-color]"); if (m) m.content = SET.dark ? "#14171f" : "#f2f4f8"; } catch (e) {} }
@@ -704,6 +735,32 @@
     const was = SET.dark; SET = { ...SET, ...p }; lsSet(SET_KEY, JSON.stringify(SET));
     if (was !== SET.dark) { applyTheme(); themeListeners.forEach(cb => { try { cb(SET.dark); } catch (e) {} }); }
     for (const g of AUDIO_MASTERS) try { g.gain.value = gameGain(); } catch (e) {}
+    snowSync();
+  }
+  /* Tuyết rơi nhè nhẹ ở trang chủ (chủ game yêu cầu 2/12/2026); tắt được trong Cài đặt (khoá tb.settings.snow, mặc định bật). Canvas phủ toàn màn, không chặn chuột, nằm dưới thanh đầu trang và popup. */
+  let snowCv = null, snowRaf = 0, snowOff = null;
+  function snowSync() { if (SET.snow && document.body && document.body.classList.contains("tb-home")) snowStart(); else if (snowOff) snowOff(); }
+  function snowStart() {
+    if (snowCv) return;
+    const cv = document.createElement("canvas"); cv.id = "tb-snow"; cv.setAttribute("aria-hidden", "true");
+    cv.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:30";
+    document.body.appendChild(cv); snowCv = cv;
+    const x = cv.getContext("2d"); let W = 0, H = 0, flakes = [], last = performance.now();
+    const mk = (top) => { const r = .8 + Math.random() * 2.2; return { x: Math.random() * W, y: top ? -10 - Math.random() * 40 : Math.random() * H, r, v: 16 + r * 9, ph: Math.random() * 6.28, sw: 8 + Math.random() * 16, sp: .35 + Math.random() * .7, o: .35 + Math.random() * .5 }; };
+    const size = () => { const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); x.setTransform(dpr, 0, 0, dpr, 0, 0); const n = Math.round(Math.min(80, Math.max(26, W / 18))); while (flakes.length < n) flakes.push(mk(false)); flakes.length = n; };
+    size(); addEventListener("resize", size);
+    const frame = now => {
+      const dt = Math.min(.1, (now - last) / 1000); last = now; x.clearRect(0, 0, W, H);
+      x.fillStyle = SET.dark ? "#fff" : "#8fb0dc";   // nền sáng: bông tuyết xanh nhạt để còn thấy
+      for (const f of flakes) {
+        f.y += f.v * dt; f.ph += f.sp * dt;
+        if (f.y > H + 10) Object.assign(f, mk(true));
+        x.globalAlpha = SET.dark ? f.o : f.o * .8; x.beginPath(); x.arc(f.x + Math.sin(f.ph) * f.sw, f.y, f.r, 0, 6.2832); x.fill();
+      }
+      x.globalAlpha = 1; snowRaf = requestAnimationFrame(frame);
+    };
+    snowRaf = requestAnimationFrame(frame);
+    snowOff = () => { cancelAnimationFrame(snowRaf); removeEventListener("resize", size); cv.remove(); snowCv = null; snowOff = null; };
   }
   function paintCredits() {
     document.querySelectorAll(".tb-credit").forEach(e => { e.textContent = t("credit"); });
@@ -787,6 +844,7 @@
       const list = SHOWN.filter(match);
       main.classList.add("tb-has-aside");
       main.innerHTML = `<div class="tb-col">
+        ${homeState.cat === "all" && !q ? heroBanner() : ""}
         ${homeState.cat === "all" && !q ? `<section class="tb-section tb-top">
           <div class="tb-head"><h2>${t("top_games")}</h2></div>
           <div class="tb-grid">${TOP_IDS.map(id => SHOWN.find(g => g.id === id)).filter(Boolean).map(g => `
@@ -1000,7 +1058,7 @@
       el = document.createElement("div");
       el.id = "tb-upanel"; el.className = "tb-upanel"; el.hidden = true;
       el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
-      el.innerHTML = `<button type="button" class="tb-up-back" data-u="close"><span></span></button>
+      el.innerHTML = `<button type="button" class="tb-up-back tb-up-close" data-u="close" aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span hidden></span></button>
         ${dpBody()}`;
       const scrim = document.createElement("div");
       el.addEventListener("click", e => { const b = e.target.closest("[data-dp]"); if (b) el.classList.toggle("tb-dp-sub", b.dataset.dp === "recent"); });
@@ -1066,7 +1124,7 @@
       dp.querySelector("[data-u=name]").textContent = t("u_name"); dp.querySelector("[data-u=av]").textContent = t("u_av");
       dp.querySelector(".tb-dp-gear").title = t("u_set"); dp.querySelector(".tb-dp-gear").setAttribute("aria-label", t("u_set"));
       const st = readStats();
-      dp.querySelectorAll("[data-k]").forEach(e => { e.textContent = t(e.dataset.k); });
+      dp.querySelectorAll("[data-k]").forEach(e => { e.textContent = t(dp.id === "tb-upanel" && e.dataset.k === "u_time" ? "u_time_m" : e.dataset.k); });   // bảng điện thoại: nhãn ngắn để vừa 1 dòng
       dp.querySelector(".tb-dp-stats .n").textContent = st.games.filter(id => GAMES.some(x => x.id === id)).length; dp.querySelector(".tb-dp-stats .tm").textContent = fmtPlay(st.ms);
       const all = st.recent.map(id => GAMES.find(x => x.id === id && x.status === "live")).filter(Boolean), games = all.slice(0, 8);
       const ico = g => `<a class="tb-dp-g" href="${link(g.path)}" title="${esc(L(g.name))}" aria-label="${esc(L(g.name))}"><img src="${ROOT}${g.thumb}" alt="" draggable="false"></a>`;
@@ -1179,6 +1237,7 @@
     } else {
       const sw = k => `<button type="button" class="tb-sw" role="switch" data-s="${k}" aria-checked="${SET[k]}"><i></i></button>`;
       body.innerHTML = `<div class="tb-uset"><div><b>${t("s_dark")}</b><small>${t("s_dark_d")}</small></div>${sw("dark")}</div>
+        <div class="tb-uset"><div><b>${t("s_snow")}</b><small>${t("s_snow_d")}</small></div>${sw("snow")}</div>
         <div class="tb-uset"><div><b>${t("s_btn")}</b><small>${t("s_btn_d")}</small></div>${sw("btn")}</div>
         <div class="tb-uset"><div><b>${t("s_game")}</b><small>${t("s_game_d")}</small></div>${sw("game")}</div>
         <div class="tb-uset col"><div class="tb-uvolh"><b>${t("s_vol")}</b><span class="tb-uvol">${SET.vol}%</span></div>
@@ -1227,6 +1286,23 @@
     e.stopImmediatePropagation(); e.preventDefault();
     if (uPop) closeUserPop(); else closeUser();
   }, true);
+  /* Vuốt ngang trên điện thoại (chủ game yêu cầu 2/12/2026): ở trang chủ vuốt sang trái mở bảng Hồ sơ, đang mở thì vuốt sang phải đóng (đang ở màn con Recently played thì lùi về màn chính trước). Bỏ qua cú vuốt bắt đầu trong chỗ tự cuộn ngang (băng chuyền Classic, hàng Recently played), trong ô nhập, khi màn tìm kiếm / popup đang mở, khi chụm 2 ngón; phải vuốt ngang rõ (≥ 60px, ngang gấp 1,6 lần dọc) nên cuộn dọc không bật nhầm. */
+  let swp = null;
+  const swipeBlocked = el => !el || !el.closest || el.closest(".tb-cmtrack, .tb-dp-recent, input, textarea, select, #tb-sov, .tb-umod");
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || !isPhone() || uPop) { swp = null; return; }
+    const sov = document.getElementById("tb-sov"), home = headerOpt.page === "home" && !(sov && !sov.hidden);
+    if (!userView && !home) { swp = null; return; }
+    if (swipeBlocked(e.target)) { swp = null; return; }
+    const p = e.touches[0]; swp = { x: p.clientX, y: p.clientY };
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if (!swp) return; const p = e.changedTouches[0], dx = p.clientX - swp.x, dy = p.clientY - swp.y; swp = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    if (!userView && dx < 0) openUser();
+    else if (userView === "panel" && dx > 0) { const pn = document.getElementById("tb-upanel"); if (pn && pn.classList.contains("tb-dp-sub")) pn.classList.remove("tb-dp-sub"); else closeUser(); }
+  }, { passive: true });
+  document.addEventListener("touchcancel", () => { swp = null; }, { passive: true });
   // đổi khổ màn qua lại mốc 720px lúc đang mở (xoay máy tính bảng...): đóng cho khỏi lệch kiểu hiển thị
   window.addEventListener("resize", () => { if (userView && (userView === "panel") !== isPhone()) closeUser(); });
 
@@ -1887,7 +1963,7 @@
      TB.preloadSfx, nên chạy được cả khi mở game trực tiếp bằng file:// (trình duyệt chặn fetch file mp3 khi mở như vậy; lỗi chủ game đã gặp).
      TB.playSfx(ac, tên, lúc) phát và trả true; chưa nạp xong thì trả false để game phát tiếng tổng hợp thay.
      skip: bỏ khoảng lặng đầu file để tiếng khớp đúng lúc chip chạm chỗ; vol: file chuẩn hoá tới 0 dB nên hạ xuống cho cân với tiếng khác. */
-  const SFX_FILES = { chip: { skip: .022, vol: .4 }, pot: { skip: .028, vol: .4 }, check: { skip: 0, vol: 1 }, dice: { skip: 0, vol: 1 } };   // check: 2 tiếng gõ bàn (cắt từ file 3 tiếng chủ game gửi); dice: lắc xúc xắc ~2,3 giây (Poker Xúc Xắc, chủ game gửi 28/11/2026)
+  const SFX_FILES = { chip: { skip: .022, vol: .4 }, pot: { skip: .028, vol: .4 }, check: { skip: 0, vol: 1 }, dice: { skip: 0, vol: 1 }, hit: { skip: 0, vol: .9 }, place: { skip: 0, vol: .9 }, take: { skip: 0, vol: .45 }, fold: { skip: 0, vol: .8 } };   // fold: ai đó bỏ bài (mọi game poker; "freesound_community-carddrop2", chỉ lấy tiếng thả lá thứ hai từ 0,34 giây (chủ game chỉ vạch đỏ trên sóng âm), còn ~0,09 giây, mono 32 kHz 64 kbps)   // take: nhấc 1 lá chuyển giữa các cột (Solitaire; "oxidvideos-taking-playing-card-2", bỏ 0,2 giây im đầu, cắt 0,24 giây, nâng âm lượng vì file gốc nhỏ)   // place: đặt 1 lá xuống (Solitaire đi bài, lên ô đích; "oxidvideos-placing-playing-card", cắt 0,24 giây, mono 32 kHz 64 kbps)   // hit: lật 1 lá từ chồng úp (Solitaire rút bài, Hit Stay lấy lá; chủ game gửi "hit card.mp3" 2/12/2026, cắt 0,3 giây, mono 32 kHz 64 kbps)   // check: 2 tiếng gõ bàn (cắt từ file 3 tiếng chủ game gửi); dice: lắc xúc xắc ~2,3 giây (Poker Xúc Xắc, chủ game gửi 28/11/2026)
   const sfxCache = new WeakMap();   // AudioContext -> { tên: AudioBuffer | "loading" | "fail" }
   let sfxData = null;   // Promise của window.TB_SFX (nạp assets/sfx.js một lần)
   const loadSfxData = () => sfxData || (sfxData = new Promise((ok, no) => {
@@ -1953,7 +2029,7 @@
     preloadSfx, playSfx, mountStart, showStart, hideStart, startOpen,
     get lang() { return LANG; }, setLang, onLang: cb => listeners.push(cb), t, GAMES, ROOT,
     mountHeader,
-    mountHome() { document.body.classList.add("tb-home"); noPinch(); renderHome(document.getElementById("tb-main")); footer(true); },
+    mountHome() { document.body.classList.add("tb-home"); noPinch(); snowSync(); renderHome(document.getElementById("tb-main")); footer(true); },
     mountSoon(id) { renderSoon(document.getElementById("tb-main"), id); footer(); },
   };
 })();

@@ -218,6 +218,7 @@ button:active:not(:disabled){transform:scale(.96)}
 /* chọn mức: thẻ ★/★★/★★★ tô màu vàng / xanh dương / đỏ như các game đố khác */
 .lvcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .lvc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--tb-surface);border:2px solid var(--line);border-radius:10px;padding:10px 11px;cursor:pointer;font:inherit;color:var(--text);min-width:0}
+#lvCards button.lvc,#lvCards button.lvc.on{border-width:2px!important}   /* chọn/bỏ chọn không đổi độ dày viền (platform.css ép 1,5px cho nút chưa chọn ở giao diện tối) nên popup không nhúc nhích; dùng id để thắng */
 .lvc .stars{font-size:17px;letter-spacing:-1px;font-weight:900;line-height:1.1}
 .lvc span{font-size:12.5px;font-weight:800;line-height:1.35}
 .lvc small{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.35}
@@ -737,7 +738,7 @@ function beginRound() {
   const k = G.k, g = G;
   preload(G.rd.shown.concat(G.rd.grid)).then(() => {
     if (G !== g || G.k !== k || G.phase !== "load") return;
-    G.phase = "count"; G.t0 = performance.now(); G.countMs = 1200; render();
+    G.phase = "count"; G.t0 = performance.now(); G.countMs = 3000; render();
   });
 }
 // online: chủ phòng báo vòng mới
