@@ -477,8 +477,7 @@
   function classicCarousel() {   // điện thoại (≤720px): khung Classic Games dạng băng chuyền như Football Fever của now.gg (chủ game yêu cầu 2/12/2026)
     const slides = CLASSIC.map(id => {
       const g = GAMES.find(x => x.id === id); if (!g) return "";
-      const tag = g.tags.find(x => ["chess", "caro", "puzzle", "card", "strategy"].includes(x));
-      return `<a class="tb-gcard tb-cslide" href="${link(g.path)}" data-id="${g.id}" title="${esc(L(g.meta))}"><span class="art"><img src="${ROOT}${g.thumb}" alt="" loading="lazy" draggable="false"></span><span class="txt"><b>${esc(L(g.name))}</b>${tag ? `<i class="tb-atag">${t("cat_" + tag)}</i>` : ""}</span></a>`;
+      return `<a class="tb-gcard tb-cslide" href="${link(g.path)}" data-id="${g.id}" title="${esc(L(g.meta))}"><span class="art"><img src="${ROOT}${g.thumb}" alt="" loading="lazy" draggable="false"></span><span class="txt"><b>${esc(L(g.name))}</b></span></a>`;
     }).filter(Boolean);
     return `<section class="tb-section tb-cm" aria-label="${esc(t("classic_t"))}"><div class="tb-cmbox"><div class="tb-aglow"><i class="o"></i><i class="b"></i><i class="p"></i></div><div class="tb-cmh"><h3>${t("classic_t")}</h3></div><div class="tb-cmtrack">${slides.join("")}</div><div class="tb-cmdots">${slides.map((_, i) => `<i${i ? "" : " class=\"on\""}></i>`).join("")}</div></div></section>`;
   }
