@@ -350,7 +350,7 @@
     },
     {
       id: "tien-len", status: "live", path: "games/tien-len/", thumb: "assets/thumbs/tien-len.webp",
-      name: { vi: "Tiến Lên", en: "Tien Len" },
+      name: { vi: "Tiến Lên Miền Nam", en: "Tien Len Mien Nam" },
       meta: { vi: "Đấu máy · Online 2-4 người", en: "Vs AI · Online 2-4 players" },
       tagline: { vi: "Đánh hết 13 lá trước, chặt heo, nhiều ván cộng điểm", en: "Shed your 13 cards first, chop 2s, points add up over games" },
       srcShort: { vi: "Trò Tiến lên miền Nam cổ điển", en: "Classic Tien Len" },
@@ -512,13 +512,8 @@
     }).filter(Boolean);
     return `<section class="tb-section tb-cm" aria-label="${esc(t("classic_t"))}"><div class="tb-cmbox"><div class="tb-aglow"><i class="o"></i><i class="b"></i><i class="p"></i></div><div class="tb-cmh"><h3>${t("classic_t")}</h3></div><div class="tb-cmtrack">${slides.join("")}</div><div class="tb-cmdots">${slides.map((_, i) => `<i${i ? "" : " class=\"on\""}></i>`).join("")}</div></div></section>`;
   }
-  function setStartLogo() {
-    // bề ngang khung trang (documentElement.clientWidth, không dùng innerWidth: điện thoại lúc trang game đang dựng innerWidth có lúc ra 508px ở khổ 390px, logo to quá, đã gặp ở 4 game cờ).
-    // Trang chủ luôn có thanh cuộn (clientWidth đã trừ); trang game lúc màn bắt đầu khoá cuộn thì không có, nên tự trừ bề rộng thanh cuộn đo riêng.
-    const de = document.documentElement, sb = scrollbarW(), hasSb = innerWidth - de.clientWidth >= sb && sb > 0, cw = hasSb ? de.clientWidth : de.clientWidth - sb, vw = cw + sb;
-    // điện thoại (≤720px): lưới 2 cột, lề .tb-main 12px, khe 12px (chủ game yêu cầu logo bằng ảnh thẻ cả trên điện thoại, 29/11/2026)
-    const phone = vw <= 720, cols = phone ? 3 : vw > 1100 ? 7 : vw > 900 ? 6 : 4, gap = phone ? 4 : 6, inner = Math.min(vw > 1100 ? 1440 : 1240, cw) - (phone ? 24 : 32) - (vw > 1100 ? 306 : 0);   // trang chủ rộng tối đa 1440px, bên phải có khung Classic games 286px + khe 20px (từ 1101px)
-    document.documentElement.style.setProperty("--tb-slogo", Math.round(Math.max(phone ? 132 : 0, (inner - (cols - 1) * gap) / cols - (phone ? 12 : 14)) * 10) / 10 + "px");   // trừ đệm + viền hai bên thẻ (desktop 5+2px, điện thoại 4+2px); điện thoại tối thiểu 132px cho logo không quá bé
+  function setStartLogo() {   // logo màn bắt đầu luôn rộng 200px, bấm thẻ ở đâu cũng vậy, cả máy tính lẫn điện thoại (chủ game yêu cầu 2/12/2026; trước đó tính theo bề ngang thẻ vừa bấm). Màn thấp thì CSS tự thu nhỏ cho vừa 4 nút (.tb-start-logo)
+    document.documentElement.style.setProperty("--tb-slogo", "200px");
   }
   let sbW = -1;
   function scrollbarW() {
@@ -1772,9 +1767,10 @@
     let src = "grid"; try { src = sessionStorage.getItem("tb.zsrc") || "grid"; } catch (e) {}   // thẻ đã bấm nằm ở lưới hay ở khung Classic games bên phải: thu về đúng thẻ đó (chủ game yêu cầu 2/12/2026)
     const seen = el => el && el.getClientRects().length > 0;
     const inAside = src === "aside" ? document.querySelector(`.tb-aside a.tb-gcard[data-id="${gid}"]`) : null;
+    const inCm = src === "cm" ? document.querySelector(`.tb-cm a.tb-gcard[data-id="${gid}"]`) : null;   // điện thoại: bấm ở băng chuyền Classic games thì thu về đúng lá đó (trước đây nhảy xuống thẻ ở All games)
     const inTop = src === "top" ? document.querySelector(`.tb-top a.tb-gcard[data-id="${gid}"]`) : null;
     const inAll = document.querySelector(`.tb-section:not(.tb-top) .tb-grid a.tb-gcard[data-id="${gid}"]`);   // bấm ở "All games" thì thu về thẻ ở All games, không về nhầm thẻ cùng game ở "Game hay nhất"
-    const z = zoomEl(gid), a = (seen(inAside) && inAside) || (seen(inTop) && inTop) || (seen(inAll) && inAll) || document.querySelector(`.tb-grid a.tb-gcard[data-id="${gid}"]`) || document.querySelector(`a.tb-gcard[data-id="${gid}"]`);
+    const z = zoomEl(gid), a = (seen(inAside) && inAside) || (seen(inCm) && inCm) || (seen(inTop) && inTop) || (seen(inAll) && inAll) || document.querySelector(`.tb-grid a.tb-gcard[data-id="${gid}"]`) || document.querySelector(`a.tb-gcard[data-id="${gid}"]`);
     const end = zoomKill, v = zoomVeil();
     z.getAnimations({ subtree: true }).forEach(x => x.cancel());
     if (v) v.getAnimations().forEach(x => x.cancel());
@@ -1783,7 +1779,8 @@
     a.getAnimations().forEach(x => x.cancel()); delete a.dataset.going;
     const img = a.querySelector("img"); if (img) img.loading = "eager";
     const c = a.getBoundingClientRect(), hh = (document.getElementById("tb-header") || {}).offsetHeight || 0;
-    if (c.top < hh || c.bottom > innerHeight) a.scrollIntoView({ block: "center" });   // thẻ đang khuất (trang tải mới ở đầu trang...): đưa ra giữa, màn còn phủ nên không thấy nhảy
+    if (c.top < hh || c.bottom > innerHeight) a.scrollIntoView({ block: "center", inline: "center" });
+    else if (c.left < 0 || c.right > innerWidth) a.scrollIntoView({ block: "nearest", inline: "center" });   // lá băng chuyền nằm ngoài khung ngang (trang chủ tải mới, băng chuyền về lá đầu): trượt ngang cho lá hiện ra   // thẻ đang khuất (trang tải mới ở đầu trang...): đưa ra giữa, màn còn phủ nên không thấy nhảy
     document.body.classList.add("tb-starting");
     const g = zoomGeo(z, a), opt = { duration: ZOOM_MS, easing: ZOOM_EASE, fill: "forwards" };
     g.logo.style.visibility = "hidden";
@@ -1819,7 +1816,7 @@
         return;
       }
       try { sessionStorage.setItem(HOME_POS, JSON.stringify({ y: scrollY, cat: homeState.cat, id: gid })); } catch (err) {}
-      try { try { sessionStorage.setItem("tb.zsrc", a.closest(".tb-aside") ? "aside" : a.closest(".tb-top") ? "top" : "grid"); } catch (e) {} zoomOpen(a, gid, () => { zoomSet({ id: gid, dir: "in" }); location.href = a.href; }); }
+      try { try { sessionStorage.setItem("tb.zsrc", a.closest(".tb-aside") ? "aside" : a.closest(".tb-cm") ? "cm" : a.closest(".tb-top") ? "top" : "grid"); } catch (e) {} zoomOpen(a, gid, () => { zoomSet({ id: gid, dir: "in" }); location.href = a.href; }); }
       catch (err) { console.error(err); location.href = a.href; }
     }, GCARD_MS + 20);
   }, true);
