@@ -56,7 +56,7 @@
   const I18N = {
     vi: {
       home_title: "Twistboard · Game cờ biến thể", search_ph: "Nhập tên game...", search_btn: "Tìm", sov_sugg: "Game gợi ý", cat_all_f: "Tất cả game", fx_games: "Trò chơi", fx_help: "Trợ giúp & hỗ trợ", fx_contact: "Liên hệ", fx_helpc: "Trung tâm trợ giúp", fx_social: "Mạng xã hội", fx_soon: "Sắp có", fx_tag: "Game cờ và trò chơi trí tuệ, chơi ngay trên trình duyệt", fx_copy: "© 2026 Twistboard. Game được làm bởi Gary Duc Nguyen", top_games: "Game hay nhất", explore: "Khám phá theo thể loại", close: "Đóng", credit: "Game được làm bởi Gary Duc Nguyen", src_dp: "Lấy cảm hứng từ The Devil's Plan", st_play: "Chơi game", st_tut: "Hướng dẫn", st_rules: "Luật chơi", st_exit: "Thoát",
-      u_btn: "Tài khoản", u_name: "Đổi tên", u_av: "Đổi avatar", u_set: "Cài đặt", u_back: "Quay lại", u_save: "Lưu", u_done: "Xong", you: "bạn",
+      u_btn: "Tài khoản", u_profile: "Hồ sơ", u_played: "Game đã chơi", u_time: "Tổng thời gian chơi", u_recent: "Game chơi gần đây", u_recent_empty: "Chơi một game để mở phần này", u_lt1: "<1 phút", u_h: "giờ", u_m: "phút", u_name: "Đổi tên", u_av: "Đổi avatar", u_set: "Cài đặt", u_back: "Quay lại", u_save: "Lưu", u_done: "Xong", you: "bạn",
       u_name_lbl: "Tên của bạn", u_name_hint: "Tối đa {0} ký tự, hiện cho người chơi khác khi chơi online", u_rand: "Tên ngẫu nhiên",
       s_dark: "Giao diện tối", s_dark_d: "Đổi nền sang màu tối cho đỡ chói mắt", s_btn: "Tiếng nút", s_btn_d: "Tiếng khi bấm và rê chuột lên nút", s_game: "Tiếng trong game", s_game_d: "Tiếng đi quân, lật bài, chip...", s_vol: "Âm lượng",
       all_games: "Tất cả game", games_n: "{0} game", empty: "Không tìm thấy game nào khớp với “{0}”.", empty_cat: "Chưa có game nào trong mục này.",
@@ -67,7 +67,7 @@
     },
     en: {
       home_title: "Twistboard · Board games with a twist", search_ph: "Search games...", search_btn: "Search", sov_sugg: "Suggested games", cat_all_f: "All Games", fx_games: "Games", fx_help: "Help & Support", fx_contact: "Get in Touch", fx_helpc: "Help center", fx_social: "Social", fx_soon: "Coming soon", fx_tag: "Board and brain games with a twist, right in your browser", fx_copy: "© 2026 Twistboard. Game made by Gary Duc Nguyen", top_games: "Top Games", explore: "Explore by Categories", close: "Close", credit: "Game made by Gary Duc Nguyen", src_dp: "Inspired by The Devil's Plan game", st_play: "Play game", st_tut: "Tutorials", st_rules: "Rules", st_exit: "Exit",
-      u_btn: "Account", u_name: "Change name", u_av: "Change avatar", u_set: "Settings", u_back: "Back", u_save: "Save", u_done: "Done", you: "you",
+      u_btn: "Account", u_profile: "Profile", u_played: "Games played", u_time: "Total playtime", u_recent: "Recently played", u_recent_empty: "Play a game to unlock this section", u_lt1: "<1 min", u_h: "h", u_m: "min", u_name: "Change name", u_av: "Change avatar", u_set: "Settings", u_back: "Back", u_save: "Save", u_done: "Done", you: "you",
       u_name_lbl: "Your name", u_name_hint: "Up to {0} characters, shown to other players online", u_rand: "Random name",
       s_dark: "Dark mode", s_dark_d: "Switch to a dark theme that is easier on the eyes", s_btn: "Button sounds", s_btn_d: "Sounds when you click or hover over buttons", s_game: "Game sounds", s_game_d: "Moves, cards, chips...", s_vol: "Volume",
       all_games: "All games", games_n: "{0} games", empty: "No games match “{0}”.", empty_cat: "No games in this category yet.",
@@ -502,6 +502,7 @@
     setStartLogo();
     const host = document.getElementById("tb-header"); if (!host) return;
     if (opt.page === "game") document.body.classList.add("tb-game");
+    if (opt.page === "game" && opt.gameId) trackPlay(opt.gameId);
     host.outerHTML = `<header class="tb-header" id="tb-header"><div class="tb-header-in">
       <a class="tb-logo" href="${link("")}" aria-label="Twistboard">${MARK}${wordmark()}</a>
       <form class="tb-search" role="search"><input type="search" name="q" autocomplete="off" spellcheck="false"><button type="submit">${ICON.search}</button></form>
@@ -999,17 +1000,80 @@
       el = document.createElement("div");
       el.id = "tb-upanel"; el.className = "tb-upanel"; el.hidden = true;
       el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
-      el.innerHTML = `<button type="button" class="tb-up-back" data-u="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
-        <div class="tb-up-me"><span class="tb-up-av"></span><b></b></div>
-        ${U_ITEMS.map(([k]) => `<button type="button" class="tb-up-item" data-u="${k}"></button>`).join("")}`;
+      el.innerHTML = `<button type="button" class="tb-up-back" data-u="close"><span></span></button>
+        ${dpBody()}`;
       const scrim = document.createElement("div");
+      el.addEventListener("click", e => { const b = e.target.closest("[data-dp]"); if (b) el.classList.toggle("tb-dp-sub", b.dataset.dp === "recent"); });
       scrim.className = "tb-uscrim"; scrim.id = "tb-uscrim"; scrim.hidden = true;
       scrim.addEventListener("click", closeUser);
       document.body.append(el, scrim);
     }
     return el;
   }
+  /* Thống kê chơi, lưu ngay trên máy (localStorage "tb.stats", chủ game chọn 2/12/2026): thời gian = số giây trang game đang mở VÀ đang hiện trên màn; "Games played" = số game KHÁC NHAU đã bắt đầu ít nhất 1 ván (chủ game chốt 2/12/2026): bấm nút Bắt đầu ván mới (#modeStart, #pkModeStart: mọi game đều có) trong trang game thì ghi game vào danh sách đã chơi và đưa lên đầu "gần đây"; bấm tạo/vào phòng online cũng tính dù chưa vào được ván. Không đồng bộ giữa các máy/trình duyệt. */
+  const STATS_KEY = "tb.stats";
+  const readStats = () => { try { const o = JSON.parse(localStorage.getItem(STATS_KEY)); if (o && typeof o === "object") return { games: Array.isArray(o.games) ? o.games.filter(x => typeof x === "string") : [], ms: +o.ms || 0, recent: Array.isArray(o.recent) ? o.recent.filter(x => typeof x === "string").slice(0, 24) : [] }; } catch (e) {} return { games: [], ms: 0, recent: [] }; };
+  const writeStats = st => { try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) {} };
+  function trackPlay(gid) {
+    let last = Date.now(), dirty = 0;
+    const flush = () => { if (!dirty) return; const st = readStats(); st.ms += dirty; dirty = 0; writeStats(st); };   // đọc lại mỗi lần ghi để nhiều tab cùng chơi không đè nhau
+    const tick = () => {
+      const now = Date.now(), dt = Math.min(now - last, 3000); last = now;
+      if (document.visibilityState !== "visible") return;
+      dirty += dt;
+      if (dirty >= 5000) flush();
+    };
+    setInterval(tick, 1000);
+    window.addEventListener("click", e => {
+      if (!e.target.closest || !e.target.closest("#modeStart, #pkModeStart")) return;
+      const st = readStats(); if (!st.games.includes(gid)) st.games.push(gid);
+      st.recent = [gid, ...st.recent.filter(x => x !== gid)].slice(0, 24); writeStats(st);
+    }, true);
+    document.addEventListener("visibilitychange", () => { tick(); flush(); last = Date.now(); });
+    window.addEventListener("pagehide", () => { tick(); flush(); });
+  }
+  const fmtPlay = ms => { const m = Math.floor(ms / 60000); if (m < 1) return t("u_lt1"); const h = Math.floor(m / 60); return h ? h + " " + t("u_h") + " " + (m % 60) + " " + t("u_m") : m + " " + t("u_m"); };
+  const dpBody = () => `        <h2 class="tb-dp-h"></h2>
+        <button type="button" class="tb-dp-gear" data-u="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <div class="tb-dp-me"><span class="tb-dp-av"></span><div class="tb-dp-who"><b></b><div class="tb-dp-btns"><button type="button" class="tb-dp-b" data-u="name"></button><button type="button" class="tb-dp-b" data-u="av"></button></div></div></div>
+        <div class="tb-dp-stats"><div><small data-k="u_played"></small><b class="n"></b></div><div><small data-k="u_time"></small><b class="tm"></b></div></div>
+        <button type="button" class="tb-dp-sec" data-dp="recent"><span data-k="u_recent"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="tb-dp-recent"></div>
+        <div class="tb-dp-foot"><a href="${ROOT}index.html"></a></div>
+        <div class="tb-dp-subv"><button type="button" class="tb-dp-back" data-dp="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-k="u_recent"></span></button><div class="tb-dp-grid"></div></div>`;   // thân menu Hồ sơ dùng chung máy tính (#tb-dpanel) và điện thoại (#tb-upanel)
+  function userDeskEl() {   // máy tính: bảng bên phải trượt vào như menu hồ sơ của now.gg (chủ game yêu cầu 2/12/2026)
+    let el = document.getElementById("tb-dpanel");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "tb-dpanel"; el.className = "tb-dpanel"; el.hidden = true;
+      el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+      el.innerHTML = `<button type="button" class="tb-dp-x" data-u="close" aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        ${dpBody()}`;
+      el.addEventListener("click", e => { const b = e.target.closest("[data-dp]"); if (b) el.classList.toggle("tb-dp-sub", b.dataset.dp === "recent"); });
+      const scrim = document.createElement("div");
+      scrim.className = "tb-uscrim tb-dscrim"; scrim.id = "tb-dscrim"; scrim.hidden = true;
+      scrim.addEventListener("click", closeUser);
+      document.body.append(el, scrim);
+    }
+    return el;
+  }
   function paintUserUI() {
+    for (const dp of [document.getElementById("tb-dpanel"), document.getElementById("tb-upanel")]) {
+      if (!dp) continue;
+      dp.querySelector(".tb-dp-h").textContent = t("u_profile");
+      dp.querySelector(".tb-dp-av").innerHTML = avatar(USER.av);
+      dp.querySelector(".tb-dp-who b").textContent = USER.name;
+      dp.querySelector("[data-u=name]").textContent = t("u_name"); dp.querySelector("[data-u=av]").textContent = t("u_av");
+      dp.querySelector(".tb-dp-gear").title = t("u_set"); dp.querySelector(".tb-dp-gear").setAttribute("aria-label", t("u_set"));
+      const st = readStats();
+      dp.querySelectorAll("[data-k]").forEach(e => { e.textContent = t(e.dataset.k); });
+      dp.querySelector(".tb-dp-stats .n").textContent = st.games.filter(id => GAMES.some(x => x.id === id)).length; dp.querySelector(".tb-dp-stats .tm").textContent = fmtPlay(st.ms);
+      const all = st.recent.map(id => GAMES.find(x => x.id === id && x.status === "live")).filter(Boolean), games = all.slice(0, 8);
+      const ico = g => `<a class="tb-dp-g" href="${link(g.path)}" title="${esc(L(g.name))}" aria-label="${esc(L(g.name))}"><img src="${ROOT}${g.thumb}" alt="" draggable="false"></a>`;
+      dp.querySelector(".tb-dp-grid").innerHTML = all.length ? all.map(ico).join("") : `<div class="tb-dp-empty">${esc(t("u_recent_empty"))}</div>`;
+      dp.querySelector(".tb-dp-recent").innerHTML = games.length ? games.map(ico).join("") : `<div class="tb-dp-empty">${esc(t("u_recent_empty"))}</div>`;
+      dp.querySelector(".tb-dp-foot a").textContent = t("all_games");
+    }
     document.querySelectorAll("[data-tb-user]").forEach(b => { b.innerHTML = avatar(USER.av); b.title = USER.name; b.setAttribute("aria-label", t("u_btn")); });
     const s = document.getElementById("tb-user");
     if (s) {
@@ -1018,12 +1082,7 @@
       s.querySelectorAll("[data-u]").forEach(b => { b.textContent = t(b.dataset.u === "close" ? "u_back" : U_ITEMS.find(x => x[0] === b.dataset.u)[1]); });
     }
     const p = document.getElementById("tb-upanel");
-    if (p) {
-      p.querySelector(".tb-up-av").innerHTML = avatar(USER.av);
-      p.querySelector(".tb-up-me b").textContent = USER.name;
-      p.querySelector(".tb-up-back span").textContent = t("u_back");
-      p.querySelectorAll(".tb-up-item").forEach(b => { b.textContent = t(U_ITEMS.find(x => x[0] === b.dataset.u)[1]); });
-    }
+    if (p) p.querySelector(".tb-up-back span").textContent = t("u_back");
   }
   let upTimer = 0;
   function openUser() {
@@ -1038,10 +1097,11 @@
       root.classList.add("tb-upush");
       userView = "panel";
     } else {
-      const s = userScreenEl(); paintUserUI();
-      const h = document.getElementById("tb-header"); if (h) s.style.paddingTop = h.offsetHeight + 24 + "px";
-      s.hidden = false; root.classList.add("tb-ulock");
-      userView = "screen";
+      const p = userDeskEl(); paintUserUI();
+      p.hidden = false; document.getElementById("tb-dscrim").hidden = false;
+      void p.offsetWidth;   // vẽ vị trí ban đầu (ngoài mép phải) trước khi trượt vào
+      root.classList.add("tb-dopen");
+      userView = "dpanel";
     }
   }
   function closeUser() {
@@ -1053,11 +1113,14 @@
       upTimer = setTimeout(() => {
         root.classList.remove("tb-uanim");
         const p = document.getElementById("tb-upanel"), sc = document.getElementById("tb-uscrim");
-        if (p) p.hidden = true; if (sc) sc.hidden = true;
+        if (p) { p.hidden = true; p.classList.remove("tb-dp-sub"); } if (sc) sc.hidden = true;
       }, UPANEL_MS);
     } else {
-      const s = document.getElementById("tb-user"); if (s) s.hidden = true;
-      root.classList.remove("tb-ulock");
+      root.classList.remove("tb-dopen");
+      upTimer = setTimeout(() => {
+        const p = document.getElementById("tb-dpanel"), sc = document.getElementById("tb-dscrim");
+        if (p) { p.hidden = true; p.classList.remove("tb-dp-sub"); } if (sc) sc.hidden = true;
+      }, UPANEL_MS);
     }
     userView = null;
   }
@@ -1156,7 +1219,7 @@
   document.addEventListener("click", e => {
     const t0 = e.target; if (!t0 || !t0.closest) return;
     if (t0.closest("[data-tb-user]")) { userView ? closeUser() : openUser(); return; }
-    const u = t0.closest("#tb-user [data-u], #tb-upanel [data-u]");
+    const u = t0.closest("#tb-user [data-u], #tb-upanel [data-u], #tb-dpanel [data-u]");
     if (u) { if (u.dataset.u === "close") closeUser(); else openUserPop(u.dataset.u); }
   });
   window.addEventListener("keydown", e => {
