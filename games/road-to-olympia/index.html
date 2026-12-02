@@ -634,8 +634,8 @@ const I18N = {
     r_h_cv: "Vượt chướng ngại vật",
     r_cv1: "4 hàng ngang và ô trung tâm là 5 miếng ghép che một hình. <b>Chướng ngại vật</b> là từ khoá cần đoán; số chữ cái của từng hàng và của chướng ngại vật hiện sẵn.",
     r_cv2: "Lần lượt từng người (từ ghế đầu) chọn một hàng ngang trong 10 giây. Cả bàn cùng gõ đáp án trong <b>15 giây</b>, gửi là chốt; ai đúng <b>+10</b> và miếng ghép được mở. Không ai đúng thì miếng giữ nguyên, đáp án hàng đó chưa công bố.",
-    r_cv3: "Bấm chuông đoán chướng ngại vật <b>bất cứ lúc nào</b> (đồng hồ dừng, gõ trong 8-17 giây tùy số chữ cái). Đúng được <b>60</b> điểm khi mới chọn 1 hàng, 50 / 40 / 30 điểm sau 2 / 3 / 4 hàng, 20 điểm sau ô trung tâm, và phần thi kết thúc. Sai thì <b>bị loại</b> khỏi phần này (giữ điểm đã có).",
-    r_cv4: "Hết 4 hàng mà chưa ai đoán ra: câu hỏi ô trung tâm (15 giây cộng thời gian đọc, đúng +10), rồi 15 giây cuối cả bàn cùng đoán, ai gửi đúng trước được 20 điểm (bộ đề không có ô trung tâm thì 30). Vẫn không ai đoán ra thì công bố đáp án, không ai có điểm.",
+    r_cv3: "Bấm chuông đoán chướng ngại vật <b>bất cứ lúc nào</b> (đồng hồ dừng, gõ trong 8-17 giây tùy số chữ cái). Đúng được <b>60</b> điểm khi mới chọn 1 hàng, 50 / 40 / 30 điểm sau 2 / 3 / 4 hàng, 20 điểm sau ô trung tâm, và phần thi kết thúc. Bộ đề chỉ có 4 hàng (không có ô trung tâm): <b>40</b> / 30 / 20 / 10 điểm sau 1 / 2 / 3 / 4 hàng. Sai thì <b>bị loại</b> khỏi phần này (giữ điểm đã có).",
+    r_cv4: "Hết 4 hàng mà chưa ai đoán ra: câu hỏi ô trung tâm (15 giây cộng thời gian đọc, đúng +10), rồi 15 giây cuối cả bàn cùng đoán, ai gửi đúng trước được 20 điểm (bộ đề không có ô trung tâm thì 10). Vẫn không ai đoán ra thì công bố đáp án, không ai có điểm.",
     // Về đích
     intro_vd_n: "4 lượt · mỗi người 3 câu", intro_vd_sub: "Mỗi người chọn gói 3 câu, mỗi câu 20 hoặc 30 điểm. Trả lời sai thì người khác được bấm chuông giành quyền.",
     vd_turn_sub: "Người nhiều điểm nhất thi trước", vd_turn_sub2: "Người nhiều điểm nhất trong số còn lại thi tiếp",
@@ -725,8 +725,8 @@ const I18N = {
     r_h_cv: "Obstacle",
     r_cv1: "4 rows and a centre square are the 5 pieces covering a picture. The <b>keyword</b> is what you must guess; the letter counts of each row and of the keyword are shown.",
     r_cv2: "Players take turns (from the first seat) picking a row within 10 seconds. Everyone types an answer within <b>15 seconds</b>; sending is final. Each right answer scores <b>+10</b> and opens that piece. If nobody gets it, the piece stays covered and the row's answer isn't revealed.",
-    r_cv3: "Buzz to guess the keyword <b>at any time</b> (the clock stops; 8-17 seconds to type, depending on the length). Right: <b>60</b> points after 1 row, 50 / 40 / 30 after 2 / 3 / 4 rows, 20 after the centre, and the round ends. Wrong: you're <b>out</b> of this round (you keep your points).",
-    r_cv4: "If 4 rows pass without a solve: the centre question (15 seconds plus reading time, right +10), then a final 15 seconds where everyone guesses; the first right answer scores 20 (30 if the set has no centre question). If still nobody, the keyword is revealed and nobody scores.",
+    r_cv3: "Buzz to guess the keyword <b>at any time</b> (the clock stops; 8-17 seconds to type, depending on the length). Right: <b>60</b> points after 1 row, 50 / 40 / 30 after 2 / 3 / 4 rows, 20 after the centre, and the round ends. Sets with only 4 rows (no centre): <b>40</b> / 30 / 20 / 10 after 1 / 2 / 3 / 4 rows. Wrong: you're <b>out</b> of this round (you keep your points).",
+    r_cv4: "If 4 rows pass without a solve: the centre question (15 seconds plus reading time, right +10), then a final 15 seconds where everyone guesses; the first right answer scores 20 (10 if the set has no centre question). If still nobody, the keyword is revealed and nobody scores.",
     // Finish
     intro_vd_n: "4 turns · 3 questions each", intro_vd_sub: "Each player picks 3 questions worth 20 or 30 points. A wrong answer lets the others buzz to steal.",
     vd_turn_sub: "Highest score goes first", vd_turn_sub2: "Highest score among the rest goes next",
@@ -987,7 +987,7 @@ const readBonus = q => Math.round(10 + 10 * Math.min(1, Math.max(0, (String(q ||
    Bấm chuông đoán CNV ở CV_BUZZ_PH: đồng hồ dừng (giữ giờ còn lại; đoán sai thì người còn lại gõ tiếp với giờ còn lại +2 giây), cv_buzz gõ 8/12/15/17 giây theo số chữ (≤6/≤15/≤20/>20). Đúng: CV_PTS theo số hàng đã chọn
    (sau ô trung tâm 20), hết phần. Sai: bị loại (không gõ hàng ngang, không bấm chuông, không chọn hàng, giữ điểm), pha cũ chạy tiếp với giờ còn lại.
    Trạng thái hàng st[]: 0 chưa chọn, 1 đang hỏi, 2 có người đúng (mở miếng), 3 không ai đúng. Ô trung tâm cst cùng quy ước. */
-const CV_PICK = 10, CV_ROW = 15, CV_LAST = 15, CV_PTS = [60, 60, 50, 40, 30], CV_PTS_C = 20, CV_ROW_PTS = 10;
+const CV_PICK = 10, CV_ROW = 15, CV_LAST = 15, CV_PTS = [60, 60, 50, 40, 30], CV_PTS4 = [40, 40, 30, 20, 10], CV_PTS_C = 20, CV_ROW_PTS = 10;
 const CV_RESUME_MS = 2000;
 const CV_BUZZ_PH = ["cv_pick", "cv_q", "cv_rev", "cv_cq", "cv_crev"];
 const cvBuzzMs = len => (len <= 6 ? 8 : len <= 15 ? 12 : len <= 20 ? 15 : 17) * 1000;   // giờ gõ đáp án CNV theo số chữ cái (chủ game chốt 1/12/2026)
@@ -1021,7 +1021,7 @@ function cvStart(G) {
   return true;
 }
 const cvQ = C => C.cur === 4 ? C.center : C.cur >= 0 ? C.rows[C.cur] : null;
-const cvPts = C => C.cst ? CV_PTS_C : CV_PTS[Math.min(4, C.chosen)];
+const cvPts = C => C.cst ? CV_PTS_C : (C.center ? CV_PTS : CV_PTS4)[Math.min(4, C.chosen)];   // bộ 4 hàng (không ô trung tâm): 40 / 30 / 20 / 10 sau 1 / 2 / 3 / 4 hàng (chủ game chốt 2/12/2026)
 const cvOpened = C => C.st.filter(x => x === 2).length + (C.cst === 2 ? 1 : 0);
 const cvAllIn = C => [0, 1, 2, 3].every(s => C.out[s] || C.subs[s]);
 function cvNextPick(G) {
