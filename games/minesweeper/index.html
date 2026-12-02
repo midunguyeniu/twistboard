@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="vi" data-tb-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dò mìn · Twistboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Twistboard">
+<link rel="stylesheet" href="../../assets/platform.css">
+<script src="../../assets/platform.js"></script>
+<script src="engine.js"></script>
+<style>
+:root{
+  --cw:36px; --ch:36px; --fs:22px; --ic:25px; --nw:17px; --nh:22px; --bw:360px;
+  --bg:var(--tb-bg); --panel:var(--tb-surface); --line:var(--tb-border); --text:var(--tb-text); --muted:var(--tb-muted);
+  --btn:var(--tb-white); --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
+  --frame:#2c3550; --t-hid:#9db0dc; --t-hid2:#8397c9; --t-open:#f3f5fb; --t-hover:#b4c3e8;
+  --n1:#2f6fe0; --n2:#1f9d4b; --n3:#e5453b; --n4:#7a3fc2; --n5:#b3541f; --n6:#13908f; --n7:#2a2f3d; --n8:#6b7385;
+  --ok:#1fae4b; --bad:#e5322b; --t-pk:#cfd9f2;
+}
+html[data-theme="dark"]{
+  --t-pk:#2c3454; --frame:#0f1220; --t-hid:#4a5580; --t-hid2:#3d4670; --t-open:#1c2133; --t-hover:#5b6896;
+  --n1:#6ea0ff; --n2:#4cd07c; --n3:#ff7a6e; --n4:#b98bff; --n5:#ff9f5e; --n6:#3fd2d0; --n7:#d6dbea; --n8:#9aa3ba;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--tb-font);min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;transition:transform .12s ease-out,background-color .15s,filter .15s,opacity .15s}
+button:active:not(:disabled){transform:scale(.92)}
+#app{width:fit-content;margin:0 auto;padding:14px 12px 28px;max-width:100%}
+body.portrait #app{width:100%;padding:8px 8px 24px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-family:var(--tb-font-brand);font-size:26px;line-height:1.1}
+.actions{display:flex;gap:8px}
+.btn{background:var(--btn);color:var(--text);border:1.5px solid var(--btn-line);border-radius:10px;padding:8px 15px;font-size:14px;font-weight:800;cursor:pointer}
+.btn:hover{background:var(--btn-hover)}
+.btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.btn.primary{background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent}
+.btn.primary:hover{background:var(--tb-primary-hover)}
+
+#wrap{width:var(--bw);margin:0 auto}
+body.portrait #wrap{margin:0 auto}
+
+#hud{position:relative}
+body.portrait #status{display:none}   /* điện thoại: bỏ dòng trạng thái để nhường chỗ cho bàn (chủ game yêu cầu 2/12/2026); gợi ý không có ô chắc chắn thì lắc nút bóng đèn */
+.ib.nope{animation:nope .45s}
+@keyframes nope{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+body.portrait #info{display:none}   /* điện thoại: bàn phải vừa một màn hình nên ẩn khung thông tin */
+body.portrait #app{padding-bottom:8px}
+/* thanh trên bàn: gợi ý | mìn còn lại | mặt cười | thời gian | chế độ cắm cờ */
+#bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);margin-bottom:8px}
+html[data-theme="dark"] #bar{background:var(--tb-panel-bg);border-color:var(--tb-panel-line)}
+.ib{flex:none;width:44px;height:44px;border-radius:10px;background:var(--btn);color:var(--text);border:1.5px solid var(--btn-line);display:grid;place-items:center;cursor:pointer;padding:0}
+.ib:hover{background:var(--btn-hover)}
+.ib svg{width:26px;height:26px}
+.ib.on{background:var(--tb-primary);border-color:transparent;color:var(--tb-primary-ink)}
+.ib:disabled{opacity:.35;pointer-events:none}
+.led{flex:none;display:flex;gap:2px;padding:4px 5px;background:#150a0a;border-radius:6px;box-shadow:inset 0 0 0 2px #3a1d1d;height:44px}
+.led svg{height:100%;width:auto;display:block}
+.led .on{fill:#ff3b2a} .led .off{fill:#3d100d}
+.face{flex:none;width:48px;height:48px;border-radius:50%;border:0;padding:0;background:transparent;cursor:pointer}
+.face svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.face:hover{filter:brightness(1.06)}
+
+#status{display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);margin-bottom:8px;font-size:14px;min-height:38px;line-height:1.35}
+
+#boardWrap{position:relative}
+#boardBox{width:100%;overflow:auto;border-radius:14px;overscroll-behavior:contain;touch-action:pan-x pan-y;box-shadow:0 14px 34px rgba(20,30,60,.22)}
+html[data-theme="dark"] #boardBox{box-shadow:0 14px 34px rgba(0,0,0,.5)}
+#board{width:fit-content;margin:0 auto;background:var(--frame);padding:8px}
+#grid{display:grid;gap:2px;grid-template-columns:repeat(var(--cols),var(--cw));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-x pan-y}
+.c{position:relative;width:var(--cw);height:var(--ch);border-radius:calc(min(var(--cw),var(--ch))*.16);display:grid;place-items:center;
+  font-family:var(--tb-font-brand);font-weight:800;font-size:var(--fs);line-height:1;
+  background:linear-gradient(180deg,var(--t-hid),var(--t-hid2));cursor:pointer}
+.c svg{width:var(--ic);height:var(--ic);display:block}
+.c svg.nd{width:var(--nw);height:var(--nh);fill:currentColor;shape-rendering:crispEdges}
+@media (hover:hover){.c:not(.o):not(.f):hover{background:var(--t-hover)}}
+.c.o{background:var(--t-open);cursor:default}
+/* giữ vào ô số: các ô đóng xung quanh lún xuống để nhìn qua (chưa mở ô nào); giữ vào ô đóng thì ô đó lún */
+.c.pk{background:var(--t-pk)!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.25)}
+.c.pkn{box-shadow:inset 0 0 0 2px var(--n1)}
+.c.n1{color:var(--n1)}.c.n2{color:var(--n2)}.c.n3{color:var(--n3)}.c.n4{color:var(--n4)}.c.n5{color:var(--n5)}.c.n6{color:var(--n6)}.c.n7{color:var(--n7)}.c.n8{color:var(--n8)}
+.c.f{cursor:pointer}
+.c.m{background:linear-gradient(180deg,var(--t-hid),var(--t-hid2));cursor:default}
+.c.x{background:#ff6b5e!important}
+.c.w::after{content:"";position:absolute;inset:14%;background:
+  linear-gradient(45deg,transparent 43%,var(--bad) 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,var(--bad) 43% 57%,transparent 57%)}
+.c.hs,.c.hm{animation:pulse .9s ease-in-out infinite;z-index:2}
+.c.hs{box-shadow:0 0 0 3px var(--ok)}
+.c.hm{box-shadow:0 0 0 3px var(--bad)}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.c.pop{animation:pop .18s ease-out}
+@keyframes pop{0%{transform:scale(.7)}100%{transform:none}}
+
+#gameover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,25,40,.4);z-index:20;animation:fade .3s;border-radius:14px}
+.go-card{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:20px 24px;text-align:center;max-width:90%;box-shadow:var(--tb-shadow-lg)}
+.go-card h2{margin:0 0 6px;font-family:var(--tb-font-brand);font-size:30px}
+.go-card p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.go-card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#goNote{margin:-6px 0 14px}
+#goNote:empty{display:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+#info{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);font-size:13.5px}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+#info dt{color:var(--muted)} #info dd{margin:0;font-weight:800;text-align:right}
+
+.modal{position:fixed;inset:0;background:rgba(20,25,40,.5);display:grid;place-items:center;z-index:50;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:20px 24px;box-shadow:var(--tb-shadow-lg);position:relative}
+.card h2{margin:0 0 10px;font-family:var(--tb-font-brand);font-size:26px;line-height:1.15}
+.card h3{margin:16px 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.card p,.card li{font-size:14.5px;line-height:1.55}
+.card ul{margin:6px 0;padding-left:20px}
+.card .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;align-items:center}
+.note{color:var(--muted);font-size:12.5px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:110px;background:var(--btn);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-weight:800;cursor:pointer}
+.seg button:hover{background:var(--btn-hover)}
+.seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
+.seg button:disabled{cursor:not-allowed;pointer-events:none;opacity:.35}
+#segLevel button{min-width:0;padding:9px 4px;white-space:nowrap}
+#segLevel button[data-v="easy"]{border-color:#9fd83c;background:rgba(159,216,60,.2)}
+#segLevel button[data-v="normal"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+html[data-theme="dark"] #segLevel button[data-v="normal"]{border-color:#ff9418;background:rgba(255,148,24,.2)}
+#segLevel button[data-v="hard"]{border-color:#3d8bff;background:rgba(61,139,255,.22)}
+#segLevel button.on[data-v="easy"]{background:#9fd83c;border-color:#9fd83c;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#segLevel button.on[data-v="normal"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+html[data-theme="dark"] #segLevel button.on[data-v="normal"]{background:#ff9418;border-color:#ff9418;color:#3a2a00}
+#segLevel button.on[data-v="hard"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
+html[data-theme="dark"] #segLevel button[data-v="custom"]:not(.on){border:1px solid var(--tb-btn-line)!important}   /* viền giống nút Đề hôm nay chưa chọn */
+#segLevel button[data-v="custom"].on{background:var(--gold);border-color:var(--gold);color:var(--tb-primary-ink)}
+.off{opacity:.28;filter:grayscale(1)}
+.off .seg button.on{background:var(--btn);color:var(--text);border-color:var(--line);box-shadow:none}
+#levelNote{min-height:1.4em;line-height:1.4;margin:6px 0 0}
+.cust{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.stp{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.stpr{display:flex;align-items:stretch;border:2px solid var(--btn-line);border-radius:10px;background:var(--tb-white);overflow:hidden}
+.stpr output{flex:1;display:grid;place-items:center;min-width:28px;color:var(--text);font-weight:800;font-size:17px;padding:8px 0}
+.stpr button{flex:none;width:34px;border:0;background:transparent;color:var(--text);font:inherit;font-size:22px;font-weight:900;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stpr button:hover{background:var(--btn-hover)}
+.stpr button:disabled{opacity:.25;cursor:default;pointer-events:none}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 4px}
+.legend div{display:flex;align-items:center;gap:8px;flex:1 1 150px;font-size:13px;line-height:1.35}
+.legend .c{flex:none;--cw:34px;--ch:34px;--fs:21px;--ic:23px;--nw:17.5px;--nh:22.5px;cursor:default}
+
+
+body.portrait .brand{display:none}
+body.portrait .actions{width:100%} body.portrait #btnNew{margin-left:auto}
+@media (max-width:600px){#segLevel button{flex:1 1 calc((100% - 8px) / 2)}.seg button{min-width:0}}
+@media (max-width:380px){.ib{width:40px;height:40px}.led{height:40px}.face{width:44px;height:44px}}
+</style>
+</head>
+<body>
+<div id="tb-header"></div>
+<script>TB.mountHeader({ page: "game", gameId: "minesweeper" });</script>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="s-mine" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="#1c1f2b" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="12" cy="12" r="7" fill="#1c1f2b"/><circle cx="9.6" cy="9.6" r="2" fill="#fff" opacity=".85"/></symbol>
+    <symbol id="s-flag" viewBox="0 0 24 24"><path d="M6 21h11M11.5 21V3.5" stroke="#1c1f2b" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M11.5 3.5l8.5 4-8.5 4z" fill="#e5322b"/></symbol>
+    <symbol id="s-bulb" viewBox="0 0 24 24"><path d="M9.5 19h5M10.5 22h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.6 1.2 1.3 1.2 2.3h5.4c0-1 .5-1.7 1.2-2.3A6.5 6.5 0 0 0 12 2.5z" fill="#ffd24a" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="s-flagbtn" viewBox="0 0 24 24"><path d="M6 21h11M11.5 21V3.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M11.5 3.5l8.5 4-8.5 4z" fill="#e5322b"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <header class="top">
+    <div class="brand"><h1 data-i18n="brand">Dò mìn</h1></div>
+    <div class="actions">
+      <button class="btn" id="btnRules" data-i18n="b_rules">Luật chơi</button>
+      <button class="btn primary" id="btnNew" data-i18n="b_new">Ván mới</button>
+    </div>
+  </header>
+  <div id="wrap">
+    <div id="hud">
+    <div id="bar">
+      <button class="ib" id="btnHint" type="button"><svg><use href="#s-bulb"/></svg></button>
+      <div class="led" id="ledMines"></div>
+      <button class="face" id="face" type="button"></button>
+      <div class="led" id="ledTime"></div>
+      <button class="ib" id="btnFlag" type="button" aria-pressed="false"><svg><use href="#s-flagbtn"/></svg></button>
+    </div>
+    <div id="status"></div>
+    </div>
+    <div id="boardWrap">
+      <div id="boardBox"><div id="board"><div id="grid"></div></div></div>
+      <div id="gameover" hidden>
+        <div class="go-card">
+          <h2 id="goTitle"></h2>
+          <p id="goSub"></p>
+          <p class="note" id="goNote"></p>
+          <div class="row">
+            <button class="btn primary" id="goAgain" data-i18n="b_again">Chơi lại</button>
+            <button class="btn" id="goView" data-i18n="b_view">Xem bàn</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section id="info"><dl id="infoList"></dl></section>
+  </div>
+</div>
+
+<div class="modal" id="mRules" hidden>
+  <div class="card">
+    <h2 data-i18n="brand">Dò mìn</h2>
+    <p data-i18n="r_intro"></p>
+    <div class="legend">
+      <div><span class="c o n2" id="legNum"></span><span data-i18n="r_leg_num"></span></div>
+      <div><span class="c f"><svg><use href="#s-flag"/></svg></span><span data-i18n="r_leg_flag"></span></div>
+      <div><span class="c m"><svg><use href="#s-mine"/></svg></span><span data-i18n="r_leg_mine"></span></div>
+    </div>
+    <h3 data-i18n="r_h_rules"></h3>
+    <ul><li data-i18n="r_open"></li><li data-i18n="r_flood"></li><li data-i18n="r_lose"></li><li data-i18n="r_win"></li><li data-i18n="r_timer"></li></ul>
+    <h3 data-i18n="r_h_ctl"></h3>
+    <ul><li data-i18n="r_ctl_flag"></li><li data-i18n="r_ctl_face"></li></ul>
+    <h3 data-i18n="r_h_hint"></h3>
+    <ul><li data-i18n="r_hint"></li></ul>
+    <h3 data-i18n="r_h_modes"></h3>
+    <ul><li data-i18n="r_sizes"></li><li data-i18n="r_daily"></li></ul>
+    <div class="foot"><div class="tb-fcred"><span class="note tb-src" data-i18n="r_inspired"></span><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="r_ok"></button></div>
+  </div>
+</div>
+
+<div class="modal" id="mMode" hidden>
+  <div class="card">
+    <h2 data-i18n="m_title"></h2>
+    <h3 data-i18n="m_mode"></h3>
+    <div class="seg" id="segKind"><button data-v="solo" data-i18n="m_solo"></button><button data-v="daily" data-i18n="m_daily"></button></div>
+    <div id="levelOpts">
+      <h3 data-i18n="m_level"></h3>
+      <div class="seg" id="segLevel"><button data-v="easy">★</button><button data-v="normal">★★</button><button data-v="hard">★★★</button><button data-v="custom" data-i18n="lv_custom"></button></div>
+      <p class="note" id="levelNote"></p>
+    </div>
+    <div id="customOpts" class="cust">
+      <div class="stp"><span data-i18n="cu_w"></span><div class="stpr"><button type="button" data-nofx data-f="W" data-d="-1">−</button><output id="cuW"></output><button type="button" data-nofx data-f="W" data-d="1">+</button></div></div>
+      <div class="stp"><span data-i18n="cu_h"></span><div class="stpr"><button type="button" data-nofx data-f="H" data-d="-1">−</button><output id="cuH"></output><button type="button" data-nofx data-f="H" data-d="1">+</button></div></div>
+      <div class="stp"><span data-i18n="cu_m"></span><div class="stpr"><button type="button" data-nofx data-f="M" data-d="-1">−</button><output id="cuM"></output><button type="button" data-nofx data-f="M" data-d="1">+</button></div></div>
+    </div>
+    <div class="foot">
+      <button class="btn" id="modeCancel" data-i18n="cancel"></button>
+      <button class="btn primary" id="modeStart" data-i18n="m_start"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   DÒ MÌN CỔ ĐIỂN (Classic Minesweeper)
+   Luật + gợi ý nằm ở engine.js (có test: tools/test-minesweeper.js). File này lo giao diện, đồng hồ, kỷ lục, Đề hôm nay.
+   ============================================================ */
+const $ = (s, root = document) => root.querySelector(s);
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- CHỮ ---------- */
+const I18N = {
+vi: {
+  title: "Dò mìn", brand: "Dò mìn",
+  b_rules: "Luật chơi", b_new: "Ván mới", b_view: "Xem bàn", b_again: "Chơi lại", cancel: "Quay lại", r_ok: "Đã hiểu",
+  hint_t: "Gợi ý", flag_t: "Chế độ cắm cờ (chạm để cắm / gỡ cờ)", face_t: "Chơi lại cùng cỡ bàn",
+  st_ready: "Bấm một ô để bắt đầu. Nước đầu tiên không bao giờ trúng mìn.",
+  st_ready_d: "Đã mở sẵn một vùng trống. Bấm ô tiếp theo là đồng hồ chạy.",
+  st_play: "Mở hết ô an toàn là thắng. Cắm cờ vào ô bạn nghĩ có mìn.",
+  st_win: "Bạn đã mở hết các ô an toàn!", st_lose: "Bạn trúng mìn rồi.",
+  h_first: "Hãy mở một ô trước. Có số trên bàn rồi mới có gợi ý.",
+  h_none: "Lúc này không có ô nào chắc chắn. Bạn phải đoán.",
+  h_safe: "Ô nhấp nháy viền xanh chắc chắn an toàn.",
+  h_safe_f: "Ô nhấp nháy viền xanh chắc chắn an toàn (lá cờ đặt ở đó là nhầm).",
+  h_mine: "Ô nhấp nháy viền đỏ chắc chắn có mìn, hãy cắm cờ.",
+  win_t: "Thắng rồi!", lose_t: "Nổ mìn!",
+  win_s: "Thời gian {0}", win_rec: " · Kỷ lục mới!", win_nohint: "Ván này có dùng gợi ý nên không tính kỷ lục.",
+  lose_s: "Bạn bấm trúng mìn sau {0}. Cờ đặt nhầm có dấu X đỏ.",
+  d_saved: "Kết quả hôm nay đã được lưu.", d_practice: "Ván luyện: đề hôm nay đã được tính từ trước.",
+  m_title: "Chọn cách chơi", m_mode: "Chế độ", m_solo: "Một mình", m_daily: "Đề hôm nay", m_level: "Cỡ bàn", lv_custom: "Tuỳ chỉnh",
+  m_start: "Bắt đầu ván mới", m_forfeit: "Bỏ ván này, chơi ván mới", m_back: "Xem lại Luật chơi",
+  lvn_custom: "Rộng từ {0} đến {1}, cao từ {2} đến {3}. Số mìn từ {4} đến {5}% số ô của bàn.",
+  cu_w: "Rộng", cu_h: "Cao", cu_m: "Số mìn",
+  i_size: "Cỡ bàn", i_best: "Kỷ lục", i_hints: "Gợi ý đã dùng", i_daily: "Đề hôm nay", i_none: "chưa có", i_mines: "{0} × {1} · {2} mìn",
+  dt_none: "chưa chơi", dt_win: "thắng {0}", dt_lose: "nổ mìn", dt_play: "bỏ dở", dt_hint: " (có gợi ý)",
+  r_intro: "Tìm ra mọi ô có mìn mà không bấm trúng quả nào. Mở hết các ô an toàn là thắng.",
+  r_leg_num: "Số cho biết có bao nhiêu mìn trong 8 ô xung quanh nó.", r_leg_flag: "Cờ: ô bạn nghĩ có mìn.", r_leg_mine: "Mìn: bấm trúng là thua.",
+  r_h_rules: "Luật chơi", r_open: "Bấm một ô để mở nó. Ô hiện ra là số, hoặc là ô trống nếu quanh nó không có mìn nào.",
+  r_flood: "Ô trống tự mở lan sang các ô xung quanh, cho tới khi gặp ô có số.",
+  r_lose: "Bấm trúng mìn là thua. Nước đầu tiên của mỗi ván không bao giờ trúng mìn.",
+  r_win: "Mở hết mọi ô không có mìn là thắng. Không cần cắm cờ hết mìn.",
+  r_timer: "Đồng hồ chạy từ nước mở đầu tiên. Bộ đếm bên trái là số mìn trừ đi số cờ đã cắm.",
+  r_h_ctl: "Điều khiển", r_ctl_flag: "Cắm cờ: bấm chuột phải, hoặc giữ ngón tay khoảng nửa giây, hoặc bật nút cờ rồi chạm vào ô. Bấm lại để gỡ cờ.",
+  r_ctl_face: "Bấm mặt cười để chơi lại cùng cỡ bàn. Bàn lớn hơn màn hình thì kéo để cuộn.",
+  r_h_hint: "Gợi ý", r_hint: "Nút bóng đèn chỉ ra một ô chắc chắn an toàn (hoặc chắc chắn có mìn), suy ra từ các số đang thấy trên bàn. Chưa có ô nào chắc chắn thì báo bạn phải đoán. Ván nào đã dùng gợi ý thì không tính kỷ lục.",
+  r_h_modes: "Cỡ bàn và chế độ", r_sizes: "★ 9 × 9 với 10 mìn, ★★ 16 × 16 với 40 mìn, ★★★ 30 × 16 với 99 mìn. Tuỳ chỉnh thì tự chọn rộng, cao, số mìn. Trên điện thoại ô luôn vuông và cả bàn phải vừa một màn hình, nên ★★ và ★★★ nhỏ hơn: ★★ 12 × 16 với 30 mìn, ★★★ 12 × 20 với 50 mìn.",
+  r_daily: "Đề hôm nay: cả thế giới cùng chơi một bàn trong ngày, có sẵn một vùng trống mở sẵn. Chỉ ván đầu tiên mỗi mức được tính, chơi lại chỉ để luyện.",
+  r_inspired: "Trò Dò mìn (Minesweeper) cổ điển",
+},
+en: {
+  title: "Classic Minesweeper", brand: "Classic Minesweeper",
+  b_rules: "Rules", b_new: "New game", b_view: "View board", b_again: "Play again", cancel: "Back", r_ok: "Got it",
+  hint_t: "Hint", flag_t: "Flag mode (tap to place / remove a flag)", face_t: "Restart at the same size",
+  st_ready: "Tap a cell to start. Your first move is never a mine.",
+  st_ready_d: "An empty area is already open. Your next tap starts the clock.",
+  st_play: "Open every safe cell to win. Flag the cells you think hold mines.",
+  st_win: "You opened every safe cell!", st_lose: "You hit a mine.",
+  h_first: "Open a cell first. Hints need some numbers on the board.",
+  h_none: "No cell is certain right now. You have to guess.",
+  h_safe: "The blinking green cell is definitely safe.",
+  h_safe_f: "The blinking green cell is definitely safe (the flag on it is a mistake).",
+  h_mine: "The blinking red cell definitely holds a mine, so flag it.",
+  win_t: "You win!", lose_t: "Boom!",
+  win_s: "Time {0}", win_rec: " · New record!", win_nohint: "You used a hint, so this game doesn't count for records.",
+  lose_s: "You hit a mine after {0}. Wrong flags are marked with a red X.",
+  d_saved: "Today's result has been saved.", d_practice: "Practice game: today's board was already counted.",
+  m_title: "Choose how to play", m_mode: "Mode", m_solo: "Solo", m_daily: "Today's board", m_level: "Board size", lv_custom: "Custom",
+  m_start: "Start new game", m_forfeit: "Abandon this game, start new", m_back: "Back to Rules",
+  lvn_custom: "Width from {0} to {1}, height from {2} to {3}. Mines from {4} to {5}% of the board's cells.",
+  cu_w: "Width", cu_h: "Height", cu_m: "Mines",
+  i_size: "Board", i_best: "Best", i_hints: "Hints used", i_daily: "Today's board", i_none: "none yet", i_mines: "{0} × {1} · {2} mines",
+  dt_none: "not played", dt_win: "won {0}", dt_lose: "hit a mine", dt_play: "abandoned", dt_hint: " (with hints)",
+  r_intro: "Find every mine without clicking on one. Open all the safe cells to win.",
+  r_leg_num: "A number tells you how many mines are in the 8 cells around it.", r_leg_flag: "Flag: a cell you think holds a mine.", r_leg_mine: "Mine: open one and you lose.",
+  r_h_rules: "Rules", r_open: "Tap a cell to open it. It shows a number, or it's blank if no mines are next to it.",
+  r_flood: "A blank cell opens its neighbours automatically, spreading until it reaches numbered cells.",
+  r_lose: "Opening a mine loses the game. Your first move of every game is never a mine.",
+  r_win: "Open every cell that has no mine to win. You don't have to flag every mine.",
+  r_timer: "The clock starts on your first move. The left counter is the number of mines minus the flags you placed.",
+  r_h_ctl: "Controls", r_ctl_flag: "To flag: right-click, or press and hold a finger for half a second, or turn on the flag button and tap the cell. Do it again to remove the flag.",
+  r_ctl_face: "Click the smiley to restart at the same size. If the board is bigger than the screen, drag to scroll.",
+  r_h_hint: "Hint", r_hint: "The light bulb points to one cell that is certainly safe (or certainly a mine), worked out from the numbers on the board. If nothing is certain it tells you to guess. A game where you used a hint doesn't count for records.",
+  r_h_modes: "Sizes and modes", r_sizes: "★ 9 × 9 with 10 mines, ★★ 16 × 16 with 40 mines, ★★★ 30 × 16 with 99 mines. Custom lets you pick width, height and mines. On phones cells are always square and the whole board must fit one screen, so ★★ and ★★★ are smaller: ★★ 12 × 16 with 30 mines, ★★★ 12 × 20 with 50 mines.",
+  r_daily: "Today's board: everyone plays the same board that day, with an empty area already open. Only your first game of each level counts; replays are just practice.",
+  r_inspired: "Classic Minesweeper puzzle game",
+},
+};
+let LANG = "vi";
+try { const s = localStorage.getItem("lang"); LANG = (s === "vi" || s === "en") ? s : ((navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"); } catch (e) { LANG = (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"; }
+const tr = (key, ...a) => String((I18N[LANG][key] ?? I18N.vi[key] ?? key)).replace(/\{(\d)\}/g, (m, i) => a[i]);
+function applyI18n() {
+  document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
+  document.querySelectorAll("[data-i18n]").forEach(e => { e.innerHTML = tr(e.dataset.i18n); });
+  $("#btnHint").title = tr("hint_t"); $("#btnFlag").title = tr("flag_t"); $("#face").title = tr("face_t");
+}
+
+/* ---------- LƯU TRỮ (localStorage, có thể bị chặn nên bọc try) ---------- */
+const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let PREFS = Object.assign({ kind: "solo", level: "easy", cw: 16, ch: 16, cm: 40 }, lsGet("tb.ms.prefs", {}));
+let BEST = lsGet("tb.ms.best", {});           // { easy: ms, normal: ms, hard: ms }
+let DAILY = lsGet("tb.ms.daily", {});         // { "2026-12-02|easy": { r: "win"|"lose"|"play", ms, hint } }
+const savePrefs = () => lsSet("tb.ms.prefs", PREFS);
+const pad2 = n => String(n).padStart(2, "0");
+const todayKey = () => { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
+const todayShow = () => { const d = new Date(); return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear(); };
+const dKey = lv => todayKey() + "|" + lv;
+const isPortrait = () => document.documentElement.clientWidth < 820;
+const rk = (lv, p) => lv + (p && lv !== "easy" ? "p2" : "");   // khoá kỷ lục / đề hôm nay: bàn điện thoại (xếp lại 12 cột) tính riêng
+const curP = () => !!(CFG && CFG.p);
+(function pruneDaily() {   // chỉ giữ vài ngày gần đây cho khỏi phình
+  const keep = Object.keys(DAILY).sort().slice(-60); const n = {}; for (const k of keep) n[k] = DAILY[k]; DAILY = n;
+})();
+const fmt = ms => { const t = Math.floor(ms / 100), m = Math.floor(t / 600), s = Math.floor((t % 600) / 10); return m + ":" + pad2(s) + "." + (t % 10); };
+
+/* ---------- ÂM THANH (tổng hợp bằng Web Audio) ---------- */
+let AC = null;
+try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+function tone(f, d, type = "sine", vol = .12, delay = 0, slide = 0) {
+  if (!AC) return;
+  try {
+    if (AC.state === "suspended") AC.resume();
+    const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+}
+const SND = {
+  open: () => tone(560, .07, "triangle", .1),
+  flood: () => { tone(500, .07, "triangle", .09); tone(640, .08, "triangle", .08, .05); tone(780, .09, "triangle", .07, .1); },
+  flag: () => tone(380, .08, "square", .05), unflag: () => tone(300, .08, "square", .04),
+  boom: () => { tone(140, .5, "sawtooth", .2, 0, -100); tone(70, .6, "square", .15, .02, -30); },
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, "triangle", .13, i * .11)),
+  hint: () => { tone(880, .12, "sine", .1); tone(1175, .16, "sine", .09, .09); },
+};
+
+/* ---------- ĐỒ HOẠ: đèn LED, mặt cười ---------- */
+const SEGS = { 0: "abcdef", 1: "bc", 2: "abdeg", 3: "abcdg", 4: "bcfg", 5: "acdfg", 6: "acdefg", 7: "abc", 8: "abcdefg", 9: "abcdfg", "-": "g" };
+const SEG_RECT = { a: [4, 2, 18, 4], b: [20, 4, 4, 16], c: [20, 24, 4, 16], d: [4, 38, 18, 4], e: [2, 24, 4, 16], f: [2, 4, 4, 16], g: [4, 20, 18, 4] };
+function ledDigit(ch) {
+  const on = SEGS[ch] || "";
+  return '<svg viewBox="0 0 26 44">' + Object.keys(SEG_RECT).map(k => { const r = SEG_RECT[k]; return `<rect class="${on.includes(k) ? "on" : "off"}" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="1.6"/>`; }).join("") + "</svg>";
+}
+function ledText(n) {
+  n = Math.max(-99, Math.min(999, Math.trunc(n)));
+  const s = n < 0 ? "-" + pad2(-n) : String(n).padStart(3, "0");
+  return [...s].map(ledDigit).join("");
+}
+const ledCache = new Map();
+function setLed(id, n) { if (ledCache.get(id) === n) return; ledCache.set(id, n); $(id).innerHTML = ledText(n); }
+const FACE_BASE = '<circle cx="24" cy="24" r="21.5" fill="#ffd93b" stroke="#9a6b00" stroke-width="2.4"/><path d="M10 14a18 18 0 0 1 14-7" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" fill="none"/>';
+const FACES = {
+  smile: FACE_BASE + '<circle cx="17" cy="19" r="2.8" fill="#222"/><circle cx="31" cy="19" r="2.8" fill="#222"/><path d="M14 28q10 10 20 0" stroke="#222" stroke-width="2.8" stroke-linecap="round" fill="none"/>',
+  oh: FACE_BASE + '<circle cx="17" cy="19" r="3.2" fill="#222"/><circle cx="31" cy="19" r="3.2" fill="#222"/><ellipse cx="24" cy="33" rx="4.2" ry="5" fill="#222"/>',
+  dead: FACE_BASE + '<path d="M13.5 15.5l7 7m0-7l-7 7M27.5 15.5l7 7m0-7l-7 7" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><path d="M15 34q9-9 18 0" stroke="#222" stroke-width="2.8" stroke-linecap="round" fill="none"/>',
+  cool: FACE_BASE + '<path d="M9 17h30" stroke="#222" stroke-width="3" stroke-linecap="round"/><rect x="11" y="16" width="11" height="8" rx="3" fill="#222"/><rect x="26" y="16" width="11" height="8" rx="3" fill="#222"/><path d="M14 30q10 9 20 0" stroke="#222" stroke-width="2.8" stroke-linecap="round" fill="none"/>',
+};
+let faceNow = "";
+function setFace(f) { if (f === faceNow) return; faceNow = f; $("#face").innerHTML = '<svg viewBox="0 0 48 48">' + FACES[f] + "</svg>"; }
+/* số kiểu pixel cổ điển, lưới 7 x 9, tự vẽ */
+const BITMAP = {
+  1: ["...##..","..###..",".####..","...##..","...##..","...##..","...##..","...##..",".######"],
+  2: [".#####.","##...##",".....##","....##.","...##..","..##...",".##....","##.....","#######"],
+  3: [".#####.","##...##",".....##","..####.",".....##",".....##",".....##","##...##",".#####."],
+  4: ["....##.","...###.","..####.",".##.##.","##..##.","#######","....##.","....##.","....##."],
+  5: ["#######","##.....","##.....","######.",".....##",".....##",".....##","##...##",".#####."],
+  6: [".#####.","##...##","##.....","######.","##...##","##...##","##...##","##...##",".#####."],
+  7: ["#######",".....##",".....##","....##.","...##..","..##...","..##...","..##...","..##..."],
+  8: [".#####.","##...##","##...##",".#####.","##...##","##...##","##...##","##...##",".#####."],
+};
+const DIGIT = {};
+for (const n in BITMAP) {
+  let d = ""; BITMAP[n].forEach((row, y) => { for (const m of row.matchAll(/#+/g)) d += "M" + m.index + " " + y + "h" + m[0].length + "v1h-" + m[0].length + "z"; });
+  DIGIT[n] = '<svg class="nd" viewBox="0 0 7 9"><path d="' + d + '"/></svg>';
+}
+const MINE_SVG = '<svg><use href="#s-mine"/></svg>', FLAG_SVG = '<svg><use href="#s-flag"/></svg>';
+
+/* ---------- TRẠNG THÁI VÁN ---------- */
+let MODE = { kind: PREFS.kind, level: PREFS.level, cw: PREFS.cw, ch: PREFS.ch, cm: PREFS.cm };
+let G = null, CFG = null, cells = [];
+let playing = false, t0 = 0, elapsed = 0, timerId = 0;
+let hintsUsed = 0, hintCell = -1, hintKind = "", lastIdx = -1;
+let flagMode = false, isFirstDaily = false, recordNew = false, overDismissed = false, statusKey = "", statusArgs = [];
+
+function startConfig() {
+  const p = isPortrait(), M = MS.levelsFor(p);
+  if (MODE.kind === "daily") { const L = M[MODE.level] || M.easy; return { w: L.w, h: L.h, m: L.m, p, seed: MS.hashStr(dKey(rk(MODE.level, p))) }; }
+  if (MODE.level === "custom") return Object.assign(MS.clampCustom(MODE.cw, MODE.ch, MODE.cm, p), { p });
+  const L = M[MODE.level] || M.easy; return { w: L.w, h: L.h, m: L.m, p };
+}
+function newGame() {
+  stopTimer();
+  CFG = startConfig();
+  G = MS.createGame(CFG.w, CFG.h, CFG.m, CFG.seed != null ? { seed: CFG.seed } : {});
+  playing = false; elapsed = 0; hintsUsed = 0; hintCell = -1; hintKind = ""; lastIdx = -1; recordNew = false; overDismissed = false;
+  isFirstDaily = MODE.kind === "daily" && !DAILY[dKey(rk(MODE.level, curP()))];
+  ledCache.clear();
+  buildGrid();
+  if (CFG.seed != null) { for (const i of G.openStart()) paint(i); }
+  setFace("smile"); setLed("#ledTime", 0); updateMines();
+  $("#gameover").hidden = true;
+  setStatus(CFG.seed != null ? "st_ready_d" : "st_ready");
+  renderInfo(); fit();
+  $("#boardBox").scrollLeft = 0;
+  if (CFG.seed != null) requestAnimationFrame(() => centerOn(G.start));   // bàn rộng hơn màn hình: cuộn tới vùng mở sẵn
+}
+function centerOn(i) {
+  const el = cells[i], box = $("#boardBox"); if (!el) return;
+  const b = el.getBoundingClientRect(), bb = box.getBoundingClientRect();
+  box.scrollLeft += (b.left + b.right) / 2 - (bb.left + bb.right) / 2;
+}
+function buildGrid() {
+  const grid = $("#grid");
+  grid.style.setProperty("--cols", G.w);
+  grid.innerHTML = '<div class="c"></div>'.repeat(G.N);
+  cells = [...grid.children];
+  cells.forEach(e => { e._h = ""; });
+}
+let peekSet = new Set(), peekNum = -1;
+function setPeek(i) {   // i < 0: bỏ hiệu ứng
+  const old = [...peekSet, peekNum].filter(x => x >= 0);
+  peekSet = new Set(); peekNum = -1;
+  if (i >= 0 && G && !G.over) {
+    if (G.st[i] === 0) peekSet.add(i);
+    else if (G.st[i] === 1 && G.cnt && G.cnt[i] > 0) { peekNum = i; for (const j of MS.neighbors(G.w, G.h)[i]) if (G.st[j] === 0) peekSet.add(j); }
+  }
+  for (const x of old) paint(x);
+  for (const x of [...peekSet, peekNum]) if (x >= 0) paint(x);
+}
+function paint(i) {
+  const el = cells[i]; if (!el) return;
+  let cls = "c", html = "";
+  const s = G.st[i];
+  if (s === 1) {
+    cls += " o";
+    if (G.mines && G.mines[i]) { cls += " x"; html = MINE_SVG; }
+    else if (G.cnt && G.cnt[i] > 0) { cls += " n" + G.cnt[i]; html = DIGIT[G.cnt[i]]; }
+  } else if (s === 2) {
+    cls += " f"; html = FLAG_SVG;
+    if (G.over === 2 && G.mines && !G.mines[i]) cls += " w";
+  } else if (G.over === 2 && G.mines && G.mines[i]) { cls += " m"; html = MINE_SVG; }
+  if (i === hintCell) cls += hintKind === "mine" ? " hm" : " hs";
+  if (peekSet.has(i)) cls += " pk";
+  if (i === peekNum) cls += " pkn";
+  if (el.className !== cls) el.className = cls;
+  if (el._h !== html) { el.innerHTML = html; el._h = html; }
+}
+const paintAll = () => { for (let i = 0; i < G.N; i++) paint(i); };
+function updateMines() { setLed("#ledMines", G.m - G.flags); }
+function setStatus(key, ...args) { statusKey = key; statusArgs = args; $("#status").textContent = key ? tr(key, ...args) : ""; }
+
+/* ---------- ĐỒNG HỒ ---------- */
+function stopTimer() { if (timerId) { clearInterval(timerId); timerId = 0; } }
+function tick() { elapsed = performance.now() - t0; setLed("#ledTime", Math.min(999, Math.floor(elapsed / 1000))); }
+function startTimer() { stopTimer(); t0 = performance.now(); tick(); timerId = setInterval(tick, 100); }
+
+/* ---------- THAO TÁC ---------- */
+function clearHint() { if (hintCell >= 0) { const o = hintCell; hintCell = -1; hintKind = ""; if (G) paint(o); } }
+function doReveal(i) {
+  if (!G || G.over || G.st[i] !== 0) return;
+  clearHint(); lastIdx = i;
+  if (!playing) {
+    playing = true; startTimer();
+    if (isFirstDaily) { DAILY[dKey(rk(MODE.level, curP()))] = { r: "play" }; lsSet("tb.ms.daily", DAILY); }
+    setStatus("st_play"); renderInfo();
+  }
+  const r = G.reveal(i);
+  for (const c of r.changed) paint(c);
+  if (r.changed.length > 1 && !G.over) SND.flood(); else if (!G.over) SND.open();
+  updateMines();
+  if (G.over) finish();
+}
+function doFlag(i) {
+  if (!G || G.over || !G.toggleFlag(i)) return false;
+  clearHint(); lastIdx = i; paint(i); updateMines();
+  (G.st[i] === 2 ? SND.flag : SND.unflag)(); return true;
+}
+function finish() {
+  stopTimer(); elapsed = performance.now() - t0; tick(); elapsed = performance.now() - t0;
+  paintAll(); updateMines();
+  const won = G.over === 1, level = MODE.level;
+  setFace(won ? "cool" : "dead");
+  let sub = "", note = "";
+  if (won) {
+    SND.win();
+    if (MODE.kind === "solo" && level !== "custom" && hintsUsed === 0) {
+      if (!BEST[rk(level, curP())] || elapsed < BEST[rk(level, curP())]) { BEST[rk(level, curP())] = Math.round(elapsed); lsSet("tb.ms.best", BEST); recordNew = true; }
+    }
+    sub = tr("win_s", fmt(elapsed)) + (recordNew ? tr("win_rec") : "");
+    if (hintsUsed) note = tr("win_nohint");
+  } else {
+    SND.boom();
+    sub = tr("lose_s", fmt(elapsed));
+  }
+  if (MODE.kind === "daily") {
+    if (isFirstDaily) { DAILY[dKey(rk(level, curP()))] = { r: won ? "win" : "lose", ms: Math.round(elapsed), hint: hintsUsed > 0 }; lsSet("tb.ms.daily", DAILY); isFirstDaily = false; note = tr("d_saved") + (note ? " " + note : ""); }
+    else note = tr("d_practice") + (note ? " " + note : "");
+  }
+  setStatus(won ? "st_win" : "st_lose");
+  $("#goTitle").textContent = tr(won ? "win_t" : "lose_t"); $("#goSub").textContent = sub; $("#goNote").textContent = note;
+  setTimeout(() => { if (G && G.over && !overDismissed) $("#gameover").hidden = false; }, won ? 450 : 700);
+  renderInfo();
+}
+function nope() { const b = $("#btnHint"); b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); }
+function doHint() {
+  if (!G || G.over) return;
+  if (!G.mines) { setStatus("h_first"); nope(); return; }
+  clearHint();
+  const r = MS.solve(G.w, G.h, G.known(), G.m);
+  let list = r.safe, kind = "safe";
+  if (!list.length) { list = r.mine.filter(i => G.st[i] !== 2); kind = "mine"; }
+  if (!list.length) { setStatus("h_none"); nope(); return; }
+  const near = i => lastIdx < 0 ? 0 : Math.abs((i % G.w) - (lastIdx % G.w)) + Math.abs(((i / G.w) | 0) - ((lastIdx / G.w) | 0));
+  let pick = list[0]; for (const i of list) if (near(i) < near(pick)) pick = i;
+  hintsUsed++; hintCell = pick; hintKind = kind; paint(pick); SND.hint();
+  setStatus(kind === "mine" ? "h_mine" : (G.st[pick] === 2 ? "h_safe_f" : "h_safe"));
+  renderInfo();
+  const el = cells[pick], box = $("#boardBox"), b = el.getBoundingClientRect(), bb = box.getBoundingClientRect();   // ô gợi ý nằm ngoài vùng nhìn thì cuộn tới
+  if (b.left < bb.left || b.right > bb.right) box.scrollLeft += (b.left + b.right) / 2 - (bb.left + bb.right) / 2;
+  if (b.top < 0 || b.bottom > innerHeight) el.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+/* ---------- THÔNG TIN ---------- */
+function renderInfo() {
+  if (!CFG) return;
+  const rows = [[tr("i_size"), tr("i_mines", CFG.w, CFG.h, CFG.m)]];
+  if (MODE.kind === "daily") {
+    const r = DAILY[dKey(rk(MODE.level, curP()))];
+    const v = !r ? tr("dt_none") : r.r === "win" ? tr("dt_win", fmt(r.ms)) + (r.hint ? tr("dt_hint") : "") : r.r === "lose" ? tr("dt_lose") + (r.hint ? tr("dt_hint") : "") : tr("dt_play");
+    rows.push([tr("i_daily") + " " + todayShow(), v]);
+  } else if (MODE.level !== "custom") {
+    rows.push([tr("i_best") + " " + { easy: "★", normal: "★★", hard: "★★★" }[MODE.level], BEST[rk(MODE.level, curP())] ? fmt(BEST[rk(MODE.level, curP())]) : tr("i_none")]);
+  }
+  rows.push([tr("i_hints"), String(hintsUsed)]);
+  $("#infoList").innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
+}
+
+/* ---------- CỠ BÀN THEO MÀN HÌNH ---------- */
+function fit() {
+  if (!G) return;
+  const vw = document.documentElement.clientWidth, hdr = (document.getElementById("tb-header") || {}).offsetHeight || 0, vh = window.innerHeight - hdr;
+  const portrait = vw < 820;
+  document.body.classList.toggle("portrait", portrait);
+  const gap = 2, frame = 16, st = document.documentElement.style;
+  const availW = vw - (portrait ? 16 : 40);
+  // chiều cao còn trống: điện thoại tính từ mép trên của bàn tới đáy màn hình (không cuộn dọc); máy tính chừa chỗ cho phần còn lại của trang
+  const availH = portrait ? window.innerHeight - ($("#boardWrap").getBoundingClientRect().top + window.scrollY) - 14 : vh - 290;
+  const fitW = Math.floor((availW - frame + gap) / G.w - gap), fitH = Math.floor((availH - frame + gap) / G.h - gap);
+  // ô luôn vuông, cả bàn vừa màn hình (điện thoại không cuộn ngang lẫn dọc)
+  const cell = portrait ? Math.max(16, Math.min(fitW, fitH, 44)) : Math.max(24, Math.min(fitW, fitH, 44));
+  const frameW = G.w * (cell + gap) - gap + frame;
+  st.setProperty("--hh", hdr + "px");
+  st.setProperty("--cw", cell + "px"); st.setProperty("--ch", cell + "px");
+  const k = Math.max(1, Math.floor(Math.min(cell * .66 / 9, cell * .82 / 7) * 2) / 2);
+  st.setProperty("--nw", 7 * k + "px"); st.setProperty("--nh", 9 * k + "px");
+  st.setProperty("--fs", Math.floor(cell * .62) + "px"); st.setProperty("--ic", Math.floor(cell * .68) + "px");
+  st.setProperty("--bw", Math.max(Math.min(330, availW), Math.min(frameW, availW)) + "px");
+}
+
+/* ---------- ĐIỀU KHIỂN BÀN: chuột trái mở, chuột phải cắm cờ, giữ ngón tay cắm cờ ---------- */
+const gridEl = $("#grid");
+function cellFromPoint(x, y) {
+  const rect = gridEl.getBoundingClientRect(), cst = getComputedStyle(document.documentElement), pw = (parseFloat(cst.getPropertyValue("--cw")) || 36) + 2, ph = (parseFloat(cst.getPropertyValue("--ch")) || 36) + 2;
+  const c = Math.floor((x - rect.left) / pw), r = Math.floor((y - rect.top) / ph);
+  return c >= 0 && c < G.w && r >= 0 && r < G.h ? r * G.w + c : -1;
+}
+let pd = null;
+const LONG_MS = 420;
+const cancelPd = () => { if (pd && pd.timer) clearTimeout(pd.timer); pd = null; setPeek(-1); if (G && !G.over) setFace("smile"); };
+gridEl.addEventListener("contextmenu", e => e.preventDefault());
+gridEl.addEventListener("pointerdown", e => {
+  if (!G || G.over) return;
+  if (AC && AC.state === "suspended") AC.resume();
+  const i = cellFromPoint(e.clientX, e.clientY); if (i < 0) return;
+  if (e.pointerType === "mouse") {
+    if (e.button === 2) { doFlag(i); return; }
+    if (e.button !== 0) return;
+    pd = { i, x: e.clientX, y: e.clientY, mouse: true }; if (!flagMode) setPeek(i);
+    if (G.st[i] === 0 && !flagMode) setFace("oh");
+    return;
+  }
+  pd = { i, x: e.clientX, y: e.clientY, moved: false, long: false };
+  if (!flagMode) setPeek(i);
+  pd.timer = setTimeout(() => { if (pd && !pd.moved) { pd.long = true; if (G.st[pd.i] === 0) setPeek(-1); if (doFlag(pd.i) && navigator.vibrate) try { navigator.vibrate(18); } catch (er) {} } }, LONG_MS);
+  if (G.st[i] === 0 && !flagMode) setFace("oh");
+});
+gridEl.addEventListener("pointermove", e => {
+  if (!pd || pd.mouse) return;
+  if (Math.abs(e.clientX - pd.x) > 10 || Math.abs(e.clientY - pd.y) > 10) { pd.moved = true; if (pd.timer) clearTimeout(pd.timer); setPeek(-1); if (!G.over) setFace("smile"); }
+});
+gridEl.addEventListener("pointerup", e => {
+  if (!pd) return;
+  const p = pd; pd = null; if (p.timer) clearTimeout(p.timer); setPeek(-1);
+  if (!G.over) setFace("smile");
+  if (p.mouse) { if (e.button === 0 && cellFromPoint(e.clientX, e.clientY) === p.i) (flagMode ? doFlag : doReveal)(p.i); return; }
+  if (p.long || p.moved) return;
+  (flagMode ? doFlag : doReveal)(p.i);
+});
+gridEl.addEventListener("pointercancel", cancelPd);
+gridEl.addEventListener("pointerleave", e => { if (pd && pd.mouse) cancelPd(); });
+
+$("#btnHint").addEventListener("click", doHint);
+$("#btnFlag").addEventListener("click", () => { flagMode = !flagMode; $("#btnFlag").classList.toggle("on", flagMode); $("#btnFlag").setAttribute("aria-pressed", flagMode); });
+$("#face").addEventListener("click", () => { newGame(); });
+$("#goAgain").addEventListener("click", () => { newGame(); });
+$("#goView").addEventListener("click", () => { overDismissed = true; $("#gameover").hidden = true; });
+
+/* ---------- HỘP CHỌN CHẾ ĐỘ ---------- */
+let modeDraft = null, returnToMode = true;
+const MODE_SEGS = [["#segKind", "kind"], ["#segLevel", "level"]];
+function readCustom() {   // kẹp lại theo giới hạn của thiết bị đang dùng
+  const c = MS.clampCustom(modeDraft.cw, modeDraft.ch, modeDraft.cm, isPortrait());
+  modeDraft.cw = c.w; modeDraft.ch = c.h; modeDraft.cm = c.m;
+  return c;
+}
+function syncMode() {
+  const daily = modeDraft.kind === "daily";
+  if (daily && modeDraft.level === "custom") modeDraft.level = "easy";
+  for (const [id, key] of MODE_SEGS) document.querySelectorAll(id + " button").forEach(b => b.classList.toggle("on", b.dataset.v === modeDraft[key]));
+  $('#segLevel [data-v="custom"]').disabled = daily;
+  const custom = modeDraft.level === "custom";
+  $("#customOpts").classList.toggle("off", !custom);
+  fillCustom();
+  $("#levelNote").textContent = levelNoteText();
+  $("#modeStart").textContent = playing && G && !G.over ? tr("m_forfeit") : tr("m_start");
+  document.querySelectorAll("#mMode .off, #mMode .tb-off").forEach(e => e.classList.toggle("tb-off", e.classList.contains("off")));   // điện thoại: phần đang mờ thì ẩn hẳn (platform.css)
+}
+function levelNoteText() {
+  const p = isPortrait();
+  if (modeDraft.level === "custom") { const L = MS.limitsFor(p); return tr("lvn_custom", L.wMin, L.wMax, L.hMin, L.hMax, L.mMin, Math.round(L.mRatio * 100)); }
+  const L = MS.levelsFor(p)[modeDraft.level]; return tr("i_mines", L.w, L.h, L.m);
+}
+function fillCustom() {   // hiện số + khoá nút tăng/giảm khi chạm mức tối thiểu hoặc tối đa
+  const custom = modeDraft.level === "custom", L = MS.limitsFor(isPortrait()), r = MS.mineRange(modeDraft.cw, modeDraft.ch, isPortrait());
+  $("#cuW").textContent = modeDraft.cw; $("#cuH").textContent = modeDraft.ch; $("#cuM").textContent = modeDraft.cm;
+  const lim = { W: [modeDraft.cw, L.wMin, L.wMax], H: [modeDraft.ch, L.hMin, L.hMax], M: [modeDraft.cm, r.min, r.max] };
+  document.querySelectorAll("#customOpts button").forEach(b => { const [v, lo, hi] = lim[b.dataset.f], d = +b.dataset.d; b.disabled = !custom || (d < 0 ? v <= lo : v >= hi); });
+}
+function stepCustom(f, d) {
+  const key = { W: "cw", H: "ch", M: "cm" }[f];
+  modeDraft[key] += d; readCustom();   // đổi rộng/cao thì số mìn tự kẹp lại theo mức mới
+  fillCustom(); $("#levelNote").textContent = levelNoteText();
+}
+{   // giữ nút để tăng/giảm liên tục
+  let timer = 0, rep = 0;
+  const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = 0; };
+  document.querySelectorAll("#customOpts button").forEach(b => {
+    const go = () => { if (b.disabled) return stop(); stepCustom(b.dataset.f, +b.dataset.d); };
+    b.addEventListener("pointerdown", e => { if (e.button > 0) return; e.preventDefault(); stop(); go(); timer = setTimeout(() => { rep = setInterval(go, 70); }, 380); });
+    b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    for (const t of ["pointerup", "pointerleave", "pointercancel", "blur"]) b.addEventListener(t, stop);
+  });
+}
+function openMode() {
+  modeDraft = { kind: PREFS.kind, level: PREFS.level, cw: PREFS.cw, ch: PREFS.ch, cm: PREFS.cm };
+  readCustom(); syncMode();
+  $("#modeCancel").textContent = playing || (window.TB && TB.showStart) ? tr("cancel") : tr("m_back");
+  $("#mMode").hidden = false;
+}
+function openRules() { $("#mRules").hidden = false; }
+for (const [id, key] of MODE_SEGS)
+  document.querySelectorAll(id + " button").forEach(b => b.addEventListener("click", () => { modeDraft[key] = b.dataset.v; syncMode(); }));
+$("#modeCancel").addEventListener("click", () => {
+  $("#mMode").hidden = true;
+  if (!playing) { if (window.TB && TB.showStart) TB.showStart(); else { returnToMode = true; openRules(); } }
+});
+$("#modeStart").addEventListener("click", () => {
+  if (modeDraft.level === "custom") readCustom();
+  PREFS.kind = modeDraft.kind; PREFS.level = modeDraft.level; PREFS.cw = modeDraft.cw; PREFS.ch = modeDraft.ch; PREFS.cm = modeDraft.cm; savePrefs();
+  MODE = clone(modeDraft); $("#mMode").hidden = true; newGame();
+});
+$("#btnNew").addEventListener("click", openMode);
+$("#btnRules").addEventListener("click", () => { returnToMode = false; openRules(); });
+$("#rulesOk").addEventListener("click", () => { $("#mRules").hidden = true; if (returnToMode) { returnToMode = false; openMode(); } });
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("mousedown", e => {
+  if (e.target !== m || (m.id === "mMode" && !playing)) return;
+  if (m.id === "mRules") return $("#rulesOk").click();
+  m.hidden = true;
+}));
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (!$("#mRules").hidden) $("#rulesOk").click();
+  else if (!$("#mMode").hidden) { if (playing) $("#mMode").hidden = true; }
+});
+window.addEventListener("resize", fit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fit());
+
+/* ---------- NGÔN NGỮ ---------- */
+function setLang(l) {
+  LANG = l; try { localStorage.setItem("lang", l); } catch (e) {}
+  if (window.TB) TB.setLang(l);
+  applyI18n(); if (modeDraft && !$("#mMode").hidden) syncMode();
+  if (statusKey) setStatus(statusKey, ...statusArgs);
+  if (G && G.over && !$("#gameover").hidden) { /* chữ trên thẻ hết ván giữ nguyên tới ván sau */ }
+  renderInfo();
+}
+if (window.TB) TB.onLang(l => { if (l !== LANG) setLang(l); });
+
+/* ---------- KHỞI ĐỘNG ---------- */
+(function init() {
+  applyI18n(); $("#legNum").innerHTML = DIGIT[2]; newGame();
+  if (window.TB && TB.mountStart) { returnToMode = false; TB.mountStart({ onPlay: openMode, onRules: () => { returnToMode = false; openRules(); } }); }   // màn hình bắt đầu chung (Chơi game / Luật chơi / Thoát)
+  else openRules();
+  if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#gameover": "#goView" });
+  window.game = {   // tiện debug ở console
+    get mode() { return MODE; }, get state() { return G; }, get cfg() { return CFG; },
+    reveal: doReveal, flag: doFlag, hint: doHint, newGame,
+  };
+})();
+</script>
+</body>
+</html>

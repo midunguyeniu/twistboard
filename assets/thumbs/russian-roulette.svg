@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
 <defs>
-  <radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#232833"/><stop offset="1" stop-color="#0d0f13"/></radialGradient>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d3a8c"/><stop offset="1" stop-color="#7b4ad8"/></linearGradient>
   <radialGradient id="brass" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#ffe7a3"/><stop offset=".45" stop-color="#e7b045"/><stop offset="1" stop-color="#9a6416"/></radialGradient>
   <radialGradient id="primer" cx=".4" cy=".38" r=".7"><stop offset="0" stop-color="#ffd2a1"/><stop offset=".6" stop-color="#c8743a"/><stop offset="1" stop-color="#7a3d12"/></radialGradient>
   <radialGradient id="hole" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1e222a"/><stop offset=".7" stop-color="#191c23"/><stop offset="1" stop-color="#121419"/></radialGradient>
   <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
 </defs>
 <rect width="400" height="400" fill="url(#bg)"/>
+<circle cx="360" cy="40" r="90" fill="#fff" opacity=".08"/><circle cx="30" cy="375" r="105" fill="#fff" opacity=".08"/>
+<g transform="translate(200 200) scale(1.25) translate(-200 -192)">
 <g transform="translate(200 202) scale(.76) translate(-200 -200)">
 <circle cx="200" cy="208" r="150" fill="#12151b" stroke="#45d0de" stroke-opacity=".45" stroke-width="3"/>
 <circle cx="200" cy="208" r="132" fill="#1a1e26"/>
@@ -33,5 +35,6 @@
 <!-- mũi tên đỏ ở đầu nòng -->
 <path d="M200 20l26 34h-15v24h-22V54h-15z" fill="#ff5548" opacity=".55" filter="url(#glow)"/>
 <path d="M200 20l26 34h-15v24h-22V54h-15z" fill="#ff5548"/>
+</g>
 </g>
 </svg>

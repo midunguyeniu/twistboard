@@ -2,7 +2,7 @@
 :root{
   --cell:72px; --gap:10px; --pad:24px;
   --bg:var(--tb-bg); --panel:var(--tb-surface); --line:var(--tb-border); --text:var(--tb-text); --muted:var(--tb-muted);
-  --btn:#fff; --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
+  --btn:var(--tb-white); --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
   --frame:#38405a; --frame-2:#2a3147; --tile:#f4efe4; --tile-2:#ebe4d5;
 }
 /* màn hẹp: cỡ ô mặc định nhỏ để bàn không rộng hơn màn trước khi fit() chạy; nếu không trình duyệt điện thoại nới khung trang ra (innerWidth thành ~421px)
@@ -122,6 +122,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
 .rank li{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;background:var(--field);font-weight:800}
 .rank li.me{background:#fffbea;box-shadow:inset 0 0 0 1.5px var(--gold)}
+html[data-theme="dark"] .rank li.me{background:var(--tb-tint)}
 .rank .pl{font-family:var(--tb-font-brand);font-size:19px;width:22px;color:var(--gold-ink)}
 .rank b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rank small{color:var(--muted);font-weight:700;font-size:12px;display:block}
@@ -135,7 +136,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .note{color:var(--muted);font-size:12.5px}
 .plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
 .plist li{position:relative;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--field);border:2px solid transparent;transition:border-color .2s,box-shadow .2s;overflow:hidden}
-.plist li.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,201,40,.3);background:#fff}
+.plist li.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,201,40,.3);background:var(--tb-white)}
 .plist .tb-av{--av:30px;flex:none}
 .plist .tok{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 42%),var(--pc);border:3px solid var(--pd)}
 .plist .nm{min-width:0;line-height:1.2}
@@ -168,7 +169,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .seg button:hover{background:var(--btn-hover)}
 .seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
 .seg.small button{min-width:0;padding:7px 8px}
-.field{width:100%;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:15px}
+.field{width:100%;background:var(--tb-white);color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:15px}
 .netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
 .netrow .seg{flex:2 1 240px}
 #joinCode{flex:1 1 140px;min-width:0;letter-spacing:.2em;text-transform:uppercase;text-align:center;font-size:18px}
@@ -184,7 +185,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .lseats li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lseats li small{color:var(--muted);font-weight:800;font-size:12px}
 .lseats li button{border:none;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
-.lseats li button.lv{border:1.5px solid var(--btn-line);background:#fff;border-radius:8px;font-size:12px;padding:3px 9px;font-weight:800;cursor:pointer;color:var(--text);line-height:1.3}
+.lseats li button.lv{border:1.5px solid var(--btn-line);background:var(--tb-white);border-radius:8px;font-size:12px;padding:3px 9px;font-weight:800;cursor:pointer;color:var(--text);line-height:1.3}
 .lseats li.empty{justify-content:center;color:var(--muted);font-size:13px;border-style:dashed;background:none}
 .addbot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .addbot .seg{flex:1}
@@ -194,9 +195,11 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 /* mức máy bằng sao: 1 sao vàng, 2 sao xanh dương, 3 sao đỏ (giống Poker Phép Tính) */
 .lvrow .seg button,#segBotLv button{letter-spacing:-1px;white-space:nowrap}
 .lvrow .seg button[data-v="easy"],#segBotLv button[data-v="easy"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+html[data-theme="dark"] .lvrow .seg button[data-v="easy"],html[data-theme="dark"] #segBotLv button[data-v="easy"]{border-color:#ff9418;background:rgba(255,148,24,.2)}
 .lvrow .seg button[data-v="medium"],#segBotLv button[data-v="medium"]{border-color:#3d8bff;background:rgba(61,139,255,.16)}
 .lvrow .seg button[data-v="hard"],#segBotLv button[data-v="hard"]{border-color:#e5453b;background:rgba(229,69,59,.16)}
 .lvrow .seg button.on[data-v="easy"],#segBotLv button.on[data-v="easy"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+html[data-theme="dark"] .lvrow .seg button.on[data-v="easy"],html[data-theme="dark"] #segBotLv button.on[data-v="easy"]{background:#ff9418;border-color:#ff9418;color:#3a2a00}
 .lvrow .seg button.on[data-v="medium"],#segBotLv button.on[data-v="medium"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
 .lvrow .seg button.on[data-v="hard"],#segBotLv button.on[data-v="hard"]{background:#e5453b;border-color:#e5453b;color:#fff}
 #netMsg,#lobbyMsg{color:var(--muted);margin:12px 0 0;text-align:center}

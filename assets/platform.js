@@ -6,6 +6,7 @@
    ============================================================ */
 (function () {
   "use strict";
+  try { if (!document.querySelector('link[href*="Be+Vietnam"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700&display=swap"; document.head.appendChild(l); } } catch (e) {}   // tên game ở màn bắt đầu dùng Be Vietnam Pro như thẻ trang chủ
   const ROOT = document.documentElement.dataset.tbRoot || "";
   /* Link tới trang trong site. Trên web, "games/x/" tự mở index.html; mở thẳng file trên ổ đĩa (file://) thì trình duyệt
      chỉ hiện danh sách thư mục, nên lúc đó trỏ thẳng tới index.html. */
@@ -54,26 +55,26 @@
 
   const I18N = {
     vi: {
-      home_title: "Twistboard · Game cờ biến thể", search_ph: "Nhập tên game...", search_btn: "Tìm", close: "Đóng", credit: "Game được làm bởi Gary Duc Nguyen", src_dp: "Lấy cảm hứng từ The Devil's Plan", st_play: "Chơi game", st_tut: "Hướng dẫn", st_rules: "Luật chơi", st_exit: "Thoát",
+      home_title: "Twistboard · Game cờ biến thể", search_ph: "Nhập tên game...", search_btn: "Tìm", sov_sugg: "Game gợi ý", cat_all_f: "Tất cả game", fx_games: "Trò chơi", fx_help: "Trợ giúp & hỗ trợ", fx_contact: "Liên hệ", fx_helpc: "Trung tâm trợ giúp", fx_social: "Mạng xã hội", fx_soon: "Sắp có", fx_tag: "Game cờ và trò chơi trí tuệ, chơi ngay trên trình duyệt", fx_copy: "© 2026 Twistboard. Game được làm bởi Gary Duc Nguyen", top_games: "Game hay nhất", explore: "Khám phá theo thể loại", close: "Đóng", credit: "Game được làm bởi Gary Duc Nguyen", src_dp: "Lấy cảm hứng từ The Devil's Plan", st_play: "Chơi game", st_tut: "Hướng dẫn", st_rules: "Luật chơi", st_exit: "Thoát",
       u_btn: "Tài khoản", u_name: "Đổi tên", u_av: "Đổi avatar", u_set: "Cài đặt", u_back: "Quay lại", u_save: "Lưu", u_done: "Xong", you: "bạn",
       u_name_lbl: "Tên của bạn", u_name_hint: "Tối đa {0} ký tự, hiện cho người chơi khác khi chơi online", u_rand: "Tên ngẫu nhiên",
-      s_btn: "Tiếng nút", s_btn_d: "Tiếng khi bấm và rê chuột lên nút", s_game: "Tiếng trong game", s_game_d: "Tiếng đi quân, lật bài, chip...", s_vol: "Âm lượng",
+      s_dark: "Giao diện tối", s_dark_d: "Đổi nền sang màu tối cho đỡ chói mắt", s_btn: "Tiếng nút", s_btn_d: "Tiếng khi bấm và rê chuột lên nút", s_game: "Tiếng trong game", s_game_d: "Tiếng đi quân, lật bài, chip...", s_vol: "Âm lượng",
       all_games: "Tất cả game", games_n: "{0} game", empty: "Không tìm thấy game nào khớp với “{0}”.", empty_cat: "Chưa có game nào trong mục này.",
       play: "Chơi ngay", home: "Trang chủ", soon: "Sắp ra mắt", soon_dev: "Game đang được phát triển",
       soon_desc_todo: "Mô tả luật chơi sẽ được cập nhật sớm.", back_home: "Về trang chủ", try_other: "Trong lúc chờ, thử {0}",
       footer: "Twistboard · Game được làm bởi Gary Duc Nguyen",
-      cat_all: "Tất cả", cat_all_s: "Tất cả", cat_online: "Chơi online", cat_ai: "Đấu với máy", cat_soon: "Sắp ra mắt", cat_chess: "Cờ", cat_caro: "Cờ ca-rô", cat_puzzle: "Đố trí", cat_card: "Poker", cat_strategy: "Chiến thuật", cat_2p: "2 người",
+      classic_t: "Trò chơi cổ điển", cat_all: "Tất cả", cat_all_s: "Tất cả", cat_online: "Chơi online", cat_ai: "Đấu với máy", cat_soon: "Sắp ra mắt", cat_chess: "Cờ", cat_caro: "Cờ ca-rô", cat_puzzle: "Đố trí", cat_card: "Poker", cat_strategy: "Chiến thuật", cat_bluff: "Đánh lừa", cat_math: "Toán & Logic", cat_multi: "Nhiều người", cat_single: "Một mình", cat_memory: "Trí nhớ", cat_know: "Kiến thức", cat_2p: "2 người",
     },
     en: {
-      home_title: "Twistboard · Board games with a twist", search_ph: "Search games...", search_btn: "Search", close: "Close", credit: "Game made by Gary Duc Nguyen", src_dp: "Inspired by The Devil's Plan game", st_play: "Play game", st_tut: "Tutorials", st_rules: "Rules", st_exit: "Exit",
+      home_title: "Twistboard · Board games with a twist", search_ph: "Search games...", search_btn: "Search", sov_sugg: "Suggested games", cat_all_f: "All Games", fx_games: "Games", fx_help: "Help & Support", fx_contact: "Get in Touch", fx_helpc: "Help center", fx_social: "Social", fx_soon: "Coming soon", fx_tag: "Board and brain games with a twist, right in your browser", fx_copy: "© 2026 Twistboard. Game made by Gary Duc Nguyen", top_games: "Top Games", explore: "Explore by Categories", close: "Close", credit: "Game made by Gary Duc Nguyen", src_dp: "Inspired by The Devil's Plan game", st_play: "Play game", st_tut: "Tutorials", st_rules: "Rules", st_exit: "Exit",
       u_btn: "Account", u_name: "Change name", u_av: "Change avatar", u_set: "Settings", u_back: "Back", u_save: "Save", u_done: "Done", you: "you",
       u_name_lbl: "Your name", u_name_hint: "Up to {0} characters, shown to other players online", u_rand: "Random name",
-      s_btn: "Button sounds", s_btn_d: "Sounds when you click or hover over buttons", s_game: "Game sounds", s_game_d: "Moves, cards, chips...", s_vol: "Volume",
+      s_dark: "Dark mode", s_dark_d: "Switch to a dark theme that is easier on the eyes", s_btn: "Button sounds", s_btn_d: "Sounds when you click or hover over buttons", s_game: "Game sounds", s_game_d: "Moves, cards, chips...", s_vol: "Volume",
       all_games: "All games", games_n: "{0} games", empty: "No games match “{0}”.", empty_cat: "No games in this category yet.",
       play: "Play now", home: "Home", soon: "Coming soon", soon_dev: "This game is in development",
       soon_desc_todo: "The rules will be announced soon.", back_home: "Back to home", try_other: "Meanwhile, try {0}",
       footer: "Twistboard · Games made by Gary Duc Nguyen",
-      cat_all: "All games", cat_all_s: "All", cat_online: "Online", cat_ai: "Vs AI", cat_soon: "Coming soon", cat_chess: "Chess", cat_caro: "Gomoku", cat_puzzle: "Puzzles", cat_card: "Poker", cat_strategy: "Strategy", cat_2p: "2 players",
+      classic_t: "Classic Games", cat_all: "All games", cat_all_s: "All", cat_online: "Online", cat_ai: "Vs AI", cat_soon: "Coming soon", cat_chess: "Chess", cat_caro: "Gomoku", cat_puzzle: "Puzzles", cat_card: "Poker", cat_strategy: "Strategy", cat_bluff: "Bluff", cat_math: "Math & Logic", cat_multi: "Multiplayer", cat_single: "Single Player", cat_memory: "Memory", cat_know: "Knowledge", cat_2p: "2 players",
     },
   };
   const t = (key, ...a) => String(I18N[LANG][key] ?? I18N.vi[key] ?? key).replace(/\{(\d)\}/g, (m, i) => a[i]);
@@ -157,21 +158,21 @@
       name: { vi: "Poker Phép Tính", en: "Equation Hi-Lo" },
       meta: { vi: "Đấu máy · Online 2-5 người", en: "Vs AI · Online 2-5 players" },
       tagline: { vi: "Ghép phép tính sát 1 hoặc 20, cược như poker", en: "Build an equation close to 1 or 20, bet like poker" },
-      tags: ["card", "online", "ai"], aliases: ["equation hi-lo", "equation hilo", "poker phep tinh", "math poker", "poker toan", "poker", "phep tinh", "devils plan", "bai"],
+      tags: ["card", "online", "ai", "math", "multi"], aliases: ["equation hi-lo", "equation hilo", "poker phep tinh", "math poker", "poker toan", "poker", "phep tinh", "devils plan", "bai"],
     },
     {
       id: "hit-stay", tut: true, status: "live", path: "games/hit-stay/", thumb: "assets/thumbs/hit-stay.svg",
       name: { vi: "Hit, Stay", en: "Hit, Stay" },
       meta: { vi: "Đấu máy · Online 2-5 người", en: "Vs AI · Online 2-5 players" },
       tagline: { vi: "Sát giới hạn nhất mà không vượt thì ăn cả pot", en: "Get closest to the limit without going over" },
-      tags: ["card", "online", "ai"], aliases: ["hit stay", "hit, stay", "hitstay", "hit or stay", "rut bai", "gioi han", "xuc xac", "devils plan", "bai"],
+      tags: ["card", "online", "ai", "bluff", "multi"], aliases: ["hit stay", "hit, stay", "hitstay", "hit or stay", "rut bai", "gioi han", "xuc xac", "devils plan", "bai"],
     },
     {
       id: "memory-poker", status: "live", path: "games/memory-poker/", thumb: "assets/thumbs/memory-poker.svg",
       name: { vi: "Poker Trí Nhớ", en: "Memory Poker" },
       meta: { vi: "Đấu máy · Luyện tập · Online 2 người", en: "Vs AI · Practice · Online 2 players" },
       tagline: { vi: "Nhớ 16 lá trong 30 giây, lật đúng 2 lá ghép tay poker mạnh nhất", en: "Memorize 16 cards in 30 seconds, then flip 2 for the best poker hand" },
-      tags: ["card", "online", "ai", "2p"], aliases: ["memory poker", "poker tri nho", "tri nho", "ghi nho", "nho bai", "lat bai", "poker", "devils plan", "bai"],
+      tags: ["card", "online", "ai", "2p", "memory"], aliases: ["memory poker", "poker tri nho", "tri nho", "ghi nho", "nho bai", "lat bai", "poker", "devils plan", "bai"],
     },
     {
       id: "poker-dice", tut: true, status: "live", path: "games/poker-dice/", thumb: "assets/thumbs/poker-dice.svg",
@@ -179,14 +180,14 @@
       name: { vi: "Poker Xúc Xắc", en: "Poker Dice" },
       meta: { vi: "Đấu máy · Online 2-5 người", en: "Vs AI · Online 2-5 players" },
       tagline: { vi: "Đổ 5 xúc xắc ghép tay poker, viên giữ lại phải lật ngửa", en: "Roll five dice into a poker hand; the dice you keep go face up" },
-      tags: ["card", "online", "ai"], aliases: ["poker dice", "poker xuc xac", "xuc xac", "do xuc xac", "dice poker", "dice", "poker", "bai"],
+      tags: ["card", "online", "ai", "multi"], aliases: ["poker dice", "poker xuc xac", "xuc xac", "do xuc xac", "dice poker", "dice", "poker", "bai"],
     },
     {
       id: "sniper-holdem", tut: true, status: "live", path: "games/sniper-holdem/", thumb: "assets/thumbs/sniper-holdem.svg",
       name: { vi: "Poker Bắn Tỉa", en: "Sniper Hold'em" },
       meta: { vi: "Đấu máy · Online 2-5 người", en: "Vs AI · Online 2-5 players" },
       tagline: { vi: "Tay mạnh nhất thắng, trừ khi bị bắn tỉa trúng", en: "The best hand wins, unless it gets sniped" },
-      tags: ["card", "online", "ai"], aliases: ["sniper holdem", "sniper hold'em", "snipe holdem", "snipe hold'em", "poker ban tia", "ban tia", "sniper", "hold em", "holdem", "poker", "devils plan", "bai"],
+      tags: ["card", "online", "ai", "bluff", "multi"], aliases: ["sniper holdem", "sniper hold'em", "snipe holdem", "snipe hold'em", "poker ban tia", "ban tia", "sniper", "hold em", "holdem", "poker", "devils plan", "bai"],
     },
     {
       id: "texas-holdem", tut: true, status: "live", path: "games/texas-holdem/", thumb: "assets/thumbs/texas-holdem.svg",
@@ -194,7 +195,7 @@
       name: { vi: "Poker Truyền Thống", en: "Texas Hold'em" },
       meta: { vi: "Đấu máy · Online 2-5 người", en: "Vs AI · Online 2-5 players" },
       tagline: { vi: "Tay mạnh nhất ăn pot, blind tăng dần", en: "The best hand takes the pot, blinds keep rising" },
-      tags: ["card", "online", "ai"], aliases: ["poker truyen thong", "texas holdem", "holdem", "hold em", "poker"],
+      tags: ["card", "online", "ai", "bluff", "multi"], aliases: ["poker truyen thong", "texas holdem", "holdem", "hold em", "poker"],
     },
     {
       id: "call-the-liar", status: "live", path: "games/call-the-liar/", thumb: "assets/thumbs/call-the-liar.svg",
@@ -202,21 +203,21 @@
       name: { vi: "Bắt Nói Dối", en: "Call the Liar" },
       meta: { vi: "Đấu máy · Online 2-4 người", en: "Vs AI · Online 2-4 players" },
       tagline: { vi: "Úp bài, khai lá bàn, bị bắt nói dối thì bóp cò", en: "Play cards face down; get caught lying and pull the trigger" },
-      tags: ["card", "online", "ai"], aliases: ["call the liar", "bat noi doi", "noi doi", "liar", "liars deck", "liar's deck", "liars bar", "liar's bar", "ban sung", "co quay", "roulette", "bluff", "bai"],
+      tags: ["card", "online", "ai", "bluff", "multi"], aliases: ["call the liar", "bat noi doi", "noi doi", "liar", "liars deck", "liar's deck", "liars bar", "liar's bar", "ban sung", "co quay", "roulette", "bluff", "bai"],
     },
     {
       id: "wall-go", status: "live", path: "games/wall-go/", thumb: "assets/thumbs/wall-go.svg",
       name: { vi: "Wall Go", en: "Wall Go" },
       meta: { vi: "Đấu máy · Online 2-4 người", en: "Vs AI · Online 2-4 players" },
       tagline: { vi: "Đi quân, dựng tường, khoanh đất nhiều nhất", en: "Move, build walls, claim the most land" },
-      tags: ["strategy", "online", "ai"], aliases: ["wall go", "wallgo", "dung tuong", "xay tuong", "khoanh dat", "chiem dat", "devils plan", "chien thuat", "strategy"],
+      tags: ["strategy", "online", "ai", "multi"], aliases: ["wall go", "wallgo", "dung tuong", "xay tuong", "khoanh dat", "chiem dat", "devils plan", "chien thuat", "strategy"],
     },
     {
       id: "wall-go-2", status: "live", path: "games/wall-go-2/", thumb: "assets/thumbs/wall-go-2.svg",
       name: { vi: "Wall Go II", en: "Wall Go II" },
       meta: { vi: "Đấu máy · Online 2-4 người", en: "Vs AI · Online 2-4 players" },
       tagline: { vi: "Quân vuông đi thẳng, quân tròn rẽ góc, dựng tường khoanh đất", en: "Squares go straight, rounds turn corners; wall off the most land" },
-      tags: ["strategy", "online", "ai"], aliases: ["wall go 2", "wall go ii", "wallgo 2", "wallgo2", "quan vuong", "quan tron", "dung tuong", "khoanh dat", "devils plan", "chien thuat", "strategy"],
+      tags: ["strategy", "online", "ai", "multi"], aliases: ["wall go 2", "wall go ii", "wallgo 2", "wallgo2", "quan vuong", "quan tron", "dung tuong", "khoanh dat", "devils plan", "chien thuat", "strategy"],
     },
     {
       id: "bagh-chal", status: "live", path: "games/bagh-chal/", thumb: "assets/thumbs/bagh-chal.svg",
@@ -230,21 +231,21 @@
       name: { vi: "Heavy 13", en: "Heavy 13" },
       meta: { vi: "Đấu máy · Online 3-6 người", en: "Vs AI · Online 3-6 players" },
       tagline: { vi: "Đặt đá lên cân, ai làm cân chạm 13 thì ôm hết đá về", en: "Load the scales; whoever tips one to 13 takes every rock" },
-      tags: ["strategy", "online", "ai"], aliases: ["heavy 13", "heavy13", "heavy", "can da", "can 13", "13", "da", "devils plan", "chien thuat", "strategy"],
+      tags: ["strategy", "online", "ai", "bluff", "multi"], aliases: ["heavy 13", "heavy13", "heavy", "can da", "can 13", "13", "da", "devils plan", "chien thuat", "strategy"],
     },
     {
       id: "piggy-bank", status: "live", path: "games/piggy-bank/", thumb: "assets/thumbs/piggy-bank.svg",
       name: { vi: "Heo Đất", en: "Piggy Bank" },
       meta: { vi: "Đấu máy · Online 4 người", en: "Vs AI · Online 4 players" },
       tagline: { vi: "Nhớ số xu trong từng con heo, bắt người khai sai", en: "Remember the coins in every pig, catch wrong answers" },
-      tags: ["strategy", "online", "ai"], aliases: ["heo dat", "heo", "piggy bank", "piggy", "ong heo", "xu", "nho", "memory", "devils plan", "chien thuat", "strategy"],
+      tags: ["strategy", "online", "ai", "bluff", "multi", "memory"], aliases: ["heo dat", "heo", "piggy bank", "piggy", "ong heo", "xu", "nho", "memory", "devils plan", "chien thuat", "strategy"],
     },
     {
       id: "russian-roulette", status: "live", path: "games/russian-roulette/", thumb: "assets/thumbs/russian-roulette.svg",
       name: { vi: "Cò Quay Nga", en: "Russian Roulette" },
       meta: { vi: "Đấu AI · Online 6 người", en: "vs AI · Online 6 players" },
       tagline: { vi: "6 ổ đạn, 2 viên: dò ổ, xoay nòng, lén đổi đạn để sống sót", en: "6 chambers, 2 rounds: inspect, turn, swap in secret, survive" },
-      tags: ["strategy", "online", "ai"], aliases: ["russian roulette", "roulette", "co quay nga", "co quay", "sung", "o dan", "revolver", "devils plan", "chien thuat", "strategy"],
+      tags: ["strategy", "online", "ai", "bluff", "multi"], aliases: ["russian roulette", "roulette", "co quay nga", "co quay", "sung", "o dan", "revolver", "devils plan", "chien thuat", "strategy"],
     },
     {
       id: "color-link", status: "live", path: "games/color-link/", thumb: "assets/thumbs/color-link.svg",
@@ -258,49 +259,49 @@
       name: { vi: "Phương trình màu sắc", en: "Equation Traffic Light" },
       meta: { vi: "Đấu AI · Online 2 người", en: "Vs AI · Online 2 players" },
       tagline: { vi: "Đoán phép tính bí mật theo đèn xanh, vàng, đỏ", en: "Crack the secret equation by its green, yellow, red lights" },
-      tags: ["puzzle", "online", "ai", "2p"], aliases: ["equation traffic light","phuong trinh mau sac","mau sac","den giao thong","doan phep tinh","phep tinh","den xanh do","do tri","puzzle"],
+      tags: ["puzzle", "online", "ai", "2p", "math"], aliases: ["equation traffic light","phuong trinh mau sac","mau sac","den giao thong","doan phep tinh","phep tinh","den xanh do","do tri","puzzle"],
     },
     {
       id: "knight-tour", status: "live", path: "games/knight-tour/", thumb: "assets/thumbs/knight-tour.svg",
       name: { vi: "Mã đi tuần", en: "Knight's Tour" },
       meta: { vi: "Một mình · Online 2 người", en: "Solo · Online 2 players" },
       tagline: { vi: "Cho quân Mã nhảy qua mọi ô, mỗi ô đúng một lần", en: "Land the knight on every square, once each" },
-      tags: ["puzzle", "online", "2p"], aliases: ["knight tour","knights tour","ma di tuan","quan ma","devils plan","do tri","puzzle"],
+      tags: ["puzzle", "online", "2p", "single"], aliases: ["knight tour","knights tour","ma di tuan","quan ma","devils plan","do tri","puzzle"],
     },
     {
       id: "cube-count", status: "live", path: "games/cube-count/", thumb: "assets/thumbs/cube-count.svg",
       name: { vi: "Đếm khối lập phương", en: "Cube Count" },
       meta: { vi: "Một mình · Online 2 người", en: "Solo · Online 2 players" },
       tagline: { vi: "Đếm hết khối lập phương, kể cả khối bị che", en: "Count every cube in the stack, hidden ones too" },
-      tags: ["puzzle", "online", "2p"], aliases: ["cube count","dem khoi","dem khoi lap phuong","khoi lap phuong","devils plan","do tri","puzzle"],
+      tags: ["puzzle", "online", "2p", "math", "single"], aliases: ["cube count","dem khoi","dem khoi lap phuong","khoi lap phuong","devils plan","do tri","puzzle"],
     },
     {
       id: "box-count", status: "live", path: "games/box-count/", thumb: "assets/thumbs/box-count.svg",
       name: { vi: "Đếm hình chữ nhật", en: "Box Count" },
       meta: { vi: "Một mình · Online 2 người", en: "Solo · Online 2 players" },
       tagline: { vi: "Đếm mọi hình chữ nhật có tổng bằng số đích", en: "Count every rectangle that adds up to the target" },
-      tags: ["puzzle", "online", "2p"], aliases: ["box count","dem hinh chu nhat","hinh chu nhat","tong","devils plan","do tri","puzzle"],
+      tags: ["puzzle", "online", "2p", "math", "single"], aliases: ["box count","dem hinh chu nhat","hinh chu nhat","tong","devils plan","do tri","puzzle"],
     },
     {
       id: "slitherlink", status: "live", path: "games/slitherlink/", thumb: "assets/thumbs/slitherlink.svg",
       name: { vi: "Nối hàng rào", en: "Slitherlink" },
       meta: { vi: "Một mình · Online 2 người", en: "Solo · Online 2 players" },
       tagline: { vi: "Nối các chấm thành một vòng kín, khớp với mọi con số", en: "Join the dots into one loop that fits every number" },
-      tags: ["puzzle", "online", "2p"], aliases: ["slitherlink","slither link","noi hang rao","loop fence","noi vong","vong kin","hang rao","devils plan","do tri","puzzle"],
+      tags: ["puzzle", "online", "2p", "math", "single"], aliases: ["slitherlink","slither link","noi hang rao","loop fence","noi vong","vong kin","hang rao","devils plan","do tri","puzzle"],
     },
     {
       id: "symmetry-puzzle", status: "live", path: "games/symmetry-puzzle/", thumb: "assets/thumbs/symmetry-puzzle.svg",
       name: { vi: "Xếp hình đối xứng", en: "Symmetry Puzzle" },
       meta: { vi: "Một mình · Online 2 người", en: "Solo · Online 2 players" },
       tagline: { vi: "Ghép hết các mảnh thành một hình gấp đôi trùng khít", en: "Fit every piece into one shape with matching halves" },
-      tags: ["puzzle", "online", "2p"], aliases: ["symmetry puzzle","symmetrical puzzle","xep hinh doi xung","xep hinh","doi xung","ghep hinh","manh ghep","devils plan","do tri","puzzle"],
+      tags: ["puzzle", "online", "2p", "single"], aliases: ["symmetry puzzle","symmetrical puzzle","xep hinh doi xung","xep hinh","doi xung","ghep hinh","manh ghep","devils plan","do tri","puzzle"],
     },
     {
       id: "secret-code", status: "live", path: "games/secret-code/", thumb: "assets/thumbs/secret-code.svg",
       name: { vi: "Mật mã bí mật", en: "Secret Code" },
       meta: { vi: "Một mình · Online 2 người", en: "Solo · Online 2 players" },
       tagline: { vi: "Đọc gợi ý, tìm đúng 4 lá trong 26 lá", en: "Read the clues, find the 4 cards out of 26" },
-      tags: ["puzzle", "online", "2p"], aliases: ["secret code","mat ma","mat ma bi mat","ma bi mat","giai ma","the bai","devils plan","do tri","puzzle"],
+      tags: ["puzzle", "online", "2p", "math", "single", "memory"], aliases: ["secret code","mat ma","mat ma bi mat","ma bi mat","giai ma","the bai","devils plan","do tri","puzzle"],
     },
     {
       id: "tower-of-hanoi", status: "live", path: "games/tower-of-hanoi/", thumb: "assets/thumbs/tower-of-hanoi.svg",
@@ -308,21 +309,29 @@
       meta: { vi: "Một mình · Online 2 người", en: "Solo · Online 2 players" },
       tagline: { vi: "Chuyển cả chồng đĩa sang cọc xanh, đĩa lớn không đè đĩa nhỏ", en: "Move the whole stack to the green peg, never big on small" },
       srcShort: { vi: "Bài toán cổ điển của Édouard Lucas", en: "Classic puzzle by Édouard Lucas" },
-      tags: ["puzzle", "online", "2p"], aliases: ["tower of hanoi","towers of hanoi","hanoi","thap ha noi","thap hanoi","ha noi","chong dia","dia","do tri","puzzle"],
+      tags: ["puzzle", "online", "2p", "math", "single"], aliases: ["tower of hanoi","towers of hanoi","hanoi","thap ha noi","thap hanoi","ha noi","chong dia","dia","do tri","puzzle"],
     },
     {
       id: "flags-around-the-world", status: "live", path: "games/flags-around-the-world/", thumb: "assets/thumbs/flags-around-the-world.svg",
       name: { vi: "Nhớ cờ thế giới", en: "Flags Around the World" },
       meta: { vi: "Một mình · Đề hôm nay · Online 2-6 người", en: "Solo · Daily · Online 2-6 players" },
       tagline: { vi: "Cờ các nước chiếu qua thật nhanh, nhớ rồi chọn lại cho đúng", en: "Flags flash by fast: remember them, then pick them out" },
-      tags: ["puzzle", "online"], aliases: ["flags around the world","flags","quoc ky","co cac nuoc","nho co","nho co the gioi","co the gioi","tri nho","memory","devils plan","do tri","puzzle"],
+      tags: ["puzzle", "online", "multi", "single", "know", "memory"], aliases: ["flags around the world","flags","quoc ky","co cac nuoc","nho co","nho co the gioi","co the gioi","tri nho","memory","devils plan","do tri","puzzle"],
     },
     {
       id: "hidden-word", startExtra: { vi: "Thử độ giống", en: "Similarity test" }, status: "live", path: "games/hidden-word/", thumb: "assets/thumbs/hidden-word.svg",
       name: { vi: "Đoán Từ Ẩn", en: "Hidden Word" },
       meta: { vi: "Đấu AI · Online 2-6 người", en: "vs AI · Online 2-6 players" },
       tagline: { vi: "Gợi ý đủ gần mà không lộ từ, đoán từ đối thủ qua % giống", en: "Hint close without giving it away; guess theirs from similarity" },
-      tags: ["puzzle", "online", "ai"], aliases: ["hidden word","doan tu an","tu an","doan tu","word","goi y","semantle","devils plan","do tri","puzzle"],
+      tags: ["puzzle", "online", "ai", "multi", "know"], aliases: ["hidden word","doan tu an","tu an","doan tu","word","goi y","semantle","devils plan","do tri","puzzle"],
+    },
+    {
+      id: "minesweeper", status: "live", path: "games/minesweeper/", thumb: "assets/thumbs/minesweeper.svg",
+      name: { vi: "Dò mìn", en: "Classic Minesweeper" },
+      meta: { vi: "Một mình · Đề hôm nay", en: "Solo · Daily" },
+      tagline: { vi: "Mở hết ô an toàn, tránh mìn, có nút gợi ý bóng đèn", en: "Open every safe cell, dodge the mines, light-bulb hints" },
+      srcShort: { vi: "Trò Dò mìn cổ điển", en: "Classic Minesweeper" },
+      tags: ["puzzle", "single"], aliases: ["minesweeper","classic minesweeper","do min","dò mìn","min","bom","mine","tim min","do mìn co dien","co dien","do tri","puzzle"],
     },
     {
       // dev: đang làm, dữ liệu câu hỏi chưa lên máy chủ: trang chủ trên mạng chưa hiện game này
@@ -331,21 +340,41 @@
       name: { vi: "Đường lên đỉnh Olympia", en: "Road to Olympia" },
       meta: { vi: "Đấu AI · Online 4 người", en: "vs AI · Online 4 players" },
       tagline: { vi: "Bấm chuông giành quyền trả lời, leo lên đỉnh Olympia", en: "Buzz first, answer right, climb to the summit" },
-      tags: ["puzzle", "online", "ai"], aliases: ["duong len dinh olympia","olympia","road to olympia","do vui","doan chu","kien thuc","quiz","trivia","bam chuong","puzzle"],
+      tags: ["puzzle", "online", "ai", "multi", "know"], aliases: ["duong len dinh olympia","olympia","road to olympia","do vui","doan chu","kien thuc","quiz","trivia","bam chuong","puzzle"],
     },
   ];
   const DEV_HOST = location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const CATS = [
-    { id: "all", fill: "blue", icon: "grid" },
+    { id: "all", fill: "blue", icon: "grid" },   // không vẽ thành ô (chỉ để nhớ trạng thái Tất cả)
+    { id: "chess", icon: "pawn", ic: "ic-pink" },
     { id: "caro", icon: "xo", ic: "ic-blue" },
-    { id: "puzzle", icon: "bulb", ic: "ic-orange" },
-    { id: "chess", icon: "pawn", ic: "ic-pink" },   // Cờ đứng sau Cờ ca-rô và Đố trí (chủ game chọn 29/11/2026)
-    { id: "card", icon: "cards", ic: "ic-red" },
     { id: "strategy", icon: "wall", ic: "ic-yellow" },
-  ];
+    { id: "card", icon: "cards", ic: "ic-red" },
+    { id: "bluff", icon: "mask" },
+    { id: "puzzle", icon: "bulb", ic: "ic-orange" },
+    { id: "math", icon: "math" },
+    { id: "memory", icon: "grid" },
+    { id: "know", icon: "grid" },
+    { id: "single", icon: "grid" },
+    { id: "multi", icon: "crowd" },
+  ];   // thứ tự (chủ game nhờ sắp lại 2/12/2026): game cờ/bàn → bài/đánh lừa → đố trí/tư duy → cách chơi (một mình / nhiều người). Icon thật nằm trong CATICON
 
   /* ---------- ICON (SVG nét, đổi màu theo currentColor) ---------- */
   const S = (d, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+  /* icon hai màu cho ô "Khám phá theo thể loại": nét chính theo màu chữ (trắng ở giao diện tối), phần .a màu cam (chủ game yêu cầu 2/12/2026) */
+  const CATICON = {
+    caro: S('<path d="m4 4 6 6M10 4 4 10"/><circle class="a" cx="17" cy="17" r="3.6"/><path d="M14 4h6M4 17h6" opacity=".5"/>'),
+    puzzle: S('<path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/><path class="a" d="M9 18h6M10 21h4"/>'),
+    chess: S('<circle class="a" cx="12" cy="6.5" r="3"/><path d="M9.5 10.5h5l1.5 6h-8zM6.5 20.5h11l-1-4h-9z" fill="currentColor" stroke-width="1.6"/>'),
+    card: S('<rect x="3.5" y="6" width="10" height="14" rx="2" transform="rotate(-10 8.5 13)"/><rect x="10.5" y="4" width="10" height="14" rx="2" transform="rotate(8 15.5 11)"/><path class="a" d="M15.5 9v4M13.5 11h4"/>'),
+    strategy: S('<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path class="a" d="M3.5 12h8.5M12 3.5V12M15 12v8.5" stroke-width="3"/>'),
+    bluff: S('<path d="M4 5h16v6a8 8 0 0 1-16 0z"/><path class="a" d="M8 10h2M14 10h2M9 15c1.5 1.2 4.5 1.2 6 0"/>'),
+    math: S('<path d="M5 6h6M8 3v6M14 6h6"/><path class="a" d="M5 17h6M5 20h6M14 15.5l6 6M20 15.5l-6 6"/>'),
+    single: S('<circle cx="12" cy="8" r="3.5"/><path class="a" d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/>'),
+    memory: S('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect class="a" x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),
+    know: S('<path d="M3 9l9-4.5L21 9l-9 4.5z"/><path class="a" d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/>'),
+    multi: S('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle class="a" cx="17" cy="9" r="2.6"/><path class="a" d="M17 14c2.6 0 4.5 2 4.5 5"/>'),
+  };
   const ICON = {
     search: S('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'),
     grid: S('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),
@@ -357,13 +386,16 @@
     users: S('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.2c2.4-.3 4.3 1.2 4.9 4.3"/>'),
     bulb: S('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>'),
     cards: S('<rect x="3.5" y="6" width="10" height="14" rx="2" transform="rotate(-10 8.5 13)"/><rect x="10.5" y="4" width="10" height="14" rx="2" transform="rotate(8 15.5 11)"/><path d="M15.5 9v4M13.5 11h4"/>'),
+    mask: S('<path d="M4 5h16v6a8 8 0 0 1-16 0z"/><path d="M8 10h2M14 10h2M9 15c1.5 1.2 4.5 1.2 6 0"/>'),
+    math: S('<path d="M5 6h6M8 3v6M14 6h6M5 17h6M5 20h6M14 15.5l6 6M20 15.5l-6 6"/>'),
+    crowd: S('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.6 0 4.5 2 4.5 5"/>'),
     wall: S('<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 12h8.5M12 3.5V12M15 12v8.5" stroke-width="3"/>'),
     star: S('<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z" fill="currentColor"/>'),
     play: S('<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>'),
     home: S('<path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/>'),
     back: S('<path d="M15 5l-7 7 7 7"/>'),
   };
-  const MARK = `<svg class="tb-mark" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-12 20 20)"><rect x="4" y="4" width="32" height="32" rx="9" fill="#1d2330"/>
+  const MARK = `<svg class="tb-mark" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-12 20 20)"><rect x="4" y="4" width="32" height="32" rx="9" style="fill:var(--tb-mark)"/>
     <rect x="8" y="8" width="11.5" height="11.5" rx="3" fill="#4a6fd8"/><rect x="20.5" y="8" width="11.5" height="11.5" rx="3" fill="#ffc928"/>
     <rect x="8" y="20.5" width="11.5" height="11.5" rx="3" fill="#ef3f5a"/><rect x="20.5" y="20.5" width="11.5" height="11.5" rx="3" fill="#2ea65a"/></g></svg>`;
   const FLAG = {
@@ -409,13 +441,23 @@
   /* ---------- HEADER ---------- */
   /* Logo game ở màn bắt đầu (máy tính lẫn điện thoại) rộng đúng bằng ảnh thẻ game ở trang chủ (chủ game yêu cầu 29/11/2026: trước đây logo 150px nhỏ hơn thẻ ~227px).
      Tính theo đúng lưới trang chủ (.tb-main tối đa 1240px, lề 16px, 5/4/3 cột ở >1100/>900/>720px, khe 18px), ghi vào biến CSS --tb-slogo trên <html>. */
+  /* Khung "Classic games" bên phải trang chủ (chỉ máy tính, theo khung "Football Fever" của now.gg; chủ game yêu cầu 2/12/2026). Không có điểm đánh giá thật nên chip dưới tên ghi danh mục. */
+  const CLASSIC = ["road-to-olympia", "original-chess", "chinese-chess", "texas-holdem", "tower-of-hanoi", "minesweeper"];
+  function classicAside() {
+    const rows = CLASSIC.map(id => {
+      const g = GAMES.find(x => x.id === id); if (!g) return "";
+      const tag = g.tags.find(x => ["chess", "caro", "puzzle", "card", "strategy"].includes(x));
+      return `<a class="tb-gcard tb-arow" href="${link(g.path)}" data-id="${g.id}" title="${esc(L(g.meta))}"><span class="art"><img src="${ROOT}${g.thumb}" alt="" loading="lazy" draggable="false"></span><span class="txt"><b>${esc(L(g.name))}</b>${tag ? `<i class="tb-atag">${t("cat_" + tag)}</i>` : ""}</span></a>`;
+    }).join("");
+    return `<aside class="tb-aside" aria-label="${esc(t("classic_t"))}"><div class="tb-aglow"><i class="o"></i><i class="b"></i><i class="p"></i></div><div class="tb-ah"><h3>${t("classic_t")}</h3></div><div class="tb-al">${rows}</div></aside>`;
+  }
   function setStartLogo() {
     // bề ngang khung trang (documentElement.clientWidth, không dùng innerWidth: điện thoại lúc trang game đang dựng innerWidth có lúc ra 508px ở khổ 390px, logo to quá, đã gặp ở 4 game cờ).
     // Trang chủ luôn có thanh cuộn (clientWidth đã trừ); trang game lúc màn bắt đầu khoá cuộn thì không có, nên tự trừ bề rộng thanh cuộn đo riêng.
     const de = document.documentElement, sb = scrollbarW(), hasSb = innerWidth - de.clientWidth >= sb && sb > 0, cw = hasSb ? de.clientWidth : de.clientWidth - sb, vw = cw + sb;
     // điện thoại (≤720px): lưới 2 cột, lề .tb-main 12px, khe 12px (chủ game yêu cầu logo bằng ảnh thẻ cả trên điện thoại, 29/11/2026)
-    const phone = vw <= 720, cols = phone ? 2 : vw > 1100 ? 5 : vw > 900 ? 4 : 3, gap = phone ? 12 : 18, inner = Math.min(1240, cw) - (phone ? 24 : 32);
-    document.documentElement.style.setProperty("--tb-slogo", Math.round(((inner - (cols - 1) * gap) / cols - 2) * 10) / 10 + "px");   // -2: viền 1px hai bên thẻ
+    const phone = vw <= 720, cols = phone ? 3 : vw > 1100 ? 7 : vw > 900 ? 6 : 4, gap = phone ? 4 : 6, inner = Math.min(vw > 1100 ? 1440 : 1240, cw) - (phone ? 24 : 32) - (vw > 1100 ? 306 : 0);   // trang chủ rộng tối đa 1440px, bên phải có khung Classic games 286px + khe 20px (từ 1101px)
+    document.documentElement.style.setProperty("--tb-slogo", Math.round(Math.max(phone ? 132 : 0, (inner - (cols - 1) * gap) / cols - (phone ? 12 : 14)) * 10) / 10 + "px");   // trừ đệm + viền hai bên thẻ (desktop 5+2px, điện thoại 4+2px); điện thoại tối thiểu 132px cho logo không quá bé
   }
   let sbW = -1;
   function scrollbarW() {
@@ -433,7 +475,7 @@
     host.outerHTML = `<header class="tb-header" id="tb-header"><div class="tb-header-in">
       <a class="tb-logo" href="${link("")}" aria-label="Twistboard">${MARK}${wordmark()}</a>
       <form class="tb-search" role="search"><input type="search" name="q" autocomplete="off" spellcheck="false"><button type="submit">${ICON.search}</button></form>
-      <div class="tb-right"><div class="tb-lang">${["vi", "en"].map(l => `<button type="button" data-lang="${l}">${FLAG[l]}<span>${l.toUpperCase()}</span></button>`).join("")}</div>${userBtnHTML()}</div>
+      <div class="tb-right">${opt.page === "home" ? `<button type="button" class="tb-sbtn-m" aria-label="${esc(t("search_btn"))}">${ICON.search}</button>` : ""}<div class="tb-lang">${["vi", "en"].map(l => `<button type="button" data-lang="${l}">${FLAG[l]}<span>${l.toUpperCase()}</span></button>`).join("")}</div>${userBtnHTML()}</div>
     </div></header>`;
     const form = document.querySelector(".tb-search"), input = form.querySelector("input");
     if (opt.page === "home") {
@@ -444,9 +486,33 @@
       form.addEventListener("submit", e => { e.preventDefault(); location.href = link("") + (input.value.trim() ? "?q=" + encodeURIComponent(input.value.trim()) : ""); });
     }
     document.querySelectorAll(".tb-lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+    if (opt.page === "home") mountSearchOverlay();
     paintHeader();
     if (opt.page === "game") { const z = zoomGet("in"); zoomSet(null); if (!/room=/.test(location.hash)) earlyStart(z); }
     if (opt.page === "home") zoomEarly();
+  }
+
+  /* Điện thoại: không có ô tìm kiếm trên thanh, chỉ có nút kính lúp; bấm thì mở màn tìm kiếm toàn màn hình (kiểu now.gg, chủ game yêu cầu 2/12/2026): logo + nút × ở trên, ô nhập, danh sách game khớp ngay bên dưới. Enter = lọc lưới trang chủ theo chữ đã gõ. */
+  function mountSearchOverlay() {
+    const btn = document.querySelector(".tb-sbtn-m"); if (!btn) return;
+    const ov = document.createElement("div"); ov.id = "tb-sov"; ov.hidden = true;
+    ov.innerHTML = `<div class="tb-sov-top"><a class="tb-logo" href="${link("")}" aria-label="Twistboard">${MARK}${wordmark()}</a><button type="button" class="tb-sov-x"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+      <div class="tb-sov-wrap"><form class="tb-sov-box" role="search"><span class="ic">${ICON.search}</span><input type="search" autocomplete="off" spellcheck="false"></form><div class="tb-sov-list"></div></div>`;
+    document.body.appendChild(ov);
+    const inp = ov.querySelector("input"), list = ov.querySelector(".tb-sov-list");
+    const draw = () => {
+      const q = fold(inp.value), sh = GAMES.filter(g => !g.dev || DEV_HOST);
+      const res = q ? sh.filter(g => [g.name.vi, g.name.en, ...(g.aliases || [])].some(s => fold(s).includes(q))) : sh.slice(0, 6);
+      list.innerHTML = (q ? "" : `<div class="lbl">${esc(t("sov_sugg"))}</div>`) + (res.length ? res.map(g => `<a class="it" href="${link(g.path)}"><img src="${ROOT}${g.thumb}" alt="" draggable="false"><span>${esc(L(g.name))}</span></a>`).join("") : `<div class="lbl">${t("empty", esc(inp.value))}</div>`);
+    };
+    const open = () => { inp.value = homeState.q || ""; inp.placeholder = t("search_ph"); draw(); ov.hidden = false; document.documentElement.classList.add("tb-sopen"); requestAnimationFrame(() => inp.focus()); };
+    const close = () => { ov.hidden = true; document.documentElement.classList.remove("tb-sopen"); inp.blur(); };
+    btn.addEventListener("click", open);
+    ov.querySelector(".tb-sov-x").addEventListener("click", close);
+    inp.addEventListener("input", draw);
+    ov.querySelector("form").addEventListener("submit", e => { e.preventDefault(); if (homeState.onSearch) homeState.onSearch(inp.value); close(); });
+    addEventListener("keydown", e => { if (e.key === "Escape" && !ov.hidden) close(); });
+    listeners.push(() => { inp.placeholder = t("search_ph"); if (!ov.hidden) draw(); });
   }
   function paintHeader() {
     const input = document.querySelector(".tb-search input"); if (!input) return;
@@ -574,8 +640,12 @@
   });
 
   /* Cài đặt âm thanh: btn = tiếng nút (click, rê chuột, bấm thẻ game), game = mọi tiếng trong game, vol = âm lượng chung 0-100 (áp cho cả hai). */
-  let SET = { btn: true, game: true, vol: 100 };
-  try { const s = JSON.parse(lsGet(SET_KEY) || "null"); if (s) SET = { btn: s.btn !== false, game: s.game !== false, vol: typeof s.vol === "number" && s.vol >= 0 ? Math.min(100, s.vol) : 100 }; } catch (e) {}
+  let SET = { btn: true, game: true, vol: 100, dark: true };
+  try { const s = JSON.parse(lsGet(SET_KEY) || "null"); if (s) SET = { btn: s.btn !== false, game: s.game !== false, vol: typeof s.vol === "number" && s.vol >= 0 ? Math.min(100, s.vol) : 100, dark: s.dark !== false }; } catch (e) {}
+  /* Giao diện tối: data-theme="dark" trên <html>, đặt ngay lúc nạp (platform.js nằm trong <head>, trước khi body vẽ nên không lóe sáng). Game vẽ canvas/màu bằng JS nghe TB.onTheme(cb) (cb nhận true khi tối). */
+  const themeListeners = [];
+  function applyTheme() { document.documentElement.setAttribute("data-theme", SET.dark ? "dark" : "light"); try { const m = document.querySelector("meta[name=theme-color]"); if (m) m.content = SET.dark ? "#14171f" : "#f2f4f8"; } catch (e) {} }
+  applyTheme();
   const gameGain = () => SET.game ? SET.vol / 100 : 0;
   /* Tiếng trong game: mọi game tự tạo AudioContext và nối tiếng vào ac.destination. Ở đây (platform.js nạp trước script game) chặn connect/disconnect
      để nút nào nối thẳng vào loa thì đi qua một nút âm lượng chung của context đó (TB tự quản), nên tắt tiếng / chỉnh âm lượng áp cho mọi game
@@ -600,7 +670,8 @@
     };
   }
   function setSettings(p) {
-    SET = { ...SET, ...p }; lsSet(SET_KEY, JSON.stringify(SET));
+    const was = SET.dark; SET = { ...SET, ...p }; lsSet(SET_KEY, JSON.stringify(SET));
+    if (was !== SET.dark) { applyTheme(); themeListeners.forEach(cb => { try { cb(SET.dark); } catch (e) {} }); }
     for (const g of AUDIO_MASTERS) try { g.gain.value = gameGain(); } catch (e) {}
   }
   function paintCredits() {
@@ -672,6 +743,7 @@
   }
 
   /* ---------- TRANG CHỦ ---------- */
+  const TOP_IDS = ["equation-hilo", "road-to-olympia", "hit-stay", "cube-count", "box-count", "slitherlink", "hidden-word", "wall-go-2", "sliding-tictactoe"];   // mục "Game hay nhất" ở trang chủ, đúng thứ tự này (chủ game chọn 2/12/2026)
   const homeState = { q: "", cat: "all", onSearch: null };
   function renderHome(main) {
     homeState.q = new URLSearchParams(location.search).get("q") || "";
@@ -682,32 +754,31 @@
         (!q || [g.name.vi, g.name.en, ...g.aliases].some(s => fold(s).includes(q)));
       const SHOWN = GAMES.filter(g => !g.dev || DEV_HOST);   // dev: true = game đang làm, chỉ hiện khi chạy ở máy (localhost/file)
       const list = SHOWN.filter(match);
-      const catX = (main.querySelector(".tb-cats") || {}).scrollLeft || 0;   // giữ vị trí cuộn ngang của thanh danh mục (điện thoại) khi vẽ lại
-      main.innerHTML = `
-        <nav class="tb-card tb-cats" aria-label="categories">${CATS.map(c => {
-          const n = c.id === "all" ? SHOWN.length : SHOWN.filter(g => g.tags.includes(c.id)).length;
-          return `<button type="button" class="tb-chip${homeState.cat === c.id ? " on" : ""}" data-cat="${c.id}"><span class="ic ${c.ic || ""}">${ICON[c.icon]}</span>${c.id === "all" ? `<span class="lg">${t("cat_all")}</span><span class="sm">${t("cat_all_s")}</span>` : t("cat_" + c.id)}<span class="n">${n}</span></button>`;
-        }).join("")}</nav>
+      main.classList.add("tb-has-aside");
+      main.innerHTML = `<div class="tb-col">
+        ${homeState.cat === "all" && !q ? `<section class="tb-section tb-top">
+          <div class="tb-head"><h2>${t("top_games")}</h2></div>
+          <div class="tb-grid">${TOP_IDS.map(id => SHOWN.find(g => g.id === id)).filter(Boolean).map(g => `
+            <a class="tb-gcard" href="${link(g.path)}" data-id="${g.id}" title="${esc(L(g.meta))}">
+              <span class="art"><img src="${ROOT}${g.thumb}" alt="" loading="lazy" draggable="false"></span>
+              <span class="txt"><b>${esc(L(g.name))}</b></span>
+            </a>`).join("")}</div>
+        </section>` : ""}
+        <section class="tb-section tb-explore">
+          <div class="tb-head"><h2>${t("explore")}</h2></div>
+          <nav class="tb-cats" aria-label="categories">${CATS.filter(c => c.id !== "all").map(c => `<button type="button" class="tb-cat${homeState.cat === c.id ? " on" : ""}" data-cat="${c.id}"><span class="ic">${CATICON[c.id]}</span><span class="nm">${t("cat_" + c.id)}</span></button>`).join("")}</nav>
+        </section>
         <section class="tb-section">
-          <div class="tb-head"><h2>${homeState.cat === "all" ? t("all_games") : t("cat_" + homeState.cat)}</h2><span class="cnt">${t("games_n", list.length)}</span></div>
+          ${homeState.cat === "all" ? `<div class="tb-head"><h2>${t("all_games")}</h2></div>` : ""}
           <div class="tb-grid">${list.map(g => `
             <a class="tb-gcard" href="${link(g.path)}" data-id="${g.id}" title="${esc(L(g.meta))}">
               <span class="art"><img src="${ROOT}${g.thumb}" alt="" loading="lazy" draggable="false"></span>
-              <span class="txt"><b>${esc(L(g.name))}</b><span>${esc(L(g.tagline) || L(g.meta))}</span></span>
+              <span class="txt"><b>${esc(L(g.name))}</b></span>
             </a>`).join("")}</div>
           ${list.length ? "" : `<p class="tb-empty">${q ? esc(t("empty", homeState.q)) : t("empty_cat")}</p>`}
-        </section>`;
-      const nav = main.querySelector(".tb-cats"); nav.scrollLeft = catX;
-      const onChip = nav.querySelector(".tb-chip.on");   // mục đang chọn bị khuất thì cuộn cho thấy
-      if (onChip) {   // bị khuất (vd. bấm mục ló một nửa ở mép) thì trượt mượt cho mục đó ra giữa thanh (chủ game yêu cầu 29/11/2026)
-        const r = onChip.getBoundingClientRect(), nr = nav.getBoundingClientRect();
-        if (r.left < nr.left || r.right > nr.right) {   // tự chạy hiệu ứng (scrollTo smooth của trình duyệt có máy không chạy: nhảy thẳng)
-          const from = nav.scrollLeft, to = Math.max(0, Math.min(nav.scrollWidth - nav.clientWidth, from + (r.left + r.width / 2) - (nr.left + nr.width / 2))), t0 = performance.now(), D = 300;
-          const step = now => { if (!nav.isConnected) return; const k = Math.min(1, (now - t0) / D); nav.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(step); };
-          requestAnimationFrame(step);
-        }
-      }
-      main.querySelectorAll(".tb-chip").forEach(b => b.addEventListener("click", () => { homeState.cat = b.dataset.cat; draw(); }));
+        </section></div>${classicAside()}`;
+      homeState.setCat = c => { homeState.cat = c; draw(); window.scrollTo(0, 0); };
+      main.querySelectorAll(".tb-cat").forEach(b => b.addEventListener("click", () => { homeState.cat = homeState.cat === b.dataset.cat ? "all" : b.dataset.cat; draw(); window.scrollTo(0, 0); }));   // trang ngắn lại (mục Game hay nhất ẩn) mà vẫn cuộn dở thì khung Original Games bị đẩy lệch lên: về đầu trang. Khung dính top:80px = đúng vị trí tự nhiên (thanh 64 + đệm 16), 84px cũ làm nó nhảy 4px lúc trang dài/ngắn   // bấm lại thể loại đang chọn thì về Tất cả
     };
     homeState.onSearch = v => {
       homeState.q = v; draw();
@@ -742,9 +813,25 @@
     draw();
   }
 
-  function footer() {
+  /* Footer trang chủ kiểu now.gg (chủ game yêu cầu 2/12/2026): logo + cột Trò chơi (Tất cả + các thể loại, bấm là lọc rồi về đầu trang) + dòng bản quyền. Chưa có trang Giới thiệu / Liên hệ / mạng xã hội / điều khoản nên chưa có cột đó (không làm link giả). */
+  const FOOTER_LINKS = { contact: "", help: "", youtube: "", discord: "" };   // điền địa chỉ thật vào đây (mailto:..., https://...); để trống thì mục hiện mờ, chưa bấm được
+  const YT_SVG = '<svg viewBox="0 0 28 20" width="28" height="20"><rect width="28" height="20" rx="5" fill="#ff0000"/><path d="M11 6l7 4-7 4z" fill="#fff"/></svg>';
+  const DC_SVG = '<svg viewBox="0 0 24 24" width="28" height="28"><path fill="#5865f2" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg>';
+  const fxItem = (key, label, ico) => { const u = FOOTER_LINKS[key]; const inner = (ico ? `<span class="fi">${ico}</span>` : "") + esc(label); return u ? `<a class="tb-fl${ico ? " soc" : ""}" href="${esc(u)}" target="_blank" rel="noopener">${inner}</a>` : `<span class="tb-fl off${ico ? " soc" : ""}" title="${esc(t("fx_soon"))}">${inner}</span>`; };
+  function footer(full) {
     const f = document.createElement("footer"); f.className = "tb-footer";
-    const draw = () => { f.textContent = t("footer"); };
+    if (!full) { const draw = () => { f.textContent = t("footer"); }; listeners.push(draw); draw(); document.body.appendChild(f); return; }
+    f.classList.add("tb-fx");
+    const draw = () => {
+      const cats = CATS.map(c => `<a href="#" class="tb-fl" data-cat="${c.id}">${c.id === "all" ? t("cat_all_f") : t("cat_" + c.id)}</a>`).join("");
+      f.innerHTML = `<div class="tb-fx-in"><div class="tb-fx-top">
+        <div class="tb-fx-brand"><a class="tb-logo" href="${link("")}" aria-label="Twistboard">${MARK}${wordmark()}</a><p>${esc(t("fx_tag"))}</p></div>
+        <div class="tb-fx-col"><h4>${esc(t("fx_games"))}</h4><div class="tb-fx-links">${cats}</div></div>
+        <div class="tb-fx-col tb-fx-side"><h4>${esc(t("fx_help"))}</h4><div class="tb-fx-list">${fxItem("contact", t("fx_contact"))}${fxItem("help", t("fx_helpc"))}</div>
+          <h4 class="gap">${esc(t("fx_social"))}</h4><div class="tb-fx-list">${fxItem("youtube", "YouTube", YT_SVG)}${fxItem("discord", "Discord", DC_SVG)}</div></div>
+      </div><div class="tb-fx-bot"><span>${esc(t("fx_copy"))}</span></div></div>`;
+      f.querySelectorAll("a.tb-fl[data-cat]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (homeState.setCat) homeState.setCat(a.dataset.cat); }));
+    };
     listeners.push(draw); draw();
     document.body.appendChild(f);
   }
@@ -984,7 +1071,8 @@
       body.innerHTML = `<div class="tb-ugrid">${AVATARS.map((_, i) => `<button type="button" class="tb-uavb${i === uPop.draft ? " on" : ""}" data-av="${i}" aria-pressed="${i === uPop.draft}">${avatar(i)}</button>`).join("")}</div>`;
     } else {
       const sw = k => `<button type="button" class="tb-sw" role="switch" data-s="${k}" aria-checked="${SET[k]}"><i></i></button>`;
-      body.innerHTML = `<div class="tb-uset"><div><b>${t("s_btn")}</b><small>${t("s_btn_d")}</small></div>${sw("btn")}</div>
+      body.innerHTML = `<div class="tb-uset"><div><b>${t("s_dark")}</b><small>${t("s_dark_d")}</small></div>${sw("dark")}</div>
+        <div class="tb-uset"><div><b>${t("s_btn")}</b><small>${t("s_btn_d")}</small></div>${sw("btn")}</div>
         <div class="tb-uset"><div><b>${t("s_game")}</b><small>${t("s_game_d")}</small></div>${sw("game")}</div>
         <div class="tb-uset col"><div class="tb-uvolh"><b>${t("s_vol")}</b><span class="tb-uvol">${SET.vol}%</span></div>
         <input type="range" class="tb-urange" data-s="vol" min="0" max="100" step="5" value="${SET.vol}" aria-label="${esc(t("s_vol"))}"></div>`;
@@ -1467,9 +1555,9 @@
   }
   function zoomGeo(z, a) {   // các mốc: ô thẻ, ô ảnh trong thẻ, ô logo trên màn bắt đầu
     const zr = z.getBoundingClientRect(), c = a.getBoundingClientRect(), gh = +z.dataset.gh || 0, hb = Math.max(gh, (document.getElementById("tb-header") || z).getBoundingClientRect().bottom), art = (a.querySelector(".art") || a).getBoundingClientRect();
-    const logo = z.querySelector(".tb-start-logo"), cs = getComputedStyle(a), rad = parseFloat(cs.borderTopLeftRadius) || 0;
+    const logo = z.querySelector(".tb-start-logo"), cs = getComputedStyle(a), rad = parseFloat(cs.borderTopLeftRadius) || 0, artRad = parseFloat(getComputedStyle(a.querySelector(".art") || a).borderTopLeftRadius) || 0;
     return {
-      logo, art, rad, lr: logo.getBoundingClientRect(), lrad: (parseFloat(getComputedStyle(logo).borderTopLeftRadius) || 0) + "px",
+      logo, art, rad, artRad, lr: logo.getBoundingClientRect(), lrad: (parseFloat(getComputedStyle(logo).borderTopLeftRadius) || 0) + "px",
       clipCard: `inset(${Math.max(c.top, hb) - zr.top}px ${zr.right - c.right}px ${zr.bottom - c.bottom}px ${c.left - zr.left}px round ${rad}px)`,   // phần thẻ khuất dưới thanh Twistboard không vẽ
       clipFull: `inset(${gh}px 0px 0px 0px round 0px)`,
     };
@@ -1493,12 +1581,15 @@
     g.logo.style.visibility = "hidden";
     const zan = z.animate([{ clipPath: g.clipCard }, { clipPath: g.clipFull }], opt);
     const v = zoomVeil(); if (v) v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ZOOM_MS, easing: "ease-in-out", fill: "forwards" });   // nền giữ đúng màu nền chung --tb-bg suốt hiệu ứng (chủ game bỏ kiểu chuyển trắng -> xám vì giữa chừng lệch màu với nền trang, 29/11/2026)
-    const f = zoomFly(z, g, g.art, g.lr, `${g.rad}px ${g.rad}px 0 0`, g.lrad, NO_SH, LOGO_SH, opt);
+    const f = zoomFly(z, g, g.art, g.lr, `${g.artRad}px`, g.lrad, NO_SH, LOGO_SH, opt);
     z.querySelectorAll(".tb-start-name, .tb-start-btns").forEach(el => el.animate(FADE_IN, Object.assign({}, opt, { easing: "linear" })));
     zan.finished.then(() => { g.logo.style.visibility = ""; f.remove(); go(); }, go);   // theo đúng lúc hiệu ứng xong (không dùng setTimeout: máy chậm/tab bị nhường thì lệch)
   }
   function zoomClose(gid) {
-    const z = zoomEl(gid), a = document.querySelector(`a.tb-gcard[data-id="${gid}"]`);
+    let src = "grid"; try { src = sessionStorage.getItem("tb.zsrc") || "grid"; } catch (e) {}   // thẻ đã bấm nằm ở lưới hay ở khung Classic games bên phải: thu về đúng thẻ đó (chủ game yêu cầu 2/12/2026)
+    const seen = el => el && el.getClientRects().length > 0;
+    const inAside = src === "aside" ? document.querySelector(`.tb-aside a.tb-gcard[data-id="${gid}"]`) : null;
+    const z = zoomEl(gid), a = (seen(inAside) && inAside) || document.querySelector(`.tb-grid a.tb-gcard[data-id="${gid}"]`) || document.querySelector(`a.tb-gcard[data-id="${gid}"]`);
     const end = zoomKill, v = zoomVeil();
     z.getAnimations({ subtree: true }).forEach(x => x.cancel());
     if (v) v.getAnimations().forEach(x => x.cancel());
@@ -1514,7 +1605,7 @@
     // tới 80% khung đã về đúng ô thẻ, 20% cuối mờ dần để lộ thẻ thật (có tên, mô tả) bên dưới
     const zan = z.animate([{ clipPath: g.clipFull, opacity: 1, easing: ZOOM_EASE }, { clipPath: g.clipCard, opacity: 1, offset: .8 }, { clipPath: g.clipCard, opacity: 0 }], Object.assign({}, opt, { easing: "linear" }));
     if (v) v.animate([{ opacity: 1, easing: "ease-in-out" }, { opacity: 0, offset: .8 }, { opacity: 0 }], { duration: ZOOM_MS, easing: "linear", fill: "forwards" });   // trang chủ hiện lại hẳn trước lúc khung chạm thẻ
-    zoomFly(z, g, g.lr, g.art, g.lrad, `${g.rad}px ${g.rad}px 0 0`, LOGO_SH, NO_SH, Object.assign({}, opt, { duration: ZOOM_MS * .8 }));
+    zoomFly(z, g, g.lr, g.art, g.lrad, `${g.artRad}px`, LOGO_SH, NO_SH, Object.assign({}, opt, { duration: ZOOM_MS * .8 }));
     z.querySelectorAll(".tb-start-name, .tb-start-btns").forEach(el => el.animate(FADE_OUT, Object.assign({}, opt, { easing: "linear" })));
     zan.finished.then(end, end);
   }
@@ -1543,7 +1634,7 @@
         return;
       }
       try { sessionStorage.setItem(HOME_POS, JSON.stringify({ y: scrollY, cat: homeState.cat, id: gid })); } catch (err) {}
-      try { zoomOpen(a, gid, () => { zoomSet({ id: gid, dir: "in" }); location.href = a.href; }); }
+      try { try { sessionStorage.setItem("tb.zsrc", a.closest(".tb-aside") ? "aside" : "grid"); } catch (e) {} zoomOpen(a, gid, () => { zoomSet({ id: gid, dir: "in" }); location.href = a.href; }); }
       catch (err) { console.error(err); location.href = a.href; }
     }, GCARD_MS + 20);
   }, true);
@@ -1749,11 +1840,11 @@
   window.TB = {
     timeColor,
     closeX, paintCredits, subParen, getName, setName, getAvatar, setAvatar, avatar, cleanName, cleanAv, esc, vsBar, vsFit, NAME_MAX,
-    me: () => ({ name: USER.name, av: USER.av }), onUser: cb => userListeners.push(cb), openUser, closeUser, userOpen,
+    me: () => ({ name: USER.name, av: USER.av }), onUser: cb => userListeners.push(cb), onTheme: cb => themeListeners.push(cb), get dark() { return SET.dark; }, openUser, closeUser, userOpen,
     preloadSfx, playSfx, mountStart, showStart, hideStart, startOpen,
     get lang() { return LANG; }, setLang, onLang: cb => listeners.push(cb), t, GAMES, ROOT,
     mountHeader,
-    mountHome() { document.body.classList.add("tb-home"); noPinch(); renderHome(document.getElementById("tb-main")); footer(); },
+    mountHome() { document.body.classList.add("tb-home"); noPinch(); renderHome(document.getElementById("tb-main")); footer(true); },
     mountSoon(id) { renderSoon(document.getElementById("tb-main"), id); footer(); },
   };
 })();

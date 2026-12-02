@@ -17,6 +17,27 @@
   --btn:#fff; --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
   --me:#1fae4b; --opp:#e5322b; --red:#d8263b; --black:#1f2430;
 }
+/* Giao diện tối (chỉ đổi nền panel/nút/ô chữ; lá bài, xúc xắc, chip, bàn nỉ giữ nguyên) */
+html[data-theme="dark"]{--btn:var(--tb-white); --field:var(--tb-white)}
+html[data-theme="dark"] .sbox{background:var(--tb-surface-2);color:var(--tb-text)}
+html[data-theme="dark"] .seat.me .sbox{background:var(--tb-tint)}
+html[data-theme="dark"] .field,html[data-theme="dark"] .raisebox .row button,html[data-theme="dark"] .lseats li button.lv,html[data-theme="dark"] .sgrid button,html[data-theme="dark"] .lvrow .seg button,html[data-theme="dark"] #segBotLv button,html[data-theme="dark"] #joinCode{background:var(--tb-white)}
+html[data-theme="dark"] .sinfo span,html[data-theme="dark"] .mhead .stack,html[data-theme="dark"] .potline.why b,html[data-theme="dark"] .srow .won{color:#5fd68e}
+html[data-theme="dark"] .srow.win,html[data-theme="dark"] #log li.win{background:#1b3a27}
+html[data-theme="dark"] #log li.win{color:#8ee6a8}
+html[data-theme="dark"] .srow.shot,html[data-theme="dark"] #log li.shot{background:#3a1f1d}
+html[data-theme="dark"] #log li.shot{color:#ff9a90}
+html[data-theme="dark"] .over-list li.me{background:var(--tb-tint)}
+html[data-theme="dark"] .bubble{background:var(--tb-surface);color:var(--tb-text)}
+html[data-theme="dark"] .bubble .todo{background:#6a4619;color:#ffb070}
+html[data-theme="dark"] .bubble .step{color:#ff7a70}
+html[data-theme="dark"] .snipe{background:#2e2319;border-color:#6b4a2c}
+html[data-theme="dark"] .snipe .snh .tgt{background:var(--tb-surface-2)}
+html[data-theme="dark"] .betpick button.on.low{background:#1b2a44}
+html[data-theme="dark"] .betpick button.on.high{background:#3a2615}
+html[data-theme="dark"] .betpick button.on.swing{background:#2a1f44}
+html[data-theme="dark"] .eqcards .cd.sel{box-shadow:0 0 0 3px var(--gold),0 8px 14px rgba(0,0,0,.5)}
+
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -145,9 +166,11 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 .seg button:disabled{cursor:not-allowed;pointer-events:none}
 #segLevel button{min-width:0;font-size:17px;letter-spacing:.08em}
 #segLevel button[data-v="easy"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+html[data-theme="dark"] #segLevel button[data-v="easy"]{border-color:#ff9418;background:rgba(255,148,24,.2)}
 #segLevel button[data-v="medium"]{border-color:#3d8bff;background:rgba(61,139,255,.16)}
 #segLevel button[data-v="hard"]{border-color:#e5453b;background:rgba(229,69,59,.16)}
 #segLevel button.on[data-v="easy"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+html[data-theme="dark"] #segLevel button.on[data-v="easy"]{background:#ff9418;border-color:#ff9418;color:#3a2a00}
 #segLevel button.on[data-v="medium"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
 #segLevel button.on[data-v="hard"]{background:#e5453b;border-color:#e5453b;color:#fff}
 .off{opacity:.28;filter:grayscale(1)}

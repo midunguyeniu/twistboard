@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d3a8c"/><stop offset="1" stop-color="#7b4ad8"/></linearGradient>
+  <linearGradient id="hid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4c3ee"/><stop offset="1" stop-color="#8195cc"/></linearGradient>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0a0f33" flood-opacity=".5"/></filter>
+</defs>
+<rect width="400" height="400" fill="url(#bg)"/>
+<circle cx="360" cy="40" r="90" fill="#fff" opacity=".08"/><circle cx="30" cy="375" r="105" fill="#fff" opacity=".08"/>
+<g filter="url(#sh)">
+  <rect x="46" y="46" width="308" height="308" rx="22" fill="#232b4f"/>
+  <!-- lưới 4x4, mỗi ô 68, cách 6 -->
+  <g transform="translate(62 62)">
+    <!-- hàng 0 -->
+    <rect x="0" y="0" width="68" height="68" rx="11" fill="#f3f5fb"/><text x="34" y="52" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="46" text-anchor="middle" fill="#2f6fe0">1</text>
+    <rect x="74" y="0" width="68" height="68" rx="11" fill="#f3f5fb"/><text x="108" y="52" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="46" text-anchor="middle" fill="#1f9d4b">2</text>
+    <rect x="148" y="0" width="68" height="68" rx="11" fill="url(#hid)"/>
+    <rect x="222" y="0" width="68" height="68" rx="11" fill="url(#hid)"/>
+    <!-- hàng 1 -->
+    <rect x="0" y="74" width="68" height="68" rx="11" fill="#f3f5fb"/>
+    <rect x="74" y="74" width="68" height="68" rx="11" fill="#f3f5fb"/><text x="108" y="126" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="46" text-anchor="middle" fill="#e5453b">3</text>
+    <rect x="148" y="74" width="68" height="68" rx="11" fill="url(#hid)"/>
+    <!-- cờ -->
+    <rect x="222" y="74" width="68" height="68" rx="11" fill="url(#hid)"/>
+    <path d="M246 130h22M257 130V90" stroke="#1c1f2b" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M257 88l22 10-22 10z" fill="#e5322b"/>
+    <!-- hàng 2 -->
+    <rect x="0" y="148" width="68" height="68" rx="11" fill="#f3f5fb"/><text x="34" y="200" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="46" text-anchor="middle" fill="#2f6fe0">1</text>
+    <rect x="74" y="148" width="68" height="68" rx="11" fill="url(#hid)"/>
+    <!-- mìn nổ -->
+    <rect x="148" y="148" width="68" height="68" rx="11" fill="#ff6b5e"/>
+    <g transform="translate(160 160)"><path d="M22 0v44M0 22h44M6.5 6.5l31 31M37.5 6.5l-31 31" stroke="#1c1f2b" stroke-width="4.5" stroke-linecap="round" fill="none"/><circle cx="22" cy="22" r="13" fill="#1c1f2b"/><circle cx="17.5" cy="17.5" r="3.8" fill="#fff" opacity=".85"/></g>
+    <rect x="222" y="148" width="68" height="68" rx="11" fill="url(#hid)"/>
+    <!-- hàng 3 -->
+    <rect x="0" y="222" width="68" height="68" rx="11" fill="url(#hid)"/>
+    <rect x="74" y="222" width="68" height="68" rx="11" fill="url(#hid)"/>
+    <rect x="148" y="222" width="68" height="68" rx="11" fill="url(#hid)"/>
+    <rect x="222" y="222" width="68" height="68" rx="11" fill="url(#hid)"/>
+  </g>
+</g>
+</svg>

@@ -28,6 +28,7 @@
   </symbol>
 </defs>
 <rect width="400" height="400" fill="url(#wood)"/>
+<g transform="translate(200 200) scale(1.25) translate(-208 -198)">
 <!-- cả hình thu nhỏ 84% quanh tâm để thẻ 4:3 ở trang chủ thấy đủ bàn và 2 Hổ ở góc trên (chủ game cho to thêm 5% so với 80%) -->
 <g transform="translate(200 208) rotate(5) scale(.882) translate(-200 -200)">
 <!-- bàn 5x5 thu gọn vào vùng giữa (trang chủ cắt 4:3, chỉ thấy y 50-350): điểm cách nhau 64, từ (72,72) tới (328,328) -->
@@ -48,6 +49,7 @@
   <use href="#t" x="44" y="44" width="56" height="56"/>
   <use href="#t" x="300" y="44" width="56" height="56"/>
   <use href="#t" x="164" y="164" width="72" height="72"/>
+</g>
 </g>
 </g>
 </svg>

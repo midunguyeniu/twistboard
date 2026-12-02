@@ -13,7 +13,7 @@
   <g transform="translate(218 206) rotate(11)"><rect x="-46" y="-64" width="92" height="128" rx="13" fill="#1c1f26" stroke="#000" stroke-width="3"/><rect x="-38" y="-56" width="76" height="112" rx="8" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2.5"/><text y="24" font-size="62" fill="#fff">−1</text></g>
 </g>
 <!-- xúc xắc 8 mặt ra giới hạn -->
-<g filter="url(#sh)" transform="translate(318 138) scale(2.0) translate(-28 -28)">
+<g filter="url(#sh)" transform="translate(318 98) scale(2.0) translate(-28 -28)">
   <path d="M28 2 50.5 15 50.5 41 28 54 5.5 41 5.5 15Z" fill="#7d68d6"/>
   <path d="M28 2 5.5 15 5.5 41Z" fill="#b6a9ef"/>
   <path d="M28 2 50.5 15 50.5 41Z" fill="#9a89e4"/>

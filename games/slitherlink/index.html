@@ -16,7 +16,7 @@
 <style>
 .sl{width:100%;display:grid;place-items:center}
 .sl-svg{display:block;width:min(100%,calc(100vh - 230px));min-width:250px;aspect-ratio:1;border-radius:8px;background:#fbf6ea;
-  box-shadow:0 0 0 5px #fff,0 0 0 6px var(--tb-border),0 12px 28px rgba(20,30,60,.2);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;font-family:inherit}
+  box-shadow:0 0 0 5px var(--tb-white),0 0 0 6px var(--tb-border),0 12px 28px rgba(20,30,60,.2);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;font-family:inherit}
 .sl-svg.off{cursor:default}
 .sl-clue{font-weight:900;font-size:.6px;fill:#2c3e6e;text-anchor:middle;dominant-baseline:central;transition:fill-opacity .15s,fill .15s}
 .sl-clue.ok{fill-opacity:.3}
@@ -34,19 +34,19 @@
 .sl-svg.revealed .sl-x.on{stroke:transparent}
 .sl-svg.revealed .sl-clue{fill-opacity:1;fill:#2c3e6e}
 .sl-svg.revealed .sl-dot.bad{fill:#3a3f4b;r:.075px}
-.sl-svg.won{box-shadow:0 0 0 5px #fff,0 0 0 8px var(--tb-green),0 12px 28px rgba(20,30,60,.2)}
+.sl-svg.won{box-shadow:0 0 0 5px var(--tb-white),0 0 0 8px var(--tb-green),0 12px 28px rgba(20,30,60,.2)}
 .sl-svg.won .sl-ln.on{stroke:var(--tb-green)}
 .sl-svg.won .sl-clue{fill-opacity:1;fill:#2c3e6e}
 /* hình nhỏ trong thẻ Luật chơi */
 .slr{display:flex;gap:12px;align-items:center;justify-content:center}
-.slr svg{width:112px;height:112px;border-radius:6px;background:#fbf6ea;box-shadow:0 0 0 2px #fff,0 0 0 3px #b9b2a0}
+.slr svg{width:112px;height:112px;border-radius:6px;background:#fbf6ea;box-shadow:0 0 0 2px var(--tb-white),0 0 0 3px #b9b2a0}
 .slr.two{gap:8px}
 .slr.two svg{width:72px;height:72px}
 .slr-tag{display:block;text-align:center;font-weight:900;font-size:13px;margin-top:4px}
 .slr-tag.ok{color:var(--tb-green)} .slr-tag.no{color:#d6453d}
 .slr .sl-ln{stroke-width:.15} .slr .sl-x{stroke-width:.07} .slr .sl-dot{r:.09}
 .slr-cap{font-weight:800;font-size:12px;color:#5b6170;text-align:center;line-height:1.35}
-@media (max-width:780px){.sl-svg{width:min(100%,calc(100vh - 250px));box-shadow:0 0 0 3px #fff,0 0 0 4px var(--tb-border),0 8px 18px rgba(20,30,60,.18)}}
+@media (max-width:780px){.sl-svg{width:min(100%,calc(100vh - 250px));box-shadow:0 0 0 3px var(--tb-white),0 0 0 4px var(--tb-border),0 8px 18px rgba(20,30,60,.18)}}
 /* hết lượt (khép vòng xong / bỏ cuộc, khung kết quả hiện): ẩn khung Đi lại / Xoá hết / Bỏ cuộc, máy tính lẫn điện thoại (chủ game yêu cầu 29/11/2026, như Mật mã) */
 .pk-side:has(#pkResult:not([hidden])) #pkToolsBox{display:none}
 </style>

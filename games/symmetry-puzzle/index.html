@@ -18,10 +18,12 @@
 #pkSegLevel{flex-wrap:nowrap}
 #pkSegLevel button{white-space:nowrap;min-width:0;padding:10px 6px;font-size:15px}
 #pkSegLevel button[data-v="easy"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+html[data-theme="dark"] #pkSegLevel button[data-v="easy"]{border-color:#ff9418;background:rgba(255,148,24,.2)}
 #pkSegLevel button[data-v="normal"]{border-color:#3d8bff;background:rgba(61,139,255,.16)}
 #pkSegLevel button[data-v="hard"]{border-color:#e5453b;background:rgba(229,69,59,.16)}
 #pkSegLevel button:hover:not(.on):not(:disabled){filter:brightness(1.06)}
 #pkSegLevel button.on[data-v="easy"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+html[data-theme="dark"] #pkSegLevel button.on[data-v="easy"]{background:#ff9418;border-color:#ff9418;color:#3a2a00}
 #pkSegLevel button.on[data-v="normal"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
 #pkSegLevel button.on[data-v="hard"]{background:#e5453b;border-color:#e5453b;color:#fff}
 .sy{width:100%;display:grid;place-items:center;gap:12px;--sy-bg:#fdf6dc}
@@ -34,7 +36,7 @@
 .sy-tab:hover{background:#f1e0aa}
 .sy-tab.on{background:var(--tc);color:#fff}
 .sy-tab.ok:not(.on){color:var(--tk)}
-.sy-svg{display:block;max-width:100%;border-radius:10px;background:var(--sy-bg);box-shadow:0 0 0 5px #fff,0 0 0 6px var(--tb-border),0 12px 28px rgba(20,30,60,.2);
+.sy-svg{display:block;max-width:100%;border-radius:10px;background:var(--sy-bg);box-shadow:0 0 0 5px var(--tb-white),0 0 0 6px var(--tb-border),0 12px 28px rgba(20,30,60,.2);
   user-select:none;-webkit-user-select:none;touch-action:none}
 .sy-pc{cursor:grab;transition:transform .14s ease-out}
 .sy-pc.drag{transition:none;cursor:grabbing}
@@ -55,7 +57,7 @@
 .sy-svg.off .sy-pc{cursor:default}
 .sy-axis{stroke:var(--tb-green);stroke-width:.08;stroke-dasharray:.25 .16;stroke-linecap:round;opacity:0;transition:opacity .3s}
 .sy-axis.on{opacity:1}
-.sy-svg.won{box-shadow:0 0 0 5px #fff,0 0 0 8px var(--tb-green),0 12px 28px rgba(20,30,60,.2)}
+.sy-svg.won{box-shadow:0 0 0 5px var(--tb-white),0 0 0 8px var(--tb-green),0 12px 28px rgba(20,30,60,.2)}
 .sy-st{display:block;margin-top:6px;font-size:14px}
 .sy-st.bad{color:var(--tb-red)} .sy-st.ok{color:var(--tb-green)}
 /* hình nhỏ trong thẻ Luật chơi */
@@ -66,7 +68,7 @@
 .syr-arrow{font-size:22px;font-weight:900;color:#5b6170}
 .syr-tag{display:block;text-align:center;font-weight:900;font-size:13px;margin-top:2px}
 .syr-tag.ok{color:var(--tb-green)} .syr-tag.no{color:#d6453d}
-@media (max-width:780px){.sy-svg{box-shadow:0 0 0 3px #fff,0 0 0 4px var(--tb-border),0 8px 18px rgba(20,30,60,.18)}}
+@media (max-width:780px){.sy-svg{box-shadow:0 0 0 3px var(--tb-white),0 0 0 4px var(--tb-border),0 8px 18px rgba(20,30,60,.18)}}
 @media (max-width:720px){#pkPrompt{display:none}
   .pk-side:has(#pkResult:not([hidden])) #pkToolsBox{display:none}}   /* điện thoại: hết lượt (bỏ cuộc, giải xong) thì ẩn khung Làm lại / Bỏ cuộc (chủ game yêu cầu 29/11/2026) */   /* điện thoại: bỏ khung "Bộ 1/3 · 4 mảnh · Đã ghép 1/4 · cách kéo/xoay" (chủ game yêu cầu 29/11/2026) */
 </style>

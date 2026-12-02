@@ -10,6 +10,7 @@
 </defs>
 <rect width="400" height="400" fill="url(#bg)"/>
 <rect width="400" height="400" fill="url(#glow)"/>
+<g transform="translate(200 200) scale(1.25) translate(-200 -201)">
 <g transform="translate(61 76) scale(.68)">
 <!-- xu rơi vào khe -->
 <g filter="url(#sh)">
@@ -37,6 +38,7 @@
   <g fill="#ffe08a" stroke="#c98a1a" stroke-width="3"><circle cx="90" cy="204" r="15"/><circle cx="117" cy="195" r="15"/><circle cx="121" cy="224" r="15"/><circle cx="93" cy="232" r="15"/></g>
   <circle cx="105" cy="214" r="11" fill="#e2563c"/>
   <path d="M168 300q28 10 56 0" fill="none" stroke="#b5463d" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+</g>
 </g>
 </g>
 </svg>

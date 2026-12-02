@@ -14,7 +14,7 @@
 :root{
   --S:560px; --pad:10px; --gap:8px;
   --bg:var(--tb-bg); --panel:var(--tb-surface); --line:var(--tb-border); --text:var(--tb-text); --muted:var(--tb-muted);
-  --btn:#fff; --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
+  --btn:var(--tb-white); --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
   --x:#ef4b5f; --x-soft:#fde3e6; --o:#2f7de1; --o-soft:#dde9fb;
   --board:#2c3550; --tile:#f6f7fb; --tile-hover:#ffffff;
 }
@@ -125,11 +125,13 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #segLevel button{white-space:nowrap;letter-spacing:-1px}
 #segLevel button[data-v="easy"]{border-color:#9fd83c;background:rgba(159,216,60,.2)}
 #segLevel button[data-v="normal"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+html[data-theme="dark"] #segLevel button[data-v="normal"]{border-color:#ff9418;background:rgba(255,148,24,.2)}
 #segLevel button[data-v="hard"]{border-color:#3d8bff;background:rgba(61,139,255,.22)}
 #segLevel button[data-v="expert"]{border-color:#e5453b;background:rgba(229,69,59,.22)}
 #segLevel button[data-v="master"]{border-color:#9b59e0;background:rgba(155,89,224,.24)}
 #segLevel button.on[data-v="easy"]{background:#9fd83c;border-color:#9fd83c;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 #segLevel button.on[data-v="normal"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+html[data-theme="dark"] #segLevel button.on[data-v="normal"]{background:#ff9418;border-color:#ff9418;color:#3a2a00}
 #segLevel button.on[data-v="hard"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
 #segLevel button.on[data-v="expert"]{background:#e5453b;border-color:#e5453b;color:#fff}
 #segLevel button.on[data-v="master"]{background:#9b59e0;border-color:#9b59e0;color:#fff}
@@ -141,7 +143,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #timeNote{line-height:1.4;margin:6px 0 0}
 .netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
 .netrow .seg{flex:2 1 240px}
-#joinCode{flex:1 1 140px;min-width:0;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+#joinCode{flex:1 1 140px;min-width:0;background:var(--tb-white);color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
 #joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
 #joinCode:disabled{opacity:.35}
 @media (max-width:720px){#joinCode:disabled{display:none}}   /* điện thoại: phần đang khoá thì ẩn hẳn (popup toàn trang, chủ game yêu cầu 29/11/2026) */
@@ -171,6 +173,12 @@ body.portrait .panel{width:var(--S)}
 body.portrait .panel.top-p{order:1} body.portrait #boardWrap{order:2} body.portrait .panel.bot-p{order:3} body.portrait #info{order:4;width:var(--S)}
 body.portrait .clock{font-size:20px}
 @media (max-width:600px){#segLevel button,#segTime button{flex:1 1 calc((100% - 16px) / 3)}.seg button{min-width:0}}
+/* giao diện tối: ô và lớp phủ sáng chói trên bàn tối -> tông xám xanh (chỉ khi data-theme=dark) */
+html[data-theme="dark"]{--tile:#3a4262;--tile-hover:#465079;--x-soft:#4a2630;--o-soft:#1f3557}
+html[data-theme="dark"] .big.w1{background:rgba(88,40,50,.86)}
+html[data-theme="dark"] .big.w2{background:rgba(30,50,85,.86)}
+html[data-theme="dark"] .big.w3{background:repeating-linear-gradient(45deg,rgba(60,66,90,.9) 0 8px,rgba(50,55,78,.9) 8px 16px)}
+html[data-theme="dark"] .big.w3 span{background:rgba(20,23,31,.85)}
 </style>
 </head>
 <body>

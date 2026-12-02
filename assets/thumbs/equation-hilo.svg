@@ -24,8 +24,8 @@
 </g></g>
 <!-- mục tiêu 1 và 20 -->
 <g font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" text-anchor="middle" filter="url(#sh)">
-  <g transform="translate(70 102)"><circle r="46" fill="url(#blue)"/><circle r="38" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4"/><text y="18" font-size="50" fill="#123a86">1</text></g>
-  <g transform="translate(330 102)"><circle r="46" fill="url(#gold)"/><circle r="38" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4"/><text y="18" font-size="50" fill="#7a3d00">20</text></g>
+  <g transform="translate(70 82)"><circle r="46" fill="url(#blue)"/><circle r="38" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4"/><text y="18" font-size="50" fill="#123a86">1</text></g>
+  <g transform="translate(330 82)"><circle r="46" fill="url(#gold)"/><circle r="38" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4"/><text y="18" font-size="50" fill="#7a3d00">20</text></g>
 </g>
 </g>
 </svg>

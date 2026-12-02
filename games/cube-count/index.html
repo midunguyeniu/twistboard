@@ -17,27 +17,30 @@
 #pkSegLevel button{letter-spacing:-1px;white-space:nowrap}
 #pkSegLevel button[data-v="easy"],.pk-lvseg button[data-v="easy"]{border-color:#9fd83c;background:rgba(159,216,60,.2)}
 #pkSegLevel button[data-v="normal"],.pk-lvseg button[data-v="normal"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+html[data-theme="dark"] #pkSegLevel button[data-v="normal"],html[data-theme="dark"] .pk-lvseg button[data-v="normal"]{border-color:#ff9418;background:rgba(255,148,24,.2)}
 #pkSegLevel button[data-v="hard"],.pk-lvseg button[data-v="hard"]{border-color:#3d8bff;background:rgba(61,139,255,.22)}
 #pkSegLevel button[data-v="beyond"],.pk-lvseg button[data-v="beyond"]{border-color:#e5453b;background:rgba(229,69,59,.22)}
 #pkSegLevel button:hover:not(.on):not(:disabled){filter:brightness(1.08)}
 #pkSegLevel button.on[data-v="easy"],.pk-lvseg button.on[data-v="easy"]{background:#9fd83c;border-color:#9fd83c;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 #pkSegLevel button.on[data-v="normal"],.pk-lvseg button.on[data-v="normal"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+html[data-theme="dark"] #pkSegLevel button.on[data-v="normal"],html[data-theme="dark"] .pk-lvseg button.on[data-v="normal"]{background:#ff9418;border-color:#ff9418;color:#3a2a00}
 #pkSegLevel button.on[data-v="hard"],.pk-lvseg button.on[data-v="hard"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
 #pkSegLevel button.on[data-v="beyond"],.pk-lvseg button.on[data-v="beyond"]{background:#e5453b;border-color:#e5453b;color:#fff}
-.pk-modal .off #pkSegLevel button,.pk-modal .off #pkSegLevel button.on{border-color:var(--tb-border);background:#fff;color:var(--tb-text);text-shadow:none}
+.pk-modal .off #pkSegLevel button,.pk-modal .off #pkSegLevel button.on{border-color:var(--tb-border);background:var(--tb-surface);color:var(--tb-text);text-shadow:none}
 .cc{width:100%;display:grid;place-items:center}
 .cc canvas{display:block;max-width:100%;touch-action:none;cursor:grab;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#fbfcff,#e9eef7 75%)}
 .cc canvas:active{cursor:grabbing}
+html[data-theme="dark"] .cc canvas{background:radial-gradient(ellipse at 50% 40%,#2b3244,#1b202b 75%)}
 /* 4 nút công cụ (khi có phóng to/thu nhỏ): xếp 2×2 cho đều */
 #pkTools:has([data-tool="zin"]) .btn{flex:1 1 calc(50% - 4px)}
 /* hình nhỏ trong thẻ Luật chơi */
 .ccr-svg{display:block;overflow:visible}
-.ccr-t{background:#1d2330;color:#fff;border-radius:99px;padding:1px 12px;font-family:var(--tb-font-brand);font-weight:800;font-size:15px;line-height:1.35;align-self:flex-end;margin-right:4px}
-.ccr-in{display:flex;align-items:center;justify-content:space-between;gap:10px;width:118px;background:#fff;border:2px solid #2b2f3a;border-radius:9px;padding:4px 8px 4px 12px;
+.ccr-t{background:var(--tb-text);color:var(--tb-surface);border-radius:99px;padding:1px 12px;font-family:var(--tb-font-brand);font-weight:800;font-size:15px;line-height:1.35;align-self:flex-end;margin-right:4px}
+.ccr-in{display:flex;align-items:center;justify-content:space-between;gap:10px;width:118px;background:var(--tb-surface);border:2px solid #2b2f3a;border-radius:9px;padding:4px 8px 4px 12px;
   font-family:var(--tb-font-brand);font-weight:800;font-size:22px;line-height:1.1;color:#1d2330}
 .ccr-ic{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:11px;font-family:var(--tb-font);font-weight:900;line-height:1}
 .ccr-row{display:flex;gap:6px}
-.ccr-pill{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:3px 8px;font-weight:900;font-size:13px;line-height:1.2;border:1.5px solid #2b2f3a;background:#fff;color:#1d2330}
+.ccr-pill{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:3px 8px;font-weight:900;font-size:13px;line-height:1.2;border:1.5px solid #2b2f3a;background:var(--tb-surface);color:#1d2330}
 .ccr-pill.bad{background:#fde3e1;border-color:#e57d74;color:#c0392b}
 .ccr-pill.bad s{text-decoration-thickness:2px}
 </style>

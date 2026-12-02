@@ -13,7 +13,7 @@
 <style>
 :root{
   --bg:var(--tb-bg); --panel:var(--tb-surface); --line:var(--tb-border); --text:var(--tb-text); --muted:var(--tb-muted);
-  --btn:#fff; --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
+  --btn:var(--tb-white); --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
   --felt-1:#a8343f; --felt-2:#7a1f2b; --felt-3:#4f121b; --rim:#5b3a22; --rim-2:#3a2412;
   --win:#1fae4b; --lose:#e5322b; --liar:#d9362b; --devil:#7b2bc4;
   --tw:820px; --th:430px; --gw:96px;
@@ -127,6 +127,7 @@ body.portrait #center.pdown{top:42%}
 @keyframes cylspin{0%{transform:translateY(0)}25%{transform:translateY(-2px)}50%{transform:translateY(2px)}75%{transform:translateY(-1px)}100%{transform:none}}
 .gtag{position:absolute;left:0;top:calc(var(--gw) * .5);transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:6px;background:rgba(10,6,10,.7);color:#fff;font-weight:900;font-size:12.5px;padding:3px 10px 3px 5px;border-radius:999px;z-index:1}
 .gtag .boom{font-family:var(--tb-font-brand);font-size:17px;color:#ffd24a;margin-left:2px;display:inline-block;animation:boompop .45s cubic-bezier(.2,.9,.3,1.4) both}
+html[data-theme="dark"] .gtag .boom{font-family:var(--tb-font-brand);font-size:17px;color:#ff9418;margin-left:2px;display:inline-block;animation:boompop .45s cubic-bezier(.2,.9,.3,1.4) both}
 @keyframes boompop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.5);opacity:1}100%{transform:none}}
 .gtag .boom.dead{color:#ff5a4f}
 .gtag svg.cyl{width:20px;height:20px}
@@ -327,7 +328,7 @@ body.portrait .mrow{flex-direction:column;align-items:stretch;gap:10px;min-heigh
 :is(#segVar,#segVarL) button[data-v="devil"]{border-color:#e5453b} :is(#segVar,#segVarL) button[data-v="chaos"]{border-color:#7b3fc4}   /* viền theo màu cả khi chưa chọn */
 :is(#segVar,#segVarL) button.on[data-v="devil"]{background:#e5453b;border-color:#e5453b;color:#fff}
 :is(#segVar,#segVarL) button.on[data-v="chaos"]{background:#7b3fc4;border-color:#7b3fc4;color:#fff}
-.field{width:100%;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:15px}
+.field{width:100%;background:var(--tb-white);color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:15px}
 .netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
 .netrow .seg{flex:2 1 240px}
 #joinCode{flex:1 1 140px;min-width:0;letter-spacing:.2em;text-transform:uppercase;text-align:center;font-size:18px}
@@ -343,7 +344,7 @@ body.portrait .mrow{flex-direction:column;align-items:stretch;gap:10px;min-heigh
 .lseats li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lseats li small{color:var(--muted);font-weight:800;font-size:12px}
 .lseats li button{border:none;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
-.lseats li button.lv{border:1.5px solid var(--btn-line);background:#fff;border-radius:8px;font-size:12px;padding:3px 9px;font-weight:800;cursor:pointer;color:var(--text);line-height:1.3}
+.lseats li button.lv{border:1.5px solid var(--btn-line);background:var(--tb-white);border-radius:8px;font-size:12px;padding:3px 9px;font-weight:800;cursor:pointer;color:var(--text);line-height:1.3}
 .lseats li button.lv:hover{background:var(--btn-hover)}
 .lvrow{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .lvrow > span{flex:0 0 120px;font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:7px;min-width:0}
@@ -351,10 +352,12 @@ body.portrait .mrow{flex-direction:column;align-items:stretch;gap:10px;min-heigh
 .av .bot.lv-easy{background:#e8b000} .av .bot.lv-medium{background:#3d8bff} .av .bot.lv-hard{background:#d9362b}
 .lvrow .seg button,#segBotLv button{letter-spacing:-1px;white-space:nowrap}
 .lvrow .seg button[data-v="easy"],#segBotLv button[data-v="easy"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+html[data-theme="dark"] .lvrow .seg button[data-v="easy"],html[data-theme="dark"] #segBotLv button[data-v="easy"]{border-color:#ff9418;background:rgba(255,148,24,.2)}
 .lvrow .seg button[data-v="medium"],#segBotLv button[data-v="medium"]{border-color:#3d8bff;background:rgba(61,139,255,.16)}
 .lvrow .seg button[data-v="hard"],#segBotLv button[data-v="hard"]{border-color:#e5453b;background:rgba(229,69,59,.16)}
 .lvrow .seg button:hover:not(.on),#segBotLv button:hover:not(.on){filter:brightness(1.08)}
 .lvrow .seg button.on[data-v="easy"],#segBotLv button.on[data-v="easy"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+html[data-theme="dark"] .lvrow .seg button.on[data-v="easy"],html[data-theme="dark"] #segBotLv button.on[data-v="easy"]{background:#ff9418;border-color:#ff9418;color:#3a2a00}
 .lvrow .seg button.on[data-v="medium"],#segBotLv button.on[data-v="medium"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
 .lvrow .seg button.on[data-v="hard"],#segBotLv button.on[data-v="hard"]{background:#e5453b;border-color:#e5453b;color:#fff}
 .lseats li.empty{justify-content:center;color:var(--muted);font-size:13px;border-style:dashed;background:none}
@@ -409,6 +412,16 @@ body.portrait .ctl .btn.liar{font-size:16px}
 .seat.me .sbox{max-width:220px}
 body.portrait .seat.me .sbox{max-width:190px}
 body.portrait .sinfo b.me{max-width:130px}
+/* Giao diện tối: chỉ đổi phần giao diện, đồ vật trong game giữ nguyên */
+html[data-theme="dark"] .sbox{background:var(--tb-surface);border-color:var(--tb-border-strong);color:var(--tb-text)}
+html[data-theme="dark"] .seat.me .sbox{background:var(--tb-tint)}
+html[data-theme="dark"] .aimbox{background:rgba(229,69,59,.14);border-color:rgba(229,69,59,.45)}
+html[data-theme="dark"] .aimbox .tg button:hover{background:var(--tb-hover)}
+html[data-theme="dark"] .chipx.gun.hot{background:rgba(229,69,59,.2);border-color:rgba(229,69,59,.5)}
+html[data-theme="dark"] .srow.dead,html[data-theme="dark"] #log li.dead{background:rgba(229,69,59,.16);border-color:rgba(229,69,59,.45)}
+html[data-theme="dark"] #log li.dead{color:#ffb3ab}
+html[data-theme="dark"] .over-list li.me{background:var(--tb-tint)}
+
 </style>
 </head>
 <body>

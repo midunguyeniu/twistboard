@@ -19,7 +19,7 @@
   --gold:#ffc928; --bad:#ff5a4d;
   --red:#c8231b; --red-ink:#b01d15;
   --bg:var(--tb-bg); --panel:var(--tb-surface); --line:var(--tb-border); --text:var(--tb-text); --muted:var(--tb-muted);
-  --btn:#fff; --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold-ink:var(--tb-gold-ink);
+  --btn:var(--tb-white); --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold-ink:var(--tb-gold-ink);
   --han:"Noto Serif TC","KaiTi","STKaiti","DFKai-SB","Microsoft JhengHei","PingFang TC",serif;
 }
 *{box-sizing:border-box}
@@ -62,7 +62,7 @@ body.portrait #app{width:100%;padding:8px 8px 24px}
 #filesTop{top:calc(-4px + var(--vsh) + 10px)} #filesBot{bottom:-4px}
 #board{position:relative;width:calc(var(--cell)*9);height:calc(var(--cell)*10);background-color:var(--bd);
   background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.22),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(0,0,0,.08),transparent 55%);
-  box-shadow:0 0 0 6px #fff,0 0 0 7px var(--tb-border),0 14px 34px rgba(20,30,60,.22);border-radius:3px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  box-shadow:0 0 0 6px var(--tb-white),0 0 0 7px var(--tb-border),0 14px 34px rgba(20,30,60,.22);border-radius:3px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #grid line,#grid path,#grid rect{stroke:var(--bd-line);fill:none;vector-effect:non-scaling-stroke;stroke-width:1.3px}
 #grid .frame{stroke-width:2.6px}
@@ -192,12 +192,14 @@ body.flip .side #panel-red{order:1} body.flip .side #panel-black{order:3}
 #segLevel button{min-width:0;padding:10px 2px;white-space:nowrap;letter-spacing:-1px}
 #segLevel button[data-v="easy"]{border-color:#9fd83c;background:rgba(159,216,60,.2)}
 #segLevel button[data-v="normal"]{border-color:#ffd24a;background:rgba(255,210,74,.2)}
+html[data-theme="dark"] #segLevel button[data-v="normal"]{border-color:#ff9418;background:rgba(255,148,24,.2)}
 #segLevel button[data-v="hard"]{border-color:#3d8bff;background:rgba(61,139,255,.22)}
 #segLevel button[data-v="expert"]{border-color:#e5453b;background:rgba(229,69,59,.22)}
 #segLevel button[data-v="master"]{border-color:#9b59e0;background:rgba(155,89,224,.24)}
 #segLevel button:hover:not(.on):not(:disabled){filter:brightness(1.35)}
 #botOpts.off #segLevel button{border-color:var(--line);background:var(--btn)}
 #segLevel button.on[data-v="normal"]{background:#ffd24a;border-color:#ffd24a;color:#3a2a00}
+html[data-theme="dark"] #segLevel button.on[data-v="normal"]{background:#ff9418;border-color:#ff9418;color:#3a2a00}
 #segLevel button.on[data-v="easy"]{background:#9fd83c;border-color:#9fd83c;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 #segLevel button.on[data-v="hard"]{background:#3d8bff;border-color:#3d8bff;color:#fff}
 #segLevel button.on[data-v="expert"]{background:#e5453b;border-color:#e5453b;color:#fff}
@@ -210,7 +212,7 @@ body.flip .side #panel-red{order:1} body.flip .side #panel-black{order:3}
 @media (max-width:720px){#segTime button{flex:1 1 calc((100% - 8px) / 2)}}   /* điện thoại: 4 mức giờ xếp 2+2 (bỏ Bullet 29/11/2026) */
 .netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
 .netrow .seg{flex:2 1 260px}
-#joinCode{flex:1 1 140px;min-width:0;background:#fff;color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+#joinCode{flex:1 1 140px;min-width:0;background:var(--tb-white);color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
 #joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
 #joinCode:disabled{opacity:.35}
 #joinCode:focus{outline:none;border-color:var(--gold)}
@@ -273,6 +275,13 @@ body.portrait #vsBar .tb-vfoot{display:flex;min-height:24px}
 #vsBar .tb-vf .badge{font-size:9.5px;padding:2px 7px}
 #vsBar .tb-vf .adv{margin:0;font-size:12px}
 #vsBar .tb-vf .caps:empty,#vsBar .tb-vf .adv:empty{display:none}
+/* giao diện tối: bàn gỗ và quân giữ nguyên (vật thể), chỉ đổi khung, panel, đồng hồ và chữ nhật ký */
+html[data-theme="dark"] .panel.red{background:#3a2421;color:#f6dcd5;border-color:#6b3a33}
+html[data-theme="dark"] .panel.black{background:#0d0f14;color:#f3ecd0;border-color:#3a3f4d}
+html[data-theme="dark"] .panel.black .clock.run{background:#3b4358;color:#f3ecd0}
+html[data-theme="dark"] #log li.s-black{color:var(--muted)}
+html[data-theme="dark"] #log li.black{border-color:#5c6172}
+html[data-theme="dark"] .dot.black,html[data-theme="dark"] .pdot.black{border-color:#5c6172}
 </style>
 </head>
 <body>
