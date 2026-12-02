@@ -495,14 +495,14 @@
   // [vật thể, x%, y%, cỡ px, xoay°, trôi x px, trôi y px, giây, trễ giây]
   const HERO_LAYOUT = [
     ["pawn", 4, 18, 54, -12, 10, 14, 17, 0], ["card", 13, 62, 64, 14, -12, 10, 21, -4], ["dice", 22, 14, 46, 18, 12, -10, 19, -8], ["bulb", 27, 70, 50, -8, 8, 12, 23, -2],
-    ["ship", 8, 82, 56, 6, 14, -8, 20, -11], ["xq", 33, 34, 40, 0, -8, 12, 18, -6], ["hanoi", 40, 8, 44, -6, 10, 10, 22, -13],
+    ["ship", 1, 82, 56, 6, 14, -8, 20, -11], ["xq", 33, 34, 40, 0, -8, 12, 18, -6], ["hanoi", 40, 8, 44, -6, 10, 10, 22, -13],
     ["flag", 60, 78, 46, 8, -10, -10, 18, -3], ["stones", 66, 10, 50, 0, 12, 12, 24, -9], ["key", 74, 62, 52, -22, -14, 8, 21, -5],
     ["ttt", 82, 14, 56, 10, -10, 14, 19, -1], ["diamond", 91, 56, 46, 12, 8, -12, 17, -12], ["puzzle", 88, 80, 50, -10, -12, -8, 23, -7],
     ["mine", 49, 84, 38, 0, 10, -8, 20, -10], ["wall", 52, 4, 40, 12, -8, 10, 25, -14], ["card", 96, 22, 44, -16, -6, 12, 22, -15]
   ];
   function heroBanner() {
     const HERO_M = [0, 2, 3, 4, 5, 6, 8, 10, 11, 12, 13];   // 11 vật thể hiện ở điện thoại, mỗi vật một ô cố định (CSS .hi[data-m]), có ô nằm sát mép chỉ hiện nửa icon
-    const ic = HERO_LAYOUT.map(([k, x, y, z, r, dx, dy, d, dl], i) => `<svg class="hi" data-m="${HERO_M.indexOf(i)}" viewBox="0 0 24 24" style="left:${x}%;--mx:${x < 50 ? (x * 0.2).toFixed(1) : (86 + (x - 50) * 0.18).toFixed(1)}%;top:${y}%;width:${z}px;height:${z}px;--r:${r}deg;--dx:${dx}px;--dy:${dy}px;animation-duration:${d}s;animation-delay:${dl}s" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HERO_ICONS[k]}</svg>`).join("");
+    const ic = HERO_LAYOUT.map(([k, x, y, z, r, dx, dy, d, dl], i) => `<svg class="hi" data-m="${HERO_M.indexOf(i)}" viewBox="0 0 24 24" style="left:${x}%;--mx:${x < 50 ? (x * 0.2).toFixed(1) : (86 + (x - 50) * 0.18).toFixed(1)}%;top:${y}%;width:${z}px;height:${z}px;--r:${r}deg;--dx:${Math.round(dx * 1.7)}px;--dy:${Math.round(dy * 1.7)}px;animation-duration:${(d * 0.32).toFixed(1)}s;animation-delay:${dl}s" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HERO_ICONS[k]}</svg>`).join("");
     return `<section class="tb-hero" aria-label="Twistboard" role="link" tabindex="0" onclick="location.reload()" onkeydown="if(event.key==='Enter')location.reload()"><div class="tb-hero-bg">${ic}</div><div class="tb-hero-c"><div class="tb-hero-logo">${MARK}${wordmark()}</div><p>${t("hero_tag")}</p></div></section>`;
   }
   function classicCarousel() {   // điện thoại (≤720px): khung Classic Games dạng băng chuyền như Football Fever của now.gg (chủ game yêu cầu 2/12/2026)

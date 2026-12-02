@@ -344,7 +344,7 @@ body.bgred .pc.p4{box-shadow:inset 0 0 0 2px #0d2a63,0 2px 8px rgba(0,0,0,.35)}
 .cvo.late{animation:pcfade .3s ease 2.5s forwards}
 @keyframes pcopen{to{opacity:0;transform:scale(.9)}}
 @keyframes pcfade{to{opacity:0}}
-.cvo polygon{fill:none;stroke:var(--glow);stroke-width:3;stroke-linejoin:round}
+.cvo polygon{fill:none;stroke:var(--glow);stroke-width:3;stroke-linejoin:miter;stroke-miterlimit:4}
 .pc.open{opacity:0;transform:scale(.9)}
 /* đáp án từng người sau mỗi hàng ngang */
 .cva{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;width:min(580px,100%);margin:0 auto;font-size:16px}
@@ -422,6 +422,13 @@ body.portrait .cx .hb{min-width:64px}
 /* Giao diện tối: chỉ đổi phần giao diện, đồ vật trong game giữ nguyên */
 html[data-theme="dark"] .pl.me{background:var(--tb-tint);border-color:var(--tb-pill-bd)}
 html[data-theme="dark"] .over-list li.me{background:var(--tb-tint)}
+/* bảng điểm 4 ghế: tên dùng màu sáng --pd (màu đậm chìm trên nền tối), điểm trắng, thẻ đang bấm chuông nền tối pha màu ghế */
+html[data-theme="dark"] .pl .nm{color:var(--pd);font-size:15px}
+html[data-theme="dark"] .pl .sc{color:#fff}
+html[data-theme="dark"] .pl .youtag{opacity:.85;color:#fff}
+html[data-theme="dark"] .pl.me{background:#3a2c18;border-color:#e8a23a}
+html[data-theme="dark"] .pl.buzz{background:var(--pk)}
+html[data-theme="dark"] .pl .dpt{text-shadow:0 1px 0 #000}
 
 </style>
 </head>
