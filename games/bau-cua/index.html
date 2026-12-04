@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="vi" data-tb-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bầu Cua Tôm Cá · Twistboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Twistboard">
+<link rel="stylesheet" href="../../assets/platform.css">
+<script src="../../assets/platform.js"></script>
+<style>
+:root{
+  --bg:var(--tb-bg); --panel:var(--tb-surface); --line:var(--tb-border); --text:var(--tb-text); --muted:var(--tb-muted);
+  --btn:var(--tb-white); --btn-hover:var(--tb-hover); --btn-line:var(--tb-border-strong); --field:var(--tb-surface-2); --gold:#ffc928; --gold-ink:var(--tb-gold-ink);
+  /* đồ vật: chiếu bạc đỏ, đĩa sứ, bát úp */
+  --felt:#b8302f; --felt-2:#8f1f22; --felt-line:#f3d27a; --ink:#3a2a1f; --ok:#2e8b4a; --bad:#d33c32;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--tb-font);min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;transition:transform .12s ease-out,background-color .15s,filter .15s,opacity .15s}
+#app{max-width:1200px;margin:0 auto;padding:14px 14px 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{margin:0;font-family:var(--tb-font-brand);font-size:26px;line-height:1.1}
+.brand span{color:var(--muted);font-size:13.5px;font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--btn);color:var(--text);border:1.5px solid var(--btn-line);border-radius:10px;padding:8px 15px;font-size:14px;font-weight:800;cursor:pointer}
+.btn:hover{background:var(--btn-hover)}
+.btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.btn.primary{background:var(--tb-primary);color:var(--tb-primary-ink);border-color:transparent}
+.btn.primary:hover{background:var(--tb-primary-hover)}
+
+#stage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+#side{display:flex;flex-direction:column;gap:12px;min-width:0}
+#board{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card2{padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow)}
+.h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.note{color:var(--muted);font-size:12.5px}
+
+#prompt{min-height:62px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--tb-shadow);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:8px 14px;text-align:center}
+#pMain{font-family:var(--tb-font-brand);font-size:20px;font-weight:800;line-height:1.2}
+#pSub{font-size:13px;color:var(--muted);font-weight:700;min-height:1em}
+#pMain.win{color:var(--ok)} #pMain.lose{color:var(--bad)}
+#tbar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;width:100%;margin-top:4px}
+#tbar i{display:block;height:100%;width:0;background:var(--tb-green,#3cbf6f)}
+
+/* chiếu bạc 6 ô */
+#mat{background:radial-gradient(120% 120% at 50% 30%,var(--felt),var(--felt-2));border-radius:18px;padding:14px;border:3px solid #6e1517;box-shadow:inset 0 0 0 2px rgba(243,210,122,.45),var(--tb-shadow)}
+#cells{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cell{position:relative;background:#fff7e4;border-radius:14px;border:2.5px solid var(--felt-line);padding:6px 6px 8px;cursor:pointer;user-select:none;display:flex;flex-direction:column;align-items:center;transition:transform .12s,box-shadow .2s,filter .2s;min-width:0}
+.cell:hover{transform:translateY(-2px)}
+.cell svg.an{width:100%;max-width:120px;aspect-ratio:1;display:block}
+.cell .nm{font-family:var(--tb-font-brand);font-weight:800;font-size:17px;color:#7a2b1c;line-height:1}
+.cell .bet{position:absolute;left:6px;top:6px;min-width:34px;padding:2px 8px;border-radius:999px;background:#2b2b34;color:#ffe08a;font-weight:900;font-size:14px;display:none;border:2px solid #ffe08a}
+.cell.has .bet{display:block}
+.cell .minus{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;border:2px solid #7a2b1c;background:#fff;color:#7a2b1c;font-weight:900;font-size:18px;line-height:1;padding:0;display:none;cursor:pointer}
+.cell.has .minus{display:block}
+.cell .cnt{position:absolute;right:8px;bottom:30px;font-family:var(--tb-font-brand);font-weight:800;font-size:22px;color:#fff;background:var(--ok);border-radius:999px;padding:0 9px;display:none}
+.cell .res{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--tb-font-brand);font-weight:900;font-size:26px;padding:2px 12px;border-radius:12px;display:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.cell .res.p{background:var(--ok);color:#fff}.cell .res.m{background:var(--bad);color:#fff}
+.cell.win{box-shadow:0 0 0 4px #ffe08a,0 0 22px 6px rgba(255,224,138,.8);animation:pop .5s}
+.cell.dim{filter:saturate(.55) brightness(.9)}
+.cell.lock{cursor:default}.cell.lock:hover{transform:none}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+
+/* đĩa + bát úp + 3 xúc xắc */
+#plateRow{display:flex;justify-content:center;margin-top:14px}
+#plate{position:relative;width:min(100%,360px);height:150px}
+#plate .dish{position:absolute;inset:18px 0 0 0;border-radius:50%;background:radial-gradient(closest-side,#fffaf0 62%,#e6d9bd 100%);border:3px solid #cdb98a;box-shadow:inset 0 6px 14px rgba(0,0,0,.15),0 6px 14px rgba(0,0,0,.3)}
+#dice{position:absolute;left:0;right:0;top:44px;display:flex;justify-content:center;gap:14px}
+.die{width:60px;height:60px;border-radius:12px;background:#fff;border:2px solid #cfc7b4;box-shadow:0 4px 8px rgba(0,0,0,.28),inset 0 -4px 0 rgba(0,0,0,.06);display:grid;place-items:center;transform:rotate(var(--r,0deg))}
+.die svg{width:46px;height:46px}
+.die:nth-child(1){--r:-8deg}.die:nth-child(2){--r:5deg;margin-top:6px}.die:nth-child(3){--r:-3deg}
+#bowl{position:absolute;left:50%;top:0;width:72%;height:132px;margin-left:-36%;border-radius:50% 50% 14px 14px / 85% 85% 14px 14px;background:linear-gradient(180deg,#e9b650,#bd8420 70%,#8c5f12);border:3px solid #6b4709;box-shadow:0 8px 16px rgba(0,0,0,.4);transition:transform .6s cubic-bezier(.3,1.3,.5,1),opacity .5s;transform-origin:50% 100%;z-index:3;pointer-events:none}
+#bowl:after{content:"";position:absolute;left:30%;top:12%;width:40%;height:18%;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(2px)}
+#bowl.shake{animation:shake .24s linear infinite}
+#bowl.open{transform:translate(0,-92px) rotate(-18deg);opacity:0}
+@keyframes shake{0%{transform:translate(-8px,0) rotate(-4deg)}25%{transform:translate(8px,-14px) rotate(3deg)}50%{transform:translate(-6px,2px) rotate(-3deg)}75%{transform:translate(9px,-10px) rotate(4deg)}100%{transform:translate(-8px,0) rotate(-4deg)}}
+#plate .die{transition:opacity .3s}
+#plate.cover .die{opacity:.0}
+#seal{position:absolute;right:2px;bottom:-4px;font-size:11.5px;font-weight:800;color:#f9e7b0;display:flex;align-items:center;gap:4px;z-index:4}
+#seal.ok{color:#a6f0b8}#seal.bad{color:#ffb3ab}
+
+/* khay chip + nút */
+#tray{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--tb-shadow);padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+#money{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;font-weight:800}
+#money b{font-family:var(--tb-font-brand);font-size:24px}
+#money small{color:var(--muted);font-weight:800}
+#chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.chip{width:58px;height:58px;border-radius:50%;border:4px dashed rgba(255,255,255,.85);font-family:var(--tb-font-brand);font-weight:900;font-size:17px;color:#fff;cursor:pointer;padding:0;box-shadow:0 0 0 3px var(--c),0 3px 6px rgba(0,0,0,.3);background:var(--c);position:relative;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.chip.on{transform:translateY(-6px) scale(1.08);box-shadow:0 0 0 3px var(--c),0 0 0 6px #ffc928,0 8px 10px rgba(0,0,0,.35)}
+.chip:disabled{opacity:.3}
+.chip[data-d="10"]{--c:#6b7a99}.chip[data-d="50"]{--c:#2e8b4a}.chip[data-d="100"]{--c:#d33c32}.chip[data-d="500"]{--c:#7b4bd1}
+#acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#acts .btn{min-width:110px;padding:11px 16px;font-size:16px}
+#hist{display:flex;flex-direction:column;gap:5px}
+#hist .row{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted)}
+#hist .row i{display:flex;gap:2px}
+#hist .row svg{width:26px;height:26px;background:#fff7e4;border-radius:6px;border:1px solid #e0cf9f}
+#players{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#players li{display:flex;align-items:center;gap:9px;padding:6px 9px;border-radius:12px;background:var(--field);border:1px solid var(--line)}
+#players li.me{border-color:var(--gold);background:var(--tb-tint,#fffbea)}
+#players li .av{--av:30px}
+#players li .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+#players li .nm small{display:block;color:var(--muted);font-size:11.5px;font-weight:700}
+#players li b{font-family:var(--tb-font-brand);font-size:18px}
+#players li .d{font-size:12px;font-weight:900}.d.p{color:var(--ok)}.d.m{color:var(--bad)}
+#players li.away{opacity:.5}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,25,40,.5);display:grid;place-items:center;z-index:50;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:20px 24px;box-shadow:var(--tb-shadow-lg);position:relative}
+.card h2{margin:0 0 10px;font-family:var(--tb-font-brand);font-size:26px;line-height:1.15}
+.card h3{margin:16px 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.card p,.card li{font-size:14.5px;line-height:1.55}
+.card ul{margin:6px 0;padding-left:20px}
+.card .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;align-items:center}
+.credit{margin-right:auto}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;background:var(--btn);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-weight:800;cursor:pointer}
+.seg button:hover{background:var(--btn-hover)}
+.seg button.on{background:var(--gold);color:var(--tb-primary-ink);border-color:var(--gold)}
+.field{width:100%;background:var(--tb-white);color:var(--text);border:2px solid var(--btn-line);border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:15px}
+.netrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.netrow .seg{flex:2 1 240px}
+#joinCode{flex:1 1 140px;min-width:0;letter-spacing:.2em;text-transform:uppercase;text-align:center;font-size:18px}
+#joinCode::placeholder{letter-spacing:normal;font-weight:600;font-size:14px;color:var(--muted);text-transform:none}
+.netcode{font-family:var(--tb-font-brand);font-size:42px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:var(--gold-ink);margin:2px 0 8px;user-select:all;text-align:center}
+.netlink{display:flex;gap:8px}
+.netlink input{flex:1;min-width:0;background:var(--field);color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px}
+.lseats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lseats li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:var(--field);border:1px solid var(--line);min-height:44px}
+.lseats li .av{--av:30px}
+.lseats li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lseats li small{color:var(--muted);font-weight:800;font-size:12px}
+.lseats li button{border:none;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
+.lseats li.empty{justify-content:center;color:var(--muted);font-size:13px;border-style:dashed;background:none}
+.over-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.over-list li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--field);font-weight:800}
+.over-list li .plc{font-family:var(--tb-font-brand);font-size:20px;width:26px;color:var(--gold-ink)}
+.over-list li .av{--av:28px}
+.over-list li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.over-list li b{font-family:var(--tb-font-brand);font-size:19px}
+.over-list li.me{background:#fffbea;border:1.5px solid var(--gold)}
+.av{display:inline-flex;width:var(--av,30px);height:var(--av,30px);flex:none}
+
+@media (max-width:1040px){#stage{grid-template-columns:1fr}#side{display:grid;grid-template-columns:1fr 1fr}}
+@media (max-width:640px){#side{grid-template-columns:1fr}#cells{gap:8px}.cell .nm{font-size:15px}.chip{width:52px;height:52px;font-size:15px}.die{width:52px;height:52px}.die svg{width:40px;height:40px}#plate{height:136px}#bowl{height:118px}#dice{top:38px}#mat{padding:10px}}
+body.portrait .brand{display:none}
+html[data-theme="dark"] .over-list li.me{background:var(--tb-tint)}
+html[data-theme="dark"] #players li.me{background:var(--tb-tint)}
+</style>
+</head>
+<body>
+<div id="tb-header"></div>
+<script>TB.mountHeader({ page: "game", gameId: "bau-cua" });</script>
+<div id="app">
+  <header class="top">
+    <div class="brand"><h1 data-i18n="brand"></h1><span data-i18n="tagline"></span></div>
+    <div class="actions">
+      <button class="btn" id="btnRules" data-i18n="b_rules"></button>
+      <button class="btn primary" id="btnNew" data-i18n="b_new"></button>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="board">
+      <div id="prompt"><div id="pMain"></div><div id="pSub"></div><div id="tbar"><i></i></div></div>
+      <div id="mat">
+        <div id="cells"></div>
+        <div id="plateRow"><div id="plate" class="cover"><div class="dish"></div><div id="dice"></div><div id="bowl"></div><div id="seal"></div></div></div>
+      </div>
+      <div id="tray">
+        <div id="money"></div>
+        <div id="chips"></div>
+        <div id="acts"></div>
+      </div>
+    </div>
+    <aside id="side">
+      <section class="card2"><h3 class="h3" data-i18n="h_players"></h3><ul id="players"></ul></section>
+      <section class="card2"><h3 class="h3" data-i18n="h_hist"></h3><div id="hist"></div></section>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="mRules" hidden>
+  <div class="card">
+    <h2 data-i18n="brand"></h2>
+    <p data-i18n="r_intro"></p>
+    <h3 data-i18n="r_h_play"></h3>
+    <ul><li data-i18n="r_p1"></li><li data-i18n="r_p2"></li><li data-i18n="r_p3"></li><li data-i18n="r_p4"></li></ul>
+    <h3 data-i18n="r_h_mode"></h3>
+    <ul><li data-i18n="r_m1"></li><li data-i18n="r_m2"></li><li data-i18n="r_m3"></li></ul>
+    <h3 data-i18n="r_h_odds"></h3>
+    <ul><li data-i18n="r_o1"></li></ul>
+    <div class="foot"><div class="tb-fcred"><span class="note credit tb-credit"></span></div><button class="btn primary" id="rulesOk" data-i18n="ok"></button></div>
+  </div>
+</div>
+
+<div class="modal" id="mMode" hidden>
+  <div class="card">
+    <h2 data-i18n="m_title"></h2>
+    <h3 data-i18n="m_mode"></h3>
+    <div class="seg" id="segVs"><button data-v="solo" data-i18n="m_solo"></button><button data-v="online" data-i18n="m_online"></button></div>
+    <p class="note" id="soloNote" data-i18n="m_solo_note"></p>
+    <div id="netOpts">
+      <h3 data-i18n="m_net"></h3>
+      <div class="netrow">
+        <div class="seg" id="segNet"><button data-v="create" data-i18n="m_create"></button><button data-v="join" data-i18n="m_join"></button></div>
+        <input class="field" id="joinCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <p class="note" data-i18n="m_net_note"></p>
+    </div>
+    <div class="foot">
+      <button class="btn" id="modeCancel" data-i18n="cancel"></button>
+      <button class="btn primary" id="modeStart" data-i18n="m_start"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mLobby" hidden>
+  <div class="card">
+    <h2 id="lobbyTitle"></h2>
+    <div id="lobbyCode" hidden>
+      <div class="netcode" id="netCode"></div>
+      <div class="netlink"><input id="netLink" readonly><button class="btn" id="netCopy" data-i18n="n_copy"></button></div>
+    </div>
+    <h3 data-i18n="n_seats"></h3>
+    <ul class="lseats" id="lobbySeats"></ul>
+    <div id="lobbyRounds" hidden>
+      <h3 data-i18n="n_rounds"></h3>
+      <div class="seg" id="segRounds"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button></div>
+    </div>
+    <p id="lobbyMsg" class="note"></p>
+    <div class="foot">
+      <button class="btn" id="lobbyLeave" data-i18n="n_leave"></button>
+      <button class="btn primary" id="lobbyStart" hidden></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mNet" hidden>
+  <div class="card" style="max-width:440px;text-align:center">
+    <h2 id="netTitle"></h2>
+    <p id="netMsg"></p>
+    <div class="foot" style="justify-content:center">
+      <button class="btn" id="netRetry" data-i18n="n_retry" hidden></button>
+      <button class="btn primary" id="netClose" data-i18n="ok"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mOver" hidden>
+  <div class="card" style="max-width:440px">
+    <h2 id="overTitle"></h2>
+    <p id="overSub"></p>
+    <ol class="over-list" id="overList"></ol>
+    <div class="foot">
+      <button class="btn" id="overClose" data-i18n="o_view"></button>
+      <button class="btn primary" id="overNew" data-i18n="o_again"></button>
+    </div>
+  </div>
+</div>
+
+<!-- 6 con vật tự vẽ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="gGourd" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#b6e26a"/><stop offset="1" stop-color="#5f9d2a"/></radialGradient>
+    <radialGradient id="gCrab" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ff7a5c"/><stop offset="1" stop-color="#cf3328"/></radialGradient>
+    <linearGradient id="gFish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58b6ff"/><stop offset="1" stop-color="#2b78d6"/></linearGradient>
+    <linearGradient id="gDeer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d79a5c"/><stop offset="1" stop-color="#a8683a"/></linearGradient>
+    <!-- 0 Bầu -->
+    <symbol id="a0" viewBox="0 0 64 64">
+      <path d="M33 4q9 0 9 8" fill="none" stroke="#6b4a1c" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M44 9q10-2 12 6q-9 3-12-6z" fill="#69b13a" stroke="#3f7a1f" stroke-width="1.4"/>
+      <circle cx="31" cy="19" r="11" fill="url(#gGourd)" stroke="#3f7a1f" stroke-width="2"/>
+      <ellipse cx="31" cy="43" rx="19" ry="17" fill="url(#gGourd)" stroke="#3f7a1f" stroke-width="2"/>
+      <path d="M22 31q9 3 18 0" fill="none" stroke="#4f8a25" stroke-width="2"/>
+      <ellipse cx="24" cy="38" rx="4" ry="7" fill="#fff" opacity=".28"/>
+    </symbol>
+    <!-- 1 Cua -->
+    <symbol id="a1" viewBox="0 0 64 64">
+      <g stroke="#a82419" stroke-width="3" stroke-linecap="round" fill="none"><path d="M14 40l-9 6M15 46l-8 9M20 50l-5 9M50 40l9 6M49 46l8 9M44 50l5 9"/><path d="M17 33l-8-8M47 33l8-8"/></g>
+      <g fill="url(#gCrab)" stroke="#a82419" stroke-width="2"><circle cx="9" cy="20" r="8"/><circle cx="55" cy="20" r="8"/></g>
+      <path d="M6 14l5 6M58 14l-5 6" stroke="#fff7e4" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="32" cy="38" rx="20" ry="14" fill="url(#gCrab)" stroke="#a82419" stroke-width="2"/>
+      <path d="M26 24v-7M38 24v-7" stroke="#a82419" stroke-width="2.5"/>
+      <circle cx="26" cy="15" r="4" fill="#fff" stroke="#a82419" stroke-width="1.5"/><circle cx="38" cy="15" r="4" fill="#fff" stroke="#a82419" stroke-width="1.5"/>
+      <circle cx="26.5" cy="15.5" r="1.8" fill="#222"/><circle cx="38.5" cy="15.5" r="1.8" fill="#222"/>
+      <path d="M26 42q6 4 12 0" fill="none" stroke="#7a1810" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="25" cy="33" rx="6" ry="3" fill="#fff" opacity=".25"/>
+    </symbol>
+    <!-- 2 Tôm -->
+    <symbol id="a2" viewBox="0 0 64 64">
+      <path d="M44 14q-26-6-30 18q-2 14 18 18" fill="none" stroke="#c9531f" stroke-width="15" stroke-linecap="round"/>
+      <path d="M44 14q-26-6-30 18q-2 14 18 18" fill="none" stroke="#fb9a4d" stroke-width="11" stroke-linecap="round"/>
+      <g stroke="#c9531f" stroke-width="1.8" stroke-linecap="round" opacity=".7"><path d="M26 11l-1 9M17 20l7 4M14 31l8 1M18 42l7-3"/></g>
+      <path d="M32 50l-10 9l12-1l6 4l0-9l8-4z" fill="#fb9a4d" stroke="#c9531f" stroke-width="1.8" stroke-linejoin="round" transform="translate(4 -4)"/>
+      <path d="M48 12q8-8 14-5M49 17q9-2 13 4" fill="none" stroke="#c9531f" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="47" cy="14" r="3" fill="#fff" stroke="#c9531f" stroke-width="1.4"/><circle cx="47.6" cy="14" r="1.4" fill="#222"/>
+    </symbol>
+    <!-- 3 Cá -->
+    <symbol id="a3" viewBox="0 0 64 64">
+      <path d="M44 32L61 17q2 15 0 30z" fill="#2b78d6" stroke="#1d5aa8" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M22 20q6-10 14-5q-2 5-6 8z" fill="#2b78d6" stroke="#1d5aa8" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="29" cy="33" rx="22" ry="15" fill="url(#gFish)" stroke="#1d5aa8" stroke-width="2"/>
+      <path d="M14 38q15 11 30 0q-14 6-30 0z" fill="#fff" opacity=".35"/>
+      <path d="M40 24q4 9 0 18" fill="none" stroke="#1d5aa8" stroke-width="1.8" opacity=".6"/>
+      <circle cx="17" cy="29" r="4.2" fill="#fff" stroke="#1d5aa8" stroke-width="1.5"/><circle cx="16.4" cy="29.4" r="2" fill="#111"/>
+      <path d="M8 36q3 2 6 0" fill="none" stroke="#1d5aa8" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <!-- 4 Gà -->
+    <symbol id="a4" viewBox="0 0 64 64">
+      <path d="M13 40q-10-6-6-24q8 8 12 14z" fill="#2f9b5a" stroke="#1d6b3a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M11 42q-12 0-8-18q8 6 13 12z" fill="#e2493b" stroke="#a82419" stroke-width="1.6" stroke-linejoin="round"/>
+      <ellipse cx="29" cy="42" rx="18" ry="14" fill="#f08a2f" stroke="#b55a14" stroke-width="2"/>
+      <path d="M22 44q8 8 17-2" fill="none" stroke="#b55a14" stroke-width="2"/>
+      <path d="M32 54v7M40 52l3 8" stroke="#e8a023" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="42" cy="22" r="11" fill="#f8b34a" stroke="#b55a14" stroke-width="2"/>
+      <path d="M36 13q1-8 5-5q2-6 6-1q5-2 4 7z" fill="#e2493b" stroke="#a82419" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M52 22l8 3l-8 3z" fill="#ffd24a" stroke="#b58a12" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M50 29q3 7 0 8q-3-2 0-8z" fill="#e2493b" stroke="#a82419" stroke-width="1.4"/>
+      <circle cx="45" cy="20" r="2.4" fill="#222"/><circle cx="45.7" cy="19.3" r=".8" fill="#fff"/>
+    </symbol>
+    <!-- 5 Nai -->
+    <symbol id="a5" viewBox="0 0 64 64">
+      <g fill="none" stroke="#6b4a2c" stroke-width="3" stroke-linecap="round"><path d="M22 20q-4-8-12-10M17 13q-6-1-8-6M22 20q0-9 3-14M42 20q4-8 12-10M47 13q6-1 8-6M42 20q0-9-3-14"/></g>
+      <ellipse cx="16" cy="25" rx="7" ry="4" fill="#d79a5c" stroke="#8a5428" stroke-width="1.8" transform="rotate(-30 16 25)"/><ellipse cx="48" cy="25" rx="7" ry="4" fill="#d79a5c" stroke="#8a5428" stroke-width="1.8" transform="rotate(30 48 25)"/>
+      <path d="M32 58q-14 0-15-16q-2-17 15-17q17 0 15 17q-1 16-15 16z" fill="url(#gDeer)" stroke="#8a5428" stroke-width="2"/>
+      <ellipse cx="32" cy="48" rx="9" ry="7" fill="#f3d9b0" stroke="#8a5428" stroke-width="1.4"/>
+      <ellipse cx="32" cy="46" rx="4" ry="2.8" fill="#3a2a1f"/>
+      <circle cx="24" cy="36" r="2.8" fill="#222"/><circle cx="40" cy="36" r="2.8" fill="#222"/><circle cx="24.8" cy="35.2" r=".9" fill="#fff"/><circle cx="40.8" cy="35.2" r=".9" fill="#fff"/>
+      <g fill="#fff7e4" opacity=".8"><circle cx="27" cy="29" r="1.4"/><circle cx="37" cy="29" r="1.4"/><circle cx="32" cy="27" r="1.4"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+"use strict";
+/* ============================================================
+   BẦU CUA TÔM CÁ
+   Thứ tự: tiện ích, chữ (I18N), LUẬT (thuần, chạy được bằng Node: tools/test-bau-cua.js lấy giữa RULES-START/END),
+   chủ bàn (máy giữ luật: một mình + chủ phòng online), mạng (PeerJS), vẽ, khởi động.
+   Một mình: bàn 1 ghế, bấm "Lắc" là lắc ngay. Online: 2-6 người, chủ phòng giữ xúc xắc nhưng "niêm phong" bằng mã băm
+   gửi trước khi cược, mở sau khi lắc để máy khách tự kiểm.
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---------- CHỮ ---------- */
+const I18N = {
+  vi: {
+    title: "Bầu Cua Tôm Cá", brand: "Bầu Cua Tôm Cá", tagline: "Đặt chip vào con vật, ra mấy lần ăn mấy lần",
+    b_rules: "Luật chơi", b_new: "Ván mới", ok: "Đã hiểu", cancel: "Quay lại", m_back: "Xem lại Luật chơi",
+    h_players: "Người chơi", h_hist: "Các lần lắc gần đây", hist_none: "Chưa lắc lần nào", n_you: " (bạn)", def_name: "Người chơi",
+    sym: ["Bầu", "Cua", "Tôm", "Cá", "Gà", "Nai"],
+    chips: "Chip", staked: "Đã đặt", left: "Còn lại", round: "Vòng {0}", round_of: "Vòng {0}/{1}",
+    a_again: "Cược lại", a_clear: "Bỏ cược", a_roll: "Lắc!", a_ready: "Xong", a_unready: "Sửa cược", a_next: "Vòng tiếp", a_new: "Ván mới", a_view: "Xem kết quả",
+    p_bet_solo: "Chọn chip, bấm vào con vật để đặt cược", p_bet_solo_sub: "Rồi bấm Lắc. Đặt được nhiều ô cùng lúc.",
+    p_bet: "Đặt cược trước khi hết giờ", p_bet_sub: "Còn {0} giây", p_wait: "Đã xong, chờ người khác", p_wait_sub: "{0}/{1} người đã xong",
+    p_roll: "Nhà cái đang lắc...", p_roll_sub: "Không ai được đổi cược nữa",
+    p_res: "Ra: {0}", p_res_win: "Bạn thắng +{0}", p_res_lose: "Bạn thua −{0}", p_res_even: "Hoà vốn", p_res_none: "Bạn không đặt cược", p_res_sub: "Vòng tiếp bắt đầu sau ít giây",
+    p_refill: "Hết chip, được tặng lại {0} chip", p_over: "Hết ván", p_over_sub: "Xem bảng xếp hạng",
+    seal_ok: "Xúc xắc đã kiểm chứng", seal_bad: "Mã niêm phong KHÔNG khớp", seal_wait: "Xúc xắc đã niêm phong",
+    ready: "Xong", away: "Rớt mạng", betting: "Đang đặt",
+    m_title: "Chọn cách chơi", m_mode: "Chế độ", m_solo: "Chơi một mình", m_online: "Chơi online",
+    m_solo_note: "Một mình với nhà cái, không giới hạn số vòng. Hết chip thì được tặng lại 1.000.",
+    m_net: "Phòng chơi", m_create: "Tạo phòng", m_join: "Vào phòng", m_code_ph: "Mã phòng", m_start: "Bắt đầu ván mới",
+    m_net_note: "2 đến 6 người cược cùng một lần lắc. Ai nhiều chip nhất sau số vòng đã chọn thì thắng.",
+    n_title_host: "Phòng của bạn", n_title_guest: "Phòng {0}", n_copy: "Sao chép", n_copied: "Đã chép", n_seats: "Người chơi",
+    n_leave: "Rời phòng", n_start: "Bắt đầu", n_host: "Chủ phòng", n_human: "Người chơi", n_rounds: "Số vòng", n_empty: "Ghế trống",
+    n_wait_host: "Gửi mã hoặc link cho bạn bè. Cần ít nhất 2 người.", n_wait_ready: "Bấm Bắt đầu khi đủ người.",
+    n_wait_guest: "Chờ chủ phòng bắt đầu...", n_connecting: "Đang tạo phòng...", n_joining: "Đang vào phòng {0}...", n_retry: "Vào lại",
+    n_title_err: "Không kết nối được", n_err_lib: "Không tải được thư viện PeerJS. Kiểm tra mạng rồi thử lại.",
+    n_err_nopeer: "Không tìm thấy phòng {0}. Kiểm tra lại mã.", n_err_net: "Lỗi mạng ({0}).", n_err_full: "Phòng đã đủ 6 người.",
+    n_err_started: "Phòng đang chơi dở, không vào thêm được.", n_err_version: "Hai bên đang dùng phiên bản game khác nhau. Tải lại trang (Ctrl+F5) rồi thử lại.",
+    n_err_timeout: "Chủ phòng không phản hồi.", n_err_kicked: "Chủ phòng đã mời bạn ra khỏi phòng.", n_err_hostleft: "Chủ phòng đã rời đi. Ván dừng tại đây.",
+    n_err_lost: "Mất kết nối với chủ phòng. Bấm Vào lại để lấy lại ghế.", n_err_code: "Nhập mã phòng 5 ký tự.",
+    o_win: "Bạn thắng!", o_lose: "{0} thắng", o_sub: "Bảng xếp hạng theo số chip sau {0} vòng.", o_view: "Xem bàn", o_again: "Ván mới", o_wait: "Chờ chủ phòng mở ván mới.",
+    r_intro: "Trò chơi dân gian ngày Tết: đặt chip vào các con vật, nhà cái lắc 3 xúc xắc, con nào ra thì ăn tiền.",
+    r_h_play: "Cách chơi",
+    r_p1: "Mỗi người có 1.000 chip. Mỗi vòng, đặt chip vào một hay nhiều ô trong 6 con: Bầu, Cua, Tôm, Cá, Gà, Nai.",
+    r_p2: "Nhà cái lắc 3 xúc xắc. Mỗi xúc xắc ra một trong 6 con.",
+    r_p3: "Con bạn cược ra 1, 2 hoặc 3 lần thì bạn nhận lại tiền cược và được thêm 1, 2 hoặc 3 lần tiền cược. Ví dụ cược 100 vào Cua, ra 2 con Cua: lãi 200, nhận về 300.",
+    r_p4: "Con bạn cược không ra thì mất tiền cược ở ô đó. Các ô tính riêng, cược nhiều ô cùng lúc được.",
+    r_h_mode: "Chế độ",
+    r_m1: "Một mình: chơi với nhà cái không giới hạn vòng. Hết chip thì được tặng lại 1.000.",
+    r_m2: "Online: 2 đến 6 người cược cùng một lần lắc, chọn 10, 20 hoặc 30 vòng. Ai nhiều chip nhất sau vòng cuối thắng. Mỗi vòng có giờ đặt cược, mọi người bấm Xong sớm thì lắc sớm.",
+    r_m3: "Chống gian lận: kết quả lắc được niêm phong bằng mã băm gửi cho mọi người trước khi đặt cược, mở ra sau khi lắc. Máy mỗi người tự kiểm, không khớp sẽ báo đỏ.",
+    r_h_odds: "Xác suất",
+    r_o1: "Mỗi ô cược trung bình mất khoảng 7,9% tiền cược (lãi 1 lần chỉ ~35% số lần lắc, còn ~58% lần mất). Chơi lâu thì chip có xu hướng giảm, đúng như trò gốc.",
+  },
+  en: {
+    title: "Bau Cua Tom Ca", brand: "Bau Cua Tom Ca", tagline: "Bet on the animals, win as many times as they show",
+    b_rules: "Rules", b_new: "New game", ok: "Got it", cancel: "Back", m_back: "View rules again",
+    h_players: "Players", h_hist: "Recent rolls", hist_none: "No rolls yet", n_you: " (you)", def_name: "Player",
+    sym: ["Gourd", "Crab", "Shrimp", "Fish", "Rooster", "Deer"],
+    chips: "Chips", staked: "Staked", left: "Left", round: "Round {0}", round_of: "Round {0}/{1}",
+    a_again: "Repeat bet", a_clear: "Clear", a_roll: "Roll!", a_ready: "Done", a_unready: "Edit bets", a_next: "Next round", a_new: "New game", a_view: "View result",
+    p_bet_solo: "Pick a chip, tap an animal to bet", p_bet_solo_sub: "Then press Roll. You can bet on several at once.",
+    p_bet: "Place your bets before time runs out", p_bet_sub: "{0}s left", p_wait: "Done, waiting for the others", p_wait_sub: "{0}/{1} players done",
+    p_roll: "The banker is rolling...", p_roll_sub: "Bets are locked",
+    p_res: "Rolled: {0}", p_res_win: "You win +{0}", p_res_lose: "You lose −{0}", p_res_even: "Break even", p_res_none: "You didn't bet", p_res_sub: "Next round starts in a moment",
+    p_refill: "Out of chips, here's {0} more", p_over: "Game over", p_over_sub: "See the standings",
+    seal_ok: "Dice verified", seal_bad: "Seal does NOT match", seal_wait: "Dice sealed",
+    ready: "Done", away: "Disconnected", betting: "Betting",
+    m_title: "Choose how to play", m_mode: "Mode", m_solo: "Play solo", m_online: "Play online",
+    m_solo_note: "Alone against the banker, no round limit. Out of chips? You get 1,000 more.",
+    m_net: "Room", m_create: "Create room", m_join: "Join room", m_code_ph: "Room code", m_start: "Start new game",
+    m_net_note: "2 to 6 players bet on the same roll. Most chips after the chosen rounds wins.",
+    n_title_host: "Your room", n_title_guest: "Room {0}", n_copy: "Copy", n_copied: "Copied", n_seats: "Players",
+    n_leave: "Leave", n_start: "Start", n_host: "Host", n_human: "Player", n_rounds: "Rounds", n_empty: "Empty seat",
+    n_wait_host: "Share the code or link. You need at least 2 players.", n_wait_ready: "Press Start when everyone is in.",
+    n_wait_guest: "Waiting for the host to start...", n_connecting: "Creating the room...", n_joining: "Joining room {0}...", n_retry: "Rejoin",
+    n_title_err: "Connection problem", n_err_lib: "Couldn't load PeerJS. Check your connection and try again.",
+    n_err_nopeer: "Room {0} not found. Check the code.", n_err_net: "Network error ({0}).", n_err_full: "The room is full (6 seats).",
+    n_err_started: "That game is already in progress.", n_err_version: "You're on different versions of the game. Reload (Ctrl+F5) and try again.",
+    n_err_timeout: "The host isn't responding.", n_err_kicked: "The host removed you from the room.", n_err_hostleft: "The host left. The game has ended.",
+    n_err_lost: "Lost connection to the host. Press Rejoin to take your seat back.", n_err_code: "Enter the 5-character room code.",
+    o_win: "You win!", o_lose: "{0} wins", o_sub: "Standings by chips after {0} rounds.", o_view: "View table", o_again: "New game", o_wait: "Waiting for the host to start a new game.",
+    r_intro: "A Vietnamese Tet folk game: put chips on animals, the banker rolls 3 dice, and every animal that shows pays out.",
+    r_h_play: "How to play",
+    r_p1: "Everyone starts with 1,000 chips. Each round, put chips on one or more of the 6 animals: Gourd, Crab, Shrimp, Fish, Rooster, Deer.",
+    r_p2: "The banker rolls 3 dice. Each die shows one of the 6 animals.",
+    r_p3: "If your animal shows 1, 2 or 3 times, you get your stake back plus 1, 2 or 3 times the stake. Example: 100 on Crab, two Crabs show: you win 200 and get 300 back.",
+    r_p4: "If your animal doesn't show, you lose the stake on it. Each animal is settled separately, and you can bet on several at once.",
+    r_h_mode: "Modes",
+    r_m1: "Solo: play the banker with no round limit. Out of chips? You get 1,000 more.",
+    r_m2: "Online: 2 to 6 players bet on the same roll, 10, 20 or 30 rounds. The most chips after the last round wins. Each round has a betting timer; if everyone presses Done early, the roll comes early.",
+    r_m3: "Anti-cheat: the roll is sealed with a hash sent to everyone before betting and opened after the roll. Every device checks it itself and flags a mismatch in red.",
+    r_h_odds: "Odds",
+    r_o1: "Each bet loses about 7.9% of the stake on average (a 1x win happens only ~35% of rolls, while ~58% of rolls lose). Over time chips tend to drop, like the original game.",
+  }
+};
+let LANG = (() => { try { return localStorage.getItem("lang") === "en" ? "en" : "vi"; } catch (e) { return "vi"; } })();
+function tr(key, ...a) {
+  let s = (I18N[LANG] && I18N[LANG][key]) != null ? I18N[LANG][key] : I18N.vi[key];
+  if (typeof s !== "string") return s == null ? key : s;
+  a.forEach((v, i) => { s = s.split("{" + i + "}").join(v); });
+  return s;
+}
+const symName = i => I18N[LANG].sym[i];
+const money = n => Number(n).toLocaleString(LANG === "en" ? "en-US" : "de-DE");   // 1.000 kiểu Việt
+
+/* ---------- RULES-START ---------- */
+const NSYM = 6, START_CHIPS = 1000, DENOMS = [10, 50, 100, 500], MAX_SEATS = 6;
+const sumBet = b => b.reduce((x, y) => x + y, 0);
+const emptyBet = () => [0, 0, 0, 0, 0, 0];
+// lãi/lỗ của một bàn cược khi ra 3 xúc xắc: ô ra m lần thì +m×cược, không ra thì −cược
+function payout(bet, dice) {
+  let net = 0;
+  for (let s = 0; s < NSYM; s++) {
+    if (!bet[s]) continue;
+    const m = dice.filter(d => d === s).length;
+    net += m ? bet[s] * m : -bet[s];
+  }
+  return net;
+}
+function validBet(chips, bet) {
+  if (!Array.isArray(bet) || bet.length !== NSYM) return null;
+  const out = bet.map(x => Math.floor(Number(x)));
+  if (out.some(x => !Number.isFinite(x) || x < 0 || x > 1e9)) return null;
+  return sumBet(out) <= chips ? out : null;
+}
+function newGame(seats, rounds) {
+  return {
+    seats: seats.map(s => ({ name: s.name, av: s.av, id: s.id, chips: START_CHIPS, bet: emptyBet(), ready: false, net: null, away: false, refills: 0 })),
+    round: 0, rounds, phase: "bet", k: 0, dice: null, salt: "", hash: "", hist: [], over: false,
+  };
+}
+function setBet(T, i, bet, ready) {
+  if (T.phase !== "bet") return false;
+  const s = T.seats[i], b = validBet(s.chips, bet);
+  if (!b) return false;
+  s.bet = b; s.ready = !!ready;
+  return true;
+}
+function allReady(T) { const hum = T.seats.filter(s => !s.away); return hum.length > 0 && hum.every(s => s.ready); }
+// tính kết quả vòng: cập nhật chip, ghi lần lắc; solo hết chip thì tặng lại
+function settle(T, dice, solo) {
+  T.dice = dice.slice(); T.phase = "result";
+  T.seats.forEach(s => {
+    s.net = sumBet(s.bet) ? payout(s.bet, dice) : null;
+    if (s.net) s.chips += s.net;
+    s.refilled = false;
+    if (solo && s.chips < Math.min(...DENOMS)) { s.chips += START_CHIPS; s.refills++; s.refilled = true; }
+  });
+  T.hist.push(dice.slice()); if (T.hist.length > 20) T.hist.shift();
+}
+function standings(T) { return T.seats.map((s, i) => ({ i, chips: s.chips })).sort((a, b) => b.chips - a.chips || a.i - b.i); }
+/* ---------- RULES-END ---------- */
+
+/* ---------- ÂM THANH ---------- */
+let AC = null;
+try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+if (AC && window.TB && TB.preloadSfx) TB.preloadSfx(AC, ["chip", "pot", "dice"]);
+function tone(f, t, d, type, v) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02);
+}
+const lastSfx = {};
+function sfx(name, delay = 0) {
+  if (!AC) return;
+  const now = performance.now();
+  if (!delay && lastSfx[name] && now - lastSfx[name] < 60) return;
+  lastSfx[name] = now;
+  try {
+    if (AC.state === "suspended") AC.resume();
+    const t = AC.currentTime + .01 + delay / 1000, played = f => window.TB && TB.playSfx && TB.playSfx(AC, f, t);
+    if (name === "chip") { if (!played("chip")) { tone(2400, t, .05, "triangle", .08); tone(3100, t + .04, .05, "triangle", .06); } }
+    else if (name === "pot") { if (!played("pot")) [0, .05, .09, .14].forEach((d, i) => tone(2100 + i * 300, t + d, .05, "triangle", .09)); }
+    else if (name === "dice") { if (!played("dice")) for (let i = 0; i < 8; i++) tone(500 + Math.random() * 900, t + i * .07, .04, "square", .05); }
+    else if (name === "win") [523, 659, 784].forEach((f, i) => tone(f, t + i * .1, .18, "triangle", .1));
+    else if (name === "lose") { tone(300, t, .2, "triangle", .1); tone(220, t + .15, .25, "triangle", .1); }
+    else if (name === "tick") tone(1500, t, .035, "triangle", .07);
+  } catch (e) {}
+}
+
+/* ---------- TRẠNG THÁI CHUNG ---------- */
+const PREFS_KEY = "baucua.prefs";
+const PREFS = { vs: "solo", net: "create", rounds: 10, id: "" };
+try { Object.assign(PREFS, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) {}
+if (!PREFS.id) PREFS.id = Math.random().toString(36).slice(2, 12);
+if (![10, 20, 30].includes(PREFS.rounds)) PREFS.rounds = 10;
+if (PREFS.vs !== "solo" && PREFS.vs !== "online") PREFS.vs = "solo";
+const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} };
+savePrefs();
+const myName = () => (window.TB && TB.getName && TB.getName()) || tr("def_name");
+const myAv = () => (window.TB && TB.getAvatar) ? TB.getAvatar() : 0;
+const recvAv = v => { const a = TB.cleanAv(v); return a === "bot" ? 0 : a; };
+
+let MODE = null;   // {kind: "solo" | "online"}
+let T = null;      // ván: chỉ có ở máy giữ luật
+let V = null;      // góc nhìn của mình
+let ME = 0;
+let PLAYED = false;
+const isHost = () => !!T;
+const MY = { k: -1, bet: emptyBet(), ready: false, prev: emptyBet(), denom: 50 };   // cược đang đặt của máy này (khách gửi lên chủ phòng mỗi lần đổi)
+
+/* ============================================================
+   CHỦ BÀN
+   ============================================================ */
+const BET_MS = 25000, ROLL_MS = 2500, RESULT_MS = 4800, SOLO_RESULT_MS = 3600;
+const HOST = { deadline: 0, total: 0, phaseEnd: 0, salt: "", dice: null };
+const solo = () => MODE && MODE.kind === "solo";
+function rndDie() { const a = new Uint32Array(1); let x; do { crypto.getRandomValues(a); x = a[0]; } while (x >= 4294967292); return x % 6; }
+function hex(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, "0")).join(""); }
+async function sha256(s) {
+  try { if (!(crypto.subtle && crypto.subtle.digest)) return "-"; const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join(""); } catch (e) { return "-"; }
+}
+function beginRound() {
+  T.round++; T.k++; T.phase = "bet";
+  T.seats.forEach(s => { s.bet = emptyBet(); s.ready = false; s.net = null; s.refilled = false; });
+  HOST.dice = [rndDie(), rndDie(), rndDie()]; HOST.salt = hex(12); T.hash = ""; T.salt = "";
+  const k = T.k, d = HOST.dice.join(""), salt = HOST.salt;
+  sha256(d + ":" + salt).then(h => { if (T && T.k === k) { T.hash = h; hostUpdate(); } });
+  const now = performance.now();
+  HOST.deadline = solo() ? 0 : now + BET_MS; HOST.total = solo() ? 0 : BET_MS;
+  hostUpdate();
+}
+function startRoll() {
+  T.phase = "roll"; T.k++;
+  HOST.deadline = 0; HOST.phaseEnd = performance.now() + ROLL_MS;
+  hostUpdate();
+}
+function reveal() {
+  T.k++;
+  settle(T, HOST.dice, solo());
+  T.salt = HOST.salt;
+  HOST.phaseEnd = performance.now() + (solo() ? SOLO_RESULT_MS : RESULT_MS);
+  hostUpdate();
+}
+function nextRound() {
+  if (!solo() && T.round >= T.rounds) { T.phase = "over"; T.over = true; T.k++; HOST.phaseEnd = 0; hostUpdate(); return; }
+  beginRound();
+}
+function hostTick() {
+  if (!T) return;
+  const now = performance.now();
+  if (T.phase === "bet" && T.hash && (allReady(T) || (HOST.deadline && now >= HOST.deadline))) startRoll();
+  else if (T.phase === "roll" && now >= HOST.phaseEnd) reveal();
+  else if (T.phase === "result" && HOST.phaseEnd && now >= HOST.phaseEnd) nextRound();
+}
+setInterval(hostTick, 150);
+function skipResult() { if (T && T.phase === "result") nextRound(); }
+
+function viewFor(me) {
+  const now = performance.now(), showBets = T.phase !== "bet", rev = T.phase === "result" || T.phase === "over";
+  return {
+    me, mode: MODE.kind, k: T.k, phase: T.phase, round: T.round, rounds: T.rounds, over: T.over,
+    seats: T.seats.map((s, i) => ({ name: s.name, av: s.av, chips: s.chips, staked: sumBet(s.bet), ready: s.ready, away: s.away, net: s.net, refilled: !!s.refilled,
+      bet: i === me || showBets ? s.bet.slice() : null })),
+    dice: rev ? T.dice.slice() : null, salt: rev ? T.salt : null, hash: T.hash, hist: T.hist.slice(-12),
+    left: HOST.deadline ? Math.max(0, HOST.deadline - now) : 0, total: HOST.total,
+  };
+}
+function hostUpdate() {
+  if (!T) return;
+  V = viewFor(ME);
+  if (NET.role === "host") NET.lobby.forEach((x, i) => { if (i > 0 && x.conn) sendTo(x.conn, { t: "view", v: viewFor(i) }); });
+  render();
+}
+function startSolo() {
+  leaveAll(); PLAYED = true; MODE = { kind: "solo" };
+  T = newGame([{ name: myName(), av: myAv(), id: PREFS.id }], 0); ME = 0;
+  resetMy(); beginRound();
+}
+function leaveAll() {
+  netClose(true); T = null; V = null; MODE = null; ME = 0; MY.k = -1;
+  $("#mLobby").hidden = true; $("#mNet").hidden = true; $("#mOver").hidden = true; overKey = "";
+}
+
+/* ============================================================
+   CHƠI ONLINE (PeerJS, WebRTC P2P)
+   Chủ phòng giữ luật + xúc xắc. Khách gửi bet {k, bet, ready}, hello, bye, ping.
+   ============================================================ */
+const NET_PROTO = 1;
+const PEER_SRC = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+const PEER_SRI = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
+const PEER_PREFIX = "baucua-";
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_LEN = 5;
+const NET = { role: null, peer: null, conn: null, code: "", gen: 0, lobby: [], started: false, got: false, lobbyView: null, seen: 0 };
+const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
+const newCode = () => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
+const inviteLink = code => location.href.split("#")[0] + "#room=" + code;
+const sendTo = (conn, d) => { if (conn && conn.open) try { conn.send(d); } catch (e) {} };
+const netSend = d => sendTo(NET.conn, d);
+let peerLoading = null;
+function loadPeer() {
+  if (window.Peer) return Promise.resolve();
+  return peerLoading || (peerLoading = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = PEER_SRC; s.integrity = PEER_SRI; s.crossOrigin = "anonymous";
+    s.onload = () => (window.Peer ? ok() : fail());
+    s.onerror = () => { peerLoading = null; s.remove(); fail(); };
+    document.head.appendChild(s);
+  }));
+}
+function netClose(bye) {
+  NET.gen++;
+  if (bye) { if (NET.role === "host") for (const x of NET.lobby) sendTo(x.conn, { t: "bye" }); else netSend({ t: "bye" }); }
+  const peer = NET.peer;
+  NET.peer = NET.conn = null; NET.role = null; NET.code = ""; NET.lobby = []; NET.started = false; NET.got = false; NET.lobbyView = null;
+  if (peer) setTimeout(() => { try { peer.destroy(); } catch (e) {} }, bye ? 400 : 0);
+}
+function netFail(key, arg, retryCode) {
+  const wasGuest = NET.role === "guest";
+  netClose(false);
+  T = null; V = null; MODE = null;
+  $("#mLobby").hidden = true;
+  $("#netTitle").textContent = tr("n_title_err");
+  $("#netMsg").textContent = tr(key, arg);
+  $("#netRetry").hidden = !(wasGuest && retryCode);
+  $("#netRetry").onclick = () => { $("#mNet").hidden = true; startGuest(retryCode); };
+  $("#mNet").hidden = false;
+  render();
+}
+async function startHost() {
+  leaveAll(); PLAYED = true; MODE = { kind: "online" };
+  const gen = ++NET.gen;
+  NET.role = "host"; NET.started = false;
+  NET.lobby = [{ id: PREFS.id, name: myName(), av: myAv(), conn: null }];
+  showLobby();
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen === NET.gen) hostOpenPeer(gen, 0);
+}
+function hostOpenPeer(gen, tries) {
+  const code = newCode(), peer = new Peer(PEER_PREFIX + code);
+  NET.peer = peer;
+  peer.on("open", () => { if (gen !== NET.gen) return; NET.code = code; if (!NET.started) showLobby(); else render(); });
+  peer.on("connection", conn => {
+    if (gen !== NET.gen) return;
+    conn.on("data", d => { if (gen === NET.gen) hostData(conn, d); });
+    conn.on("close", () => { if (gen === NET.gen) hostLost(conn); });
+    conn.on("error", () => { if (gen === NET.gen) hostLost(conn); });
+  });
+  peer.on("disconnected", () => { if (gen === NET.gen && !peer.destroyed) setTimeout(() => { if (gen === NET.gen && !peer.destroyed) try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on("error", e => {
+    if (gen !== NET.gen) return;
+    if (e.type === "unavailable-id" && tries < 3) { try { peer.destroy(); } catch (x) {} hostOpenPeer(gen, tries + 1); return; }
+    if (!NET.code) netFail("n_err_net", e.type || String(e)); else console.warn("PeerJS:", e.type, e);
+  });
+}
+function hostData(conn, d) {
+  if (!d || typeof d !== "object") return;
+  const seenAt = NET.lobby.find(x => x.conn === conn);
+  if (seenAt) seenAt.seen = performance.now();
+  if (d.t === "ping") return;
+  if (d.t === "hello") {
+    if (d.v !== NET_PROTO) { sendTo(conn, { t: "err", code: "version" }); setTimeout(() => conn.close(), 400); return; }
+    const id = String(d.id || "").slice(0, 24), name = TB.cleanName(d.name) || tr("def_name"), av = recvAv(d.av);
+    const i = NET.lobby.findIndex((x, k) => k > 0 && x.id === id);
+    if (i > 0) {   // người cũ quay lại
+      NET.lobby[i].conn = conn; NET.lobby[i].seen = performance.now();
+      if (!NET.started) { NET.lobby[i].name = name; NET.lobby[i].av = av; lobbyUpdate(); }
+      else if (T) { T.seats[i].name = name; T.seats[i].av = av; T.seats[i].away = false; hostUpdate(); }
+      return;
+    }
+    if (NET.started) { sendTo(conn, { t: "err", code: "started" }); setTimeout(() => conn.close(), 400); return; }
+    if (NET.lobby.length >= MAX_SEATS) { sendTo(conn, { t: "err", code: "full" }); setTimeout(() => conn.close(), 400); return; }
+    NET.lobby.push({ id, name, av, conn, seen: performance.now() });
+    lobbyUpdate();
+    return;
+  }
+  const i = NET.lobby.findIndex(x => x.conn === conn);
+  if (i <= 0) return;
+  if (d.t === "bye") return hostLost(conn);
+  if (!T) return;
+  if (d.t === "bet") {
+    if (d.k === T.k && setBet(T, i, d.bet, d.ready)) hostUpdate(); else sendTo(conn, { t: "view", v: viewFor(i) });
+  }
+}
+function hostLost(conn) {
+  const i = NET.lobby.findIndex(x => x.conn === conn);
+  if (i <= 0) return;
+  NET.lobby[i].conn = null;
+  try { conn.close(); } catch (e) {}
+  if (!NET.started) { NET.lobby.splice(i, 1); lobbyUpdate(); }
+  else if (T) { T.seats[i].away = true; hostUpdate(); }
+}
+function syncMe() {
+  if (NET.role === "host" && NET.lobby[0]) { NET.lobby[0].name = myName(); NET.lobby[0].av = myAv(); }
+  if (T && T.seats[0]) { T.seats[0].name = myName(); T.seats[0].av = myAv(); }
+  if (NET.role === "host" && !NET.started) lobbyUpdate();
+  else if (T) hostUpdate();
+  else if (NET.role === "guest") netSend({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() });
+  render();
+}
+const lobbySeats = () => NET.lobby.map(x => ({ name: x.name, av: x.av }));
+function lobbyUpdate() {
+  showLobby();
+  NET.lobby.forEach((x, i) => { if (i > 0) sendTo(x.conn, { t: "lobby", code: NET.code, seats: lobbySeats(), you: i, rounds: PREFS.rounds }); });
+}
+function showLobby() {
+  if (NET.role === "host") renderLobby({ code: NET.code, seats: lobbySeats(), you: 0, host: true, rounds: PREFS.rounds });
+  else if (NET.lobbyView) renderLobby({ ...NET.lobbyView, host: false });
+  $("#mLobby").hidden = false;
+}
+function hostStart() {
+  if (NET.role !== "host" || NET.started || !NET.code || NET.lobby.length < 2) return;
+  NET.started = true;
+  $("#mLobby").hidden = true;
+  T = newGame(NET.lobby.map(x => ({ name: x.name, av: x.av, id: x.id })), PREFS.rounds);
+  ME = 0; resetMy(); beginRound();
+}
+function hostToLobby() {
+  NET.started = false; T = null; V = null; MY.k = -1;
+  NET.lobby = NET.lobby.filter((x, i) => i === 0 || x.conn);
+  $("#mOver").hidden = true; overKey = "";
+  lobbyUpdate(); render();
+}
+setInterval(() => {
+  const now = performance.now();
+  if (NET.role === "host") NET.lobby.forEach((x, i) => {
+    if (i === 0 || !x.conn) return;
+    if (x.seen && now - x.seen > 10000) hostLost(x.conn); else sendTo(x.conn, { t: "ping" });
+  });
+  else if (NET.role === "guest" && NET.got) {
+    if (now - NET.seen > 12000) netFail("n_err_lost", null, NET.code); else netSend({ t: "ping" });
+  }
+}, 3000);
+async function startGuest(code) {
+  leaveAll(); PLAYED = true; MODE = { kind: "online" };
+  const gen = ++NET.gen;
+  NET.role = "guest"; NET.code = code;
+  $("#netTitle").textContent = tr("n_title_guest", code); $("#netMsg").textContent = tr("n_joining", code);
+  $("#netRetry").hidden = true; $("#mNet").hidden = false;
+  try { await loadPeer(); } catch (e) { if (gen === NET.gen) netFail("n_err_lib"); return; }
+  if (gen !== NET.gen) return;
+  const peer = new Peer(); NET.peer = peer;
+  peer.on("open", () => {
+    if (gen !== NET.gen) return;
+    const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    NET.conn = conn;
+    conn.on("open", () => { if (gen === NET.gen) conn.send({ t: "hello", v: NET_PROTO, id: PREFS.id, name: myName(), av: myAv() }); });
+    conn.on("data", d => { if (gen === NET.gen) guestData(d); });
+    conn.on("close", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
+    conn.on("error", () => { if (gen === NET.gen) netFail("n_err_lost", null, code); });
+    setTimeout(() => { if (gen === NET.gen && !NET.got) netFail("n_err_timeout", null, code); }, 20000);
+  });
+  peer.on("error", e => {
+    if (gen !== NET.gen) return;
+    if (e.type === "peer-unavailable") netFail("n_err_nopeer", code);
+    else if (!NET.got) netFail("n_err_net", e.type || String(e), code);
+    else console.warn("PeerJS:", e.type, e);
+  });
+}
+function guestData(d) {
+  if (!d || typeof d !== "object") return;
+  NET.got = true; NET.seen = performance.now();
+  if (d.t === "ping") return;
+  if (d.t === "lobby") {
+    NET.lobbyView = { code: NET.code, seats: d.seats, you: d.you, rounds: d.rounds };
+    V = null; MY.k = -1; $("#mNet").hidden = true; $("#mOver").hidden = true; overKey = "";
+    showLobby(); render();
+  } else if (d.t === "view" && d.v) {
+    $("#mLobby").hidden = true; $("#mNet").hidden = true;
+    V = d.v; V.at = performance.now(); ME = V.me;
+    render();
+  } else if (d.t === "err") netFail({ full: "n_err_full", started: "n_err_started", version: "n_err_version", kicked: "n_err_kicked" }[d.code] || "n_err_net", d.code);
+  else if (d.t === "bye") netFail("n_err_hostleft");
+}
+
+/* ============================================================
+   CƯỢC CỦA MÌNH
+   ============================================================ */
+function resetMy() { MY.k = -1; MY.bet = emptyBet(); MY.ready = false; MY.prev = emptyBet(); }
+// vào vòng cược mới (V.phase === "bet" với round mới): xoá cược cũ, nhớ cược vòng trước để "Cược lại"
+let myRound = -1;
+function syncMy() {
+  if (!V) return;
+  if (V.phase === "bet" && V.round !== myRound) {
+    if (sumBet(MY.bet)) MY.prev = MY.bet.slice();
+    MY.bet = emptyBet(); MY.ready = false; myRound = V.round;
+  }
+  if (V.phase !== "bet" && V.seats[ME] && V.seats[ME].bet) MY.bet = V.seats[ME].bet.slice();   // cược chốt theo chủ bàn
+  MY.k = V.k;
+}
+const myChips = () => V ? V.seats[ME].chips : 0;
+const canBet = () => V && V.phase === "bet" && !MY.ready;
+function pushBet() {
+  if (!V || V.phase !== "bet") return;
+  if (isHost()) { if (setBet(T, ME, MY.bet, MY.ready)) hostUpdate(); }
+  else { netSend({ t: "bet", k: V.k, bet: MY.bet, ready: MY.ready }); render(); }
+}
+function addBet(s) {
+  if (!canBet()) return;
+  const avail = myChips() - sumBet(MY.bet);
+  if (avail < MY.denom) return;
+  MY.bet[s] += MY.denom; sfx("chip"); pushBet();
+}
+function subBet(s) {
+  if (!canBet() || !MY.bet[s]) return;
+  MY.bet[s] = Math.max(0, MY.bet[s] - MY.denom); sfx("tick"); pushBet();
+}
+function clearBet() { if (!canBet()) return; MY.bet = emptyBet(); pushBet(); }
+function repeatBet() {
+  if (!canBet()) return;
+  let b = MY.prev.slice(), tot = sumBet(b), cap = myChips();
+  if (!tot) return;
+  if (tot > cap) { const f = cap / tot; b = b.map(x => Math.floor(x * f / 10) * 10); }   // không đủ chip thì co lại theo tỉ lệ, tròn chục
+  if (!sumBet(b)) return;
+  MY.bet = b; sfx("chip"); pushBet();
+}
+function toggleReady() {
+  if (!V || V.phase !== "bet") return;
+  if (solo() && !sumBet(MY.bet)) return;
+  MY.ready = !MY.ready; pushBet();
+}
+
+/* ============================================================
+   VẼ
+   ============================================================ */
+const avHTML = av => `<span class="av">${TB.avatar(av)}</span>`;
+const symSvg = (i, cls = "an") => `<svg class="${cls}" viewBox="0 0 64 64"><use href="#a${i}"/></svg>`;
+let overKey = "", lastPhase = "", lastK = -1, verified = null, verKey = "";
+
+function buildCells() {
+  $("#cells").innerHTML = Array.from({ length: NSYM }, (_, i) => `<div class="cell" data-s="${i}" data-nofx>
+    ${symSvg(i)}<span class="nm"></span><span class="bet"></span><button class="minus" data-minus="${i}" aria-label="−">−</button><span class="cnt"></span><span class="res"></span></div>`).join("");
+  $("#chips").innerHTML = DENOMS.map(d => `<button class="chip" data-d="${d}" data-nofx>${d}</button>`).join("");
+  $("#dice").innerHTML = [0, 1, 2].map(() => `<div class="die"></div>`).join("");
+}
+function render() {
+  syncMy();
+  renderPrompt(); renderCells(); renderPlate(); renderTray(); renderSide(); renderOver();
+  lastPhase = V ? V.phase : ""; lastK = V ? V.k : -1;
+  updateTimer();
+}
+function renderPrompt() {
+  const m = $("#pMain"), sub = $("#pSub");
+  m.className = "";
+  if (!V) { m.textContent = tr("p_bet_solo"); sub.textContent = tr("p_bet_solo_sub"); return; }
+  const rl = V.rounds ? tr("round_of", V.round, V.rounds) : tr("round", V.round);
+  if (V.phase === "bet") {
+    if (V.mode === "solo") { m.textContent = tr("p_bet_solo"); sub.textContent = rl + " · " + tr("p_bet_solo_sub"); }
+    else if (MY.ready) { m.textContent = tr("p_wait"); sub.textContent = rl + " · " + tr("p_wait_sub", V.seats.filter(s => s.ready || s.away).length, V.seats.length); }
+    else { m.textContent = tr("p_bet"); sub.textContent = rl; }
+  } else if (V.phase === "roll") { m.textContent = tr("p_roll"); sub.textContent = rl + " · " + tr("p_roll_sub"); }
+  else if (V.phase === "result" || V.phase === "over") {
+    const names = V.dice ? V.dice.map(symName).join(" · ") : "";
+    const me = V.seats[ME], net = me.net;
+    let line = tr("p_res", names);
+    if (net > 0) { m.className = "win"; sub.textContent = tr("p_res_win", money(net)); }
+    else if (net < 0) { m.className = "lose"; sub.textContent = tr("p_res_lose", money(-net)); }
+    else if (net === 0) sub.textContent = tr("p_res_even");
+    else sub.textContent = tr("p_res_none");
+    if (me.refilled) sub.textContent += " · " + tr("p_refill", money(START_CHIPS));
+    m.textContent = V.phase === "over" ? tr("p_over") : line;
+    if (V.phase === "over") sub.textContent = tr("p_over_sub");
+  }
+}
+function renderCells() {
+  const rev = V && V.dice, cnts = rev ? [0, 1, 2, 3, 4, 5].map(s => V.dice.filter(d => d === s).length) : null;
+  const locked = !canBet();
+  $$("#cells .cell").forEach(el => {
+    const s = +el.dataset.s, b = V && V.seats[ME] ? (V.phase === "bet" ? MY.bet[s] : (V.seats[ME].bet ? V.seats[ME].bet[s] : 0)) : MY.bet[s];
+    el.querySelector(".nm").textContent = symName(s);
+    const bt = el.querySelector(".bet"); bt.textContent = money(b || 0);
+    el.classList.toggle("has", !!b);
+    el.classList.toggle("lock", locked);
+    el.classList.toggle("win", !!(rev && cnts[s]));
+    el.classList.toggle("dim", !!(rev && !cnts[s]));
+    const c = el.querySelector(".cnt"), r = el.querySelector(".res");
+    c.style.display = rev && cnts[s] ? "block" : "none"; c.textContent = "×" + (cnts ? cnts[s] : 0);
+    if (rev && b) { const net = cnts[s] ? b * cnts[s] : -b; r.style.display = "block"; r.className = "res " + (net > 0 ? "p" : "m"); r.textContent = (net > 0 ? "+" : "−") + money(Math.abs(net)); }
+    else r.style.display = "none";
+  });
+}
+function renderPlate() {
+  const plate = $("#plate"), bowl = $("#bowl");
+  const phase = V ? V.phase : "bet";
+  const roll = phase === "roll", open = phase === "result" || phase === "over";
+  if (roll && lastPhase !== "roll") sfx("dice");
+  bowl.classList.toggle("shake", roll);
+  bowl.classList.toggle("open", open);
+  plate.classList.toggle("cover", !open);
+  $$("#dice .die").forEach((el, i) => { el.innerHTML = open && V.dice ? symSvg(V.dice[i], "") : ""; if (open && V.dice) el.firstChild.setAttribute("viewBox", "0 0 64 64"); });
+  if (open && lastPhase !== phase && V) {   // vừa mở bát: tiếng thắng/thua
+    const net = V.seats[ME].net;
+    sfx(net > 0 ? "win" : net < 0 ? "lose" : "pot", 450);
+  }
+  // niêm phong
+  const seal = $("#seal");
+  if (!V || !V.hash || V.hash === "-" || V.mode === "solo") { seal.textContent = ""; seal.className = ""; }
+  else if (open && V.salt) {
+    const key = V.k + V.hash;
+    if (verKey !== key) { verKey = key; verified = null; sha256(V.dice.join("") + ":" + V.salt).then(h => { if (verKey === key) { verified = h === V.hash; renderPlate(); } }); }
+    seal.textContent = verified == null ? "…" : verified ? "✓ " + tr("seal_ok") : "✗ " + tr("seal_bad");
+    seal.className = verified == null ? "" : verified ? "ok" : "bad";
+  } else { seal.textContent = "🔒 " + tr("seal_wait"); seal.className = ""; }
+}
+function renderTray() {
+  const mn = $("#money");
+  if (!V) { mn.innerHTML = ""; $("#acts").innerHTML = ""; return; }
+  const me = V.seats[ME], staked = V.phase === "bet" ? sumBet(MY.bet) : (me.bet ? sumBet(me.bet) : 0);
+  const avail = V.phase === "bet" ? me.chips - staked : me.chips;
+  mn.innerHTML = `<span><small>${tr("chips")}</small> <b>${money(avail)}</b></span><span><small>${tr("staked")}</small> <b>${money(staked)}</b></span>`;
+  const act = canBet();
+  $$("#chips .chip").forEach(b => { const d = +b.dataset.d; b.classList.toggle("on", d === MY.denom); b.disabled = !act; });
+  let h = "";
+  if (V.phase === "bet") {
+    const solo1 = V.mode === "solo";
+    h += `<button class="btn" data-a="again" ${!act || !sumBet(MY.prev) ? "disabled" : ""}>${tr("a_again")}</button>`;
+    h += `<button class="btn" data-a="clear" ${!act || !sumBet(MY.bet) ? "disabled" : ""}>${tr("a_clear")}</button>`;
+    h += MY.ready && !solo1 ? `<button class="btn" data-a="ready">${tr("a_unready")}</button>`
+      : `<button class="btn primary" data-a="ready" ${solo1 && !sumBet(MY.bet) ? "disabled" : ""}>${tr(solo1 ? "a_roll" : "a_ready")}</button>`;
+  } else if (V.phase === "result" && V.mode === "solo") h += `<button class="btn primary" data-a="next">${tr("a_next")}</button>`;
+  else if (V.phase === "over") h += `<button class="btn primary" data-a="over">${tr("a_view")}</button>`;
+  const a = $("#acts"); if (a._h !== h) { a.innerHTML = h; a._h = h; }
+}
+function renderSide() {
+  if (!V) { $("#players").innerHTML = ""; $("#hist").innerHTML = `<span class="note">${tr("hist_none")}</span>`; return; }
+  $("#players").innerHTML = V.seats.map((s, i) => {
+    const d = s.net ? `<span class="d ${s.net > 0 ? "p" : "m"}">${s.net > 0 ? "+" : "−"}${money(Math.abs(s.net))}</span>` : "";
+    const st = V.phase === "bet" ? (s.away ? tr("away") : s.ready ? "✓ " + tr("ready") : tr("betting")) : s.away ? tr("away") : "";
+    return `<li class="${i === ME ? "me" : ""}${s.away ? " away" : ""}">${avHTML(s.av)}<span class="nm">${escH(s.name)}${i === ME ? tr("n_you") : ""}${st ? `<small>${st}</small>` : ""}</span>${d}<b>${money(s.chips)}</b></li>`;
+  }).join("");
+  $("#hist").innerHTML = V.hist.length ? V.hist.slice().reverse().map(r => `<div class="row"><i>${r.map(x => symSvg(x, "")).join("")}</i></div>`).join("") : `<span class="note">${tr("hist_none")}</span>`;
+}
+function renderOver(force) {
+  const want = V && V.phase === "over";
+  if (!want) { if (overKey) { $("#mOver").hidden = true; overKey = ""; } return; }
+  if (overKey && !force) return;
+  overKey = "over";
+  const st = V.seats.map((s, i) => ({ i, s })).sort((a, b) => b.s.chips - a.s.chips || a.i - b.i);
+  const winner = st[0];
+  $("#overTitle").textContent = winner.i === ME ? tr("o_win") : tr("o_lose", winner.s.name);
+  $("#overSub").textContent = tr("o_sub", V.rounds);
+  $("#overList").innerHTML = st.map((x, k) => `<li class="${x.i === ME ? "me" : ""}"><span class="plc">${k + 1}</span>${avHTML(x.s.av)}<span class="nm">${escH(x.s.name)}${x.i === ME ? tr("n_you") : ""}</span><b>${money(x.s.chips)}</b></li>`).join("");
+  $("#overNew").hidden = false; $("#overNew").disabled = !isHost() && NET.role === "guest";
+  $("#overNew").textContent = isHost() ? tr("o_again") : tr("o_wait");
+  $("#mOver").hidden = false;
+}
+let tmr = 0;
+function updateTimer() {
+  cancelAnimationFrame(tmr);
+  const bar = $("#tbar i"), sub = $("#pSub");
+  if (!V || V.phase !== "bet" || !V.total || V.mode === "solo") { bar.style.width = "0"; return; }
+  const base = isHost() ? 0 : V.at;
+  const step = () => {
+    const left = isHost() ? Math.max(0, HOST.deadline - performance.now()) : Math.max(0, V.left - (performance.now() - base));
+    const f = Math.max(0, Math.min(1, left / V.total));
+    bar.style.width = (f * 100) + "%";
+    if (window.TB && TB.timeColor) { const c = TB.timeColor(f); if (c) bar.style.background = c; }
+    if (!MY.ready && V.phase === "bet") sub.textContent = (V.rounds ? tr("round_of", V.round, V.rounds) : tr("round", V.round)) + " · " + tr("p_bet_sub", Math.ceil(left / 1000));
+    if (left > 0 && V && V.phase === "bet") tmr = requestAnimationFrame(step);
+  };
+  step();
+}
+
+/* ---------- bảng chế độ, phòng chờ ---------- */
+function syncModeUI() {
+  $$("#segVs button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.vs));
+  $$("#segNet button").forEach(b => b.classList.toggle("on", b.dataset.v === PREFS.net));
+  $("#soloNote").hidden = PREFS.vs !== "solo";
+  $("#netOpts").hidden = PREFS.vs !== "online";
+  $("#joinCode").hidden = PREFS.net !== "join";
+  $("#modeCancel").textContent = PLAYED || hasStart() ? tr("cancel") : tr("m_back");
+  const ms = $("#modeStart"), mk = PREFS.vs === "online" ? (PREFS.net === "join" ? "m_join" : "m_create") : "m_start"; ms.dataset.i18n = mk; ms.textContent = tr(mk);
+}
+const hasStart = () => !!(window.TB && TB.mountStart);
+function openMode() { syncModeUI(); $("#mMode").hidden = false; }
+function modeStart() {
+  savePrefs();
+  if (PREFS.vs === "solo") { $("#mMode").hidden = true; startSolo(); return; }
+  if (PREFS.net === "create") { $("#mMode").hidden = true; startHost(); return; }
+  const code = normCode($("#joinCode").value);
+  if (code.length !== CODE_LEN) { $("#joinCode").focus(); $("#joinCode").placeholder = tr("n_err_code"); return; }
+  $("#mMode").hidden = true; startGuest(code);
+}
+function renderLobby(L) {
+  $("#lobbyTitle").textContent = L.host ? tr("n_title_host") : tr("n_title_guest", L.code || NET.code);
+  $("#lobbyCode").hidden = !L.code && !L.host;
+  if (!L.code) { $("#netCode").textContent = "·····"; $("#netLink").value = ""; }
+  $("#netCopy").disabled = !L.code;
+  if (L.code) { $("#netCode").textContent = L.code; $("#netLink").value = inviteLink(L.code); }
+  const seats = L.seats || [];
+  let h = seats.map((s, i) => `<li>${avHTML(s.av)}<b>${escH(s.name)}${i === L.you ? tr("n_you") : ""}</b><small>${i === 0 ? tr("n_host") : tr("n_human")}</small>${L.host && i > 0 ? `<button data-rm="${i}" title="×">×</button>` : ""}</li>`).join("");
+  for (let i = seats.length; i < MAX_SEATS; i++) h += `<li class="empty">${tr("n_empty")}</li>`;
+  $("#lobbySeats").innerHTML = h;
+  $("#lobbyRounds").hidden = !L.host;
+  $$("#segRounds button").forEach(b => b.classList.toggle("on", +b.dataset.v === PREFS.rounds));
+  $("#lobbyStart").hidden = !L.host;
+  $("#lobbyStart").disabled = !L.code || seats.length < 2;
+  $("#lobbyStart").textContent = tr("n_start");
+  $("#lobbyMsg").textContent = L.host ? (L.code ? (seats.length < 2 ? tr("n_wait_host") : tr("n_wait_ready")) : tr("n_connecting")) : tr("n_wait_guest") + " · " + tr("n_rounds") + " " + (L.rounds || "");
+}
+function applyLang() {
+  document.documentElement.lang = LANG; document.title = tr("title") + " · Twistboard";
+  $$("[data-i18n]").forEach(e => { e.innerHTML = tr(e.dataset.i18n); });
+  $("#joinCode").placeholder = tr("m_code_ph");
+  $("#acts")._h = null; verKey = "";
+  if (!$("#mMode").hidden) syncModeUI();
+  if (NET.role && !$("#mLobby").hidden) showLobby();
+  if (V && V.over && !$("#mOver").hidden) renderOver(true);
+  render();
+}
+function setLang(l) {
+  if (l !== "vi" && l !== "en" || l === LANG && document.documentElement.lang === l) return;
+  LANG = l; try { localStorage.setItem("lang", l); } catch (e) {}
+  applyLang();
+  if (window.TB) TB.setLang(l);
+}
+if (window.TB) TB.onLang(l => setLang(l));
+function fit() { document.body.classList.toggle("portrait", innerWidth < 700); }
+
+/* ============================================================
+   SỰ KIỆN
+   ============================================================ */
+$("#btnNew").onclick = () => openMode();
+$("#btnRules").onclick = () => { $("#mRules").hidden = false; };
+$("#rulesOk").onclick = () => { $("#mRules").hidden = true; if (!PLAYED && !T && !V && !NET.role && !hasStart()) openMode(); };
+$("#segVs").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.vs = b.dataset.v; syncModeUI(); } };
+$("#segNet").onclick = e => { const b = e.target.closest("button"); if (b) { PREFS.net = b.dataset.v; syncModeUI(); if (PREFS.net === "join") $("#joinCode").focus(); } };
+$("#segRounds").onclick = e => { const b = e.target.closest("button"); if (b && NET.role === "host" && !NET.started) { PREFS.rounds = +b.dataset.v; savePrefs(); lobbyUpdate(); } };
+$("#joinCode").oninput = e => { e.target.value = normCode(e.target.value); };
+$("#joinCode").onkeydown = e => { if (e.key === "Enter") modeStart(); };
+$("#modeStart").onclick = modeStart;
+$("#modeCancel").onclick = () => { $("#mMode").hidden = true; if (!PLAYED) { if (hasStart()) TB.showStart(); else $("#mRules").hidden = false; } };
+$("#netCopy").onclick = () => {
+  const inp = $("#netLink"), done = () => { $("#netCopy").textContent = tr("n_copied"); setTimeout(() => { $("#netCopy").textContent = tr("n_copy"); }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); document.execCommand("copy"); done(); });
+  else { inp.select(); document.execCommand("copy"); done(); }
+};
+$("#lobbySeats").onclick = e => {
+  const b = e.target.closest("[data-rm]");
+  if (!b || NET.role !== "host" || NET.started) return;
+  const i = +b.dataset.rm, x = NET.lobby[i];
+  if (!x || i === 0) return;
+  if (x.conn) { const c = x.conn; sendTo(c, { t: "err", code: "kicked" }); setTimeout(() => { try { c.close(); } catch (er) {} }, 400); }
+  NET.lobby.splice(i, 1);
+  lobbyUpdate();
+};
+$("#lobbyStart").onclick = hostStart;
+$("#lobbyLeave").onclick = () => { leaveAll(); render(); openMode(); };
+$("#netClose").onclick = () => { $("#mNet").hidden = true; if (!T && !V) openMode(); };
+$("#overClose").onclick = () => { $("#mOver").hidden = true; };
+$("#overNew").onclick = () => {
+  $("#mOver").hidden = true;
+  if (MODE && MODE.kind === "online" && NET.role === "host") hostToLobby();
+  else if (!MODE || MODE.kind === "solo") openMode();
+};
+$("#cells").onclick = e => {
+  const m = e.target.closest("[data-minus]");
+  if (m) { subBet(+m.dataset.minus); return; }
+  const c = e.target.closest(".cell");
+  if (c) addBet(+c.dataset.s);
+};
+$("#chips").onclick = e => { const b = e.target.closest(".chip"); if (b && !b.disabled) { MY.denom = +b.dataset.d; sfx("tick"); renderTray(); } };
+$("#acts").onclick = e => {
+  const b = e.target.closest("[data-a]");
+  if (!b || b.disabled) return;
+  const a = b.dataset.a;
+  if (a === "again") repeatBet(); else if (a === "clear") clearBet(); else if (a === "ready") toggleReady();
+  else if (a === "next") skipResult(); else if (a === "over") renderOver(true);
+};
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (!$("#mRules").hidden) $("#mRules").hidden = true; else if (!$("#mMode").hidden) $("#modeCancel").click(); }
+});
+window.addEventListener("resize", fit);
+window.addEventListener("beforeunload", () => { if (NET.role) netClose(true); });
+
+window.game = { get T() { return T; }, get V() { return V; }, get MODE() { return MODE; }, NET, MY, HOST, startSolo, hostUpdate, rules: { payout, validBet, settle, newGame, setBet, standings } };
+
+/* ---------- KHỞI ĐỘNG ---------- */
+(function init() {
+  if (window.TB && TB.closeX) TB.closeX({ "#mRules": "#rulesOk", "#mMode": "#modeCancel", "#mLobby": "#lobbyLeave", "#mNet": "#netClose", "#mOver": "#overClose" });
+  buildCells(); fit(); applyLang();
+  const room = normCode((location.hash.match(/room=([A-Za-z0-9]+)/) || [])[1]);
+  if (window.TB && TB.onUser) TB.onUser(syncMe);
+  if (room.length === CODE_LEN) { PLAYED = true; startGuest(room); }
+  else if (hasStart()) TB.mountStart({ onPlay: openMode, onRules: () => { $("#mRules").hidden = false; } });
+  else $("#mRules").hidden = false;
+  render();
+})();
+</script>
+</body>
+</html>

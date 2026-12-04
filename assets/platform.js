@@ -141,6 +141,14 @@
       tags: ["chess", "online", "ai", "2p"], aliases: ["reversi", "othello", "co lat", "cờ lật", "lat quan", "co den trang", "chess"],
     },
     {
+      id: "connect-4", status: "live", path: "games/connect-4/", thumb: "assets/thumbs/connect-4.svg",
+      name: { vi: "Connect 4", en: "Connect 4" },
+      meta: { vi: "Đấu máy · Online 2 người", en: "Vs AI · Online 2 players" },
+      tagline: { vi: "Thả quân vào cột, nối 4 quân liền hàng trước đối thủ", en: "Drop discs into columns and connect four in a row first" },
+      srcShort: { vi: "Trò Connect 4 (nối 4) cổ điển", en: "The classic Connect 4 game" },
+      tags: ["caro", "online", "ai", "2p"], aliases: ["connect 4", "connect4", "connect four", "four in a row", "4 in a row", "noi 4", "nối 4", "noi bon", "bon quan", "pop out", "caro"],
+    },
+    {
       id: "blind-gomoku", status: "live", path: "games/blind-gomoku/", thumb: "assets/thumbs/blind-gomoku.svg",
       name: { vi: "Cờ Ca-rô Mù", en: "Blind Gomoku" },
       meta: { vi: "Đấu máy · Online", en: "Vs AI · Online" },
@@ -189,6 +197,14 @@
       meta: { vi: "Đấu máy · Luyện tập · Online 2 người", en: "Vs AI · Practice · Online 2 players" },
       tagline: { vi: "Nhớ 16 lá trong 30 giây, lật đúng 2 lá ghép tay poker mạnh nhất", en: "Memorize 16 cards in 30 seconds, then flip 2 for the best poker hand" },
       tags: ["card", "online", "ai", "2p", "memory"], aliases: ["memory poker", "poker tri nho", "tri nho", "ghi nho", "nho bai", "lat bai", "poker", "devils plan", "bai"],
+    },
+    {
+      id: "bau-cua", status: "live", path: "games/bau-cua/", thumb: "assets/thumbs/bau-cua.svg",
+      srcShort: { vi: "Trò dân gian ngày Tết của Việt Nam", en: "Traditional Vietnamese Tet game" },
+      name: { vi: "Bầu Cua Tôm Cá", en: "Bau Cua Tom Ca" },
+      meta: { vi: "Chơi một mình · Online 2-6 người", en: "Solo · Online 2-6 players" },
+      tagline: { vi: "Đặt chip vào con vật, ra mấy lần ăn mấy lần", en: "Bet on the animals, win as many times as they show" },
+      tags: ["card", "online", "multi"], aliases: ["bau cua", "bau cua tom ca", "bau cua ca cop", "lac bau cua", "xuc xac", "tet", "dice", "poker"],
     },
     {
       id: "poker-dice", tut: true, status: "live", path: "games/poker-dice/", thumb: "assets/thumbs/poker-dice.svg",
