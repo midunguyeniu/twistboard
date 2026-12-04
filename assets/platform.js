@@ -118,11 +118,27 @@
       tags: ["chess", "online", "ai"], aliases: ["nine mens morris", "nine men's morris", "9 mens morris", "morris", "mill", "muhle", "co coi xay", "coi xay", "cuu tu ky", "9 quan", "chess"],
     },
     {
+      id: "checkers", status: "live", path: "games/checkers/", thumb: "assets/thumbs/checkers.svg",
+      name: { vi: "Cờ Đam", en: "Checkers" },
+      meta: { vi: "Đấu máy · Online 2 người", en: "Vs AI · Online 2 players" },
+      tagline: { vi: "Nhảy chéo ăn quân, bắt buộc ăn, lên Vua ở hàng cuối bàn", en: "Jump to capture, captures are mandatory, crown a king on the far row" },
+      srcShort: { vi: "Cờ đam luật Mỹ", en: "American checkers rules" },
+      tags: ["chess", "online", "ai", "2p"], aliases: ["checkers", "checker", "draughts", "english draughts", "american checkers", "co dam", "dam", "co dame", "8x8", "chess"],
+    },
+    {
       id: "card-janggi", status: "live", path: "games/card-janggi/", thumb: "assets/thumbs/card-janggi.svg",
       name: { vi: "Cờ Tướng Thẻ Bài", en: "Card Janggi" },
       meta: { vi: "Đấu máy · Online", en: "Vs AI · Online" },
       tagline: { vi: "5 thẻ con vật xếp úp quyết định nước đi: ăn Vua hoặc đưa Vua về đích", en: "Five face-down animal cards decide your moves: take the king or reach its square" },
       tags: ["chess", "online", "ai", "2p"], aliases: ["card janggi", "cardjanggi", "janggi", "co tuong the bai", "co tuong", "the bai", "the con vat", "chuot ngua khi voi huou", "devils plan", "chess"],
+    },
+    {
+      id: "reversi", status: "live", path: "games/reversi/", thumb: "assets/thumbs/reversi.svg",
+      name: { vi: "Cờ Lật", en: "Reversi" },
+      meta: { vi: "Đấu máy · Online 2 người", en: "Vs AI · Online 2 players" },
+      tagline: { vi: "Kẹp quân đối thủ để lật sang màu mình, hết ván ai nhiều quân hơn thắng", en: "Sandwich your opponent's discs to flip them, most discs wins" },
+      srcShort: { vi: "Trò Reversi (Othello) cổ điển", en: "Classic Reversi (Othello)" },
+      tags: ["chess", "online", "ai", "2p"], aliases: ["reversi", "othello", "co lat", "cờ lật", "lat quan", "co den trang", "chess"],
     },
     {
       id: "blind-gomoku", status: "live", path: "games/blind-gomoku/", thumb: "assets/thumbs/blind-gomoku.svg",

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+  <radialGradient id="felt" cx="40%" cy="35%" r="80%"><stop offset="0" stop-color="#37964a"/><stop offset="1" stop-color="#1f6a30"/></radialGradient>
+  <radialGradient id="gB" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#5a6070"/><stop offset=".75" stop-color="#14171f"/></radialGradient>
+  <radialGradient id="gW" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".85" stop-color="#d3d8e2"/></radialGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#06260f" flood-opacity=".55"/></filter>
+</defs>
+<rect width="400" height="400" fill="url(#felt)"/>
+<g stroke="#17521f" stroke-width="3" opacity=".7"><path d="M100 0V400M200 0V400M300 0V400M0 100H400M0 200H400M0 300H400"/></g>
+<g filter="url(#sh)">
+  <circle cx="150" cy="150" r="42" fill="url(#gB)"/>
+  <circle cx="250" cy="150" r="42" fill="url(#gW)"/>
+  <circle cx="150" cy="250" r="42" fill="url(#gW)"/>
+  <circle cx="250" cy="250" r="42" fill="url(#gB)"/>
+  <circle cx="350" cy="250" r="42" fill="url(#gW)"/>
+  <circle cx="50" cy="250" r="42" fill="url(#gB)"/>
+</g>
+</svg>
