@@ -149,6 +149,14 @@
       tags: ["caro", "online", "ai", "2p"], aliases: ["connect 4", "connect4", "connect four", "four in a row", "4 in a row", "noi 4", "nối 4", "noi bon", "bon quan", "pop out", "caro"],
     },
     {
+      id: "o-an-quan", status: "live", path: "games/o-an-quan/", thumb: "assets/thumbs/o-an-quan.svg",
+      name: { vi: "Ô Ăn Quan", en: "O An Quan" },
+      meta: { vi: "Đấu máy · Online 2 người", en: "Vs AI · Online 2 players" },
+      tagline: { vi: "Bốc sỏi rải vòng, gặp ô trống thì ăn quân, trò dân gian Việt Nam", en: "Sow pebbles around the board and capture when you reach an empty square" },
+      srcShort: { vi: "Trò chơi dân gian Việt Nam", en: "Traditional Vietnamese game" },
+      tags: ["chess", "online", "ai", "2p"], aliases: ["o an quan", "ô ăn quan", "an quan", "quan", "mancala", "viet nam", "dan gian", "tro dan gian", "bốc sỏi", "chess"],
+    },
+    {
       id: "blind-gomoku", status: "live", path: "games/blind-gomoku/", thumb: "assets/thumbs/blind-gomoku.svg",
       name: { vi: "Cờ Ca-rô Mù", en: "Blind Gomoku" },
       meta: { vi: "Đấu máy · Online", en: "Vs AI · Online" },
