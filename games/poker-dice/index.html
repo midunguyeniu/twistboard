@@ -127,6 +127,8 @@ body.portrait .fchip b{font-size:12px}
 .av .bot svg{width:12px;height:12px;color:#fff}
 .sinfo{display:flex;flex-direction:column;line-height:1.15;min-width:0}
 .sinfo b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88px}
+@keyframes cbump{0%{transform:scale(1)}40%{transform:scale(1.45);color:#ffd24a}100%{transform:scale(1)}}
+.sinfo span.cbump{display:inline-block;transform-origin:left center;animation:cbump .6s ease-out}
 .sinfo span{font-size:12px;font-weight:800;color:#13824a;font-variant-numeric:tabular-nums}
 .mk{position:absolute;top:-7px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .mk.first{left:-5px;background:var(--gold);color:#1d2330;border:1.5px solid #1d2330}
@@ -164,7 +166,7 @@ body:not(.portrait) .seat.me .minis .hits{padding-left:6px;border-left:1.5px das
 .dz.f0{--fc:#2f6fd6} .dz.f1{--fc:#1f9d55} .dz.f2{--fc:#c27f00} .dz.f3{--fc:#e0682b} .dz.f4{--fc:#d9362b} .dz.f5{--fc:#8a4fd1}
 .dz.back{background:radial-gradient(circle at 30% 25%,#4b5b86,#25304d 72%);border-color:#1b2440;box-shadow:0 2px 0 #121a30,0 3px 6px rgba(0,0,0,.3)}
 .dz.back::after{content:"?";font-family:var(--tb-font-brand);font-weight:800;color:rgba(255,255,255,.5);font-size:calc(var(--dw) * .5);margin-top:calc(var(--dw) * .08)}
-.dz.hid{background:repeating-linear-gradient(135deg,#fff 0 5px,#edf1ff 5px 10px);border-color:#9aaee8}
+.dz.hid{background:repeating-linear-gradient(135deg,#fff 0 5px,#dae2f8 5px 10px);border-color:#9aaee8}
 .dz.up{box-shadow:0 0 0 2.5px var(--gold),0 2px 0 #aeb6c7,0 3px 6px rgba(20,30,60,.22)}
 .dz.big{--dw:54px;border-width:1.5px;border-radius:12px;box-shadow:0 3px 0 #aeb6c7,0 5px 10px rgba(20,30,60,.16)}
 .dz.big.up{box-shadow:0 0 0 3px var(--gold),0 3px 0 #aeb6c7,0 5px 10px rgba(20,30,60,.16)}
@@ -1238,7 +1240,7 @@ function scheduleBots() {
       hostUpdate();
     });
   }
-  if (H.phase === "done" && !T.over && MODE.kind === "bot" && HOST.watch) job(`${k}:watch`, 2500, nextHand);
+  if (H.phase === "done" && !T.over && MODE.kind === "bot" && HOST.watch) job(`${k}:watch`, 2500, nextHandHeld);
 }
 function setDeadline() {
   const H = T.H;
@@ -1260,6 +1262,7 @@ function setDeadline() {
 function hostTick() {
   if (!T || !HOST.deadline || performance.now() < HOST.deadline) return;
   const H = T.H;
+  if (H && H.phase === "done" && winHold() > 0) return;   // xèng đang bay về người thắng + 2 giây sau khi cộng chip
   HOST.deadline = 0;
   if (!H) return;
   if (H.phase === "done") return nextHand();
@@ -1775,6 +1778,16 @@ function seatTagNow(i, s) {
 // Xèng bay: nhớ tiền cược từng ghế ở lần vẽ trước, tăng lên (ante, theo, tố, cược thêm) thì cho vài đồng bay ra
 // pos[i]: chỗ phiếu cược đang hiện (px trong bàn) để khi gom vào pot thì xèng bay từ đó
 // wait[i] / potWait: {t: lúc xèng tới nơi, from: số đang hiện trước đó, fired: đã hiện số mới chưa}
+/* CUỐI VÁN: xèng từ pot bay về người thắng (hòa thì về từng người), tới nơi mới cộng số chip, giữ 2 giây rồi mới sang ván tiếp.
+   WINFX.land[i] = lúc xèng tới ghế i; trước lúc đó ghế hiện số chip cũ (chip - tiền thắng); holdUntil = lúc xong + 2 giây (chủ game yêu cầu 12/2026). */
+const WINFX = { hand: -1, start: 0, land: [], bumped: [], holdUntil: 0 };
+const WIN_DELAY = 500, WIN_HOLD = 2000;
+function nextHandHeld() { const w = winHold(); if (w > 0) setTimeout(nextHandHeld, w + 30); else nextHand(); }   // xem máy chơi: sang ván tiếp sau khi xèng về người thắng + 2 giây
+const winHold = () => V && V.phase === "done" && WINFX.hand === V.handNo ? Math.max(0, WINFX.holdUntil - performance.now()) : 0;
+function shownChips(i) {
+  const s = V.seats[i], w = V.phase === "done" && V.result && V.result.won && WINFX.hand === V.handNo && performance.now() < (WINFX.land[i] || 0) ? (V.result.won[i] || 0) : 0;
+  return s.chips - w;
+}
 const BETFX = { hand: -1, bets: [], wait: [], pos: [], potWait: null, potShown: 0, delay: [], lead: 0 };
 // phiếu cược hiện từ lúc nộp ante (lần đổ lại 1) tới hết vòng cược 1; sang lần đổ lại 2 thì gom vào pot
 const showBet = s => s.live && s.bet > 0 && (V.phase === "bet" || V.phase === "re" && V.reN === 1);
@@ -1842,8 +1855,10 @@ function renderTable() {
       if (e) res = `<span class="sres${w ? " won" : ""}">${escH(handName(e.cat, e.tb))}${w ? " · +" + fmt(w) : ""}</span>`;
       else if (R.fold === i) res = `<span class="sres won">+${fmt(w)}</span>`;
     }
-    const chips = s.out ? tr("t_out") : fmt(s.chips);
-    const box = `<div class="sbox">${avHTML(s.kind === "bot" || s.away, seatLv(s), s.av)}<span class="sinfo"><b${i === ME ? ' class="me"' : ""}>${i === ME ? labelOf(i) : escH(s.name)}</b><span>${chips}</span></span>${seatTag(i, s)}</div>`;
+    const chips = s.out ? tr("t_out") : fmt(shownChips(i));
+    const landed = V.phase === "done" && WINFX.hand === V.handNo && WINFX.land[i] && performance.now() >= WINFX.land[i] && !WINFX.bumped[i];
+    if (landed) WINFX.bumped[i] = true;
+    const box = `<div class="sbox">${avHTML(s.kind === "bot" || s.away, seatLv(s), s.av)}<span class="sinfo"><b${i === ME ? ' class="me"' : ""}>${i === ME ? labelOf(i) : escH(s.name)}</b><span${landed ? ' class="cbump"' : ""}>${chips}</span></span>${seatTag(i, s)}</div>`;
     html += `<div class="${cls.join(" ")}" data-s="${i}" style="left:${x}%;top:${y}%">${box}${minis || res ? `<div class="cards">${minis}${res}</div>` : ""}</div>`;
     if (showBet(s)) betList.push({ i, s, x, y, dir });
   });
@@ -1886,6 +1901,23 @@ function renderTable() {
     let land = 0;
     BETFX.pos.forEach((p, i) => { if (p && p.amt > 0 && !nowBets[i]) land = Math.max(land, flyPx(p.x, p.y, tx, ty, p.color, chipCount(p.amt, unit), 0, "pot")); });
     if (land) { BETFX.potWait = { t: now + land, from: BETFX.potShown, fired: false }; redrawAt(land); }
+  }
+  {
+    const won = V.phase === "done" && V.result && V.result.won;
+    if (won && WINFX.hand !== V.handNo && V.seats.some((x, i) => (won[i] || 0) > 0)) {
+      WINFX.hand = V.handNo; WINFX.land = []; WINFX.bumped = [];
+      const t0 = Math.max(now, BETFX.potWait ? BETFX.potWait.t : 0) + WIN_DELAY, pr = (BETFX.potShown ? potEl : $("#center")).getBoundingClientRect();
+      const sx = pr.left + pr.width / 2 - tr0.left, sy = pr.top + pr.height / 2 - tr0.top;
+      let first = true, end = t0;
+      V.seats.forEach((x, i) => {
+        const w = won[i] || 0; if (w <= 0) return;
+        const el = seatsEl.querySelector(`.seat[data-s="${i}"] .sinfo`); if (!el) { WINFX.land[i] = t0; return; }
+        const r = el.getBoundingClientRect(), ms = flyPx(sx, sy, r.left + r.width / 2 - tr0.left, r.top + r.height / 2 - tr0.top, "", chipCount(w, V.ante || 1), t0 - now, first ? "pot" : "");
+        first = false; WINFX.land[i] = now + ms; end = Math.max(end, now + ms); redrawAt(ms + 10);
+      });
+      WINFX.start = t0; WINFX.holdUntil = end + WIN_HOLD; redrawAt(t0 - now);
+      V.seats.forEach((x, i) => { if (WINFX.land[i]) { const sp = seatsEl.querySelector(`.seat[data-s="${i}"] .sinfo > span`); if (sp && !x.out) sp.textContent = fmt(shownChips(i)); } });   // ghế đã vẽ xong: trả về số chip cũ tới khi xèng tới
+    }
   }
   const pw = BETFX.potWait;
   let pv = potNow, bump = false;
@@ -1939,7 +1971,7 @@ function renderMine() {
   if (box.dataset.sk !== "1") { box._sig = null; box.innerHTML = `<div class="mhead"><h3 class="h3" id="mTitle"></h3><span class="sum" id="mSum"></span><span class="stack" id="mStack"></span></div><div id="mHand"></div><div id="mCtl"></div>`; box.dataset.sk = "1"; }
   const me = V.seats[ME], ph = V.phase;
   $("#mTitle").textContent = tr("me_title");
-  $("#mStack").innerHTML = `<span class="chip" style="--cc:${SEAT_COLORS[ME % 5]};width:15px;height:15px;vertical-align:-2px"></span> ${fmt(me.chips)}`;
+  $("#mStack").innerHTML = `<span class="chip" style="--cc:${SEAT_COLORS[ME % 5]};width:15px;height:15px;vertical-align:-2px"></span> ${fmt(shownChips(ME))}`;
   // tên tay hiện tại: chờ xúc xắc của mình lăn xong mới hiện, để không lộ kết quả trước hiệu ứng
   const sum = $("#mSum"), myEnd = rollEndOf(ME), now = performance.now();
   if (me.live && me.cat != null && ph !== "idle" && now >= myEnd) { sum.hidden = false; sum.className = "sum c" + me.cat; sum.textContent = handName(me.cat, me.tb); }
@@ -2073,7 +2105,7 @@ function updateTimers() {
   if (el.textContent !== txt) el.textContent = txt;
   el.classList.toggle("low", low);
   const nn = $("#nextNote");
-  if (nn) nn.textContent = V && V.phase === "done" && dl ? tr("sd_next_in", Math.max(0, Math.ceil((dl - performance.now()) / 1000))) : (MODE && MODE.kind === "online" && !isHost() ? tr("sd_wait_host") : "");
+  if (nn) nn.textContent = V && V.phase === "done" && dl ? tr("sd_next_in", Math.max(0, Math.ceil((Math.max(dl, WINFX.hand === V.handNo ? WINFX.holdUntil : 0) - performance.now()) / 1000))) : (MODE && MODE.kind === "online" && !isHost() ? tr("sd_wait_host") : "");
 }
 setInterval(updateTimers, 250);
 function renderStatus() {

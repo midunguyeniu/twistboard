@@ -36,9 +36,13 @@ html[data-theme="dark"] .bubble .todo{background:#6a4619;color:#ffb070}
 html[data-theme="dark"] .bubble .step{color:#ff7a70}
 html[data-theme="dark"] .snipe{background:#2e2319;border-color:#6b4a2c}
 html[data-theme="dark"] .snipe .snh .tgt{background:var(--tb-surface-2)}
+html[data-theme="dark"]{--low:#6ea2ff; --high:#ff9a5c; --swing:#c39bff}
+html[data-theme="dark"] .betpick button{background:var(--tb-white)}
+html[data-theme="dark"] .betpick button small{color:var(--tb-muted)}
 html[data-theme="dark"] .betpick button.on.low{background:#1b2a44}
 html[data-theme="dark"] .betpick button.on.high{background:#3a2615}
 html[data-theme="dark"] .betpick button.on.swing{background:#2a1f44}
+html[data-theme="dark"] .betpick button.on small{color:inherit;opacity:.85}
 html[data-theme="dark"] .eqcards .cd.sel{box-shadow:0 0 0 3px var(--gold),0 8px 14px rgba(0,0,0,.5)}
 
 *{box-sizing:border-box}
@@ -116,7 +120,9 @@ body.portrait .fchip b{font-size:12px}
 .seat.r .cards{left:calc(100% + 12px);top:50%;transform:translateY(-50%)}
 .seat.l .cards{right:calc(100% + 12px);top:50%;transform:translateY(-50%)}
 .seat .cards .minis{margin-top:0;flex-wrap:nowrap;max-width:none}   /* bài trên ghế luôn 1 hàng để phiếu cược khỏi bị đẩy xuống */
-.seat.u .stag{bottom:auto;top:-13px}       /* nhãn trạng thái luôn nằm phía trong bàn */
+.seat.u .stag{bottom:auto;top:-13px}
+body:not(.portrait) .seat.u.me .stag{top:auto;bottom:-13px}   /* PC: nhãn trạng thái của mình xuống dưới ô tên, nhường chỗ cho hàng bài + phiếu cược dịch xuống, không chạm pot */
+body:not(.portrait) .seat.u.me .cards{bottom:calc(100% + 6px)}       /* nhãn trạng thái luôn nằm phía trong bàn */
 .seat.u .mk{top:auto;bottom:-7px}          /* dấu người đi đầu luôn nằm phía ngoài */
 .sbox{position:relative;display:flex;align-items:center;gap:7px;background:#fff;border-radius:999px;padding:4px 12px 4px 4px;box-shadow:0 3px 10px rgba(20,30,60,.22);border:2.5px solid #fff;max-width:150px;transition:border-color .2s,box-shadow .2s}
 .seat.turn .sbox{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,201,40,.45),0 3px 10px rgba(20,30,60,.22);animation:turnpulse 1.2s ease-in-out var(--tp,0s) infinite}
@@ -130,6 +136,8 @@ body.portrait .fchip b{font-size:12px}
 .av .bot svg{width:12px;height:12px;color:#fff}
 .sinfo{display:flex;flex-direction:column;line-height:1.15;min-width:0}
 .sinfo b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88px}
+@keyframes cbump{0%{transform:scale(1)}40%{transform:scale(1.45);color:#ffd24a}100%{transform:scale(1)}}
+.sinfo span.cbump{display:inline-block;transform-origin:left center;animation:cbump .6s ease-out}
 .sinfo span{font-size:12px;font-weight:800;color:#13824a;font-variant-numeric:tabular-nums}
 .mk{position:absolute;top:-7px;width:19px;height:19px;border-radius:50%;font-size:9.5px;font-weight:900;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .mk.d{left:-5px;background:#fff;color:#1d2330;border:1.5px solid #1d2330}
@@ -143,6 +151,8 @@ body.portrait .fchip b{font-size:12px}
 .minis{display:flex;gap:3px;justify-content:center;margin-top:6px;flex-wrap:wrap;max-width:150px}
 .ops{display:flex;gap:2px;justify-content:center}
 .ops i{font-style:normal;font-weight:900;font-size:12px;width:17px;height:17px;border-radius:5px;background:rgba(255,255,255,.92);display:grid;place-items:center;line-height:1}
+.ops i.gone{visibility:hidden}
+.seat.r .cards{align-items:flex-start}.seat.l .cards{align-items:flex-end}   /* ghế hai bên: bộ dấu bám mép trong, không trôi khi hàng bài dài ra lúc rút thêm */
 .ops i.plus{color:var(--c-plus)} .ops i.minus{color:var(--c-minus)} .ops i.div{color:var(--c-div)} .ops i.mul{color:var(--c-mul)}
 .sres{font-size:11.5px;font-weight:900;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:8px;white-space:nowrap}
 .bet{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.35);color:#fff;font-weight:900;font-size:12.5px;padding:2px 9px 2px 3px;border-radius:999px;font-variant-numeric:tabular-nums;transition:left .35s,top .35s}
@@ -163,8 +173,8 @@ body.portrait .fchip b{font-size:12px}
 .cd.op::before{content:"";position:absolute;inset:calc(var(--w) * .07);border-radius:calc(var(--w) * .09);border:1.5px solid currentColor;opacity:.22}
 .cd.op.mul,.cd.op.sqrt{background:linear-gradient(160deg,#fff,#fff6ee)}
 .cd.op.sqrt{background:linear-gradient(160deg,#fff,#eafafb)}
-.cd.hid{background:repeating-linear-gradient(135deg,#fff 0 7px,#f2f5ff 7px 14px);border-color:#9aaee8}
-.cd .eye{position:absolute;top:calc(var(--w) * .08);left:50%;transform:translateX(-50%);width:calc(var(--w) * .26);height:calc(var(--w) * .26);color:#4a6fd8}
+.cd.hid{background:repeating-linear-gradient(135deg,#fff 0 7px,#dae2f8 7px 14px);border-color:#9aaee8}
+.cd .eye{position:absolute;top:calc(var(--w) * .06);right:calc(var(--w) * .06);width:calc(var(--w) * .26);height:calc(var(--w) * .26);color:#4a6fd8}
 .cd.back{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cdefs%3E%3Cpattern id='p' width='7' height='7' patternUnits='userSpaceOnUse'%3E%3Crect width='7' height='7' fill='%232d5a92'/%3E%3Cpath d='M3.5 0 7 3.5 3.5 7 0 3.5Z' fill='none' stroke='%23fff' stroke-width='.7'/%3E%3Ccircle cx='3.5' cy='3.5' r='1' fill='%23fff'/%3E%3Ccircle cx='0' cy='0' r='.8' fill='%23fff'/%3E%3Ccircle cx='7' cy='0' r='.8' fill='%23fff'/%3E%3Ccircle cx='0' cy='7' r='.8' fill='%23fff'/%3E%3Ccircle cx='7' cy='7' r='.8' fill='%23fff'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='8' y='8' width='84' height='124' rx='2.5' fill='%232d5a92'/%3E%3Crect x='11' y='11' width='78' height='118' fill='url(%23p)'/%3E%3Crect x='11' y='11' width='78' height='118' fill='none' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M50 40 80 70 50 100 20 70Z' fill='%232d5a92' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M50 46 74 70 50 94 26 70Z' fill='none' stroke='%23fff' stroke-width='.8'/%3E%3Cpath d='M50 49v-3M50 91v3M29 70h-3M71 70h3' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M50 70L50.00 57.50M50 70L52.87 63.07M50 70L58.84 61.16M50 70L56.93 67.13M50 70L62.50 70.00M50 70L56.93 72.87M50 70L58.84 78.84M50 70L52.87 76.93M50 70L50.00 82.50M50 70L47.13 76.93M50 70L41.16 78.84M50 70L43.07 72.87M50 70L37.50 70.00M50 70L43.07 67.13M50 70L41.16 61.16M50 70L47.13 63.07' stroke='%23fff' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='70' r='3.2' fill='%232d5a92' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E") center/100% 100% no-repeat;border-color:#cfd3dc;box-shadow:0 1px 0 #b9bec9,0 2px 6px rgba(20,30,60,.25)}   /* mặt sau: viền trắng, lưới màu, hình thoi ngôi sao giữa */
 .cd.mini{--w:25px;border-width:1px;box-shadow:0 1px 0 #c8cdd9,0 2px 4px rgba(0,0,0,.2)}
 .cd.mini .pp u{width:3px;height:3px}
@@ -188,6 +198,7 @@ body.portrait .fchip b{font-size:12px}
 .hand .slot{display:flex;flex-direction:column;align-items:center;gap:5px}
 .hand .slot .dbtn{font-size:11.5px;font-weight:900;padding:3px 9px;border-radius:8px;border:none;background:var(--lose);color:#fff;cursor:pointer;animation:wob 1.2s infinite}
 @keyframes wob{50%{transform:translateY(-2px)}}
+.hand .slot.ndisc{filter:brightness(.6)}   /* đang chọn lá để bỏ: các lá không bỏ được tối còn 60% */
 .hand .disc{opacity:.35;position:relative}
 .hand .disc::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:3px;background:var(--lose);transform:rotate(-30deg);border-radius:2px}
 .prompt{font-size:14px;line-height:1.45;margin:0}
@@ -1513,7 +1524,7 @@ function scheduleBots() {
       hostUpdate();
     });
   }
-  if (H.phase === "done" && !T.over && MODE.kind === "bot" && HOST.watch) job(`${k}:watch`, 2500, nextHand);
+  if (H.phase === "done" && !T.over && MODE.kind === "bot" && HOST.watch) job(`${k}:watch`, 2500, nextHandHeld);
 }
 function setDeadline() {
   const H = T.H;
@@ -1532,6 +1543,7 @@ function setDeadline() {
 function hostTick() {
   if (!T || !HOST.deadline || performance.now() < HOST.deadline) return;
   const H = T.H;
+  if (H && H.phase === "done" && winHold() > 0) return;   // xèng đang bay về người thắng + 2 giây sau khi cộng chip
   HOST.deadline = 0;
   if (!H) return;
   if (H.phase === "done") return nextHand();
@@ -1946,6 +1958,17 @@ const nameOf = s => s === ME ? tr("you") : V && V.seats[s] ? V.seats[s].name : "
 // tên ghế ở ô tên, bảng kết quả, xếp hạng, bảng xem ghế: ghế mình đã đặt tên thì "Tên (bạn)" như phòng chờ, chưa đặt thì "Bạn".
 // Câu chữ (diễn biến, thanh trạng thái) vẫn dùng nameOf ("Bạn theo 2").
 const labelOf = s => s === ME && V && V.seats[s] ? `<span class="nm">${escH(V.seats[s].name)}</span><span class="youtag">${tr("n_you")}</span>` : escH(nameOf(s));
+/* FLIP: vẽ lại bài (rút thêm lá) thì các lá đang có trượt từ chỗ cũ sang chỗ mới thay vì nhảy tức thời. Lá mới có animation chia bài riêng nên bỏ qua. */
+function flipCap(root, sel, key) { const m = new Map(); root.querySelectorAll(sel).forEach(e => { const k = key(e); if (k != null && k !== "") m.set(k, e.getBoundingClientRect()); }); return m; }
+function flipRun(root, sel, key, m) {
+  if (!m.size) return;
+  root.querySelectorAll(sel).forEach(e => {
+    const p = m.get(key(e)); if (!p || !e.animate) return;
+    const r = e.getBoundingClientRect(), dx = p.left - r.left, dy = p.top - r.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    e.animate([{ translate: dx + "px " + dy + "px" }, { translate: "0 0" }], { duration: 340, easing: "cubic-bezier(.3,.6,.35,1)" });
+  });
+}
 function setBlock(el, sig, build) { if (el._sig === sig) return false; el._sig = sig; el.innerHTML = build(); return true; }
 
 /* ---------- CHỜ TIẾNG HÀNH ĐỘNG ----------
@@ -1971,7 +1994,10 @@ function render() {
   try { renderNow(); } finally { if (V && V.toAct === -2) V.toAct = realTurn; }
 }
 function renderNow() {
-  renderTable(); renderMine(); renderStatus(); renderInfo(); renderLog(); renderOver(); sounds();
+  renderTable();
+  // đang chia bài (kể cả lá thêm sau vòng cược 1): chưa hiện lượt ai, hết chia mới sang vòng cược kế
+  if (V && V.phase === "bet" && V.toAct >= 0 && dealWait() > 0) { V.toAct = -2; clearTimeout(renderNow.tm); renderNow.tm = setTimeout(() => { if (V) render(); }, dealWait() + 30); }
+  renderMine(); renderStatus(); renderInfo(); renderLog(); renderOver(); sounds();
   if (TUT.on) tutCheck();
   // sang giai đoạn mới hoặc tới lượt mình: màn thấp thì tự cuộn cho thấy đủ khung bài của mình
   const vk = V ? `${V.handNo}:${V.phase}:${V.phase === "bet" && V.toAct === ME}` : "";
@@ -2049,6 +2075,16 @@ function seatTagNow(i, s) {
 // Xèng bay: nhớ tiền cược từng ghế ở lần vẽ trước, tăng lên (theo, tố, cược thêm, đặt blind) thì cho vài đồng bay ra
 // pos[i]: chỗ phiếu cược đang hiện (px trong bàn) để khi gom vào pot thì xèng bay từ đó
 // wait[i] / potWait: {t: lúc xèng tới nơi, from: số đang hiện trước đó, fired: đã hiện số mới chưa}
+/* CUỐI VÁN: xèng từ pot bay về người thắng (hòa thì về từng người), tới nơi mới cộng số chip, giữ 2 giây rồi mới sang ván tiếp.
+   WINFX.land[i] = lúc xèng tới ghế i; trước lúc đó ghế hiện số chip cũ (chip - tiền thắng); holdUntil = lúc xong + 2 giây (chủ game yêu cầu 12/2026). */
+const WINFX = { hand: -1, start: 0, land: [], bumped: [], holdUntil: 0 };
+const WIN_DELAY = 500, WIN_HOLD = 2000;
+function nextHandHeld() { const w = winHold(); if (w > 0) setTimeout(nextHandHeld, w + 30); else nextHand(); }   // xem máy chơi: sang ván tiếp sau khi xèng về người thắng + 2 giây
+const winHold = () => V && V.phase === "done" && WINFX.hand === V.handNo ? Math.max(0, WINFX.holdUntil - performance.now()) : 0;
+function shownChips(i) {
+  const s = V.seats[i], w = V.phase === "done" && V.result && V.result.won && WINFX.hand === V.handNo && performance.now() < (WINFX.land[i] || 0) ? (V.result.won[i] || 0) : 0;
+  return s.chips - w;
+}
 const BETFX = { hand: -1, bets: [], wait: [], pos: [], potWait: null, potShown: 0, delay: [], lead: 0 };
 // phiếu cược hiện trong vòng cược; lúc bỏ dấu đầu ván (street 1) vẫn còn blind, còn bỏ dấu sau vòng 1 thì tiền đã gom vào pot
 const showBet = s => s.live && s.bet > 0 && (V.phase === "bet" || (V.phase === "discard" && V.street === 1));
@@ -2093,6 +2129,11 @@ function renderTable() {
     if (ord.length) BETFX.lead = t0 + (ord.length - 1) * ANTE_GAP + ANTE_FLY;
   }
   if (DEAL.hand !== V.handNo) { DEAL.hand = V.handNo; DEAL.land = {}; DEAL.queue = []; DEAL.next = performance.now() + BETFX.lead + 60; DEAL.end = 0; }   // ván mới: chip người đi đầu, ante từng người, rồi mới chia bài
+  // hết vòng cược: xèng gom về giữa bàn xong rồi mới chia lá kế tiếp (không chia chồng lên lúc xèng đang bay)
+  if (BETFX.pos.some((p, i) => p && p.amt > 0 && !showBet(V.seats[i]))) {
+    const gl = Math.max(...BETFX.pos.map((p, i) => p && p.amt > 0 && !showBet(V.seats[i]) ? 620 * .9 + (chipCount(p.amt, V.ante || 1) - 1) * 75 : 0));
+    DEAL.next = Math.max(DEAL.next, performance.now() + gl + 250);
+  }
   // chia từ SB theo chiều kim đồng hồ, theo vòng: lá úp của mọi người, rồi lá ngửa thứ nhất, lá thứ hai; lá rút thêm cũng theo thứ tự đó
   {
     const sb = V.sb >= 0 ? V.sb : 0, order = V.seats.map((x, i) => i).filter(i => V.seats[i].live).sort((a, b) => ((a - sb + n) % n) - ((b - sb + n) % n));
@@ -2103,28 +2144,28 @@ function renderTable() {
     if (i === ME) cls.push("me");
     if (s.out) cls.push("out");
     if (s.fold) cls.push("fold");
-    if (V.phase === "bet" && V.toAct === i) cls.push("turn");
+    if (V.phase === "bet" && V.toAct === i && !(dealWait() > 0)) cls.push("turn");
     if (wins.has(i)) cls.push("win");
     const mk = "";   // người đi đầu: chip tím #fchip (renderFChip)
     let minis = "";
     if (s.live) {
       const it = s.items, nums = it.filter(c => c === -1 || isNum(c)), sp = it.filter(c => isSqrt(c) || isMul(c));
       const mc = `<div class="minis">${nums.concat(sp).map(c => cardHTML(c, { mini: true, hid: c === s.hidden && s.hidden >= 0, seen: c === -1 ? null : `m${V.handNo}:${i}:${c}`, dk: `${V.handNo}:${i}:${c === -1 || c === s.hidden ? "h" : c}` })).join("")}</div>`;
-      const oc = `<div class="ops">${it.filter(c => c >= 100).map(c => `<i class="${opCls(c)}">${glyph(c)}</i>`).join("")}</div>`;
+      const oc = `<div class="ops">${[PLUS, MINUS, DIV].map(c => it.includes(c) ? `<i class="${opCls(c)}">${glyph(c)}</i>` : `<i class="gone"></i>`).join("")}</div>`;   // dấu đã bỏ giữ nguyên chỗ để các dấu còn lại không xê dịch
       minis = mc + oc;
     }
-    let res = "";
-    if (V.phase === "done" && V.result && V.result.R && V.result.R[i]) {
-      const R = V.result.R[i], f = r => r && r.ok ? fmtV(r.val) : tr("sd_invalid");
-      res = `<span class="sres">${R.bet === "swing" ? f(R.low) + " · " + f(R.high) : f(R[R.bet])}${V.result.won[i] ? " · +" + fmt(V.result.won[i]) : ""}</span>`;
-    } else if (V.phase === "done" && V.result && V.result.fold === i) res = `<span class="sres">+${fmt(V.result.won[i])}</span>`;
-    const chips = s.out ? tr("t_out") : fmt(s.chips);
-    const box = `<div class="sbox">${avHTML(s.kind === "bot" || s.away, seatLv(s), s.av)}<span class="sinfo"><b${i === ME ? ' class="me"' : ""}>${i === ME ? labelOf(i) : escH(s.name)}</b><span>${chips}</span></span>${mk}${seatTag(i, s)}</div>`;
+    const res = "";   // không hiện giá trị phép tính / tiền thắng dưới bài: pot hiện tiền chia ra (vd. 7 + 7)
+    const chips = s.out ? tr("t_out") : fmt(shownChips(i));
+    const landed = V.phase === "done" && WINFX.hand === V.handNo && WINFX.land[i] && performance.now() >= WINFX.land[i] && !WINFX.bumped[i];
+    if (landed) WINFX.bumped[i] = true;
+    const box = `<div class="sbox">${avHTML(s.kind === "bot" || s.away, seatLv(s), s.av)}<span class="sinfo"><b${i === ME ? ' class="me"' : ""}>${i === ME ? labelOf(i) : escH(s.name)}</b><span${landed ? ' class="cbump"' : ""}>${chips}</span></span>${mk}${seatTag(i, s)}</div>`;
     html += `<div class="${cls.join(" ")}" data-s="${i}" style="left:${x}%;top:${y}%">${box}${minis || res ? `<div class="cards">${minis}${res}</div>` : ""}</div>`;
     if (showBet(s)) betList.push({ i, s, x, y, dir });
   });
   seatsEl.style.setProperty("--tp", -Math.round(performance.now() % 1200) + "ms");   // giữ nhịp chớp của ghế tới lượt qua các lần vẽ lại
+  const sfm = flipCap(seatsEl, ".minis [data-dk]", e => e.dataset.dk);
   seatsEl.innerHTML = html;
+  flipRun(seatsEl, ".minis [data-dk]", e => e.dataset.dk, sfm);
   dealFly();
   renderFChip();
   // phiếu cược đặt ngay sau phần bài của ghế, phía giữa bàn: đo khung bài thật (bài có thể xuống 2 hàng trên điện thoại)
@@ -2133,7 +2174,7 @@ function renderTable() {
     const sx = b.x / 100 * TW, sy = b.y / 100 * TH, c = seatsEl.querySelector(`.seat[data-s="${b.i}"] .cards`);
     if (!c) { const [dx, dy] = betOff(b.dir); return [sx + dx, sy + dy]; }
     const r = c.getBoundingClientRect();
-    return b.dir === "u" ? [sx, r.top - tr0.top - 17] : [b.dir === "d" ? sx : r.left + r.width / 2 - tr0.left, r.bottom - tr0.top + 17];
+    return b.dir === "u" ? [sx, r.top - tr0.top - (b.i === ME && !PORTRAIT ? 14 : 17)] : [b.dir === "d" ? sx : r.left + r.width / 2 - tr0.left, r.bottom - tr0.top + 17];
   };
   const betAt = [];
   for (const b of betList) {
@@ -2165,10 +2206,32 @@ function renderTable() {
     BETFX.pos.forEach((p, i) => { if (p && p.amt > 0 && !nowBets[i]) land = Math.max(land, flyPx(p.x, p.y, tx, ty, p.color, chipCount(p.amt, V.ante || 1), 0, "pot")); });
     if (land) { BETFX.potWait = { t: now + land, from: BETFX.potShown, fired: false }; redrawAt(land); }
   }
+  {
+    const won = V.phase === "done" && V.result && V.result.won;
+    if (won && WINFX.hand !== V.handNo && V.seats.some((x, i) => (won[i] || 0) > 0)) {
+      WINFX.hand = V.handNo; WINFX.land = []; WINFX.bumped = [];
+      const t0 = Math.max(now, BETFX.potWait ? BETFX.potWait.t : 0) + WIN_DELAY, pr = (BETFX.potShown ? potEl : $("#center")).getBoundingClientRect();
+      const sx = pr.left + pr.width / 2 - tr0.left, sy = pr.top + pr.height / 2 - tr0.top;
+      let first = true, end = t0;
+      V.seats.forEach((x, i) => {
+        const w = won[i] || 0; if (w <= 0) return;
+        const el = seatsEl.querySelector(`.seat[data-s="${i}"] .sinfo`); if (!el) { WINFX.land[i] = t0; return; }
+        const r = el.getBoundingClientRect(), ms = flyPx(sx, sy, r.left + r.width / 2 - tr0.left, r.top + r.height / 2 - tr0.top, "", chipCount(w, V.ante || 1), t0 - now, first ? "pot" : "");
+        first = false; WINFX.land[i] = now + ms; end = Math.max(end, now + ms); redrawAt(ms + 10);
+      });
+      WINFX.start = t0; WINFX.holdUntil = end + WIN_HOLD; redrawAt(t0 - now);
+      V.seats.forEach((x, i) => { if (WINFX.land[i]) { const sp = seatsEl.querySelector(`.seat[data-s="${i}"] .sinfo > span`); if (sp && !x.out) sp.textContent = fmt(shownChips(i)); } });   // ghế đã vẽ xong: trả về số chip cũ tới khi xèng tới
+    }
+  }
   const pw = BETFX.potWait;
   let pv = potNow, bump = false;
   if (pw && now < pw.t) pv = pw.from; else if (pw && !pw.fired) { pw.fired = true; bump = true; }
-  potEl.innerHTML = pv ? `<span class="chip"></span>${fmt(pv)}` : "";
+  let potTxt = pv ? fmt(pv) : "";
+  if (pv && WINFX.hand === V.handNo && V.phase === "done" && now >= WINFX.start - 1 && V.result && V.result.won) {   // xèng bắt đầu bay: pot hiện phần mỗi người thắng ăn, vd. 7 + 7
+    const parts = V.seats.map((x, i) => V.result.won[i] || 0).filter(w => w > 0);
+    if (parts.length) potTxt = parts.map(fmt).join(" + ");
+  }
+  potEl.innerHTML = pv ? `<span class="chip"></span>${potTxt}` : "";
   if (bump && pv) potEl.animate([{ transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 280, easing: "ease-out" });
   BETFX.potShown = pv;
   BETFX.pos = V.seats.map((s, i) => nowBets[i] && betAt[i] ? { x: betAt[i][0], y: betAt[i][1], color: SEAT_COLORS[i % 5], amt: nowBets[i] } : null);
@@ -2182,9 +2245,9 @@ const RAISE = { open: false, val: 0, sig: "" };
 function myItems() { const s = V && V.seats[ME]; return s && s.items ? s.items.slice() : []; }
 function handHTML(s, i, discOpts = []) {
   const it = s.items, hid = s.hidden;
-  const ops = it.filter(c => c >= 100).concat(it.filter(isMul)), nums = it.filter(c => c === -1 || isNum(c)), roots = it.filter(isSqrt);
-  const slot = t => `<span class="slot" data-t="${t}"${t < 100 ? dealStyle(`${V.handNo}:${i}:${t === hid ? "h" : t}`) : ""}>${cardHTML(t, { hid: t === hid && hid >= 0, seen: t === -1 ? null : `h${V.handNo}:${i}:${t}` })}${discOpts.includes(t) ? `<button class="dbtn" data-disc="${t}">${tr("c_disc")}</button>` : ""}</span>`;
-  return `<div class="hand"><div class="grp ops">${ops.map(slot).join("")}${(s.disc || []).map(t => `<span class="slot disc">${cardHTML(t)}</span>`).join("")}</div>`
+  const ops = [PLUS, MINUS, DIV].filter(c => it.includes(c) || (s.disc || []).includes(c)).concat(it.filter(isMul), (s.disc || []).filter(isMul)), nums = it.filter(c => c === -1 || isNum(c)), roots = it.filter(isSqrt);
+  const slot = t => `<span class="slot${discOpts.length && !discOpts.includes(t) ? " ndisc" : ""}" data-t="${t}"${t < 100 ? dealStyle(`${V.handNo}:${i}:${t === hid ? "h" : t}`) : ""}>${cardHTML(t, { hid: t === hid && hid >= 0, seen: t === -1 ? null : `h${V.handNo}:${i}:${t}` })}${discOpts.includes(t) ? `<button class="dbtn" data-disc="${t}">${tr("c_disc")}</button>` : ""}</span>`;
+  return `<div class="hand"><div class="grp ops">${ops.map(t => it.includes(t) ? slot(t) : `<span class="slot disc">${cardHTML(t)}</span>`).join("")}</div>`
     + `<div class="grp nums">${nums.map(slot).join("")}</div>${roots.length ? `<div class="grp roots">${roots.map(slot).join("")}</div>` : ""}</div>`;
 }
 function renderMine() {
@@ -2193,14 +2256,17 @@ function renderMine() {
   if (box.dataset.sk !== "1") { box._sig = null; box.innerHTML = `<div class="mhead"><h3 class="h3" id="mTitle"></h3><span class="stack" id="mStack"></span></div><div id="mHand"></div><div id="mCtl"></div>`; box.dataset.sk = "1"; }
   const me = V.seats[ME], ph = V.phase;
   $("#mTitle").textContent = tr("me_title");
-  $("#mStack").innerHTML = `<span class="chip" style="--cc:${SEAT_COLORS[ME % 5]};width:15px;height:15px;vertical-align:-2px"></span> ${fmt(me.chips)}`;
+  $("#mStack").innerHTML = `<span class="chip" style="--cc:${SEAT_COLORS[ME % 5]};width:15px;height:15px;vertical-align:-2px"></span> ${fmt(shownChips(ME))}`;
   const hand = $("#mHand"), ctl = $("#mCtl");
   box.style.setProperty("--hw", myCardW() + "px");
   const editing = ph === "equation" && me.live && !me.fold && !me.locked && !(EQ && EQ.hand === V.handNo && EQ.locked);
   // bài trên tay
   if (me.live && ph !== "done" && !editing) {
-    const opts = ph === "discard" ? V.discOpts : [];
-    setBlock(hand, `h:${V.handNo}:${JSON.stringify(me.items)}:${JSON.stringify(me.disc)}:${opts.join(",")}:${me.fold}:${LANG}`, () => handHTML(me, ME, opts));
+    let opts = ph === "discard" ? V.discOpts : [];
+    // nút Bỏ chỉ hiện khi chia bài xong hết; đang chia thì hẹn vẽ lại đúng lúc xong
+    if (opts.length && dealWait() > 0) { opts = []; clearTimeout(renderMine._dt); renderMine._dt = setTimeout(() => { if (V) renderMine(); }, dealWait() + 20); }
+    const fm = flipCap(hand, ".slot[data-t]", e => e.dataset.t);
+    if (setBlock(hand, `h:${V.handNo}:${JSON.stringify(me.items)}:${JSON.stringify(me.disc)}:${opts.join(",")}:${me.fold}:${LANG}`, () => handHTML(me, ME, opts))) flipRun(hand, ".slot[data-t]", e => e.dataset.t, fm);
     hand.style.opacity = me.fold ? ".9" : ""; hand.style.filter = me.fold ? "brightness(.58) saturate(.75)" : "";
     hand.hidden = false;
   } else { hand.hidden = true; hand._sig = null; }
@@ -2475,7 +2541,7 @@ function updateTimers() {
   if (el.textContent !== txt) el.textContent = txt;
   el.classList.toggle("low", low);
   const nn = $("#nextNote");
-  if (nn) nn.textContent = V && V.phase === "done" && dl ? tr("sd_next_in", Math.max(0, Math.ceil((dl - performance.now()) / 1000))) : (MODE && MODE.kind === "online" && !isHost() ? tr("sd_wait_host") : "");
+  if (nn) nn.textContent = V && V.phase === "done" && dl ? tr("sd_next_in", Math.max(0, Math.ceil((Math.max(dl, WINFX.hand === V.handNo ? WINFX.holdUntil : 0) - performance.now()) / 1000))) : (MODE && MODE.kind === "online" && !isHost() ? tr("sd_wait_host") : "");
 }
 setInterval(updateTimers, 250);
 function renderStatus() {

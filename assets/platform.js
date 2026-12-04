@@ -357,6 +357,14 @@
       tags: ["card", "online", "ai", "multi"], aliases: ["tien len","tien len mien nam","tienlen","tlmn","bai","danh bai","card","cards","chat heo","thoi heo","poker","game bai"],
     },
     {
+      id: "phom", status: "live", path: "games/phom/", thumb: "assets/thumbs/phom.svg",
+      name: { vi: "Phỏm", en: "Phom" },
+      meta: { vi: "Đấu máy · Online 2-4 người", en: "Vs AI · Online 2-4 players" },
+      tagline: { vi: "Gom phỏm, ăn bài, ù trước, ít điểm lẻ nhất thắng", en: "Build melds, eat cards, go out first, fewest loose points wins" },
+      srcShort: { vi: "Trò Phỏm (Tá lả) cổ điển", en: "Classic Phom" },
+      tags: ["card", "online", "ai", "multi"], aliases: ["phom","phỏm","ta la","tá lả","tala","u","ù","an bai","ăn bài","gui bai","bai","danh bai","card","cards","game bai","rummy","vietnamese rummy"],
+    },
+    {
       // dev: đang làm, dữ liệu câu hỏi chưa lên máy chủ: trang chủ trên mạng chưa hiện game này
       id: "road-to-olympia", status: "live", path: "games/road-to-olympia/", thumb: "assets/thumbs/road-to-olympia.jpg",
       srcShort: { vi: "Câu hỏi từ wiki Olympia trên Fandom", en: "Questions from the Olympia Fandom wiki" },

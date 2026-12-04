@@ -138,6 +138,8 @@ body.portrait .fchip b{font-size:12px}
 .av .bot svg{width:12px;height:12px;color:#fff}
 .sinfo{display:flex;flex-direction:column;line-height:1.15;min-width:0}
 .sinfo b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88px}
+@keyframes cbump{0%{transform:scale(1)}40%{transform:scale(1.45);color:#ffd24a}100%{transform:scale(1)}}
+.sinfo span.cbump{display:inline-block;transform-origin:left center;animation:cbump .6s ease-out}
 .sinfo span{font-size:12px;font-weight:800;color:#13824a;font-variant-numeric:tabular-nums}
 .mk{position:absolute;top:-7px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .mk.first{left:-5px;background:var(--gold);color:#1d2330;border:1.5px solid #1d2330}
@@ -179,10 +181,10 @@ body:not(.portrait) .seat.me .minis .hits{padding-left:6px;border-left:1.5px das
 .cd.v-1{--cv:#fff;--cb:linear-gradient(160deg,#2b2f38,#111318);border-color:#000;box-shadow:0 2px 0 #5a5f6b,0 4px 10px rgba(20,30,60,.2)}   /* lá −1: nền đen chữ trắng (chủ game chọn 29/11/2026) */
 .cd.v1{--cv:#2f6fd6} .cd.v2{--cv:#1f9d55} .cd.v3{--cv:#5c8c10} .cd.v4{--cv:#c27f00} .cd.v5{--cv:#e0682b} .cd.v6{--cv:#d9362b}
 .cd.v7{--cv:#8a4fd1;--cb:linear-gradient(160deg,#fff,#f4ecff);border-color:#cfb8f2}
-.cd.hid{background:repeating-linear-gradient(135deg,#fff 0 7px,#f2f5ff 7px 14px);border-color:#9aaee8}
+.cd.hid{background:repeating-linear-gradient(135deg,#fff 0 7px,#dae2f8 7px 14px);border-color:#9aaee8}
 .cd.v-1.hid{background:repeating-linear-gradient(135deg,#23272f 0 7px,#323846 7px 14px);border-color:#9aaee8}
 .cd.v-1 .eye{color:#a9bdf5}
-.cd .eye{position:absolute;top:calc(var(--w) * .08);left:50%;transform:translateX(-50%);width:calc(var(--w) * .26);height:calc(var(--w) * .26);color:#4a6fd8}
+.cd .eye{position:absolute;top:calc(var(--w) * .06);right:calc(var(--w) * .06);width:calc(var(--w) * .26);height:calc(var(--w) * .26);color:#4a6fd8}
 .cd.shown{box-shadow:0 0 0 2.5px var(--gold),0 2px 0 #c8cdd9,0 4px 10px rgba(20,30,60,.12)}
 .cd.back{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cdefs%3E%3Cpattern id='p' width='7' height='7' patternUnits='userSpaceOnUse'%3E%3Crect width='7' height='7' fill='%23cf2a2e'/%3E%3Cpath d='M3.5 0 7 3.5 3.5 7 0 3.5Z' fill='none' stroke='%23fff' stroke-width='.7'/%3E%3Ccircle cx='3.5' cy='3.5' r='1' fill='%23fff'/%3E%3Ccircle cx='0' cy='0' r='.8' fill='%23fff'/%3E%3Ccircle cx='7' cy='0' r='.8' fill='%23fff'/%3E%3Ccircle cx='0' cy='7' r='.8' fill='%23fff'/%3E%3Ccircle cx='7' cy='7' r='.8' fill='%23fff'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='8' y='8' width='84' height='124' rx='2.5' fill='%23cf2a2e'/%3E%3Crect x='11' y='11' width='78' height='118' fill='url(%23p)'/%3E%3Crect x='11' y='11' width='78' height='118' fill='none' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M50 40 80 70 50 100 20 70Z' fill='%23cf2a2e' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M50 46 74 70 50 94 26 70Z' fill='none' stroke='%23fff' stroke-width='.8'/%3E%3Cpath d='M50 49v-3M50 91v3M29 70h-3M71 70h3' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M50 70L50.00 57.50M50 70L52.87 63.07M50 70L58.84 61.16M50 70L56.93 67.13M50 70L62.50 70.00M50 70L56.93 72.87M50 70L58.84 78.84M50 70L52.87 76.93M50 70L50.00 82.50M50 70L47.13 76.93M50 70L41.16 78.84M50 70L43.07 72.87M50 70L37.50 70.00M50 70L43.07 67.13M50 70L41.16 61.16M50 70L47.13 63.07' stroke='%23fff' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='70' r='3.2' fill='%23cf2a2e' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E") center/100% 100% no-repeat;border-color:#cfd3dc;box-shadow:0 1px 0 #b9bec9,0 2px 6px rgba(20,30,60,.25)}   /* mặt sau: viền trắng, lưới màu, hình thoi ngôi sao giữa */
 .cd.back::before{display:none}
@@ -1291,7 +1293,7 @@ function scheduleBots() {
       hostUpdate();
     });
   }
-  if (H.phase === "done" && !T.over && MODE.kind === "bot" && HOST.watch) job(`${k}:watch`, 2500, nextHand);
+  if (H.phase === "done" && !T.over && MODE.kind === "bot" && HOST.watch) job(`${k}:watch`, 2500, nextHandHeld);
 }
 function setDeadline() {
   const H = T.H;
@@ -1311,6 +1313,7 @@ function setDeadline() {
 function hostTick() {
   if (!T || !HOST.deadline || performance.now() < HOST.deadline) return;
   const H = T.H;
+  if (H && H.phase === "done" && winHold() > 0) return;   // xèng đang bay về người thắng + 2 giây sau khi cộng chip
   HOST.deadline = 0;
   if (!H) return;
   if (H.phase === "done") return nextHand();
@@ -1822,6 +1825,16 @@ function seatTagNow(i, s) {
 // Xèng bay: nhớ tiền cược từng ghế ở lần vẽ trước, tăng lên (ante, theo, tố, cược thêm) thì cho vài đồng bay ra
 // pos[i]: chỗ phiếu cược đang hiện (px trong bàn) để khi gom vào pot thì xèng bay từ đó
 // wait[i] / potWait: {t: lúc xèng tới nơi, from: số đang hiện trước đó, fired: đã hiện số mới chưa}
+/* CUỐI VÁN: xèng từ pot bay về người thắng (hòa thì về từng người), tới nơi mới cộng số chip, giữ 2 giây rồi mới sang ván tiếp.
+   WINFX.land[i] = lúc xèng tới ghế i; trước lúc đó ghế hiện số chip cũ (chip - tiền thắng); holdUntil = lúc xong + 2 giây (chủ game yêu cầu 12/2026). */
+const WINFX = { hand: -1, start: 0, land: [], bumped: [], holdUntil: 0 };
+const WIN_DELAY = 500, WIN_HOLD = 2000;
+function nextHandHeld() { const w = winHold(); if (w > 0) setTimeout(nextHandHeld, w + 30); else nextHand(); }   // xem máy chơi: sang ván tiếp sau khi xèng về người thắng + 2 giây
+const winHold = () => V && V.phase === "done" && WINFX.hand === V.handNo ? Math.max(0, WINFX.holdUntil - performance.now()) : 0;
+function shownChips(i) {
+  const s = V.seats[i], w = V.phase === "done" && V.result && V.result.won && WINFX.hand === V.handNo && performance.now() < (WINFX.land[i] || 0) ? (V.result.won[i] || 0) : 0;
+  return s.chips - w;
+}
 const BETFX = { hand: -1, bets: [], wait: [], pos: [], potWait: null, potShown: 0, delay: [], lead: 0 };
 // phiếu cược hiện từ lúc nộp ante (lúc chọn lá lật) tới hết vòng cược; sang HIT/STAY hay lật bài thì gom vào pot
 const showBet = s => s.live && s.bet > 0 && (V.phase === "bet" || V.phase === "reveal");
@@ -1891,8 +1904,10 @@ function renderTable() {
       if (e) res = `<span class="sres${e.total > V.limit ? " over" : ""}">${e.total}${w ? " · +" + fmt(w) : ""}</span>`;
       else if (R.fold === i) res = `<span class="sres">+${fmt(w)}</span>`;
     }
-    const chips = s.out ? tr("t_out") : fmt(s.chips);
-    const box = `<div class="sbox">${avHTML(s.kind === "bot" || s.away, seatLv(s), s.av)}<span class="sinfo"><b${i === ME ? ' class="me"' : ""}>${i === ME ? labelOf(i) : escH(s.name)}</b><span>${chips}</span></span>${mk}${seatTag(i, s)}</div>`;
+    const chips = s.out ? tr("t_out") : fmt(shownChips(i));
+    const landed = V.phase === "done" && WINFX.hand === V.handNo && WINFX.land[i] && performance.now() >= WINFX.land[i] && !WINFX.bumped[i];
+    if (landed) WINFX.bumped[i] = true;
+    const box = `<div class="sbox">${avHTML(s.kind === "bot" || s.away, seatLv(s), s.av)}<span class="sinfo"><b${i === ME ? ' class="me"' : ""}>${i === ME ? labelOf(i) : escH(s.name)}</b><span${landed ? ' class="cbump"' : ""}>${chips}</span></span>${mk}${seatTag(i, s)}</div>`;
     html += `<div class="${cls.join(" ")}" data-s="${i}" style="left:${x}%;top:${y}%">${box}${minis || res ? `<div class="cards">${minis}${res}</div>` : ""}</div>`;
     if (showBet(s)) betList.push({ i, s, x, y, dir });
   });
@@ -1936,6 +1951,23 @@ function renderTable() {
     let land = 0;
     BETFX.pos.forEach((p, i) => { if (p && p.amt > 0 && !nowBets[i]) land = Math.max(land, flyPx(p.x, p.y, tx, ty, p.color, chipCount(p.amt, unit), 0, "pot")); });
     if (land) { BETFX.potWait = { t: now + land, from: BETFX.potShown, fired: false }; redrawAt(land); }
+  }
+  {
+    const won = V.phase === "done" && V.result && V.result.won;
+    if (won && WINFX.hand !== V.handNo && V.seats.some((x, i) => (won[i] || 0) > 0)) {
+      WINFX.hand = V.handNo; WINFX.land = []; WINFX.bumped = [];
+      const t0 = Math.max(now, BETFX.potWait ? BETFX.potWait.t : 0) + WIN_DELAY, pr = (BETFX.potShown ? potEl : $("#center")).getBoundingClientRect();
+      const sx = pr.left + pr.width / 2 - tr0.left, sy = pr.top + pr.height / 2 - tr0.top;
+      let first = true, end = t0;
+      V.seats.forEach((x, i) => {
+        const w = won[i] || 0; if (w <= 0) return;
+        const el = seatsEl.querySelector(`.seat[data-s="${i}"] .sinfo`); if (!el) { WINFX.land[i] = t0; return; }
+        const r = el.getBoundingClientRect(), ms = flyPx(sx, sy, r.left + r.width / 2 - tr0.left, r.top + r.height / 2 - tr0.top, "", chipCount(w, V.ante || 1), t0 - now, first ? "pot" : "");
+        first = false; WINFX.land[i] = now + ms; end = Math.max(end, now + ms); redrawAt(ms + 10);
+      });
+      WINFX.start = t0; WINFX.holdUntil = end + WIN_HOLD; redrawAt(t0 - now);
+      V.seats.forEach((x, i) => { if (WINFX.land[i]) { const sp = seatsEl.querySelector(`.seat[data-s="${i}"] .sinfo > span`); if (sp && !x.out) sp.textContent = fmt(shownChips(i)); } });   // ghế đã vẽ xong: trả về số chip cũ tới khi xèng tới
+    }
   }
   const pw = BETFX.potWait;
   let pv = potNow, bump = false;
@@ -2032,7 +2064,7 @@ function renderMine() {
   if (box.dataset.sk !== "1") { box._sig = null; box.innerHTML = `<div class="mhead"><h3 class="h3" id="mTitle"></h3><span class="sum" id="mSum"></span><span class="stack" id="mStack"></span></div><div id="mHand"></div><div id="mCtl"></div>`; box.dataset.sk = "1"; }
   const me = V.seats[ME], ph = V.phase;
   $("#mTitle").textContent = tr("me_title");
-  $("#mStack").innerHTML = `<span class="chip" style="--cc:${SEAT_COLORS[ME % 5]};width:15px;height:15px;vertical-align:-2px"></span> ${fmt(me.chips)}`;
+  $("#mStack").innerHTML = `<span class="chip" style="--cc:${SEAT_COLORS[ME % 5]};width:15px;height:15px;vertical-align:-2px"></span> ${fmt(shownChips(ME))}`;
   // tổng / giới hạn: chờ xúc xắc lăn xong mới hiện giới hạn
   const sum = $("#mSum");
   if (me.live && me.total != null && ph !== "idle" && !DIE.rolling) {
@@ -2164,7 +2196,7 @@ function updateTimers() {
   if (el.textContent !== txt) el.textContent = txt;
   el.classList.toggle("low", low);
   const nn = $("#nextNote");
-  if (nn) nn.textContent = V && V.phase === "done" && dl ? tr("sd_next_in", Math.max(0, Math.ceil((dl - performance.now()) / 1000))) : (MODE && MODE.kind === "online" && !isHost() ? tr("sd_wait_host") : "");
+  if (nn) nn.textContent = V && V.phase === "done" && dl ? tr("sd_next_in", Math.max(0, Math.ceil((Math.max(dl, WINFX.hand === V.handNo ? WINFX.holdUntil : 0) - performance.now()) / 1000))) : (MODE && MODE.kind === "online" && !isHost() ? tr("sd_wait_host") : "");
 }
 setInterval(updateTimers, 250);
 function renderStatus() {

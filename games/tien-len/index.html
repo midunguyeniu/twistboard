@@ -71,7 +71,10 @@ body.portrait .pc img{display:none}
 .sf .bg{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:calc(var(--cw)*.72);line-height:1}
 .sf .art{position:absolute;left:24.7%;right:24.7%;bottom:7%;height:66%;background-size:147% 122%;background-position:46.9% 55.6%;background-repeat:no-repeat}   /* J/Q/K điện thoại: khung hình người cắt từ bộ bài mới (cards/<id>.webp) */
 .pc.mine{cursor:pointer}
-.pc.dim{filter:brightness(.7);transition:transform .24s ease-out,opacity .2s,filter .25s}   /* mình đã bỏ vòng: bài trên tay tối nhẹ */
+.pc.wdim{filter:brightness(.8)}   /* thắng trắng: lá không thuộc bộ thắng còn 80% độ sáng */
+.pc.dim{filter:brightness(.5)}   /* mình đã bỏ vòng: bài trên tay còn 50% độ sáng */
+.pc.idle{filter:brightness(.85)}   /* chưa tới lượt mình (chưa bỏ vòng): còn 85% */
+.pc.dim,.pc.idle{transition:transform .24s ease-out,opacity .2s,filter .25s}
 .pc.sel{box-shadow:0 0 0 3px #ffb02e,0 6px 14px rgba(0,0,0,.45)}
 .pc.hint{animation:hintp .8s ease-in-out infinite}
 @keyframes hintp{50%{filter:brightness(1.2)}}
@@ -349,18 +352,18 @@ const I18N = {
     n_err_timeout: "Chủ phòng không phản hồi.", n_err_kicked: "Chủ phòng đã mời bạn ra khỏi phòng.", n_err_hostleft: "Chủ phòng đã rời đi. Ván dừng tại đây.",
     n_err_lost: "Mất kết nối với chủ phòng. Bấm Vào lại để lấy lại ghế.", n_err_code: "Nhập mã phòng 5 ký tự.",
     p_idle: "Bấm Ván mới để bắt đầu.", p_lobby: "Đang ở phòng chờ.",
-    p_lead_first: "Ván đầu: bạn đi trước, phải đánh bộ có {0}.", p_lead_me: "Đến lượt bạn. Bạn dẫn vòng, đánh bộ bài bất kỳ.",
-    p_turn_me: "Đến lượt bạn. Chọn bài rồi bấm Chơi hoặc Bỏ lượt.", p_lead_other: "{0} dẫn vòng.", p_turn_other: "Chờ {0}...",
+    p_lead_first: "Ván đầu: bạn đi trước, phải đánh bộ có {0}.", p_lead_me: "Đến lượt bạn!!!",
+    p_turn_me: "Đến lượt bạn!!!", p_lead_other: "{0} dẫn vòng.", p_turn_other: "Chờ {0}...",
     p_first_other: "Ván đầu: {0} đi trước với {1}.", p_secs: " ({0}s)",
     p_bad: "Bộ bài này chưa hợp lệ hoặc chưa đè được bài trên bàn.",
-    t_empty: "Bàn trống", t_by: "{0} · {1}",
+    t_empty: "Bàn trống", t_by: "{0}: {1}",
     tg_pass: "Bỏ vòng", tg_out: "Hết bài", tg_last: "Bét", tg_1: "Nhất", tg_2: "Nhì", tg_3: "Ba", tg_4: "Bét",
     ty_s: "lá đơn {0}", ty_p: "đôi {0}", ty_t: "sám {0}", ty_q: "tứ quý {0}", ty_st: "sảnh {0}", ty_dt: "{0} đôi thông {1}",
     l_play: "{0} đánh {1}", l_pass: "{0} bỏ lượt", l_chop: "{0} chặt {1} của {2} (+{3})", l_round: "Hết vòng, {0} dẫn", l_out: "{0} hết bài, về hạng {1}",
     l_away: "{0} mất kết nối, AI Bot chơi thay", l_back: "{0} đã quay lại", l_game: "Ván {0}", l_white: "{0} thắng trắng vì có {1}",
     w_q3: "tứ quý 3", w_q2: "tứ quý heo", w_dragon: "sảnh rồng", w_pairs6: "6 đôi",
-    wr_q3: "tứ quý 3 (4 con 3)", wr_q2: "tứ quý heo (4 con 2)", wr_dragon: "sảnh rồng (đủ 12 lá liền từ 3 đến A)", wr_pairs6: "6 đôi",
-    o_white_why: "Vì có {0}.", p_dealing: "Đang chia bài…", t_white: "{0} · thắng trắng vì có {1}",
+    wr_q3: "tứ quý 3", wr_q2: "tứ quý heo", wr_dragon: "sảnh rồng (đủ 12 lá liền từ 3 đến A)", wr_pairs6: "6 đôi",
+    o_white_why: "Vì có {0}.", p_dealing: "Đang chia bài…", t_white: "{0}: thắng trắng vì có {1}",
     o_win: "Bạn về nhất!", o_lose: "{0} về nhất", o_white_me: "Bạn thắng trắng!", o_white: "{0} thắng trắng", o_sub: "Ván {0}. Điểm ván này và điểm cộng dồn:",
     o_view: "Xem bàn", o_again: "Ván tiếp", o_wait: "Chờ chủ phòng mở ván tiếp.", o_auto: "Tự sang ván tiếp sau {0}s.", o_new_scores: "Ván mới tính điểm lại từ đầu.",
     w_rank: "hạng", w_chop: "chặt heo", w_rot: "thối heo", w_white: "thắng trắng",
@@ -415,18 +418,18 @@ const I18N = {
     n_err_timeout: "The host isn't responding.", n_err_kicked: "The host removed you from the room.", n_err_hostleft: "The host left. The game has ended.",
     n_err_lost: "Lost connection to the host. Press Rejoin to take your seat back.", n_err_code: "Enter the 5-character room code.",
     p_idle: "Press New game to start.", p_lobby: "In the lobby.",
-    p_lead_first: "First game: you go first and must play a set with {0}.", p_lead_me: "Your turn. You lead, play any set.",
-    p_turn_me: "Your turn. Pick cards, then press Play or Pass.", p_lead_other: "{0} leads.", p_turn_other: "Waiting for {0}...",
+    p_lead_first: "First game: you go first and must play a set with {0}.", p_lead_me: "Your turn!!!",
+    p_turn_me: "Your turn!!!", p_lead_other: "{0} leads.", p_turn_other: "Waiting for {0}...",
     p_first_other: "First game: {0} goes first with {1}.", p_secs: " ({0}s)",
     p_bad: "That set isn't valid, or it can't beat the cards on the table.",
-    t_empty: "Empty table", t_by: "{0} · {1}",
+    t_empty: "Empty table", t_by: "{0}: {1}",
     tg_pass: "Passed", tg_out: "Out", tg_last: "Last", tg_1: "1st", tg_2: "2nd", tg_3: "3rd", tg_4: "Last",
     ty_s: "single {0}", ty_p: "pair of {0}", ty_t: "triple {0}", ty_q: "four of a kind {0}", ty_st: "run {0}", ty_dt: "{0} pairs run {1}",
     l_play: "{0} played {1}", l_pass: "{0} passed", l_chop: "{0} chopped {1} from {2} (+{3})", l_round: "Round over, {0} leads", l_out: "{0} is out, rank {1}",
     l_away: "{0} disconnected, an AI Bot took over", l_back: "{0} came back", l_game: "Game {0}", l_white: "{0} won outright with {1}",
     w_q3: "four 3s", w_q2: "four 2s", w_dragon: "dragon run", w_pairs6: "6 pairs",
-    wr_q3: "four 3s (four of a kind)", wr_q2: "four 2s (four of a kind)", wr_dragon: "a dragon run (all 12 ranks from 3 to A)", wr_pairs6: "6 pairs",
-    o_white_why: "Reason: {0}.", p_dealing: "Dealing…", t_white: "{0} · outright win with {1}",
+    wr_q3: "four 3s", wr_q2: "four 2s", wr_dragon: "a dragon run (all 12 ranks from 3 to A)", wr_pairs6: "6 pairs",
+    o_white_why: "Reason: {0}.", p_dealing: "Dealing…", t_white: "{0}: outright win with {1}",
     o_win: "You finished first!", o_lose: "{0} finished first", o_white_me: "You win outright!", o_white: "{0} wins outright", o_sub: "Game {0}. Points this game and running total:",
     o_view: "View table", o_again: "Next game", o_wait: "Waiting for the host to start the next game.", o_auto: "Next game starts in {0}s.", o_new_scores: "A new game restarts the scores.",
     w_rank: "rank", w_chop: "chops", w_rot: "stuck 2s", w_white: "outright win",
@@ -927,7 +930,7 @@ function layout() {
   const H = Math.max(PORTRAIT ? 420 : 400, vh - bt - 14);
   board.style.setProperty("--bh", H + "px");
   // ghế trên + bài giữa bàn + dòng nhắc + tay bài + hàng nút phải xếp vừa chiều cao: ch <= (H - 246) / 1.86
-  const cw = Math.round(Math.max(36, Math.min(PORTRAIT ? W / 6.4 : 104, ((H - (PORTRAIT ? 252 : 266)) / (PORTRAIT ? 1.75 : 1.86)) / 1.4208, (W - 40) / (PORTRAIT ? 6 : 8)))), ch = Math.round(cw * 1.4208);
+  const cw = Math.round(Math.max(36, Math.min(PORTRAIT ? W / 6.4 : 104, ((H - (PORTRAIT ? 252 : 266)) / (PORTRAIT ? 1.75 : 1.86)) / 1.4208, (W - 40) / (PORTRAIT ? 6 : 8))) * (PORTRAIT ? 1 : .9)), ch = Math.round(cw * 1.4208);
   const st = document.documentElement.style; st.setProperty("--cw", cw + "px"); st.setProperty("--ch", ch + "px");
   const n = V ? V.n : 4;
   L = { W, H, cw, ch, n, ctlH: PORTRAIT ? 98 : 110 };
@@ -936,7 +939,7 @@ function layout() {
   L.handY = H - L.ctlH - ch - (PORTRAIT ? 4 : 10);
   L.topY = PORTRAIT ? 6 : 10;
   L.chc = ch * (PORTRAIT ? .8 : .86);
-  L.promptY = L.handY - (PORTRAIT ? 40 : 34);
+  L.promptY = L.handY - (PORTRAIT ? 40 : 54);   // máy tính: chừa thêm chỗ cho lá được chọn nhô lên 22px (iPad ngang bị đè chữ)
   // bài đánh ra nằm giữa bàn: giữa khoảng từ dưới ghế trên tới dòng nhắc (chừa 22px cho dòng "đánh bởi" phía trên bài)
   const tTop = L.topY + 84 + 18, tBot = L.promptY - 4;
   L.centerY = Math.round(Math.max(tTop + L.chc / 2, (tTop + 22 + tBot) / 2));
@@ -1013,6 +1016,14 @@ function placeCard(id, x, y, rot, z, extra) {
   el.classList.remove("off");
   return el;
 }
+// các lá làm nên tay thắng trắng: tứ quý (4 lá), sảnh rồng (mỗi hạng 3..A một lá), 6 đôi (12 lá)
+function whiteKeep(w) {
+  const cards = w.cards, keep = new Set();
+  if (w.kind === "q3" || w.kind === "q2") { const r = w.kind === "q3" ? 0 : 12; cards.forEach(c => { if (TL.rk(c) === r) keep.add(c); }); }
+  else if (w.kind === "dragon") { const seen = new Set(); cards.slice().sort((a, b) => a - b).forEach(c => { const r = TL.rk(c); if (r < 12 && !seen.has(r)) { seen.add(r); keep.add(c); } }); }
+  else { const by = {}; cards.slice().sort((a, b) => a - b).forEach(c => (by[TL.rk(c)] = by[TL.rk(c)] || []).push(c)); let pairs = 0; for (const r in by) for (let i = 0; i + 1 < by[r].length && pairs < 6; i += 2) { keep.add(by[r][i]); keep.add(by[r][i + 1]); pairs++; } }
+  return keep;
+}
 let handHold = 0, handTimer = 0;
 function renderCards() {
   if (!V || !L) return;
@@ -1020,6 +1031,8 @@ function renderCards() {
   // 1) bài trên bàn
   const wh = V.over && V.result && V.result.white && !dealing && !whiteWait ? V.result.white : null;   // thắng trắng: hạ cả 13 lá xuống bàn
   const tb = V.table || (wh && wh.cards ? { cards: wh.cards, by: wh.seat } : null);
+  PC.forEach(e => e.classList.remove("wdim"));
+  const wkeep = !V.table && wh ? whiteKeep(wh) : null;   // lá tạo nên tay thắng trắng, còn lại tối đi
   const tkey = tb ? tb.cards.join(",") + "@" + tb.by + "#" + V.game : "";
   if (tb) {
     const n = tb.cards.length, cw = L.cw * (PORTRAIT ? .8 : .86), ch = L.ch * (PORTRAIT ? .8 : .86);
@@ -1034,14 +1047,15 @@ function renderCards() {
         const slot = seatSlot(relOf(tb.by), V.n), xy = slotXY(slot);
         el.classList.add("noanim"); placeCard(id, xy.x - cw / 2, xy.y, 0, 20 + i); void el.offsetWidth; el.classList.remove("noanim");
       }
-      placeCard(id, x0 + i * step, y, (i - (n - 1) / 2) * 1.2, (tb.by === ME ? 60 : 20) + i).classList.remove("sel", "mine", "dim");
+      el.classList.toggle("wdim", !!wkeep && !wkeep.has(id));
+      placeCard(id, x0 + i * step, y, (V.table ? (i - (n - 1) / 2) * 1.2 : 0), (tb.by === ME ? 60 : 20) + i).classList.remove("sel", "mine", "dim", "idle");
     });
     if (fresh) lastTableKey = tkey;
   } else lastTableKey = "";
   // 2) bài của mình (đang bay ra thì chờ bay xong mới thu gọn)
   const wait = handHold - Date.now();
   if (wait > 0) {
-    hold: { PC.forEach((el, id) => { if (!used.has(id) && !V.mine.includes(id)) { el.classList.add("off"); el.classList.remove("sel", "mine", "dim"); } });
+    hold: { PC.forEach((el, id) => { if (!used.has(id) && !V.mine.includes(id)) { el.classList.add("off"); el.classList.remove("sel", "mine", "dim", "idle"); } });
       V.mine.forEach(id => used.add(id)); clearTimeout(handTimer); handTimer = setTimeout(renderCards, wait + 10); return; }
   }
   const hand = (dealing ? dealPerm.filter(id => V.mine.includes(id)) : handOrder()).filter(id => !used.has(id)), nn = hand.length;
@@ -1061,10 +1075,11 @@ function renderCards() {
     }
     placeCard(id, x0 + i * step, y, d * arc, 30 + i);
     el.classList.toggle("sel", sel); el.classList.add("mine"); el.classList.toggle("dim", !!V.passed[ME] && !isDone(ME) && !V.over);
+    el.classList.toggle("idle", !V.over && !dealing && !whiteWait && !isDone(ME) && !V.passed[ME] && V.turn !== ME);
   });
   dealHand = false;
   // 3) ván kết thúc: lộ bài còn lại của người khác ở chỗ ghế (chỉ hiện số lá, không lật): bỏ qua
-  PC.forEach((el, id) => { if (!used.has(id)) { el.classList.add("off"); el.classList.remove("sel", "mine", "dim"); } });
+  PC.forEach((el, id) => { if (!used.has(id)) { el.classList.add("off"); el.classList.remove("sel", "mine", "dim", "idle"); } });
 }
 function renderControls() {
   const myTurn = !!V && !V.over && V.turn === ME && !PENDING && !dealing && !whiteWait;
@@ -1087,14 +1102,14 @@ function layoutBits() {
 function renderPrompt() {
   let main = "";
   if (!V) main = NET.role ? tr("p_lobby") : tr("p_idle");
-  else if (dealing || whiteWait) main = tr("p_dealing");   // chia + xếp bài xong mới báo ai đi trước
+  else if (dealing || whiteWait) main = "";   // chia + xếp bài xong mới báo ai đi trước
   else if (V.over) main = V.result && V.result.white ? tr(V.result.white.seat === ME ? "o_white_me" : "o_white", escH(nameOf(V.result.white.seat))).replace(/[!.]$/, "") + ". " + tr("o_white_why", tr("wr_" + V.result.white.kind)) : tr(V.result.order[0] === ME ? "o_win" : "o_lose", escH(nameOf(V.result.order[0])));
   else if (V.turn === ME) {
     if (V.must != null && !V.table) main = tr("p_lead_first", cardTxt(V.must));
     else main = V.table ? tr("p_turn_me") : tr("p_lead_me");
     if (!V.table && V.must == null) main = tr("p_lead_me");
   } else main = V.must != null && !V.table ? tr("p_first_other", escH(nameOf(V.turn)), cardTxt(V.must)) : V.table ? tr("p_turn_other", escH(nameOf(V.turn))) : tr("p_lead_other", escH(nameOf(V.turn)));
-  if (V && !V.over && V.left) main += tr("p_secs", Math.ceil(V.left / 1000));
+  if (V && !V.over && V.left && main) main += tr("p_secs", Math.ceil(V.left / 1000));
   const p = $("#prompt"); if (p._h !== main) { p._h = main; p.innerHTML = main; }
   const tt = $("#tableTag");
   const t = dealing || whiteWait ? "" : V && V.over && V.result && V.result.white ? tr("t_white", escH(nameOf(V.result.white.seat)), tr("wr_" + V.result.white.kind)) : V && V.table ? tr("t_by", escH(nameOf(V.table.by)), comboTxt(TL.classify(V.table.cards))) : "";
@@ -1135,16 +1150,21 @@ function sounds() {
   if (V.over && !SND.over) { SND.over = true; }
   SND.tbl = tk; SND.turn = V.turn;
 }
-let TICKER = 0, dealtGame = "", dealSeats = false, dealHand = false, dealTimer = 0, whiteTimer = 0, whiteWait = false;
+let mustKey = "", TICKER = 0, dealtGame = "", dealSeats = false, dealHand = false, dealTimer = 0, whiteTimer = 0, whiteWait = false, whiteAt = 0;
 function render() {
   PORTRAIT = innerWidth < 760;
   document.body.classList.toggle("portrait", PORTRAIT);
   layout();
   const dkey = V && !V.table && V.counts.every(c => c === 13) ? V.game + ":" + V.mine.slice().sort((a, b) => a - b).join(",") : "";   // bộ bài mới chia (kể cả bấm Ván mới giữa chừng, số ván vẫn là 1)
   if (dkey && dkey !== dealtGame) { dealtGame = dkey; {
-    whiteWait = true; dealSound(V.n); dealSeats = dealHand = dealing = true; dealPerm = shuffle(V.mine.slice(), Math.random); clearTimeout(dealTimer); clearTimeout(whiteTimer);   // bài đến tay theo thứ tự lộn xộn, chia xong mới xếp lại từ nhỏ tới lớn
+    whiteWait = true; whiteAt = performance.now() + dealDelay(0, 12) + (V.n - 1) * DEAL_STEP + DEAL_FLY + 450 + 1000; dealSound(V.n); dealSeats = dealHand = dealing = true; dealPerm = shuffle(V.mine.slice(), Math.random); clearTimeout(dealTimer); clearTimeout(whiteTimer);   // bài đến tay theo thứ tự lộn xộn, chia xong mới xếp lại từ nhỏ tới lớn
     dealTimer = setTimeout(() => { dealing = false; PC.forEach(e => { e.style.transitionDelay = ""; e.style.transitionDuration = ""; e.style.transition = ""; e.style.visibility = ""; e.classList.remove("dback"); }); if (V) render(); clearTimeout(whiteTimer); whiteTimer = setTimeout(() => { whiteWait = false; if (V) render(); }, 1000); }, dealDelay(0, 12) + (V.n - 1) * DEAL_STEP + DEAL_FLY + 450);
   } }
+  // ván đầu mình đi trước: chọn sẵn lá bắt buộc (3♠) ngay khi dòng nhắc hiện (chỉ một lần mỗi ván, bỏ chọn được)
+  if (V && !V.over && !V.table && V.must != null && V.turn === ME && !dealing && !whiteWait && V.mine.includes(V.must)) {
+    const mk = V.game + ":" + V.must + ":" + V.mine.slice().sort((x, y) => x - y).join(",");
+    if (mk !== mustKey) { mustKey = mk; SEL.add(V.must); }
+  }
   // bỏ chọn lá không còn trên tay
   if (V) for (const id of [...SEL]) if (!V.mine.includes(id) || V.turn !== ME) SEL.delete(id);
   sounds();
@@ -1156,9 +1176,9 @@ function render() {
 let overKey = "", autoT = 0, autoGame = -1;
 const AUTO_MS = 5000;
 /* online: hết ván 5 giây (tính từ lúc bảng kết quả hiện) thì tự sang ván tiếp; chủ phòng có thể bấm Ván tiếp để qua ngay */
-function autoNext(game) {
+function autoNext(game, delay = 1300) {
   if (autoGame === game) return; autoGame = game; clearInterval(autoT);
-  const t0 = performance.now() + 1300, host = isHost(), sub = $("#overSub");
+  const t0 = performance.now() + delay, host = isHost(), sub = $("#overSub");
   const base = sub.textContent;
   autoT = setInterval(() => {
     if (!V || !V.over || V.game !== game) { clearInterval(autoT); return; }
@@ -1177,7 +1197,9 @@ function renderOver(force) {
   $("#overTitle").textContent = R.white ? tr(R.white.seat === ME ? "o_white_me" : "o_white", nameOf(R.white.seat)) : tr(win ? "o_win" : "o_lose", nameOf(R.order[0]));
   const guest = MODE && MODE.kind === "online" && !isHost();
   $("#overSub").textContent = (R.white ? tr("o_white_why", tr("wr_" + R.white.kind)) + " " : "") + tr("o_sub", V.game) + (guest ? " " + tr("o_wait") : "");
-  if (MODE && MODE.kind === "online") autoNext(V.game);
+  // thắng trắng: chờ chia + xếp xong, rồi giữ tay bài hạ xuống 5 giây mới hiện bảng kết quả
+  const dl = R.white ? Math.max(0, whiteAt - performance.now()) + 5000 : 1300;
+  if (MODE && MODE.kind === "online") autoNext(V.game, dl);
   $("#overList").innerHTML = R.order.map((s, i) => {
     const w = R.why, parts = [];
     if (w.white[s]) parts.push(`${tr("w_white")} ${scoreTxt(w.white[s])}`);
@@ -1186,7 +1208,7 @@ function renderOver(force) {
   }).join("");
   $("#overNew").hidden = guest;
   const show = () => { if (V && V.over) $("#mOver").hidden = false; };
-  if (first) { const dl = R.white ? (dealing ? dealMs(V.n) : 0) + 4500 : 1300; setTimeout(show, dl); sfx(win ? "win" : "lose", dl - 400); } else show();
+  if (first) { setTimeout(show, dl); sfx(win ? "win" : "lose", dl - 400); } else show();
 }
 
 /* ============================================================
