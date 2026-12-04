@@ -169,15 +169,20 @@ html[data-theme="dark"] :is(#segLevel,#segBotLv) button.on[data-v="easy"]{backgr
 #addBot:disabled,#segBotLv button:disabled{opacity:.45;cursor:not-allowed}
 #netMsg,#lobbyMsg{color:var(--muted);margin:12px 0 0;text-align:center}
 .over-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.over-list li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--field);font-weight:800}
+.over-list li{display:flex;align-items:center;gap:10px;font-weight:800}
+.over-list li .box{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--field)}
+.over-list li .dlt{flex:none;min-width:46px;text-align:center;padding:5px 4px;font-family:var(--tb-font-brand);font-size:17px}
+.over-list li .dlt.neg{color:var(--bad)}
+.over-list li .dlt.pos{color:var(--ok)}
+.over-list li b.tot{min-width:34px;text-align:right}
 .over-list li .plc{font-family:var(--tb-font-brand);font-size:20px;width:26px;color:var(--gold-ink)}
 .over-list li .av{--av:28px}
 .over-list li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .over-list li .nm small{display:block;font-weight:700;color:var(--muted);font-size:11.5px}
 .over-list li b{font-family:var(--tb-font-brand);font-size:19px}
 .over-list li b.neg{color:var(--bad)}.over-list li b.pos{color:var(--ok)}
-.over-list li.me{background:#fffbea;border:1.5px solid var(--gold)}
-html[data-theme="dark"] .over-list li.me{background:var(--tb-tint)}
+.over-list li.me .box{background:#fffbea;border:1.5px solid var(--gold)}
+html[data-theme="dark"] .over-list li.me .box{background:var(--tb-tint)}
 .cmb{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
 .cmb b{font-weight:800}
 
@@ -1187,6 +1192,19 @@ function autoNext(game, delay = 1300) {
     if (left <= 0) { clearInterval(autoT); if (host && T && T.over) nextGameHost(); }
   }, 250);
 }
+/* điểm cộng dồn trong khung: hiện điểm cũ 0,6 giây rồi chạy dần tới điểm mới (tính từ lúc bảng hiện); điểm +/- của ván nằm ngoài khung */
+let totAnim = 0;
+function animateTotals(delay) {
+  clearInterval(totAnim);
+  const els = $$("#overList .tot"); if (!els.length) return;
+  const t0 = performance.now() + delay + 600, DUR = 800;
+  const tick = now => {
+    const k = Math.max(0, Math.min(1, (now - t0) / DUR)), e = 1 - Math.pow(1 - k, 3);
+    els.forEach(el => { const a = +el.dataset.from, b = +el.dataset.to; const v = Math.round(a + (b - a) * e); el.textContent = v; el.classList.toggle("neg", v < 0); });
+    if (k >= 1) clearInterval(totAnim);
+  };
+  totAnim = setInterval(() => tick(performance.now()), 30);
+}
 function renderOver(force) {
   if (V && !V.over) { if (!$("#mOver").hidden) $("#mOver").hidden = true; overKey = ""; autoGame = -1; clearInterval(autoT); return; }   // sang ván mới: đóng bảng kết quả
   if (!V || !V.over || !V.result) return;
@@ -1204,8 +1222,10 @@ function renderOver(force) {
     const w = R.why, parts = [];
     if (w.white[s]) parts.push(`${tr("w_white")} ${scoreTxt(w.white[s])}`);
     else { parts.push(`${tr("w_rank")} ${scoreTxt(w.rank[s])}`); if (w.chop[s]) parts.push(`${tr("w_chop")} ${scoreTxt(w.chop[s])}`); if (w.rot[s]) parts.push(`${tr("w_rot")} ${scoreTxt(w.rot[s])}`); }
-    return `<li class="${s === ME ? "me" : ""}"><span class="plc">${i + 1}</span>${seatAv(s)}<span class="nm">${labelOf(s)}<small>${parts.join(" · ")}</small></span><b class="${R.delta[s] < 0 ? "neg" : R.delta[s] > 0 ? "pos" : ""}">${scoreTxt(R.delta[s])}</b><b>${V.scores[s]}</b></li>`;
+    const to = V.scores[s], from = to - R.delta[s];
+    return `<li class="${s === ME ? "me" : ""}"><div class="box"><span class="plc">${i + 1}</span>${seatAv(s)}<span class="nm">${labelOf(s)}<small>${parts.join(" · ")}</small></span><b class="tot ${(first ? from : to) < 0 ? "neg" : ""}" data-from="${from}" data-to="${to}">${first ? from : to}</b></div><span class="dlt ${R.delta[s] < 0 ? "neg" : R.delta[s] > 0 ? "pos" : ""}">${scoreTxt(R.delta[s])}</span></li>`;
   }).join("");
+  if (first) animateTotals(dl);
   $("#overNew").hidden = guest;
   const show = () => { if (V && V.over) $("#mOver").hidden = false; };
   if (first) { setTimeout(show, dl); sfx(win ? "win" : "lose", dl - 400); } else show();

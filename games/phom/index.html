@@ -73,9 +73,7 @@ body.portrait .pc img{display:none}
 .pc.idle{filter:brightness(.85)}
 .pc.idle{transition:transform .3s ease-out,opacity .2s,filter .25s}
 .pc.sel{box-shadow:0 0 0 3px #ffb02e,0 6px 14px rgba(0,0,0,.45)}
-.pc.inm::before{content:"";position:absolute;left:10%;right:10%;bottom:-6px;height:4px;border-radius:3px;background:#46e08a;box-shadow:0 0 5px rgba(70,224,138,.7)}   /* lá đã nằm trong phỏm */
 .pc.rest{filter:brightness(.7)}
-.pc.gui{box-shadow:0 0 0 2px #ffb02e,0 1px 3px rgba(0,0,0,.4)}
 .pc.eatable{cursor:pointer;box-shadow:0 0 0 3px #46e08a,0 0 16px 3px rgba(70,224,138,.8);animation:eatp 1s ease-in-out infinite}
 @keyframes eatp{50%{filter:brightness(1.18)}}
 
@@ -87,6 +85,7 @@ body.portrait .pc img{display:none}
 .seat .tag{font-size:11.5px;font-weight:900;padding:1px 9px;border-radius:999px;background:rgba(0,0,0,.4)}
 .seat .tag.done{background:#2e8b4a}
 .ofan{display:flex;position:relative;align-items:center;min-height:var(--sh)}
+.ofan.noback{min-height:0}   /* cuối ván: bài đã lật ngửa, không chừa chỗ trống dưới tên */
 .ob{flex:none;width:var(--sw);height:var(--sh);border-radius:5px;background:#fff url(../tien-len/back.webp) center/100% 100% no-repeat;border:3px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.4);position:relative}
 @keyframes dealob{from{opacity:0}to{opacity:1}}
 .ofan.dealin .ob{animation:dealob .01s linear both;animation-delay:calc(var(--dl)*1ms)}
@@ -111,19 +110,27 @@ body.portrait .pc img{display:none}
 .deck i:nth-child(2){transform:translate(-2px,2px)}
 .deck .cnt{right:-8px;bottom:-8px;z-index:2}
 .deck.can{cursor:pointer}
-.deck.can i:nth-child(3){box-shadow:0 0 0 3px #46e08a,0 0 16px 3px rgba(70,224,138,.8);animation:eatp 1s ease-in-out infinite}
+.deck.can::before{content:"";position:absolute;inset:-16px;border:3px solid var(--tb-orange,#ff9418);border-radius:5px;background:rgba(255,148,24,.14);box-shadow:0 0 12px rgba(255,148,24,.5);animation:deckp 1s ease-in-out infinite;pointer-events:none}   /* khung xanh to bao quanh chồng bài khi tới lượt bốc */
+@keyframes deckp{50%{opacity:.55}}
 .deck.empty i{opacity:.25}
 
-/* làn bài của từng người: lá đã đánh (4 ô) + phỏm đã hạ */
-.lane{position:absolute;border-radius:12px;background:rgba(0,0,0,.2);border:2px solid transparent;z-index:1;transition:border-color .2s,background .2s}
-.lane.turn{border-color:#ffb02e;background:rgba(255,176,46,.10)}
-.lane .lav{position:absolute;left:5px;top:50%;transform:translateY(-50%);--av:26px}
-.lane .lpts{position:absolute;left:3px;bottom:-1px;min-width:18px;height:16px;border-radius:999px;background:#ff8c00;color:#fff;font-weight:900;font-size:11px;display:grid;place-items:center;padding:0 4px;box-shadow:0 1px 3px rgba(0,0,0,.4);z-index:3}
-.lane .lpts.zero{background:#2e9c57}
-.lane .lpts.mom{background:#d33c32}
-.lslot{position:absolute;border:1.5px dashed rgba(255,255,255,.28);border-radius:5px}
-.lanetag{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;background:rgba(0,0,0,.4);white-space:nowrap}
+/* điểm phỏm cuối ván; ghế ở 4 phía: dưới (mình), phải, trên, trái */
+.lpts{min-width:20px;height:18px;border-radius:999px;background:#ff8c00;color:#fff;font-weight:900;font-size:11.5px;display:inline-grid;place-items:center;padding:0 6px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.lpts.zero{background:#2e9c57}
+.lpts.mom{background:#d33c32}
+.seat.sp-l{align-items:flex-start}
+.seat.sp-r{align-items:flex-end}
+.seat .row,#meBox .row{display:flex;align-items:center;gap:6px}
+.pc.cflip{animation:dflipc .25s ease-in-out var(--cd,0ms)}
+.pc.cback{box-shadow:none!important}   /* 50 lá chồng lên nhau mà lá nào cũng có bóng thì mép chồng bài đen đậm */
+.pc.cback::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff url(../tien-len/back.webp) center/100% 100%;border:calc(var(--cw)*.075) solid #fff;box-sizing:border-box;opacity:0;animation:cbackin .01s linear forwards;animation-delay:calc(var(--cd,0ms) + 125ms)}
+@keyframes cbackin{to{opacity:1}}
+.pc.drawfly::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff url(../tien-len/back.webp) center/100% 100%;border:calc(var(--cw)*.075) solid #fff;box-sizing:border-box;animation:dbackout .01s linear forwards;animation-delay:420ms}
+.pc.old{filter:brightness(.5)}
+.pc.lm{box-shadow:0 0 0 2px #9fe3b4,0 1px 3px rgba(0,0,0,.4)}
 
+#sideNext{width:100%;margin-top:2px}
+@media (max-width:1040px){#sideNext{grid-column:1 / -1}}
 #prompt{position:absolute;left:12px;right:12px;text-align:center;font-weight:800;font-size:15px;line-height:1.3;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
 #tlctl{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px}
 .cb{border:0;border-radius:999px;padding:11px 26px;font-weight:900;font-size:16px;color:#fff;cursor:pointer;min-width:118px;font-family:var(--tb-font-brand)}
@@ -185,15 +192,20 @@ html[data-theme="dark"] :is(#segLevel,#segBotLv) button.on[data-v="easy"]{backgr
 #addBot:disabled,#segBotLv button:disabled{opacity:.45;cursor:not-allowed}
 #netMsg,#lobbyMsg{color:var(--muted);margin:12px 0 0;text-align:center}
 .over-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.over-list li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--field);font-weight:800}
+.over-list li{display:flex;align-items:center;gap:10px;font-weight:800}
+.over-list li .box{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--field)}
+.over-list li .dlt{flex:none;min-width:46px;text-align:center;padding:5px 4px;font-family:var(--tb-font-brand);font-size:17px}
+.over-list li .dlt.neg{color:var(--bad)}
+.over-list li .dlt.pos{color:var(--ok)}
+.over-list li b.tot{min-width:34px;text-align:right}
 .over-list li .plc{font-family:var(--tb-font-brand);font-size:20px;width:26px;color:var(--gold-ink)}
 .over-list li .av{--av:28px}
 .over-list li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .over-list li .nm small{display:block;font-weight:700;color:var(--muted);font-size:11.5px;white-space:normal}
 .over-list li b{font-family:var(--tb-font-brand);font-size:19px}
 .over-list li b.neg{color:var(--bad)}.over-list li b.pos{color:var(--ok)}
-.over-list li.me{background:#fffbea;border:1.5px solid var(--gold)}
-html[data-theme="dark"] .over-list li.me{background:var(--tb-tint)}
+.over-list li.me .box{background:#fffbea;border:1.5px solid var(--gold)}
+html[data-theme="dark"] .over-list li.me .box{background:var(--tb-tint)}
 #mEat .card{max-width:440px}
 .eatopts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .eatopt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;background:var(--btn);border:2px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;font:inherit;color:var(--text)}
@@ -213,7 +225,6 @@ body.portrait #side{display:none}
 body.portrait .seat .who{font-size:12px;padding:2px 8px 2px 3px}
 body.portrait .seat .youtag{display:none}
 body.portrait .av{--av:22px}
-body.portrait .lane .lav{--av:22px}
 body.portrait #prompt{font-size:13.5px}
 body.portrait .cb{padding:10px 18px;font-size:15px;min-width:96px}
 body.portrait #meBox .av{--av:40px}
@@ -242,6 +253,7 @@ body.portrait #meBox .av{--av:40px}
     <aside id="side">
       <section class="card2" id="sScore"></section>
       <section class="card2" id="sLogC"><h3 class="h3" data-i18n="h_log"></h3><ol id="log"></ol></section>
+      <button class="btn primary" id="sideNext" data-i18n="o_again" hidden></button>
     </aside>
   </main>
 </div>
@@ -638,8 +650,19 @@ function leaveAll() {
   overKey = ""; resetTable();
   for (const id of ["#mOver", "#mLobby", "#mNet", "#mEat"]) $(id).hidden = true;
 }
+/* thử nghiệm (chỉ localhost/file): mở game với ?rig=meld thì ván đầu mình đi trước, có sẵn 8♠ 8♣, và lá bốc đầu tiên của mình là 8♦ (ra phỏm ngay) */
+const RIG = /[?&]rig=meld/.test(location.search) && (/^(localhost|127.0.0.1)$/.test(location.hostname) || location.protocol === "file:");
+function rigMeld(G) {
+  const mine = [28, 29, 0, 7, 9, 18, 27, 36, 42, 49], pool = shuffle([...Array(52).keys()].filter(c => !mine.includes(c) && c !== 30), G.rnd);
+  G.hands[0] = mine.slice().sort((a, b) => a - b);
+  for (let q = 1; q < G.n; q++) G.hands[q] = pool.splice(0, 9).sort((a, b) => a - b);
+  G.deck = pool.concat([30]); G.turn = 0; G.starter = 0; G.phase = "discard"; G.first = true;
+  const od = PH.draw; let done = false;
+  PH.draw = (g, q) => { if (!done && q === 0 && g === G) { done = true; const i = g.deck.indexOf(30); if (i > 0) { g.deck.splice(i, 1); g.deck.unshift(30); } PH.draw = od; } return od(g, q); };
+}
 function newMatch(seatList) {
   T = PH.newGame({ seats: seatList });
+  if (RIG) rigMeld(T);
   ME = 0; HOST.log = []; logT("l_game", T.game); HOST.dealUntil = performance.now() + dealMs(T.n);
   hostUpdate();
 }
@@ -651,7 +674,7 @@ function startBotGame() {
 }
 function nextGameHost() {
   clearJobs(); $("#mOver").hidden = true; overKey = ""; SEL.clear();
-  PH.nextGame(T); logT("l_game", T.game); HOST.dealUntil = performance.now() + dealMs(T.n);
+  PH.nextGame(T); logT("l_game", T.game); HOST.dealUntil = performance.now() + COLLECT_MS + dealMs(T.n);
   hostUpdate();
 }
 
@@ -929,15 +952,17 @@ function layout() {
   const W = board.clientWidth, vh = innerHeight, bt = board.getBoundingClientRect().top;
   const H = Math.max(PORTRAIT ? 440 : 420, vh - bt - 14);
   board.style.setProperty("--bh", H + "px");
-  const n = V ? V.n : 4, ctlH = PORTRAIT ? 98 : 110, topRowH = PORTRAIT ? 80 : 92;
-  const fixed = 8 + topRowH + 8 + n * 8 + (PORTRAIT ? 40 : 54) + ctlH + (PORTRAIT ? 4 : 10) + 10;
-  let cw = Math.min(PORTRAIT ? W / 6.4 : 104, (H - fixed) / (.71 * n + 1.42), (W - 40) / (PORTRAIT ? 6.4 : 9));
+  const n = V ? V.n : 4, ctlH = PORTRAIT ? 98 : 110;
+  const hasTop = n !== 3, hasSides = n >= 3;
+  const whoH = PORTRAIT ? 32 : 38;
+  const fixedV = 8 + whoH + 5 + 8 + 30 + (PORTRAIT ? 40 : 54) + ctlH + (PORTRAIT ? 4 : 10) + 10 + 8;
+  let cw = Math.min(PORTRAIT ? W / 6.4 : 104, (H - fixedV) / 4.1, (W - 40) / (PORTRAIT ? 6.4 : 9));
   if (!PORTRAIT) cw *= .9;
   cw = Math.round(Math.max(40, cw));
   const ch = Math.round(cw * CARD_R);
   const st = document.documentElement.style; st.setProperty("--cw", cw + "px"); st.setProperty("--ch", ch + "px");
-  const lw = Math.round(Math.max(22, Math.min(cw * .5, (W - 84) / 9.64))), lh = Math.round(lw * CARD_R);
-  L = { W, H, n, cw, ch, lw, lh, ctlH, topRowH, laneStep: lh + 8, y0: 8 + topRowH + 8 };
+  const lw = Math.round(Math.max(22, Math.min(cw * .5, W / 11))), lh = Math.round(lw * CARD_R);
+  L = { W, H, n, cw, ch, lw, lh, ctlH, hasTop, hasSides };
   const sw = Math.round(Math.max(16, Math.min(30, cw * .36))); L.sw = sw; L.sh = Math.round(sw * 1.42);
   board.style.setProperty("--sw", sw + "px"); board.style.setProperty("--sh", L.sh + "px");
   L.dw = Math.round(sw * 1.3); L.dh = Math.round(L.dw * 1.42);
@@ -945,64 +970,151 @@ function layout() {
   L.topY = 8;
   L.handY = H - ctlH - ch - (PORTRAIT ? 4 : 10);
   L.promptY = L.handY - (PORTRAIT ? 40 : 54);
-  // làn bài: hàng ô lá đánh + phỏm đã hạ, căn giữa
-  L.avW = PORTRAIT ? 32 : 38; L.discW = 4 * (lw + 3); L.mstepMax = Math.round(lw * .58);
-  L.meldW = 9 * L.mstepMax + 16 + lw;
-  L.laneW = Math.min(W - 10, L.avW + L.discW + 14 + L.meldW + 8);
-  L.laneX = Math.round((W - L.laneW) / 2);
-  // cột trên cùng: đối thủ lần lượt, cuối cùng là bộ bài
-  L.colX = k => Math.round(W * (k + .5) / n);
-  L.deck = { x: L.colX(n - 1), y: L.topY + 6 + L.dh / 2 };
+  // lá đã đánh xếp chồng lệch nhau thành một hàng 4 lá trước mặt mỗi người
+  L.dstep = Math.round(lw * .55); L.discW = lw + (PH.NDISC - 1) * L.dstep;
+  L.maxBacks = PORTRAIT ? 6 : 10;
+  L.fanMax = sw + (L.maxBacks - 1) * sw * .36 + 10;
+  L.colW = hasSides ? (PORTRAIT ? Math.max(110, Math.round(W * .31)) : Math.min(300, Math.round(W * .3))) : 0;
+  // lá đã đánh nằm quanh bộ bài giữa bàn: mình dưới, trên phía trên, trái/phải hai bên
+  const topBottom = hasTop ? L.topY + whoH + 5 + 24 + Math.max(L.sh, lh) : 8;   // 24 = hàng nhãn hạng/điểm cuối ván
+  const cy = Math.round((topBottom + 8 + L.promptY - 4) / 2);
+  L.deck = { x: Math.round(W / 2), y: cy };
+  L.myDiscY = Math.min(cy + L.dh / 2 + 26, L.promptY - 4 - lh);
+  L.topDiscY = Math.max(topBottom + 8, cy - L.dh / 2 - 26 - lh);
+  L.sideDiscY = cy - lh / 2;
+  L.sideY = Math.max(14, cy - whoH - 5 - L.sh / 2);   // hàng bài úp của trái/phải ngang tầm bộ bài
 }
 const relOf = s => (s - ME + (V ? V.n : 4)) % (V ? V.n : 4);
-const laneSeats = () => { const a = []; for (let r = 1; r < V.n; r++) a.push((ME + r) % V.n); a.push(ME); return a; };   // từ trên xuống: người sau mình ... mình
-const laneY = s => L.y0 + laneSeats().indexOf(s) * L.laneStep;
-const seatXY = s => ({ x: L.colX(relOf(s) - 1), y: L.topY });
+/* ghế ngồi: dưới (mình), rồi ngược chiều kim đồng hồ: phải, trên, trái */
+const POS_BY_N = { 2: ["b", "t"], 3: ["b", "r", "l"], 4: ["b", "r", "t", "l"] };
+const posOf = s => POS_BY_N[V.n][relOf(s)];
+/* chỗ lá đánh quanh bộ bài: ô của lá mới nhất. Trên/dưới: cả hàng căn giữa, lá mới bên phải; trái: lá mới ở ô, lá cũ dịch sang trái; phải: lá đầu ở ô, lá mới lệch sang phải */
+function discX(pos, k, n) {
+  const cx = L.W / 2, gapD = L.dw / 2 + 32;
+  if (pos === "r") return cx + gapD + k * L.dstep;
+  if (pos !== "l") return cx - (L.lw + (n - 1) * L.dstep) / 2 + k * L.dstep;   // trên/dưới: cả hàng căn giữa, lá mới nhất ở bên phải
+  return cx - gapD - L.lw - (n - 1 - k) * L.dstep;
+}
+const SB = {};   // vị trí bài úp + hàng lá đánh của từng ghế (đo lúc vẽ ghế), toạ độ theo #board
 let tblSig = "";
-function resetTable() { tblSig = ""; PC.forEach(e => { e.classList.add("off", "noanim"); e.classList.remove("sel", "mine", "idle", "inm", "rest", "gui", "eatable"); }); $$(".seat,.deck,.lane", board).forEach(e => e.remove()); prevMine = new Set(); }
+function resetTable() { tblSig = ""; PC.forEach(e => { e.classList.add("off", "noanim"); e.classList.remove("sel", "mine", "idle", "inm", "rest", "gui", "eatable", "lm", "old"); }); $$(".seat,.deck", board).forEach(e => e.remove()); prevMine = new Set(); }
 
 function renderTop() {
   $$(".seat,.deck", board).forEach(e => e.remove());
   if (!V) return;
-  const n = V.n, over = V.over;
+  const n = V.n, over = V.over, R = over ? V.result : null;
+  const el0 = dealing ? Math.round(performance.now() - dealT0) : 0;   // vẽ lại giữa lúc chia: lá úp đã tới nơi thì hiện luôn, chưa tới thì vẫn đợi đúng lượt
   for (let s = 0; s < n; s++) {
     if (s === ME) continue;
-    const k = relOf(s) - 1, el = document.createElement("div");
-    const cnt = V.counts[s], turn = V.turn === s && !over && !dealing;
-    el.className = `seat${turn ? " turn" : ""}`;
+    const pos = posOf(s), el = document.createElement("div");
+    const cnt = HOLD[s] !== undefined ? HOLD[s] : V.counts[s], turn = V.turn === s && !over && !dealing;
+    el.className = `seat sp-${pos}${turn ? " turn" : ""}`;
     el.dataset.s = s;
-    const backs = over ? 0 : Math.min(cnt, 10);
-    const tag = over && V.result ? `<span class="tag done">${V.result.u && V.result.u.seat === s ? tr("tg_u") : V.result.mom[s] && !V.result.u ? tr("tg_mom") : tr("tg_" + (V.result.order.indexOf(s) + 1))}</span>` : "";
-    el.innerHTML = `<div class="who">${seatAv(s)}<b>${labelOf(s)}</b></div>${tag}<div class="ofan${dealSeats ? " dealin" : ""}" style="--dlc:${dealMs(V.n)}">${Array.from({ length: backs }, (_, i) => `<i class="ob" style="--dl:${dealDelay(relOf(s), i) + DEAL_FLY}"></i>`).join("")}${backs ? `<span class="cnt">${cnt}</span>` : ""}</div>`;
-    el.style.left = L.colX(k) + "px"; el.style.top = L.topY + "px"; el.style.transform = "translate(-50%,0)"; el.style.maxWidth = Math.max(60, L.W / n - 6) + "px";
+    const backs = over && revealed(s) ? 0 : Math.min(cnt, L.maxBacks);
+    const tag = R && revealed(s) ? `<span class="tag done">${R.u && R.u.seat === s ? tr("tg_u") : R.mom[s] && !R.u ? tr("tg_mom") : tr("tg_" + (R.order.indexOf(s) + 1))}</span><span class="lpts ${R.mom[s] ? "mom" : R.pts[s] === 0 ? "zero" : ""}" title="${escH(tr("w_pts", R.pts[s]))}">${R.pts[s]}</span>` : "";
+    el.innerHTML = `<div class="who">${seatAv(s)}<b>${labelOf(s)}</b></div>${tag ? `<div class="row">${tag}</div>` : ""}<div class="ofan${dealing ? " dealin" : ""}${backs ? "" : " noback"}" style="--dlc:${dealMs(V.n) - el0}">${Array.from({ length: backs }, (_, i) => `<i class="ob" style="--dl:${dealDelay(relOf(s), i) + DEAL_FLY - el0}"></i>`).join("")}${backs ? `<span class="cnt">${cnt}</span>` : ""}</div>`;
+    if (pos === "t") { el.style.left = Math.round(L.W / 2) + "px"; el.style.transform = "translate(-50%,0)"; el.style.top = L.topY + "px"; el.style.maxWidth = Math.max(120, L.W - 2 * L.colW - 20) + "px"; }
+    else { el.style.left = (pos === "l" ? 8 : L.W - 8 - L.colW) + "px"; el.style.width = L.colW + "px"; el.style.top = L.sideY + "px"; }
     board.appendChild(el);
   }
   const dk = document.createElement("div");
   dk.id = "deck"; dk.className = "deck" + (V.deckN ? "" : " empty") + (myTurn() && V.phase === "draw" && V.deckN ? " can" : "");
-  dk.innerHTML = `<i></i><i></i><i></i><span class="cnt">${V.deckN}</span>`;
-  dk.style.left = L.deck.x + "px"; dk.style.top = (L.topY + 6) + "px";
+  dk.innerHTML = `<i></i><i></i><i></i><span class="cnt">${dealing ? deckLeftDealing() : V.deckN}</span>`;
+  dk.style.left = L.deck.x + "px"; dk.style.top = Math.round(L.deck.y - L.dh / 2) + "px";
   board.appendChild(dk);
+  const br = board.getBoundingClientRect();
+  $$(".seat", board).forEach(el => {
+    const f = $(".ofan", el), fr = f.getBoundingClientRect(), er = el.getBoundingClientRect(), fw = f.firstElementChild ? fr.width : 0;
+    const s = +el.dataset.s;
+    SB[s] = { pos: posOf(s), boxL: er.left - br.left, boxR: er.right - br.left, fanL: fr.left - br.left, fanT: fr.top - br.top, fanW: fw, fanH: fr.height, bottom: er.bottom - br.top };
+  });
   if (dealSeats) dealFly();
   dealSeats = false;
 }
+/* hết ván: lần lượt lật kết quả từng người (từ hạng bét lên nhất), cách nhau 1,5 giây, xong mới hiện bảng kết quả */
+const REV_FIRST = 700, REV_STEP = 1000;
+let REV = { game: -1, shown: new Set(), timers: [] };
+const revealed = s => !V || !V.over || !V.result || REV.game !== V.game || REV.shown.has(s);
+const revealDone = () => !V || !V.over || !V.result || (REV.game === V.game && REV.shown.size >= V.n);
+const revealTotal = n => REV_FIRST + (n - 1) * REV_STEP + 1200;
+function syncReveal() {
+  if (V && V.over && V.result) {
+    if (REV.game === V.game) return;
+    REV.timers.forEach(clearTimeout);
+    REV = { game: V.game, shown: new Set(), timers: [] };
+    const g = V.game;
+    V.result.order.slice().reverse().forEach((s, i) => REV.timers.push(setTimeout(() => { if (!V || !V.over || V.game !== g) return; REV.shown.add(s); sfx("tick"); render(); }, REV_FIRST + i * REV_STEP)));
+  } else if (REV.game !== -1) { REV.timers.forEach(clearTimeout); REV = { game: -1, shown: new Set(), timers: [] }; }
+}
+/* sang ván tiếp: mọi lá trên bàn úp xuống rồi bay vào bộ bài giữa bàn (COLLECT_MS), xong mới chia */
+const COLLECT_MS = 1500, COLLECT_FLIP = 350;
+let collecting = false, prevOver = false;
+function startCollect() {
+  collecting = true; $("#mOver").hidden = true;
+  const vis = PC.filter(e => !e.classList.contains("off"));
+  $$(".seat", board).forEach(e => e.remove());
+  const SPREAD = 250, FLIP = 250, N = vis.length;
+  const cntEl = $("#deck .cnt"); if (cntEl) cntEl.style.visibility = "hidden";   // lúc thu bài ẩn số lá, thu xong bộ bài mới vẽ lại với số 52
+  // mỗi lá bắt đầu ở một lúc khác nhau (thứ tự xáo), tốc độ bay như nhau: thời gian = quãng đường / tốc độ
+  const order = shuffle(vis.map((_, k) => k), Math.random);
+  const info = vis.map(e => { const w = parseFloat(e.style.width) || L.lw, h = w * CARD_R, tx = L.deck.x - w / 2, ty = L.deck.y - h / 2; return { e, w, tx, ty, dist: Math.hypot(tx - (e._x || 0), ty - (e._y || 0)) }; });
+  const v = Math.max(1, Math.max(...info.map(a => a.dist))) / (COLLECT_MS - FLIP - SPREAD);   // px / ms
+  const arrive = info.map((a, k) => k).sort((p, q) => (order[p] / Math.max(1, N - 1) * SPREAD + info[p].dist / v) - (order[q] / Math.max(1, N - 1) * SPREAD + info[q].dist / v));
+  info.forEach((a, k) => {
+    const e = a.e, d = N > 1 ? order[k] / (N - 1) * SPREAD : 0, dur = Math.max(120, Math.round(a.dist / v));
+    e.classList.remove("sel", "mine", "idle", "eatable", "old", "lm", "rest", "gui"); e.style.zIndex = 60 + arrive.indexOf(k);   // lá tới sau nằm đè lên lá tới trước
+    e.style.setProperty("--cd", Math.round(d) + "ms"); e.classList.add("cflip", "cback");
+    setTimeout(() => {
+      e.classList.remove("cflip"); void e.offsetWidth;   // hết lật mới bay (đang chạy animation lật thì transform bị nhảy thẳng tới đích)
+      e.style.transition = `transform ${dur}ms linear`; void e.offsetWidth;
+      e.style.transform = `translate(${a.tx}px,${a.ty}px) scale(${L.dw / a.w})`;
+    }, d + FLIP + 30);
+  });
+  setTimeout(() => { vis.forEach(e => { e.classList.remove("cflip", "cback"); e.style.transition = ""; e.style.removeProperty("--cd"); }); collecting = false; resetTable(); render(); }, COLLECT_MS + 120);
+}
+/* đối thủ rút bài: lá úp bay từ bộ bài về quạt bài, bay xong số lá mới tăng */
+const HOLD = {}; let drawSeq = -1, drawGame = -1, hold = -1;
+function drawAnim() {
+  if (!V || V.over || dealing) { drawSeq = V ? V.seq : -1; return; }
+  if (V.game !== drawGame) { drawGame = V.game; drawSeq = V.seq; return; }
+  if (V.seq === drawSeq) return;
+  drawSeq = V.seq;
+  if (!V.last || V.last.kind !== "draw" || V.last.s === ME) return;
+  const s = V.last.s; HOLD[s] = V.counts[s] - 1; hold = s;
+}
+function flyDraw() {
+  if (hold < 0) return; const s = hold; hold = -1;
+  const b = SB[s], g = V.game; if (!b) { delete HOLD[s]; return; }
+  const c = document.createElement("i"); c.className = "ob dfly"; c.style.visibility = "hidden"; board.appendChild(c);
+  const r = c.getBoundingClientRect(), ow = r.width, oh = r.height;
+  const tx = b.fanL + b.fanW - ow * .64 + (b.pos === "t" ? ow * .18 : 0), ty = b.fanT + (b.fanH - oh) / 2;
+  c.style.transition = "none"; c.style.transform = `translate(${L.deck.x - ow / 2}px,${L.deck.y - oh / 2}px)`; c.style.visibility = "visible"; void c.offsetWidth;
+  c.style.transition = ""; void c.offsetWidth;
+  c.style.transform = `translate(${tx}px,${ty}px)`;
+  setTimeout(() => { c.remove(); delete HOLD[s]; if (V && V.game === g) { renderTop(); renderCards(); } }, 540);
+}
 const DEAL_STEP = 72, DEAL_FLY = 520;
+let dealT0 = 0, dealCntT = 0;
+/* chia bài: số lá còn trong bộ bài tụt dần theo từng lá bay ra (52 -> số còn lại) */
+const deckLeftDealing = () => { const total = V.n * 9 + 1, d = Math.max(0, Math.min(total, Math.floor((performance.now() - dealT0 - 150) / DEAL_STEP) + 1)); return 52 - d; };
 let dealing = false, dealPerm = [];
 const dealDelay = (rel, j) => 150 + (j * (V ? V.n : 4) + rel) * DEAL_STEP;   // chia vòng tròn: mỗi người một lá rồi sang vòng sau
 function dealFly() {   // lá úp bay từ bộ bài tới từng ghế đối thủ
   const br = board.getBoundingClientRect();
   $$(".dfly", board).forEach(e => e.remove());
   $$(".seat", board).forEach(seat => {
-    const rel = relOf(+seat.dataset.s);
-    $$(".ob", seat).forEach((ob, j) => {
+    const s = +seat.dataset.s, rel = relOf(s), obs = $$(".ob", seat), total = Math.min(V.counts[s], 10);   // điện thoại chỉ vẽ tối đa 6 lá úp nhưng vẫn bay đủ lá theo lịch chia
+    for (let j = 0; j < total; j++) {
+      const ob = obs[Math.min(j, obs.length - 1)]; if (!ob) continue;
       const r = ob.getBoundingClientRect(), c = document.createElement("i"); c.className = "ob dfly";
       c.style.transform = `translate(${L.deck.x - r.width / 2}px,${L.deck.y - r.height / 2}px)`; c.style.visibility = "hidden"; board.appendChild(c); void c.offsetWidth;
       c.style.transition = `transform .52s ease-out ${dealDelay(rel, j)}ms, visibility 0s linear ${dealDelay(rel, j)}ms`; c.style.visibility = "visible"; c.style.transform = `translate(${r.left - br.left}px,${r.top - br.top}px)`;
       setTimeout(() => c.remove(), dealDelay(rel, j) + DEAL_FLY + 80);
-    });
+    }
   });
 }
-function handOrder() {
-  const h = V.mine.slice(), inm = new Set();
+function handOrder(src) {
+  const h = (src || V.mine).slice(), inm = new Set();
   if (PREFS.sort === 3) {
     const b = PH.bestMelds(h), out = [];
     for (const m of b.melds) for (const c of m) { out.push(c); inm.add(c); }
@@ -1032,63 +1144,123 @@ function placeFrom(id, from, x, y, w, rot, z) {
   }
   return placeCard(id, x, y, rot, z);
 }
+/* mình bốc bài: lá úp nhỏ bằng lá của chồng bài bay từ chồng bài về tay, nằm trên các lá khác, tới nơi mới lật mặt */
+function drawFlyMine(id, x, y, rot, z) {
+  const el = PC[id];
+  el.classList.add("noanim"); sizeCard(el, L.cw);
+  placeCard(id, L.deck.x - L.cw / 2, L.deck.y - L.ch / 2, 0, 90);
+  el.style.transform += ` scale(${L.dw / L.cw})`; void el.offsetWidth; el.classList.remove("noanim");
+  el.style.transition = "transform .5s ease-out, opacity .2s"; el.classList.remove("drawfly"); void el.offsetWidth; el.classList.add("drawfly");
+  placeCard(id, x, y, rot, 90); el.style.zIndex = 90;
+  setTimeout(() => { el.classList.remove("drawfly"); el.style.transition = ""; el.style.zIndex = z; }, 560);
+}
+let DH = null;   // lá vừa bốc đang chờ trượt vào chỗ của nó
 let prevMine = new Set(), laneKey = "";
 function renderLanes() {
-  $$(".lane", board).forEach(e => e.remove());
-  if (!V || !L) return;
-  const seats = laneSeats(), R = V.over ? V.result : null;
-  seats.forEach((s, i) => {
-    const el = document.createElement("div"), y = L.y0 + i * L.laneStep;
-    const turn = V.turn === s && !V.over && !dealing;
-    el.className = "lane" + (turn ? " turn" : ""); el.dataset.s = s;
-    el.style.left = L.laneX + "px"; el.style.top = (y - 3) + "px"; el.style.width = L.laneW + "px"; el.style.height = (L.lh + 6) + "px";
-    let h = `<div class="lav">${seatAv(s)}</div>`;
-    if (R) { const p = R.pts[s]; h += `<span class="lpts ${R.mom[s] ? "mom" : p === 0 ? "zero" : ""}" title="${escH(tr("w_pts", p))}">${p}</span>`; }
-    for (let k = 0; k < PH.NDISC; k++) h += `<i class="lslot" style="left:${L.avW + k * (L.lw + 3) - 0}px;top:3px;width:${L.lw}px;height:${L.lh}px"></i>`;
-    el.innerHTML = h; board.appendChild(el);
-  });
+  /* (không còn làn riêng: lá đánh nằm trước mặt mỗi người, phỏm nằm cùng hàng bài trên tay) */
 }
 function renderCards() {
+  if (collecting) return;   // đang thu bài: không đặt lại vị trí lá
   if (!V || !L) return;
   const used = new Set(), n = V.n, R = V.over ? V.result : null;
   const eatId = (myTurn() && V.phase === "draw" && eatOpts().length) ? eatCardV() : -1;
-  PC.forEach(e => e.classList.remove("eatable", "rest", "gui", "inm"));
-  // 1) làn bài của mọi người
-  laneSeats().forEach(s => {
-    const y = laneY(s), z = 20, from = s === ME ? null : seatXY(s);
-    const org = s === ME ? { x: L.W / 2, y: L.handY } : { x: from.x, y: from.y + 20 };
+  PC.forEach(e => e.classList.remove("eatable", "rest", "gui", "inm", "lm", "old"));
+  const newest = V.top ? V.top.card : -1;   // lá vừa đánh sáng đủ, các lá đánh trước đó tối đi một nửa
+  const groupsOf = s => {   // đang chơi = phỏm đã hạ (ăn); hết ván = toàn bộ phỏm của người đó + gửi + lá lẻ
+    const g = [];
+    if (R && revealed(s)) { R.table.filter(t => t.owner === s).forEach(t => g.push({ cards: t.cards, kind: "m", rev: true })); if (R.rest[s].length) g.push({ cards: R.rest[s], kind: "r", rev: true }); }
+    else V.laid[s].forEach(m => g.push({ cards: m, kind: "m" }));
+    return g;
+  };
+  const styleGroupCard = (c, g) => {
+    PC[c].classList.remove("mine", "sel", "idle");
+    if (g.kind === "r") PC[c].classList.add("rest");
+    else if (g.rev && R.guis.includes(c)) PC[c].classList.add("gui");
+  };
+  // 1) lá đã đánh + phỏm của từng đối thủ
+  const gap = 8;
+  for (let s = 0; s < n; s++) {
+    if (s === ME) continue;
+    const b = SB[s]; if (!b) continue;
+    const org = { x: b.fanL + b.fanW / 2 || (b.boxL + b.boxR) / 2, y: b.fanT + b.fanH / 2 };
+    let dx, dy, mx, my;
+    const gapD = L.dw / 2 + 14;
+    if (b.pos === "t") { dy = L.topDiscY; mx = Math.max(b.fanL + b.fanW + 16, L.W / 2 + L.lw / 2 + 12); my = b.fanT; }
+    else {
+      dy = L.sideDiscY;
+      
+      my = Math.max(b.bottom + 8, L.sideDiscY + L.lh + 6); mx = b.pos === "l" ? b.boxL : b.boxR;
+      const sg = groupsOf(s);
+      if (sg.length && sg[0].rev) {   // cuối ván: hàng phỏm sát ngay dưới tên (nếu không đè lên lá đánh)
+        const wmax = Math.max(...sg.map(g => L.lw + (g.cards.length - 1) * Math.min(L.lw * .55, (L.colW - L.lw) / Math.max(1, g.cards.length - 1)))), n0 = V.discards[s].length;
+        const free = b.pos === "l" ? b.boxL + wmax < discX("l", 0, n0) - 6 : b.boxR - wmax > discX("r", n0 - 1, n0) + L.lw + 6;
+        if (n0 === 0 || free) my = b.bottom + 6;
+      }
+    }
     V.discards[s].forEach((c, k) => {
       used.add(c); sizeCard(PC[c], L.lw);
-      placeFrom(c, org, L.laneX + L.avW + k * (L.lw + 3), y, L.lw, 0, z + k);
+      placeFrom(c, org, discX(b.pos, k, V.discards[s].length), dy, L.lw, 0, 20 + k);
       PC[c].classList.remove("mine", "sel", "idle");
       if (c === eatId) PC[c].classList.add("eatable");
+      PC[c].classList.toggle("old", c !== newest);
     });
-    // phỏm: đang chơi = phỏm ăn được; hết ván = toàn bộ phỏm đã hạ + gửi + lá lẻ
-    const groups = [];
-    if (R) { R.table.filter(t => t.owner === s).forEach(t => groups.push({ cards: t.cards, kind: "m" })); if (R.rest[s].length) groups.push({ cards: R.rest[s], kind: "r" }); }
-    else V.laid[s].forEach(m => groups.push({ cards: m, kind: "m" }));
-    const mx0 = L.laneX + L.avW + L.discW + 14, avail = L.laneX + L.laneW - 8 - mx0, gap = 8;
-    const nGroups = groups.length, steps = groups.reduce((a, g) => a + g.cards.length - 1, 0);
-    let step = L.mstepMax;
-    if (steps) step = Math.max(Math.round(L.lw * .26), Math.min(L.mstepMax, (avail - nGroups * L.lw - gap * (nGroups - 1)) / steps));
-    let x = mx0;
-    groups.forEach(g => {
-      g.cards.forEach((c, k) => {
-        used.add(c); sizeCard(PC[c], L.lw);
-        placeFrom(c, org, x + k * step, y, L.lw, 0, z + 10 + k);
-        PC[c].classList.remove("mine", "sel", "idle");
-        if (g.kind === "r") PC[c].classList.add("rest");
-        else if (R && R.guis.includes(c)) PC[c].classList.add("gui");
+    const groups = groupsOf(s);
+    if (b.pos === "t") {   // một hàng bên phải bài úp, thu hẹp bước nếu thiếu chỗ
+      const rev = groups.length > 0 && groups[0].rev;   // cuối ván: cả hàng phỏm căn giữa
+      const avail = rev ? L.W - 16 : L.W - 8 - mx, ng = groups.length, steps = groups.reduce((a, g) => a + g.cards.length - 1, 0);
+      let step = Math.round(L.lw * .55);
+      if (steps) step = Math.max(Math.round(L.lw * .24), Math.min(step, (avail - ng * L.lw - gap * (ng - 1)) / steps));
+      let x = mx;
+      if (rev) x = L.W / 2 - (steps * step + ng * L.lw + gap * (ng - 1)) / 2;
+      groups.forEach(g => {
+        g.cards.forEach((c, k) => { used.add(c); sizeCard(PC[c], L.lw); placeFrom(c, org, x + k * step, rev ? b.fanT : my, L.lw, 0, 30 + k); styleGroupCard(c, g); });
+        x += (g.cards.length - 1) * step + L.lw + gap;
       });
-      x += (g.cards.length - 1) * step + L.lw + gap;
-    });
+    } else {   // trái/phải: mỗi phỏm một hàng dưới bài úp
+      groups.forEach((g, gi) => {
+        const nk = g.cards.length, step = nk > 1 ? Math.min(L.lw * .55, (L.colW - L.lw) / (nk - 1)) : 0, gw = L.lw + (nk - 1) * step;
+        const x = b.pos === "l" ? mx : mx - gw, y = my + gi * (L.lh + 5);
+        g.cards.forEach((c, k) => { used.add(c); sizeCard(PC[c], L.lw); placeFrom(c, org, x + k * step, y, L.lw, 0, 30 + k); styleGroupCard(c, g); });
+      });
+    }
+  }
+  // 2) lá đã đánh của mình: hàng giữa bàn, ngay trước mặt
+  V.discards[ME].forEach((c, k) => {
+    used.add(c); sizeCard(PC[c], L.lw);
+    placeFrom(c, { x: L.W / 2, y: L.handY }, discX("b", k, V.discards[ME].length), L.myDiscY, L.lw, 0, 60 + k);
+    PC[c].classList.remove("mine", "sel", "idle");
+    PC[c].classList.toggle("old", c !== newest);
   });
-  // 2) bài trên tay mình
-  const { list, inm } = handOrder(), hand = R ? [] : list.filter(id => !used.has(id)), nn = hand.length;
+  // 3) hàng bài của mình: phỏm đã hạ (nhóm riêng bên trái) + bài trên tay
+  const myG = groupsOf(ME);
+  myG.forEach(g => g.cards.forEach(c => used.add(c)));
+  const { list, inm } = handOrder(), hand = R && revealed(ME) ? [] : list.filter(id => !used.has(id)), nn = hand.length;
   const wantDeal = dealing ? dealPerm.filter(id => V.mine.includes(id)) : hand;
-  const hh = dealing ? wantDeal : hand, hn = hh.length;
-  const step = Math.min(L.cw * (PORTRAIT ? .52 : .6), hn > 1 ? (L.W - L.cw - (PORTRAIT ? 12 : 60)) / (hn - 1) : 0);
-  const total = step * (hn - 1) + L.cw, x0 = L.W / 2 - total / 2;
+  // vừa bốc: lá mới bay về đúng chỗ cuối hàng trước, xong mới trượt vào chỗ của nó (vd. vào phỏm bên trái)
+  if (!dealing && !DH && prevMine.size) { const nw = hand.filter(id => !prevMine.has(id)); if (nw.length === 1 && V.phase === "discard" && V.last && V.last.kind === "draw") { DH = nw[0]; setTimeout(() => { DH = null; renderCards(); }, 650); } }
+  let hand2 = hand;
+  if (DH !== null && hand.includes(DH) && PREFS.sort === 3) {   // chưa gom: lá mới đứng đúng chỗ theo thứ tự cũ (cạnh lá cùng số), cả hàng cũ giữ nguyên
+    const o = handOrder(V.mine.filter(c => c !== DH)), base = o.list.filter(id => !used.has(id)), head = base.slice(0, o.inm.size), rest = base.slice(o.inm.size);
+    let j = rest.findIndex(c => c > DH); if (j < 0) j = rest.length;
+    rest.splice(j, 0, DH); hand2 = head.concat(rest);
+  }
+  const hh = dealing ? wantDeal : hand2, hn = hh.length;
+  const gapG = Math.round(L.cw * .16), availW = L.W - (PORTRAIT ? 12 : 60);
+  let step = L.cw * (PORTRAIT ? .52 : .6), mstep = step * .8;
+  const widthOf = (sh, sm) => myG.reduce((a, g, i) => a + (g.cards.length - 1) * sm + L.cw + (i ? gapG : 0), 0) + (myG.length && hn ? gapG * 2 : 0) + (hn ? (hn - 1) * sh + L.cw : 0);
+  let total = widthOf(step, mstep);
+  if (total > availW) { const f = availW / total; step *= f; mstep *= f; total = widthOf(step, mstep); }
+  let xm = L.W / 2 - total / 2;
+  myG.forEach((g, gi) => {
+    g.cards.forEach((c, k) => {
+      sizeCard(PC[c], L.cw); placeFrom(c, { x: L.W / 2, y: L.handY }, xm + k * mstep, L.handY, L.cw, 0, 30 + k);
+      PC[c].classList.remove("mine", "sel", "idle"); PC[c].classList.add("lm");
+      if (g.kind === "r") { PC[c].classList.remove("lm"); PC[c].classList.add("rest"); }
+      else if (g.rev && R.guis.includes(c)) PC[c].classList.add("gui");
+    });
+    xm += (g.cards.length - 1) * mstep + L.cw + gapG;
+  });
+  const x0 = hn ? xm + (myG.length ? gapG : 0) : 0;
   const arc = PORTRAIT ? .9 : 1.7, drop = PORTRAIT ? .35 : .85, lift = PORTRAIT ? 14 : 22;
   const idle = !V.over && !dealing && V.turn !== ME;
   hh.forEach((id, i) => {
@@ -1099,14 +1271,14 @@ function renderCards() {
       placeCard(id, L.deck.x - L.cw / 2, L.deck.y - L.ch / 2, 0, 30 + i); el.style.transform += " scale(.5)"; el.classList.add("noanim"); void el.offsetWidth;
       el.classList.remove("noanim"); el.style.transition = `transform .5s ease-out ${dealDelay(0, i)}ms, visibility 0s linear ${dealDelay(0, i)}ms`; el.style.visibility = "visible"; el.style.setProperty("--dl", dealDelay(0, i) + DEAL_FLY); el.classList.remove("dback"); void el.offsetWidth; el.classList.add("dback");
       placeCard(id, x0 + i * step, y, d * arc, 30 + i);
-    } else if (!prevMine.has(id) && el.classList.contains("off")) placeFrom(id, L.deck, x0 + i * step, y, L.cw, d * arc, 30 + i);   // vừa bốc: bay từ bộ bài
+    } else if (!prevMine.has(id) && el.classList.contains("off")) drawFlyMine(id, x0 + i * step, y, d * arc, 30 + i);   // vừa bốc: bay từ bộ bài
     else placeCard(id, x0 + i * step, y, d * arc, 30 + i);
     el.classList.toggle("sel", sel); el.classList.add("mine"); el.classList.toggle("idle", idle);
     el.classList.toggle("inm", inm.has(id) && !dealing);
   });
   dealHand = false;
   prevMine = new Set(V.mine);
-  PC.forEach((el, id) => { if (!used.has(id)) { el.classList.add("off"); el.classList.remove("sel", "mine", "idle", "inm", "rest", "gui", "eatable"); } });
+  PC.forEach((el, id) => { if (!used.has(id)) { el.classList.add("off"); el.classList.remove("sel", "mine", "idle", "inm", "rest", "gui", "eatable", "lm", "old"); } });
 }
 function renderControls() {
   const mt = myTurn(), ph = V ? V.phase : "draw";
@@ -1114,18 +1286,21 @@ function renderControls() {
   if (!V) { L1.className = "cb pass hid"; R1.className = "cb go hid"; $("#meBox").innerHTML = ""; $("#tlctl").style.display = "none"; return; }
   $("#tlctl").style.display = "flex";
   const u = uInfo();
-  if (ph === "draw" || V.over) {
+  if (V.over && PORTRAIT && canNextFromBoard()) {
+    L1.className = "cb pass hid"; R1.className = "cb go"; R1.textContent = tr("o_again"); R1.disabled = false;
+  } else if (ph === "draw" || V.over) {
     L1.className = "cb pass"; L1.textContent = tr("b_draw"); L1.disabled = !(mt && V.phase === "draw" && V.deckN);
     R1.className = "cb go"; R1.textContent = tr("b_eat"); R1.disabled = !(mt && eatOpts().length);
   } else {
     L1.className = "cb pass u" + (u ? "" : " hid"); L1.textContent = tr("b_u"); L1.disabled = !u;
     R1.className = "cb go"; R1.textContent = tr("b_play"); R1.disabled = !(mt && SEL.size === 1);
   }
-  const R = V.over ? V.result : null;
+  if (!mt && !(V.over && PORTRAIT && canNextFromBoard())) { L1.classList.add("hid"); R1.classList.add("hid"); }   // không phải lượt mình: ẩn nút Bốc bài / Ăn / Đánh
+  const R = V.over && revealed(ME) ? V.result : null;
   const tagTxt = R ? (R.u && R.u.seat === ME ? tr("tg_u") : R.mom[ME] && !R.u ? tr("tg_mom") : tr("tg_" + (R.order.indexOf(ME) + 1))) : "";
   $("#meBox").className = V.turn === ME && !V.over && !dealing ? "turn" : "";
   $("#meBox").title = tr("b_sort" + PREFS.sort);
-  $("#meBox").innerHTML = `${avHTML(V.seats[ME].av, false)}<span class="nmtag">${escH(V.seats[ME].name)}</span><span class="tag ${R ? "done" : ""}"${tagTxt ? "" : " style=\"visibility:hidden\""}>${tagTxt || "·"}</span>`;
+  $("#meBox").innerHTML = `${avHTML(V.seats[ME].av, false)}<span class="nmtag">${escH(V.seats[ME].name)}</span><span class="row"><span class="tag ${R ? "done" : ""}"${tagTxt ? "" : " style=\"visibility:hidden\""}>${tagTxt || "·"}</span>${R ? `<span class="lpts ${R.mom[ME] ? "mom" : R.pts[ME] === 0 ? "zero" : ""}" title="${escH(tr("w_pts", R.pts[ME]))}">${R.pts[ME]}</span>` : ""}</span>`;
 }
 function layoutBits() {
   if (!L) return;
@@ -1136,6 +1311,7 @@ function renderPrompt() {
   let main = "";
   if (!V) main = NET.role ? tr("p_lobby") : tr("p_idle");
   else if (dealing) main = tr("p_dealing");
+  else if (V.over && !revealDone()) main = "";
   else if (V.over) {
     const R = V.result;
     main = R.u ? tr(R.u.kind === "tron" ? (R.u.seat === ME ? "o_utron_me" : "o_utron") : (R.u.seat === ME ? "o_u_me" : "o_u"), escH(nameOf(R.u.seat))) : tr(R.order[0] === ME ? "o_win" : "o_lose", escH(nameOf(R.order[0])));
@@ -1151,7 +1327,7 @@ function renderSide() {
   if (!V) { sc.innerHTML = ""; $("#log").innerHTML = ""; return; }
   const sco = V.scores;
   const order = V.seats.map((_, i) => i).sort((a, b) => sco[b] - sco[a] || a - b);
-  const dl = V.result ? V.result.delta : null;
+  const dl = V.result && revealDone() ? V.result.delta : null;
   const h = `<h3 class="h3">${tr("h_score")}<span>${tr("l_game", V.game)}</span></h3><ul class="sb">${order.map(s => `<li class="${s === ME ? "me" : ""}">${seatAv(s)}<span class="nm">${labelOf(s)}</span>${dl ? `<small class="${dl[s] > 0 ? "pos" : dl[s] < 0 ? "neg" : ""}">${scoreTxt(dl[s])}</small>` : ""}<b class="${sco[s] < 0 ? "neg" : ""}">${sco[s]}</b></li>`).join("")}</ul>`;
   if (sc._h !== h) { sc._h = h; sc.innerHTML = h; }
   const lg = V.log.slice(-50).map(e => {
@@ -1164,6 +1340,7 @@ function renderSide() {
     return "";
   }).join("");
   const lgEl = $("#log"); if (lgEl._h !== lg) { lgEl._h = lg; lgEl.innerHTML = lg; }
+  syncSideNext();
 }
 /* ---------- âm thanh / chuyển lượt ---------- */
 let SND = { seq: -1, turn: -1, game: -1, phase: "" };
@@ -1184,14 +1361,18 @@ function render() {
   document.body.classList.toggle("portrait", PORTRAIT);
   layout();
   const dkey = V && V.first && V.dc.every(c => c === 0) ? V.game + ":" + V.mine.slice().sort((a, b) => a - b).join(",") : "";   // bộ bài mới chia (kể cả bấm Ván mới giữa chừng, số ván vẫn là 1)
+  if (collecting) return;
+  if (dkey && dkey !== dealtGame && prevOver && PC.some(e => !e.classList.contains("off"))) { startCollect(); return; }
   if (dkey && dkey !== dealtGame) {
     dealtGame = dkey;
-    dealSound(V.n * 9 + 1); dealSeats = dealHand = dealing = true; dealPerm = shuffle(V.mine.slice(), Math.random); clearTimeout(dealTimer);   // bài đến tay theo thứ tự lộn xộn, chia xong mới xếp lại
+    dealSound(V.n * 9 + 1); dealSeats = dealHand = dealing = true; dealT0 = performance.now(); clearInterval(dealCntT); dealCntT = setInterval(() => { const e = $("#deck .cnt"); if (!dealing || !V) { clearInterval(dealCntT); return; } if (e) e.textContent = deckLeftDealing(); }, 50); dealPerm = shuffle(V.mine.slice(), Math.random); clearTimeout(dealTimer);   // bài đến tay theo thứ tự lộn xộn, chia xong mới xếp lại
     dealTimer = setTimeout(() => { dealing = false; PC.forEach(e => { e.style.transitionDelay = ""; e.style.transitionDuration = ""; e.style.transition = ""; e.style.visibility = ""; e.classList.remove("dback"); }); if (V) render(); }, dealEnd(V.n));
   }
   if (V) for (const id of [...SEL]) if (!V.mine.includes(id) || V.turn !== ME) SEL.delete(id);
   sounds();
-  renderTop(); renderLanes(); renderCards(); layoutBits(); renderControls(); renderPrompt(); renderSide(); renderOver();
+  syncReveal(); drawAnim();
+  prevOver = !!(V && V.over);
+  renderTop(); flyDraw(); renderCards(); layoutBits(); renderControls(); renderPrompt(); renderSide(); renderOver();
   clearInterval(TICKER);
   if (V && V.left && !V.over) TICKER = setInterval(() => { if (!V) return; const left = Math.max(0, V.deadlineAt ? V.deadlineAt - performance.now() : (HOST.deadline ? HOST.deadline - performance.now() : 0)); V.left = left; renderPrompt(); }, 500);
 }
@@ -1210,8 +1391,21 @@ function autoNext(game, delay = 1300) {
     if (left <= 0) { clearInterval(autoT); if (host && T && T.over) nextGameHost(); }
   }, 250);
 }
+/* điểm cộng dồn trong khung: hiện điểm cũ 0,6 giây rồi chạy dần tới điểm mới (tính từ lúc bảng hiện) */
+let totAnim = 0;
+function animateTotals(delay) {
+  clearInterval(totAnim);
+  const els = $$("#overList .tot"); if (!els.length) return;
+  const t0 = performance.now() + delay + 600, DUR = 800;
+  const tick = now => {
+    const k = Math.max(0, Math.min(1, (now - t0) / DUR)), e = 1 - Math.pow(1 - k, 3);
+    els.forEach(el => { const a = +el.dataset.from, b = +el.dataset.to; const v = Math.round(a + (b - a) * e); el.textContent = v; el.classList.toggle("neg", v < 0); });
+    if (k >= 1) clearInterval(totAnim);
+  };
+  totAnim = setInterval(() => tick(performance.now()), 30);
+}
 function renderOver(force) {
-  if (V && !V.over) { if (!$("#mOver").hidden) $("#mOver").hidden = true; overKey = ""; autoGame = -1; clearInterval(autoT); return; }   // sang ván mới: đóng bảng kết quả
+  if (V && !V.over) { boardViewed = false; if (!$("#mOver").hidden) $("#mOver").hidden = true; overKey = ""; autoGame = -1; clearInterval(autoT); return; }   // sang ván mới: đóng bảng kết quả
   if (!V || !V.over || !V.result) return;
   const key = "over:" + V.game + ":" + V.scores.join(",");
   if (!force && key === overKey) return;
@@ -1220,17 +1414,19 @@ function renderOver(force) {
   $("#overTitle").textContent = R.u ? tr(R.u.kind === "tron" ? (R.u.seat === ME ? "o_utron_me" : "o_utron") : (R.u.seat === ME ? "o_u_me" : "o_u"), nameOf(R.u.seat)) : tr(win ? "o_win" : "o_lose", nameOf(R.order[0]));
   const guest = MODE && MODE.kind === "online" && !isHost();
   $("#overSub").textContent = tr("o_sub", V.game) + (guest ? " " + tr("o_wait") : "");
-  const dl = 1800;   // chờ phỏm hạ xuống bàn xong rồi mới hiện bảng
+  const dl = revealTotal(V.n);   // chờ lật xong kết quả từng người rồi mới hiện bảng
   if (MODE && MODE.kind === "online") autoNext(V.game, dl);
   const nm = s => R.table.filter(t => t.owner === s).length;
   $("#overList").innerHTML = R.order.map((s, i) => {
     const parts = [];
     if (R.u) { if (R.why[s].u) parts.push(`${tr("w_u")} ${scoreTxt(R.why[s].u)}`); }
     else { parts.push(R.mom[s] ? tr("w_mom") : `${tr("w_melds", nm(s))} · ${tr("w_pts", R.pts[s])}`); if (R.why[s].rank) parts.push(`${tr("w_rank")} ${scoreTxt(R.why[s].rank)}`); }
-    return `<li class="${s === ME ? "me" : ""}"><span class="plc">${i + 1}</span>${seatAv(s)}<span class="nm">${labelOf(s)}<small>${parts.join(" · ")}</small></span><b class="${R.delta[s] < 0 ? "neg" : R.delta[s] > 0 ? "pos" : ""}">${scoreTxt(R.delta[s])}</b><b>${V.scores[s]}</b></li>`;
+    const to = V.scores[s], from = to - R.delta[s];
+    return `<li class="${s === ME ? "me" : ""}"><div class="box"><span class="plc">${i + 1}</span>${seatAv(s)}<span class="nm">${labelOf(s)}<small>${parts.join(" · ")}</small></span><b class="tot ${(first ? from : to) < 0 ? "neg" : ""}" data-from="${from}" data-to="${to}">${first ? from : to}</b></div><span class="dlt ${R.delta[s] < 0 ? "neg" : R.delta[s] > 0 ? "pos" : ""}">${scoreTxt(R.delta[s])}</span></li>`;
   }).join("");
+  if (first) animateTotals(dl);
   $("#overNew").hidden = guest;
-  const show = () => { if (V && V.over) $("#mOver").hidden = false; };
+  const show = () => { if (V && V.over) { $("#mOver").hidden = false; syncSideNext(); } };
   if (first) { setTimeout(show, dl); sfx(win ? "win" : "lose", dl - 400); } else show();
 }
 
@@ -1340,12 +1536,17 @@ $("#lobbySeats").onclick = e => {
 $("#lobbyStart").onclick = hostStart;
 $("#lobbyLeave").onclick = () => { leaveAll(); render(); openMode(); };
 $("#netClose").onclick = () => { $("#mNet").hidden = true; if (!T && !V) openMode(); };
-$("#overClose").onclick = () => { $("#mOver").hidden = true; };
+$("#overClose").onclick = () => { $("#mOver").hidden = true; boardViewed = true; syncSideNext(); renderControls(); };
 $("#overNew").onclick = () => { $("#mOver").hidden = true; if (T) nextGameHost(); };
+$("#sideNext").onclick = () => { $("#mOver").hidden = true; if (T && T.over) nextGameHost(); };
+/* đã bấm Xem bàn: nút Ván tiếp nằm dưới Diễn biến (điện thoại không có cột bên phải nên dùng nút Ăn) */
+let boardViewed = false;   // đã bấm Xem bàn ở ván này
+function canNextFromBoard() { return !!V && V.over && boardViewed && revealDone() && $("#mOver").hidden && !(MODE && MODE.kind === "online" && !isHost()); }
+function syncSideNext() { $("#sideNext").hidden = !canNextFromBoard(); }
 $("#eatCancel").onclick = () => { $("#mEat").hidden = true; };
 $("#eatOpts").onclick = e => { const b = e.target.closest(".eatopt"); if (!b) return; const opts = $("#mEat")._opts; if (opts && opts[+b.dataset.i]) eatWith(opts[+b.dataset.i]); };
 $("#bL").onclick = () => { if (V && V.phase === "draw") doDrawMine(); else doUMine(); };
-$("#bR").onclick = () => { if (V && V.phase === "draw") doEatMine(); else doDiscardMine(); };
+$("#bR").onclick = () => { if (V && V.over) { if (T && T.over) { $("#mOver").hidden = true; nextGameHost(); } } else if (V && V.phase === "draw") doEatMine(); else doDiscardMine(); };
 board.addEventListener("click", e => {
   const dk = e.target.closest("#deck.can"); if (dk) { doDrawMine(); return; }
   const pc = e.target.closest(".pc");
