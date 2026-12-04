@@ -980,7 +980,7 @@ function buildBoard() {   // dựng khung nhựa có lỗ, các vùng bấm theo
   let holes = "", rings = "";
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     holes += `<circle cx="${.2 + c + .5}" cy="${.2 + r + .5}" r=".43" fill="#000"/>`;
-    rings += `<circle cx="${.2 + c + .5}" cy="${.2 + r + .5}" r=".43" fill="none" stroke="#17399a" stroke-width=".05" opacity=".7"/>`;
+    rings += `<circle cx="${.2 + c + .5}" cy="${.2 + r + .5}" r=".465" fill="none" stroke="#9bb8ff" stroke-width=".04" opacity=".8"/><circle cx="${.2 + c + .5}" cy="${.2 + r + .5}" r=".43" fill="none" stroke="#0c2670" stroke-width=".07"/>`;
   }
   frameEl.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
   frameEl.innerHTML = `<defs><mask id="c4m" maskUnits="userSpaceOnUse" x="0" y="0" width="${vw}" height="${vh}"><rect width="${vw}" height="${vh}" fill="#fff"/>${holes}</mask>
