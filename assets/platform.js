@@ -405,6 +405,15 @@
       tags: ["card", "online", "ai", "multi"], aliases: ["phom","phỏm","ta la","tá lả","tala","u","ù","an bai","ăn bài","gui bai","bai","danh bai","card","cards","game bai","rummy","vietnamese rummy"],
     },
     {
+      // dev: chờ chủ game xác nhận giấy phép bộ ảnh lá bài + quyết định tên UNO (nhãn hiệu Mattel) trước khi hiện trên mạng
+      id: "uno", status: "live", dev: true, path: "games/uno/", thumb: "assets/thumbs/uno.png",
+      name: { vi: "UNO", en: "UNO" },
+      meta: { vi: "Đấu máy · Online 2-4 người", en: "Vs AI · Online 2-4 players" },
+      tagline: { vi: "Hết bài trước: khớp màu hoặc số, +2, +4, đổi màu", en: "Empty your hand first: match colour or number, +2, +4, wild" },
+      srcShort: { vi: "Trò bài UNO cổ điển", en: "Classic UNO card game" },
+      tags: ["card", "online", "ai", "multi"], aliases: ["uno","bai uno","danh bai","card","cards","game bai","doi mau","mau","+4","+2"],
+    },
+    {
       // dev: đang làm, dữ liệu câu hỏi chưa lên máy chủ: trang chủ trên mạng chưa hiện game này
       id: "road-to-olympia", status: "live", path: "games/road-to-olympia/", thumb: "assets/thumbs/road-to-olympia.jpg",
       srcShort: { vi: "Câu hỏi từ wiki Olympia trên Fandom", en: "Questions from the Olympia Fandom wiki" },
