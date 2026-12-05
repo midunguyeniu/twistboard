@@ -405,6 +405,14 @@
       tags: ["card", "online", "ai", "multi"], aliases: ["phom","phỏm","ta la","tá lả","tala","u","ù","an bai","ăn bài","gui bai","bai","danh bai","card","cards","game bai","rummy","vietnamese rummy"],
     },
     {
+      id: "domino", status: "live", path: "games/domino/", thumb: "assets/thumbs/domino.svg",
+      name: { vi: "Domino", en: "Dominoes" },
+      meta: { vi: "Đấu máy · Online 2-4 người", en: "Vs AI · Online 2-4 players" },
+      tagline: { vi: "Nối quân cùng số chấm, hết quân trước thắng; có luật Bốc, All Fives, Chặn", en: "Match the pips, go out first; Draw, All Fives and Block rules" },
+      srcShort: { vi: "Trò Domino cổ điển", en: "Classic Dominoes" },
+      tags: ["strategy", "online", "ai", "multi"], aliases: ["domino", "dominoes", "domino game", "co domino", "bai domino", "quan domino", "all fives", "block", "draw", "nối chấm", "noi cham", "chien thuat", "strategy"],
+    },
+    {
       // dev: chờ chủ game xác nhận giấy phép bộ ảnh lá bài + quyết định tên UNO (nhãn hiệu Mattel) trước khi hiện trên mạng
       id: "uno", status: "live", dev: true, path: "games/uno/", thumb: "assets/thumbs/uno.png",
       name: { vi: "UNO", en: "UNO" },
