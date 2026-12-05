@@ -60,11 +60,11 @@ html[data-theme="dark"] .sb li.me{background:var(--tb-tint)}
 #board{position:relative;isolation:isolate;width:100%;height:var(--bh);border-radius:16px;background:linear-gradient(180deg,var(--felt),var(--felt2));box-shadow:0 14px 34px rgba(20,30,60,.22);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;color:#fff}
 html[data-theme="dark"] #board{box-shadow:0 14px 34px rgba(0,0,0,.5)}
 /* quân domino: ngà, chấm màu theo số; màu đồ vật giữ nguyên ở cả hai giao diện */
-.bt{position:absolute;left:0;top:0;transition:transform .3s cubic-bezier(.25,.8,.3,1),filter .25s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));will-change:transform}
+.bt{--tx:0px;--ty:4px;position:absolute;left:0;top:0;transition:transform .3s cubic-bezier(.25,.8,.3,1),filter .25s;filter:drop-shadow(var(--tx) var(--ty) 0 #8d97b5) drop-shadow(0 2px 3px rgba(0,0,0,.4));will-change:transform}
 .bt svg,.ht svg{display:block;width:100%;height:100%;overflow:visible}
 .bt.pop{animation:popin .32s ease-out}
-.bt.last{filter:drop-shadow(0 0 3px #3fd16c) drop-shadow(0 0 6px #3fd16c) drop-shadow(0 2px 2px rgba(0,0,0,.4))}
-.bt.avail{filter:drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 2px #ffe27a) drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.bt.last{filter:drop-shadow(var(--tx) var(--ty) 0 #8d97b5) drop-shadow(0 0 3px #3fd16c) drop-shadow(0 0 6px #3fd16c) drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.bt.avail{filter:drop-shadow(var(--tx) var(--ty) 0 #8d97b5) drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 2px #ffe27a) drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 @keyframes popin{from{scale:.45;opacity:0}to{scale:1;opacity:1}}
 /* ô đặt chỗ: chữ nhật tối trong suốt ở đầu chuỗi (như bản gốc); rê vào hoặc kéo quân tới thì sáng và hiện quân mờ */
 .gh{position:absolute;left:0;top:0;border-radius:10px;background:rgba(6,14,38,.5);box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);cursor:pointer;z-index:6;animation:ghin .18s ease-out;transition:background .15s,box-shadow .15s}
@@ -73,11 +73,14 @@ html[data-theme="dark"] #board{box-shadow:0 14px 34px rgba(0,0,0,.5)}
 .gh:hover svg,.gh.near svg{opacity:.6}
 @keyframes ghin{from{opacity:0}to{opacity:1}}
 #hand{position:absolute;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:8px}
-.ht{flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));transition:transform .15s ease-out,filter .2s,opacity .2s;cursor:pointer;touch-action:none}
-.ht.no{filter:brightness(.62) drop-shadow(0 2px 2px rgba(0,0,0,.4));cursor:default}
+.ht{flex:none;filter:drop-shadow(0 4px 0 #8d97b5) drop-shadow(0 2px 3px rgba(0,0,0,.4));transition:transform .15s ease-out,filter .2s,opacity .2s;cursor:pointer;touch-action:none}
+.ht.no{filter:drop-shadow(0 4px 0 #555c71) drop-shadow(0 2px 3px rgba(0,0,0,.4));cursor:default}
+.ht.no svg{filter:brightness(.6)}
+.ht.wait{filter:drop-shadow(0 4px 0 #727b96) drop-shadow(0 2px 3px rgba(0,0,0,.4));cursor:default}
+.ht.wait svg{filter:brightness(.85)}
 .ht.ok{animation:okp 1.4s ease-in-out infinite}
 @keyframes okp{50%{transform:translateY(-3px)}}
-.ht.sel{transform:translateY(-12px);filter:drop-shadow(0 0 7px #ffb02e) drop-shadow(0 4px 4px rgba(0,0,0,.45));animation:none}
+.ht.sel{transform:translateY(-12px);filter:drop-shadow(0 4px 0 #8d97b5) drop-shadow(0 0 7px #ffb02e) drop-shadow(0 4px 4px rgba(0,0,0,.45));animation:none}
 .ht.dragging{opacity:.3}
 .ht.shake{animation:shk .3s}
 @keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -100,9 +103,15 @@ html[data-theme="dark"] #board{box-shadow:0 14px 34px rgba(0,0,0,.5)}
 html[data-theme="dark"] .seat .who{background:var(--tb-surface-2);color:var(--tb-text);border-color:var(--tb-surface-2)}
 .seat .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .seat .who em{font-style:normal;font-family:var(--tb-font-brand);color:var(--tb-orange,#ff9418);font-size:15px}
-.seat.turn .who{border-color:#ffb02e;box-shadow:0 0 0 3px rgba(255,176,46,.28),0 3px 10px rgba(20,30,60,.22);animation:actp 1.3s ease-in-out infinite}
+.seat.turn .who,html[data-theme="dark"] .seat.turn .who{border-color:var(--gold,#ffc928);box-shadow:0 0 0 4px rgba(255,201,40,.55),0 3px 10px rgba(20,30,60,.22);animation:turnpulse 1.2s ease-in-out infinite}
+@keyframes turnpulse{50%{box-shadow:0 0 0 7px rgba(255,201,40,.2),0 3px 10px rgba(20,30,60,.22)}}
 @keyframes actp{50%{box-shadow:0 0 0 6px rgba(255,176,46,.12)}}
-.seat .tag{font-size:11.5px;font-weight:900;padding:1px 9px;border-radius:999px;background:rgba(0,0,0,.4)}
+.seat .tag{font-size:11.5px;font-weight:900;padding:1px 9px;border-radius:999px;background:var(--bad,#d33c32);color:#fff}
+.seat .who{position:relative}
+.seat .who .cnt{position:absolute;left:-7px;bottom:-9px;right:auto}
+.seat .who .tag{position:absolute;right:-10px;bottom:-15px;white-space:nowrap;z-index:2}
+body.portrait .seat .prow{margin-top:-4px}
+body.portrait .seat .who .tag{display:none}
 .seat .prow{display:flex;align-items:center;gap:7px;font-weight:900}
 .seat .prow .cnt{position:static;box-shadow:none;min-width:20px;height:20px;font-size:11.5px}
 .seat .prow em{font-style:normal;font-family:var(--tb-font-brand);font-size:15px;color:#ffd24a}
@@ -116,6 +125,17 @@ html[data-theme="dark"] .seat .who{background:var(--tb-surface-2);color:var(--tb
 .av .bot svg{width:9px;height:9px;color:#fff}
 .av .bot.lv-easy{background:#e8b000} .av .bot.lv-medium{background:#3d8bff} .av .bot.lv-hard{background:#d9362b}
 .youtag{font-weight:700;opacity:.7;white-space:nowrap}
+.deck.mid{z-index:8}
+.dfx{position:absolute;z-index:9;pointer-events:none;width:var(--w);height:calc(var(--w)*2);animation:dfin .2s ease-out}
+.dfx i,.dfc{position:absolute;inset:0;border-radius:6px;background:#2c3550;border:2px solid #4a5678;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.dfx i::after,.dfc::after{content:"";position:absolute;left:18%;right:18%;top:50%;height:2px;margin-top:-1px;background:#4a5678}
+.dfx i:nth-child(1){transform:translate(-4px,4px)} .dfx i:nth-child(2){transform:translate(-2px,2px)}
+.dfx.out{opacity:0;transition:opacity .25s}
+.dfc{position:absolute;z-index:10;pointer-events:none;width:var(--w);height:calc(var(--w)*2);inset:auto}
+@keyframes dfin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.cnt.bump{animation:cbump .3s ease-out}
+@keyframes cbump{50%{transform:scale(1.35)}}
+.deck.mid.can::before{inset:-10px;border-radius:16px;background:rgba(0,0,0,.3)}
 .deck{position:absolute;z-index:5;width:var(--dw);height:calc(var(--dw)*2)}
 .deck i{position:absolute;inset:0;border-radius:6px;background:#2c3550;border:2px solid #4a5678;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 .deck i::after{content:"";position:absolute;left:18%;right:18%;top:50%;height:2px;margin-top:-1px;background:#4a5678}
@@ -380,7 +400,7 @@ const I18N = {
     p_idle: "Bấm Ván mới để bắt đầu.", p_lobby: "Đang ở phòng chờ.",
     p_first_me: "Bạn đi đầu: đánh quân {0} (bắt buộc).", p_free_me: "Đến lượt bạn!", p_first_other: "{0} đi đầu.",
     p_me: "Đến lượt bạn!", p_pick: "Đến lượt bạn!",
-    p_mustdraw: "Hết nước: bấm một quân úp trong kho để bốc.", p_mustpass: "Hết nước: tự bỏ lượt.", p_deckempty: "Hết nước và kho đã cạn: tự bỏ lượt.", p_other: "Chờ {0}...", p_secs: " ({0}s)",
+    p_mustdraw: "Hết nước: bấm vào kho để bốc.", p_mustpass: "Hết nước: tự bỏ lượt.", p_deckempty: "Hết nước và kho đã cạn: tự bỏ lượt.", p_other: "Chờ {0}...", p_secs: " ({0}s)",
     tg_pass: "Bỏ lượt", tg_none: "Hết nước",
     l_round: "Ván {0}", l_open: "{0} mở màn {1}", l_play: "{0} đánh {1}", l_pts: "{0} đánh {1}, ăn {2}", l_draw: "{0} bốc 1 quân", l_drawn: "{0} hết giờ, bốc {1} quân",
     l_pass: "{0} bỏ lượt", l_out: "{0} hết quân", l_block: "Bí: không ai đánh được nữa", l_away: "{0} mất kết nối, AI Bot chơi thay", l_back: "{0} đã quay lại",
@@ -435,7 +455,7 @@ const I18N = {
     p_idle: "Press New game to start.", p_lobby: "In the lobby.",
     p_first_me: "You go first: play the {0} (required).", p_free_me: "Your turn!", p_first_other: "{0} goes first.",
     p_me: "Your turn!", p_pick: "Your turn!",
-    p_mustdraw: "No play: click a face-down tile in the boneyard to draw.", p_mustpass: "No play: passing automatically.", p_deckempty: "No play and the boneyard is empty: passing automatically.", p_other: "Waiting for {0}...", p_secs: " ({0}s)",
+    p_mustdraw: "No play: tap the boneyard to draw.", p_mustpass: "No play: passing automatically.", p_deckempty: "No play and the boneyard is empty: passing automatically.", p_other: "Waiting for {0}...", p_secs: " ({0}s)",
     tg_pass: "Pass", tg_none: "No play",
     l_round: "Round {0}", l_open: "{0} opened with {1}", l_play: "{0} played {1}", l_pts: "{0} played {1}, scored {2}", l_draw: "{0} drew a tile", l_drawn: "{0} timed out, drew {1} tiles",
     l_pass: "{0} passed", l_out: "{0} went out", l_block: "Blocked: nobody can play", l_away: "{0} disconnected, an AI Bot took over", l_back: "{0} came back",
@@ -932,7 +952,7 @@ function autoPassCheck() {
 }
 function renderBazaar() {
   let bz = $("#bazaar");
-  if (!V || V.over || !canDrawV()) { if (bz) bz.remove(); return; }
+  if (true) { if (bz) bz.remove(); return; }
   const n = V.deckN, bw = PORTRAIT ? 22 : 30, key = n + ":" + L.W + ":" + bw + ":" + L.area.y0;
   if (bz && bz._k === key) return;
   if (!bz) { bz = document.createElement("div"); bz.id = "bazaar"; board.appendChild(bz); }
@@ -1079,27 +1099,42 @@ const posOf = s => POS_BY_N[V.n][relOf(s)];
 function resetTable() { cancelDrag(); BT.forEach(e => e.remove()); BT.clear(); $$(".seat,.deck,.gh,.bpop,#bazaar", board).forEach(e => e.remove()); }
 
 function renderTop() {
-  $$(".seat,.deck", board).forEach(e => e.remove());
+  const hadMid = !!$("#deck", board), keepMid = hadMid && !!V && RULE().drawing && canDrawV() && $("#deck", board)._k === L.W + ":" + L.H;   // kho giữa bàn giữ nguyên qua các lần vẽ lại để hiệu ứng phóng to không bị cắt
+  $$(".seat,.deck", board).forEach(e => { if (!(keepMid && e.id === "deck")) e.remove(); });
   if (!V) return;
   const n = V.n, others = [];
   for (let s = 0; s < n; s++) if (s !== ME) others.push(s);
   others.forEach((s, k) => {
-    const pos = posOf(s), el = document.createElement("div"), cnt = V.counts[s], turn = V.turn === s && !V.over;
-    el.className = `seat sp-${pos}${turn ? " turn" : ""}`; el.dataset.s = s;
+    const pos = posOf(s), el = document.createElement("div"), cnt = V.counts[s] - (FXH && FXH.s === s ? 1 : 0), turn = V.turn === s && !V.over;
+    el.className = `seat sp-${pos}${turn ? " turn" : ""} ${PORTRAIT ? "mob" : "dsk"}`; el.dataset.s = s;
     const pass = V.last && V.last.kind === "pass" && V.last.s === s && !V.over ? `<span class="tag">${tr("tg_pass")}</span>` : "";
-    el.innerHTML = `<div class="who">${seatAv(s)}<b>${labelOf(s)}</b></div><div class="prow"><span class="cnt">${cnt}</span><em>${V.scores[s]}</em>${pass}</div>`;
+    el.innerHTML = PORTRAIT   // điện thoại: số quân + điểm ngay dưới tên; máy tính: số quân là huy hiệu ở góc avatar, nhãn Bỏ lượt ở góc dưới phải, điểm đã có ở panel Điểm
+      ? `<div class="who">${seatAv(s)}<b>${labelOf(s)}</b><span class="cnt">${cnt}</span>${pass}</div><div class="prow"><em>${V.scores[s]}</em></div>`
+      : `<div class="who">${seatAv(s)}<b>${labelOf(s)}</b><span class="cnt">${cnt}</span>${pass}</div>`;
     {   // mọi đối thủ xếp một hàng ngang ở trên cùng (điện thoại và máy tính)
       const w = L.W / others.length;
       el.style.left = Math.round(k * w) + "px"; el.style.width = Math.round(w) + "px"; el.style.top = (PORTRAIT ? 6 : 8) + "px"; el.style.padding = "0 3px";
     }
     board.appendChild(el);
   });
-  if (RULE().drawing) {
-    const dk = document.createElement("div");
-    dk.id = "deck"; dk.className = "deck" + (V.deckN ? "" : " empty") + (canDrawV() ? " can" : "");
-    dk.innerHTML = `<i></i><i></i><i></i><span class="cnt">${V.deckN}</span>`;
-    dk.style.left = (PORTRAIT ? 8 : 14) + "px"; dk.style.top = (L.topH + 6) + "px";
-    board.appendChild(dk);
+  if (RULE().drawing) {   // kho: tới lượt phải bốc thì hiện ngay giữa bàn gần người chơi để bấm; máy tính còn thêm chồng kho nhỏ ở góc (chỉ để xem số quân)
+    const mk = (mid) => {
+      const dk = document.createElement("div");
+      dk.id = mid ? "deck" : "deck0"; dk._k = L.W + ":" + L.H; dk.className = "deck" + (V.deckN ? "" : " empty") + (mid ? " can mid" : "");
+      dk.innerHTML = `<i></i><i></i><i></i><span class="cnt">${V.deckN}</span>`;
+      if (mid) {
+        const w = Math.round(Math.min(PORTRAIT ? 34 : 44, Math.max(26, L.hw * .8))), A = L.area;
+        dk.style.setProperty("--dw", w + "px");
+        dk.style.left = Math.round((A.x0 + A.x1) / 2 - w / 2) + "px"; dk.style.top = Math.round(A.y1 - 2 * w - 14) + "px";   // phía dưới khung chuỗi, ngay trên dòng nhắc, để không che quân
+      } else { dk.style.left = "14px"; dk.style.top = (L.topH + 6) + "px"; }
+      board.appendChild(dk);
+      if (mid && !PORTRAIT && !hadMid) {   // máy tính: kho phóng to ra từ chồng kho ở góc
+        const w = parseFloat(dk.style.getPropertyValue("--dw")), ccx = 14 + L.dw / 2, ccy = L.topH + 6 + L.dw, mcx = parseFloat(dk.style.left) + w / 2, mcy = parseFloat(dk.style.top) + w;
+        dk.animate([{ transform: `translate(${ccx - mcx}px,${ccy - mcy}px) scale(${L.dw / w})`, opacity: .5 }, { transform: "none", opacity: 1 }], { duration: 340, easing: "cubic-bezier(.25,.8,.3,1)" });
+      }
+    };
+    if (canDrawV()) { if (keepMid) { const d = $("#deck", board); $(".cnt", d).textContent = V.deckN; } else mk(true); }
+    if (!PORTRAIT) mk(false);
   }
 }
 /* chuỗi trên bàn + ô gợi ý chỗ đặt */
@@ -1136,6 +1171,7 @@ function renderBoard() {
       }
       el.style.width = 2 * ref + "px"; el.style.height = ref + "px";
       el.style.transform = tf;
+      { const th = ref * 0.1, an = t.ang * Math.PI / 180; el.style.setProperty("--tx", (th * Math.sin(an)).toFixed(2) + "px"); el.style.setProperty("--ty", (th * Math.cos(an)).toFixed(2) + "px"); }   // độ dày quân luôn hướng xuống dưới màn hình dù quân xoay
       el.classList.toggle("last", t.id === lastId && !V.over);
       el.classList.toggle("avail", ends.has(t.id));
     }
@@ -1162,15 +1198,39 @@ function renderHand() {
   const mv = myMoves(), can = new Set(mv.map(m => m.tile)), hw = L.hw, mt = myTurn();
   hd.style.top = L.handY + "px"; hd.style.height = L.handH + "px";
   const prev = renderHand._ids || new Set(), fresh = V.last && V.last.kind === "draw" && V.last.s === ME;
-  hd.innerHTML = V.mine.map(id => {
+  /* Đánh một quân: quân đó bay xuống bàn trước, các quân còn lại ĐỨNG YÊN (chừa chỗ trống), xong mới trượt về giữa */
+  const plist = renderHand._list || [];
+  if (HOLD && (V.over || HOLD.round !== V.round || V.mine.length > plist.length)) HOLD = null;
+  if (!HOLD && !V.over && V.last && V.last.kind === "play" && V.last.s === ME && plist.length === V.mine.length + 1) {
+    const gone = plist.filter(id => !V.mine.includes(id));
+    if (gone.length === 1 && gone[0] === V.last.tile) { HOLD = { id: gone[0], idx: plist.indexOf(gone[0]), round: V.round }; setTimeout(releaseHold, HOLD_MS); }
+  }
+  const ids = V.mine.slice();
+  if (HOLD && !ids.includes(HOLD.id)) ids.splice(Math.min(HOLD.idx, ids.length), 0, HOLD.id);
+  hd.innerHTML = ids.map(id => {
+    if (HOLD && id === HOLD.id && !V.mine.includes(id)) return `<div class="ht ph" style="width:${hw}px;height:${hw * 2}px;visibility:hidden"></div>`;
     const v = tileVals(id), cls = ["ht"];
-    if (mt) cls.push(can.has(id) ? "ok" : "no");
+    if (mt) cls.push(can.has(id) ? "ok" : "no"); else if (V && !V.over) cls.push("wait");   // chờ tới lượt: cả tay bài còn sáng 85%
     if (id === SELT) cls.push("sel");
     if (id === DRAGT) cls.push("dragging");
     if (fresh && !prev.has(id) && prev.size) cls.push("fresh");
     return `<div class="${cls.join(" ")}" data-id="${id}" style="width:${hw}px;height:${hw * 2}px">${tileSVG(v[0], v[1], true)}</div>`;
   }).join("");
-  renderHand._ids = new Set(V.mine);
+  renderHand._ids = new Set(V.mine); renderHand._list = V.mine.slice();
+}
+const HOLD_MS = 480; let HOLD = null;
+function releaseHold() {   // quân đã nằm hẳn trên bàn: các quân còn lại trượt mượt về vị trí căn giữa mới (FLIP)
+  if (!HOLD) return;
+  const old = new Map($$("#hand .ht[data-id]").map(e => [e.dataset.id, e.getBoundingClientRect()]));
+  HOLD = null; renderHand();
+  $$("#hand .ht[data-id]").forEach(e => {
+    const o = old.get(e.dataset.id); if (!o) return;
+    const n = e.getBoundingClientRect(), dx = o.left - n.left, dy = o.top - n.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    e.style.transition = "none"; e.style.transform = `translate(${dx}px,${dy}px)`; void e.offsetWidth;
+    e.style.transition = "transform .32s cubic-bezier(.25,.8,.3,1)"; e.style.transform = "";
+    setTimeout(() => { e.style.transition = ""; }, 360);
+  });
 }
 function renderControls() {
   const L1 = $("#bL"), R1 = $("#bR");
@@ -1183,7 +1243,7 @@ function renderControls() {
     R1.className = "cb go" + (nxt ? "" : " hid"); R1.textContent = tr(V.matchOver ? "o_again" : "o_next"); R1.disabled = false;
   } else { R1.className = "cb go hid"; R1.disabled = true; }
   $("#meBox").className = V.turn === ME && !V.over ? "turn" : "";
-  $("#meBox").innerHTML = `${avHTML(V.seats[ME].av, false)}<span class="nmtag">${escH(V.seats[ME].name)} · ${V.scores[ME]}</span>`;
+  $("#meBox").innerHTML = `${avHTML(V.seats[ME].av, false)}<span class="nmtag">${escH(V.seats[ME].name)}${PORTRAIT ? ` · ${V.scores[ME]}` : ""}</span>`;
 }
 function layoutBits() {
   if (!L) return;
@@ -1243,7 +1303,45 @@ function sounds() {
   if (V.turn !== SND.turn && V.turn === ME && !V.over) sfx("turn");
   SND.seq = V.seq; SND.turn = V.turn;
 }
-let TICKER = 0;
+let TICKER = 0, FXH = null, FXSEQ = -1;
+/* Người khác bốc quân: chồng kho hiện ngay dưới tên họ, một quân úp bay vào ô tên, số quân tăng lên khi quân chạm tới */
+function drawFx() {
+  if (!V || V.seq === undefined) return;
+  const L2 = V.last, isNew = V.seq !== FXSEQ;
+  if (!(L2 && L2.kind === "draw" && L2.s !== ME && isNew && FXSEQ !== -1)) { FXSEQ = V.seq; return; }
+  FXSEQ = V.seq;
+  const s = L2.s, seat = $(`.seat[data-s="${s}"]`, board), who = seat && $(".who", seat);
+  if (!who) return;
+  const w = PORTRAIT ? 22 : 26, bp = board.getBoundingClientRect(), wr = who.getBoundingClientRect();
+  const cx = wr.left - bp.left + wr.width / 2, top = wr.bottom - bp.top + (PORTRAIT ? 40 : 26);
+  FXH = { s }; const cb = $(".cnt", who); if (cb) cb.textContent = V.counts[s] - 1;
+  const dk = document.createElement("div"); dk.className = "dfx"; dk.style.setProperty("--w", w + "px");
+  dk.style.left = Math.round(cx - w / 2) + "px"; dk.style.top = Math.round(top) + "px";
+  dk.innerHTML = `<i></i><i></i><i></i><span class="cnt" style="right:-10px;bottom:-8px">${V.deckN}</span>`;
+  board.appendChild(dk);
+  let wait = 260;
+  if (!PORTRAIT) {   // máy tính: chồng kho bay từ góc tới chỗ ngay dưới tên rồi quân úp mới bay vào tên
+    const c0 = $("#deck0", board), cr = c0 && c0.getBoundingClientRect();
+    if (cr) {
+      dk.style.animation = "none"; wait = 460;
+      dk.animate([{ transform: `translate(${cr.left - bp.left + cr.width / 2 - cx}px,${cr.top - bp.top + cr.height / 2 - (top + w)}px)` }, { transform: "none" }], { duration: 400, easing: "cubic-bezier(.25,.8,.3,1)" });
+    }
+  }
+  setTimeout(() => { if (FXH && FXH.s === s) { FXH = null; if (V) renderTop(); } }, 1300);   // phòng khi hiệu ứng bị ngắt giữa chừng
+  setTimeout(() => {
+    const c = document.createElement("div"); c.className = "dfc"; c.style.setProperty("--w", w + "px");
+    c.style.left = Math.round(cx - w / 2) + "px"; c.style.top = Math.round(top) + "px"; board.appendChild(c);
+    const dy = Math.round(wr.top - bp.top + wr.height / 2 - top - w);
+    const an = c.animate([{ transform: "translateY(0) scale(1)", opacity: 1 }, { transform: `translateY(${dy}px) scale(.45)`, opacity: .35 }], { duration: 420, easing: "ease-in", fill: "forwards" });
+    an.onfinish = () => {
+      c.remove(); dk.classList.add("out"); setTimeout(() => dk.remove(), 280);
+      FXH = null;
+      const sEl = $(`.seat[data-s="${s}"] .who .cnt`, board);
+      if (sEl && V) { sEl.textContent = V.counts[s]; sEl.classList.remove("bump"); void sEl.offsetWidth; sEl.classList.add("bump"); }
+      sfx("tick");
+    };
+  }, wait);
+}
 function render() {
   PORTRAIT = innerWidth < 760;
   document.body.classList.toggle("portrait", PORTRAIT);
@@ -1251,7 +1349,7 @@ function render() {
   if (V && (SELT >= 0 && (!V.mine.includes(SELT) || V.turn !== ME || V.over))) SELT = -1;
   if (DRAGT >= 0 && (!V || !myTurn() || !V.mine.includes(DRAGT))) cancelDrag();
   sounds();
-  renderTop(); renderBoard(); renderHand(); layoutBits(); renderControls(); renderPrompt(); renderSide(); renderOver();
+  renderTop(); drawFx(); renderBoard(); renderHand(); layoutBits(); renderControls(); renderPrompt(); renderSide(); renderOver();
   renderBazaar(); autoPassCheck();
   clearInterval(TICKER);
   if (V && V.left && !V.over) TICKER = setInterval(() => { if (!V) return; V.left = Math.max(0, V.deadlineAt ? V.deadlineAt - performance.now() : (HOST.deadline ? HOST.deadline - performance.now() : 0)); renderPrompt(); }, 500);
