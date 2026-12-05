@@ -78,9 +78,10 @@ body.portrait .pc img{display:none}
 @keyframes eatp{50%{filter:brightness(1.18)}}
 
 .seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:5px;text-shadow:0 1px 2px rgba(0,0,0,.45)}
-.seat .who{display:flex;align-items:center;gap:7px;background:rgba(0,0,0,.28);border:2px solid transparent;border-radius:999px;padding:3px 10px 3px 4px;font-weight:900;font-size:13.5px;max-width:100%;transition:border-color .2s,box-shadow .2s}
+.seat .who{display:flex;align-items:center;gap:7px;background:#fff;color:#1d2330;text-shadow:none;box-shadow:0 3px 10px rgba(20,30,60,.22);border:2px solid #fff;border-radius:999px;padding:3px 10px 3px 4px;font-weight:900;font-size:13.5px;max-width:100%;transition:border-color .2s,box-shadow .2s}
+html[data-theme="dark"] .seat .who{background:var(--tb-surface-2);color:var(--tb-text);border-color:var(--tb-surface-2)}
 .seat .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.seat.turn .who{border-color:#ffb02e;box-shadow:0 0 0 3px rgba(255,176,46,.28);animation:actp 1.3s ease-in-out infinite}
+.seat.turn .who{border-color:#ffb02e;box-shadow:0 0 0 3px rgba(255,176,46,.28),0 3px 10px rgba(20,30,60,.22);animation:actp 1.3s ease-in-out infinite}
 @keyframes actp{50%{box-shadow:0 0 0 6px rgba(255,176,46,.12)}}
 .seat .tag{font-size:11.5px;font-weight:900;padding:1px 9px;border-radius:999px;background:rgba(0,0,0,.4)}
 .seat .tag.done{background:#2e8b4a}

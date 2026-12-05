@@ -82,7 +82,7 @@ button:active:not(:disabled){transform:scale(.94)}
   background:radial-gradient(ellipse at 50% 38%,var(--felt-1),var(--felt-2) 58%,var(--felt-3));
   box-shadow:0 0 0 9px var(--rim),0 0 0 12px var(--rim-2),inset 0 0 0 2px rgba(255,255,255,.08),inset 0 0 50px rgba(0,0,0,.35),0 20px 40px rgba(20,30,60,.25)}
 #felt::after{content:"";position:absolute;inset:16px;border-radius:inherit;border:1.5px dashed rgba(255,255,255,.14)}
-body.portrait #felt{left:7%;right:7%;top:8%;bottom:8%;border-radius:150px}
+body.portrait #felt{left:7%;right:7%;top:8%;bottom:8%;border-radius:28px}
 /* giữa bàn: tên vòng | pot (pot luôn đúng giữa), dưới là 4 lá chung (như bản gốc) */
 /* máy tính: tên vòng + pot một cột bên trái, 4 lá chung bên phải, cả khối một hàng thấp để không đụng bài của ghế trên/dưới */
 #center{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);display:flex;flex-direction:row;align-items:center;gap:12px;color:#eafff2;pointer-events:none}
@@ -384,6 +384,7 @@ html[data-theme="dark"] .lvrow .seg button.on[data-v="easy"],html[data-theme="da
 .bubble code{font-family:var(--tb-font-brand);font-weight:800;background:var(--field);padding:0 5px;border-radius:5px;white-space:nowrap}
 
 body.portrait #app{padding:8px 8px 24px}
+body.portrait #side{display:none}   /* điện thoại: ẩn khung thông tin ván + Diễn biến (chủ game yêu cầu 5/12/2026) */
 body.portrait .brand{display:none}   /* điện thoại: ẩn logo + tên game cho đỡ tốn chỗ (chủ game yêu cầu 11/2026) */
 body.portrait .brand h1{font-size:21px}
 body.portrait .actions .btn{padding:7px 11px;font-size:13px}

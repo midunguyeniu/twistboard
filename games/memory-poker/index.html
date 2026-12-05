@@ -198,7 +198,7 @@ body.portrait .side{display:contents}
 body.portrait #panels{order:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 body.portrait #panels.solo{grid-template-columns:1fr}
 body.portrait #tableWrap{order:2}
-body.portrait #info{order:3;width:100%}
+body.portrait #info{display:none}   /* điện thoại: ẩn khung Chế độ / Tỉ số / Ván / Lượt chia (chủ game yêu cầu 5/12/2026) */
 body.portrait .panel{padding:7px 9px}
 body.portrait .av{width:26px;height:26px}
 body.portrait .av .tb-av{--av:26px}
@@ -1118,7 +1118,7 @@ function fit() {
   document.body.classList.toggle("portrait", portrait);
   // bàn cao ≈ 7,94 × cw + 46 (5 hàng lá cao 1,4cw + khe + thanh giờ), rộng ≈ 4,62 × cw.
   // Đặt thử một cỡ, đo bàn thật (vị trí mép trên + chiều cao) rồi chỉnh 2 lần cho vừa chiều cao màn hình.
-  const maxW = portrait ? (vw - 16) / 4.62 : (vw - 24 - 290 - 20) / 4.62, minW = portrait ? 56 : 62;
+  const maxW = portrait ? (vw - 16) / 4.62 : (vw - 24 - 290 - 20) / 4.62, minW = portrait ? 44 : 62;
   const root = document.documentElement.style;
   const apply = cw => {
     root.setProperty("--cw", cw + "px");
@@ -1130,7 +1130,7 @@ function fit() {
   apply(cw);
   for (let k = 0; k < 2; k++) {
     const t = $("#table"), r = t.getBoundingClientRect(), top = r.top + window.scrollY;
-    const room = window.innerHeight - top - (portrait ? 10 : 16);
+    const room = window.innerHeight - top - (portrait ? 28 : 16);
     const next = Math.floor(Math.max(minW, Math.min(maxW, 124, cw + (room - r.height) / 7.94)));
     if (next === cw) break;
     cw = next; apply(cw);
